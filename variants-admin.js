@@ -100,8 +100,8 @@
     if(variants.some(v=>v.mrp<0||!Number.isFinite(v.mrp))){toast('Please enter a valid MRP for every size/variant.');return}
     const statusControl=input('productStatus');const status=statusControl?(statusControl.value==='hidden'?'hidden':'active'):(previous?.status||'active');
     const unit=['piece','meter','kg','litre','box'].includes(input('unit')?.value)?input('unit').value:'piece';
-    const gallery=typeof getEditorGallery==='function'?getEditorGallery():(Array.isArray(previous?.gallery)?previous.gallery:Array.isArray(previous?.images)?previous.images:previous?.image?[previous.image]:[]);
-    const galleryKeys=typeof getEditorGalleryKeys==='function'?getEditorGalleryKeys():(Array.isArray(previous?.galleryKeys)?previous.galleryKeys:gallery.map(()=>''));
+    const image=typeof getEditorImage==='function'?getEditorImage():(typeof previous?.image==='string'?previous.image:(Array.isArray(previous?.gallery)?previous.gallery[0]||'':Array.isArray(previous?.images)?previous.images[0]||'':''));
+    const imageKey=typeof getEditorImageKey==='function'?getEditorImageKey():(previous?.imageKey||previous?.galleryKeys?.[0]||'');
     const product={
       ...(previous||{}),
       id,
@@ -114,13 +114,14 @@
       sizes:variants,
       mrp:variants.length?Number(variants[0].mrp)||0:(previous&&(!Array.isArray(previous.sizes)||previous.sizes.length===0)?Number(currentVariants.find(v=>!String(v.name||'').trim())?.mrp??previous.mrp)||0:0),
       unit,
-      image:gallery[0]||'',
-      gallery,
-      galleryKeys,
+      image,
+      imageKey:image?imageKey:'',
       featured:input('featured').checked,
       status
     };
-    if(Array.isArray(previous?.images))product.images=gallery.slice();
+    delete product.gallery;
+    delete product.galleryKeys;
+    delete product.images;
     const previousProducts=products;
     products=editingId?products.map(p=>p.id===editingId?product:p):[product,...products];
     if(!saveDraft()){

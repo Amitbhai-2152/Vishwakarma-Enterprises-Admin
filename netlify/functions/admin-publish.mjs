@@ -24,7 +24,6 @@ const MAX_CATALOGUE_BYTES = 2 * 1024 * 1024;
 const MAX_IMAGE_BASE64 = 2 * 1024 * 1024;
 const MAX_TOTAL_IMAGE_BASE64 = 3 * 1024 * 1024;
 const MAX_IMAGES_PER_PUBLISH = 8;
-const MAX_GALLERY_IMAGES = 8;
 const MAX_REQUEST_BYTES = MAX_CATALOGUE_BYTES + MAX_TOTAL_IMAGE_BASE64 + 256 * 1024;
 const SAFE_ID = /^[A-Za-z0-9_-]{1,50}$/;
 const SAFE_IMAGE_KEY = /^[a-f0-9]{32}$/i;
@@ -110,29 +109,29 @@ function validateProducts(products) {
       }
     }
 
-    const gallery = Array.isArray(product.gallery)
-      ? product.gallery
-      : (typeof product.image === "string" && product.image ? [product.image] : []);
-    if (gallery.length > MAX_GALLERY_IMAGES) {
-      throw new Error("Product " + id + " exceeds the maximum of " + MAX_GALLERY_IMAGES + " images.");
-    }
-    for (const imageUrl of gallery) {
-      if (typeof imageUrl !== "string" || imageUrl.length > 2048 || /^data:/i.test(imageUrl)) {
-        throw new Error("Product " + id + " contains an invalid or unuploaded image. Please re-select that image.");
+    for (const legacy of [product.gallery, product.images]) {
+      if (Array.isArray(legacy) && legacy.length > 1) {
+        throw new Error("Product " + id + " must have only one image. Remove extra images before publishing.");
       }
     }
-    product.gallery = gallery.slice();
-    product.image = gallery[0] || "";
-    if (Array.isArray(product.images)) product.images = gallery.slice();
-
-    const suppliedKeys = Array.isArray(product.galleryKeys) ? product.galleryKeys : [];
-    product.galleryKeys = gallery.map((_, index) => {
-      const key = suppliedKeys[index];
-      if (key && (typeof key !== "string" || !SAFE_IMAGE_KEY.test(key))) {
-        throw new Error("Product " + id + " contains an invalid image reference.");
-      }
-      return typeof key === "string" ? key : "";
-    });
+    const legacyImage = Array.isArray(product.gallery) && product.gallery.length
+      ? product.gallery[0]
+      : Array.isArray(product.images) && product.images.length ? product.images[0] : "";
+    const image = typeof product.image === "string" && product.image ? product.image : legacyImage;
+    if (typeof image !== "string" || image.length > 2048 || /^data:/i.test(image)) {
+      throw new Error("Product " + id + " contains an invalid or unuploaded image. Please re-select that image.");
+    }
+    const suppliedKey = typeof product.imageKey === "string"
+      ? product.imageKey
+      : (Array.isArray(product.galleryKeys) ? product.galleryKeys[0] : "");
+    if (suppliedKey && !SAFE_IMAGE_KEY.test(suppliedKey)) {
+      throw new Error("Product " + id + " contains an invalid image reference.");
+    }
+    product.image = image || "";
+    product.imageKey = suppliedKey || "";
+    delete product.gallery;
+    delete product.galleryKeys;
+    delete product.images;
   }
 }
 
@@ -149,27 +148,24 @@ function validateImageUploads(products, images) {
 
   for (const item of images) {
     const productId = String(item?.productId || "");
-    const imageIndex = Number(item?.imageIndex);
     const imageKey = String(item?.imageKey || "");
     const encoded = String(item?.base64 || "");
     const product = productById.get(productId);
 
     if (!SAFE_ID.test(productId) || !product ||
-        !Number.isInteger(imageIndex) || imageIndex < 0 || imageIndex >= MAX_GALLERY_IMAGES ||
         !SAFE_IMAGE_KEY.test(imageKey) ||
         !encoded || encoded.length > MAX_IMAGE_BASE64 ||
         !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) {
       throw new Error("An uploaded image is invalid or too large.");
     }
 
-    const identity = productId + ":" + imageIndex;
-    if (seen.has(identity)) throw new Error("An image was submitted more than once for the same product.");
-    seen.add(identity);
+    if (seen.has(productId)) throw new Error("Only one image can be uploaded for each product.");
+    seen.add(productId);
 
     const expectedUrl = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME +
       "/main/images/products/" + productId + "/" + imageKey + ".jpg";
-    if (product.gallery?.[imageIndex] !== expectedUrl || product.galleryKeys?.[imageIndex] !== imageKey) {
-      throw new Error("An uploaded image does not match its product gallery position.");
+    if (product.image !== expectedUrl || product.imageKey !== imageKey) {
+      throw new Error("An uploaded image does not match its product image field.");
     }
 
     totalBase64 += encoded.length;
