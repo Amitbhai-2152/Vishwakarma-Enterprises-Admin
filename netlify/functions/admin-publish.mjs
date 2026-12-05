@@ -308,6 +308,15 @@ export default async request => {
     return jsonResponse({ ok: false, code: "ADMIN_AUTH_REQUIRED", error: "Admin login has expired. Sign in again." }, 401);
   }
 
+  let requestHostname = "";
+  try { requestHostname = new URL(request.url).hostname.toLowerCase(); } catch {}
+  if (process.env.CONTEXT === "deploy-preview" || /^deploy-preview-\\d+--/.test(requestHostname)) {
+    return jsonResponse({
+      ok: false,
+      error: "Publishing is disabled on Deploy Preview URLs to protect the live product catalogue. Test editing here, then publish from the Production admin URL."
+    }, 403);
+  }
+
   const contentLength = Number(request.headers.get("content-length") || 0);
   if (contentLength > MAX_REQUEST_BYTES) {
     return jsonResponse({ ok: false, error: "Publish request is too large. Publish fewer images at a time." }, 413);
