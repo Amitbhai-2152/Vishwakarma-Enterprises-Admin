@@ -113,13 +113,19 @@ async function publish(){
 
     products=next;
     catalogueBaseSha=result.catalogueSha||'';
-    if(catalogueBaseSha)localStorage.setItem('ve-admin-base-sha',catalogueBaseSha);
-    localStorage.removeItem('ve-admin-draft');
-    sessionStorage.setItem('ve-github-connected','true');
-    $('connectionStatus').textContent='Connected';
+    let localStateWarning=false;
+    try{
+      if(catalogueBaseSha)localStorage.setItem('ve-admin-base-sha',catalogueBaseSha);
+      localStorage.removeItem('ve-admin-draft');
+    }catch(error){
+      localStateWarning=true;
+    }
+    try{sessionStorage.setItem('ve-github-connected','true')}catch(error){localStateWarning=true}
+    $('connectionStatus').textContent=localStateWarning?'Published — reload recommended':'Connected';
     $('connectionStatus').className='status-pill online';
     render();
-    toast(`Published ${result.productCount} product${result.productCount===1?'':'s'} and ${images.length} image${images.length===1?'':'s'} successfully.`);
+    const successMessage=`Published ${result.productCount} product${result.productCount===1?'':'s'} and ${images.length} image${images.length===1?'':'s'} successfully.`;
+    toast(localStateWarning?successMessage+' However, browser storage could not be updated. Reload the latest catalogue before making another edit.':successMessage);
   }catch(error){
     if(error?.code==='ADMIN_AUTH_REQUIRED'){
       location.href='admin-login.html?return=products.html';
