@@ -255,7 +255,7 @@ async function publish(){
   }
 }
 $('publishBtn')?.addEventListener('click',publish);
-async function loadProductIdCounter(catalogueData){
+async function loadProductIdCounter(){
   productIdCounterVerified=false;
   const apiBase='https://api.github.com/repos/'+window.ADMIN_CONFIG.repoOwner+'/'+window.ADMIN_CONFIG.repoName+'/contents/';
   const path=window.ADMIN_CONFIG.dataPath.split('/').map(encodeURIComponent).join('/');
@@ -275,7 +275,7 @@ async function loadProductIdCounter(catalogueData){
     if(counter?.schemaVersion!==1||!Number.isSafeInteger(counter.lastIssuedProductNumber)||counter.lastIssuedProductNumber<0)throw new Error('The permanent product ID registry is invalid. New product IDs are disabled.');
     remoteLastIssued=Math.max(remoteLastIssued,counter.lastIssuedProductNumber);
   }
-  lastIssuedProductNumber=Math.max(remoteLastIssued,maxProductNumber(catalogueData));
+  lastIssuedProductNumber=remoteLastIssued;
   productIdCounterVerified=true;
 }
 async function loadCatalogue(){
@@ -288,7 +288,7 @@ async function loadCatalogue(){
       if(!Array.isArray(saved))throw new Error('The saved draft format is invalid. The original draft has been preserved.');
       products=saved;
       try{catalogueBaseSha=localStorage.getItem('ve-admin-base-sha')||''}catch(storageError){catalogueBaseSha=''}
-      try{await loadProductIdCounter(products)}catch(counterError){productIdCounterVerified=false;toast(counterError.message||'Product ID generation is temporarily disabled.')}
+      try{await loadProductIdCounter()}catch(counterError){productIdCounterVerified=false;toast(counterError.message||'Product ID generation is temporarily disabled.')}
       const verified=/^[a-f0-9]{40}$/i.test(catalogueBaseSha);
       $('connectionStatus').textContent=verified?'Draft ready':'Old draft — publishing disabled';
       $('connectionStatus').className=verified?'status-pill online':'status-pill offline';
@@ -312,7 +312,7 @@ async function loadCatalogue(){
     const data=JSON.parse(new TextDecoder().decode(bytes));
     if(!Array.isArray(data))throw new Error('The live product catalogue is not a valid JSON array.');
     products=data;
-    try{await loadProductIdCounter(data)}catch(counterError){productIdCounterVerified=false;toast(counterError.message||'Product ID generation is temporarily disabled.')}
+    try{await loadProductIdCounter()}catch(counterError){productIdCounterVerified=false;toast(counterError.message||'Product ID generation is temporarily disabled.')}
     catalogueBaseSha=metadata.sha;
     try{localStorage.setItem('ve-admin-base-sha',catalogueBaseSha)}catch(storageError){toast('The live catalogue loaded, but this browser could not save its version marker. Publishing is disabled until storage is available.');catalogueBaseSha=''}
     let connected=false;
