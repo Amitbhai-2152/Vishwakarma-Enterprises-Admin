@@ -5,7 +5,6 @@ import {
   ADMIN_COOKIE,
   GITHUB_COOKIE,
   REPO_OWNER,
-  jsonResponse,
   makeAdminCookie,
   makeGithubCookie,
   readGithubSession,
@@ -81,13 +80,6 @@ assert.equal(sameOrigin(crossOriginRequest), false);
 const noOriginRequest = new Request(origin + "/api/admin-auth", { method: "POST" });
 assert.equal(sameOrigin(noOriginRequest), false);
 
-const logoutResponse = jsonResponse({ ok: true }, 200, {
-  "Set-Cookie": ["ve_admin_session=; Max-Age=0", "ve_github_session=; Max-Age=0"]
-});
-const setCookieHeader = logoutResponse.headers.get("set-cookie") || "";
-assert.match(setCookieHeader, /ve_admin_session=/);
-assert.match(setCookieHeader, /ve_github_session=/);
-
 const browserScripts = ["admin.js", "admin-auth.js"];
 for (const file of browserScripts) {
   new vm.Script(fs.readFileSync(new URL("../" + file, import.meta.url), "utf8"), { filename: file });
@@ -133,6 +125,95 @@ assert.equal(adminPublishModule.config.path, "/api/admin-publish");
 assert.equal(adminPublishModule.config.rateLimit.windowLimit, 30);
 assert.deepEqual(adminLoginModule.config.rateLimit.aggregateBy, ["ip", "domain"]);
 assert.deepEqual(adminPublishModule.config.rateLimit.aggregateBy, ["ip", "domain"]);
+
+// Exercise the real request handlers, not only their source text.
+const loginHandlerResponse = await adminLoginModule.default(new Request(origin + "/api/admin-login", {
+  method: "POST",
+  headers: { Origin: origin, "Content-Type": "application/json" },
+  body: JSON.stringify({ password: process.env.ADMIN_PASSWORD })
+}));
+assert.equal(loginHandlerResponse.status, 200, "correct admin password must create a session");
+const loginSetCookie = loginHandlerResponse.headers.get("set-cookie") || "";
+const adminSessionPair = loginSetCookie.split(";")[0];
+assert.ok(adminSessionPair.startsWith(ADMIN_COOKIE + "="), "login must issue the HttpOnly admin session cookie");
+
+const handlerVerifyResponse = await adminAuthModule.default(new Request(origin + "/api/admin-auth", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: adminSessionPair, "Content-Type": "application/json" },
+  body: JSON.stringify({ action: "verify" })
+}));
+assert.equal(handlerVerifyResponse.status, 200);
+assert.deepEqual(await handlerVerifyResponse.json(), { ok: true }, "the real auth handler must verify a valid session");
+
+const wrongPasswordResponse = await adminLoginModule.default(new Request(origin + "/api/admin-login", {
+  method: "POST",
+  headers: { Origin: origin, "Content-Type": "application/json" },
+  body: JSON.stringify({ password: "incorrect-password" })
+}));
+assert.equal(wrongPasswordResponse.status, 401, "incorrect passwords must be rejected");
+
+const crossOriginLoginResponse = await adminLoginModule.default(new Request(origin + "/api/admin-login", {
+  method: "POST",
+  headers: { Origin: "https://attacker.example", "Content-Type": "application/json" },
+  body: JSON.stringify({ password: process.env.ADMIN_PASSWORD })
+}));
+assert.equal(crossOriginLoginResponse.status, 403, "cross-origin login requests must be rejected");
+
+const expiredPayload = Buffer.from(JSON.stringify({ exp: Date.now() - 1000 })).toString("base64url");
+const signingKey = await crypto.subtle.importKey(
+  "raw",
+  new TextEncoder().encode(process.env.ADMIN_PASSWORD + "|" + process.env.GITHUB_CLIENT_SECRET),
+  { name: "HMAC", hash: "SHA-256" },
+  false,
+  ["sign"]
+);
+const expiredSignature = Buffer.from(await crypto.subtle.sign("HMAC", signingKey, new TextEncoder().encode(expiredPayload))).toString("base64url");
+const expiredAdminRequest = new Request(origin + "/api/admin-auth", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: ADMIN_COOKIE + "=" + expiredPayload + "." + expiredSignature, "Content-Type": "application/json" },
+  body: JSON.stringify({ action: "verify" })
+});
+assert.equal(await validAdminSession(expiredAdminRequest), false, "expired admin sessions must be rejected");
+
+const expiredGithubCookie = await makeGithubCookie(baseRequest, { ...githubSession, sessionExp: Date.now() - 1000 });
+const expiredGithubRequest = new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: expiredGithubCookie.split(";")[0] }
+});
+assert.equal(await readGithubSession(expiredGithubRequest), null, "expired GitHub sessions must be rejected");
+
+const unauthenticatedPublishResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, "Content-Type": "application/json" },
+  body: JSON.stringify({ action: "publish-all" })
+}));
+assert.equal(unauthenticatedPublishResponse.status, 401, "publishing without an admin session must be rejected");
+assert.equal((await unauthenticatedPublishResponse.json()).code, "ADMIN_AUTH_REQUIRED");
+
+const publishWithoutGithubResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: adminSessionPair, "Content-Type": "application/json" },
+  body: JSON.stringify({ action: "publish-all", products: [{ id: "P001", name: { hi: "पाइप", en: "Pipe" } }], images: [], baseSha: "a".repeat(40) })
+}));
+assert.equal(publishWithoutGithubResponse.status, 401, "publishing without a GitHub session must be rejected");
+assert.equal((await publishWithoutGithubResponse.json()).code, "GITHUB_AUTH_REQUIRED");
+
+const unauthenticatedExchangeResponse = await githubExchangeModule.default(new Request(origin + "/api/github-exchange", {
+  method: "POST",
+  headers: { Origin: origin, "Content-Type": "application/json" },
+  body: JSON.stringify({ code: "dummy-code-value", code_verifier: "a".repeat(64), redirect_uri: origin + "/oauth-callback.html" })
+}));
+assert.equal(unauthenticatedExchangeResponse.status, 401, "GitHub OAuth exchange must require an admin session");
+
+const handlerLogoutResponse = await adminAuthModule.default(new Request(origin + "/api/admin-auth", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: adminSessionPair, "Content-Type": "application/json" },
+  body: JSON.stringify({ action: "logout" })
+}));
+assert.equal(handlerLogoutResponse.status, 200, "logout must succeed for a same-origin request");
+const logoutSetCookie = handlerLogoutResponse.headers.get("set-cookie") || "";
+assert.match(logoutSetCookie, /ve_admin_session=/, "logout must clear the admin session cookie");
+assert.match(logoutSetCookie, /ve_github_session=/, "logout must clear the GitHub session cookie");
 
 assert.ok(adminJs.includes("https://api.github.com/repos/"), "admin may read the public catalogue SHA");
 assert.ok(adminJs.includes("metadata.content") && adminJs.includes("catalogueBaseSha=metadata.sha"), "catalogue content and source SHA must come from one GitHub snapshot");
