@@ -310,7 +310,7 @@ export default async request => {
 
   let requestHostname = "";
   try { requestHostname = new URL(request.url).hostname.toLowerCase(); } catch {}
-  if (process.env.CONTEXT === "deploy-preview" || /^deploy-preview-\\d+--/.test(requestHostname)) {
+  if (process.env.CONTEXT === "deploy-preview" || /^deploy-preview-\d+--/.test(requestHostname)) {
     return jsonResponse({
       ok: false,
       error: "Publishing is disabled on Deploy Preview URLs to protect the live product catalogue. Test editing here, then publish from the Production admin URL."
