@@ -292,6 +292,15 @@ assert.ok(mockTreePaths.includes("images/products/P900/" + multiImageKeys[1] + "
 assert.deepEqual(savedCatalogueFromBlob[0].gallery, multiImageUrls, "the committed catalogue must store every uploaded image URL");
 assert.equal(savedCatalogueFromBlob[0].image, multiImageUrls[0], "the first gallery image must remain the product cover");
 
+const previewOrigin = "https://deploy-preview-3--admin.example.test";
+const previewPublishBlockedResponse = await adminPublishModule.default(new Request(previewOrigin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: previewOrigin, Cookie: adminSessionPair, "Content-Type": "application/json" },
+  body: JSON.stringify({ action: "publish-all" })
+}));
+assert.equal(previewPublishBlockedResponse.status, 403, "Deploy Preview publishing must be blocked to protect the live catalogue");
+assert.match((await previewPublishBlockedResponse.json()).error, /Publishing is disabled on Deploy Preview/);
+
 const invalidImageKey = "a".repeat(32);
 const invalidImageUrl = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/main/images/products/P901/" + invalidImageKey + ".jpg";
 const invalidImageUploadResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
