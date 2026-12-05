@@ -99,6 +99,9 @@
     const variants=currentVariants.map(v=>({name:String(v.name||'').trim(),mrp:Number(v.mrp)||0})).filter(v=>v.name);
     if(variants.some(v=>v.mrp<0||!Number.isFinite(v.mrp))){toast('Please enter a valid MRP for every size/variant.');return}
     const statusControl=input('productStatus');const status=statusControl?(statusControl.value==='hidden'?'hidden':'active'):(previous?.status||'active');
+    const availability=['available','on_order','unavailable'].includes(input('productAvailability')?.value)?input('productAvailability').value:'available';
+    let specifications={rows:[],hi:{},en:{}};
+    try{const parsed=JSON.parse(input('specificationsData')?.value||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))specifications=parsed;else throw new Error('Invalid specifications')}catch(error){toast('Technical specifications could not be read. Please review them before saving.');return}
     const unit=['piece','meter','kg','litre','box'].includes(input('unit')?.value)?input('unit').value:'piece';
     const image=typeof getEditorImage==='function'?getEditorImage():(typeof previous?.image==='string'?previous.image:(Array.isArray(previous?.gallery)?previous.gallery[0]||'':Array.isArray(previous?.images)?previous.images[0]||'':''));
     const imageKey=typeof getEditorImageKey==='function'?getEditorImageKey():(previous?.imageKey||previous?.galleryKeys?.[0]||'');
@@ -110,7 +113,8 @@
       name:{hi:nameHi,en:nameEn},
       description:{hi:input('descriptionHi').value.trim(),en:input('descriptionEn').value.trim()},
       features:{hi:parseLines(input('featuresHi').value),en:parseLines(input('featuresEn').value)},
-      specifications:previous?.specifications||{hi:{},en:{}},
+      specifications,
+      availability,
       sizes:variants,
       mrp:variants.length?Number(variants[0].mrp)||0:(previous&&(!Array.isArray(previous.sizes)||previous.sizes.length===0)?Number(currentVariants.find(v=>!String(v.name||'').trim())?.mrp??previous.mrp)||0:0),
       unit,
