@@ -61,9 +61,9 @@ function validateBackupProducts(items){
     const id=String(product?.id||'').trim();
     if(!/^[A-Za-z0-9_-]{1,50}$/.test(id)||ids.has(id))return 'Backup contains a missing or duplicate product ID.';
     ids.add(id);
-    if(!product.name||typeof product.name!=='object'||typeof product.name.hi!=='string'||!product.name.hi.trim()||typeof product.name.en!=='string'||!product.name.en.trim())return 'Every product must have both Hindi and English names.';
-    const gallery=Array.isArray(product.gallery)?product.gallery:(product.image?[product.image]:[]);
-    if(gallery.length>MAX_GALLERY_IMAGES||gallery.some(src=>typeof src!=='string'||src.length>2048))return 'A product contains an invalid image gallery.';
+    if(!product||typeof product!=='object'||Array.isArray(product)||!product.name||typeof product.name!=='object'||typeof product.name.hi!=='string'||!product.name.hi.trim()||typeof product.name.en!=='string'||!product.name.en.trim())return 'Every product must have both Hindi and English names.';
+    const gallery=Array.isArray(product.gallery)&&product.gallery.length?product.gallery:Array.isArray(product.images)&&product.images.length?product.images:(product.image?[product.image]:[]);
+    if(gallery.length>MAX_GALLERY_IMAGES||gallery.some(src=>typeof src!=='string'||!src.trim()||(src.startsWith('data:')?(!/^data:image\\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/i.test(src)||src.length>8*1024*1024):src.length>2048)))return 'A product contains an invalid image gallery.';
   }
   return '';
 }
