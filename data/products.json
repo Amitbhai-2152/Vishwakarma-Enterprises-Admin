@@ -1,176 +1,40 @@
 [
   {
-    "id": "P003",
-    "brand": "Your Brand",
+    "id": "P001",
+    "brand": "Branded",
     "category": "plumbing",
     "name": {
-      "hi": "उत्पाद 03",
-      "en": "Product 03"
+      "hi": "पीवीसी टी",
+      "en": "PVC Tee"
     },
     "description": {
-      "hi": "iska use naali ke liye bhi kiya jata hai\naur yah bahut mahaanga hai",
-      "en": "It is also used for drain\nand this is very expensive"
+      "hi": "PVC Tee एक पाइप फिटिंग है जिसका उपयोग पाइपलाइन में पानी के प्रवाह को तीन दिशाओं में जोड़ने या एक मुख्य पाइप से दूसरी शाखा निकालने के लिए किया जाता है। इसका उपयोग घरों, भवनों और विभिन्न प्लंबिंग सिस्टम में किया जाता है।",
+      "en": "PVC Tee is a pipe fitting used to connect three-directional water flow in a pipeline or to branch off one main pipe to another. It is used in homes, buildings and various plumbing systems."
     },
     "features": {
       "hi": [
-        "ye naali me prayog kiya jaa sakta hai",
-        "mera naam amit hai"
+        "तीन पाइपों को जोड़ने के लिए उपयोगी।",
+        "पाइपलाइन में शाखा कनेक्शन बनाने में सहायक।"
       ],
       "en": [
-        "This can be used in drain",
-        "my name is amit hai"
+        "Useful for connecting three pipes.",
+        "Helpful in making branch connections in the pipeline."
       ]
+    },
+    "specifications": {
+      "hi": {},
+      "en": {}
     },
     "sizes": [
       {
-        "name": "45m",
-        "mrp": 100
-      },
-      {
-        "name": "12m",
-        "mrp": 199.97
-      },
-      {
-        "name": "200m",
-        "mrp": 1000
+        "name": "1\"",
+        "mrp": 0
       }
     ],
-    "mrp": 100,
-    "unit": "meter",
-    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises/main/images/shop3.jpeg",
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P001.jpg",
     "featured": true,
     "status": "active"
-  },
-  {
-    "id": "P004",
-    "brand": "Your Brand",
-    "category": "water",
-    "name": {
-      "hi": "उत्पाद 04",
-      "en": "Product 04"
-    },
-    "description": {
-      "hi": "यहाँ उत्पाद का विवरण लिखें।",
-      "en": "Write the product description here."
-    },
-    "features": {
-      "hi": [],
-      "en": []
-    },
-    "sizes": [],
-    "mrp": 449,
-    "unit": "piece",
-    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises/main/images/shop3.jpeg",
-    "featured": true
-  },
-  {
-    "id": "P005",
-    "category": "pumps",
-    "brand": "Your Brand",
-    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises/main/images/shop3.jpeg",
-    "name": {
-      "hi": "उत्पाद 05",
-      "en": "Product 05"
-    },
-    "description": {
-      "hi": "यहाँ उत्पाद का विवरण लिखें।",
-      "en": "Write the product description here."
-    },
-    "features": {
-      "hi": [],
-      "en": []
-    },
-    "sizes": [],
-    "mrp": 0,
-    "unit": "piece",
-    "featured": false
-  },
-  {
-    "id": "P006",
-    "category": "hardware",
-    "brand": "Your Brand",
-    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises/main/images/shop3.jpeg",
-    "name": {
-      "hi": "उत्पाद 06",
-      "en": "Product 06"
-    },
-    "description": {
-      "hi": "यहाँ उत्पाद का विवरण लिखें।",
-      "en": "Write the product description here."
-    },
-    "features": {
-      "hi": [],
-      "en": []
-    },
-    "sizes": [],
-    "mrp": 0,
-    "unit": "piece",
-    "featured": false
-  },
-  {
-    "id": "P007",
-    "category": "plumbing",
-    "brand": "Your Brand",
-    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises/main/images/shop3.jpeg",
-    "name": {
-      "hi": "उत्पाद 07",
-      "en": "Product 07"
-    },
-    "description": {
-      "hi": "यहाँ उत्पाद का विवरण लिखें।",
-      "en": "Write the product description here."
-    },
-    "features": {
-      "hi": [],
-      "en": []
-    },
-    "sizes": [],
-    "mrp": 0,
-    "unit": "piece",
-    "featured": false
-  },
-  {
-    "id": "P008",
-    "category": "water",
-    "brand": "Your Brand",
-    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises/main/images/shop3.jpeg",
-    "name": {
-      "hi": "उत्पाद 08",
-      "en": "Product 08"
-    },
-    "description": {
-      "hi": "यहाँ उत्पाद का विवरण लिखें।",
-      "en": "Write the product description here."
-    },
-    "features": {
-      "hi": [],
-      "en": []
-    },
-    "sizes": [],
-    "mrp": 0,
-    "unit": "piece",
-    "featured": false
-  },
-  {
-    "id": "P009",
-    "brand": "Your Brand",
-    "category": "pumps",
-    "name": {
-      "hi": "उत्पाद 09",
-      "en": "Product 09"
-    },
-    "description": {
-      "hi": "यहाँ उत्पाद का विवरण लिखें।",
-      "en": "Write the product description here."
-    },
-    "features": {
-      "hi": [],
-      "en": []
-    },
-    "sizes": [],
-    "mrp": 499.66,
-    "unit": "piece",
-    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises/main/images/shop3.jpeg",
-    "featured": false
   }
 ]
