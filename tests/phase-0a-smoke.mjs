@@ -100,6 +100,11 @@ for (const file of ["admin-login.html", "oauth-callback.html", "setup.html"]) {
   }
 }
 
+const netlifyConfig = fs.readFileSync(new URL("../netlify.toml", import.meta.url), "utf8");
+const indexHtml = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+assert.match(netlifyConfig, /from\s*=\s*"\/"[\s\S]*?to\s*=\s*"\/admin-login\.html"[\s\S]*?status\s*=\s*200[\s\S]*?force\s*=\s*true/, "the admin root must be force-rewritten to the login page");
+assert.ok(indexHtml.includes('src="admin-auth.js"'), "direct dashboard access must also run the authentication guard");
+
 const adminJs = fs.readFileSync(new URL("../admin.js", import.meta.url), "utf8");
 const productsHtml = fs.readFileSync(new URL("../products.html", import.meta.url), "utf8");
 const callback = fs.readFileSync(new URL("../oauth-callback.html", import.meta.url), "utf8");
