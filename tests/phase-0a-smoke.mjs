@@ -566,6 +566,9 @@ assert.equal(canceledNextId(), "P003", "deleting an unpublished draft product mu
 const previouslyPublishedContext = { products: [], lastIssuedProductNumber: 4, productIdCounterVerified: true };
 const previouslyPublishedNextId = vm.runInNewContext("(" + nextIdFunction + ")", previouslyPublishedContext);
 assert.equal(previouslyPublishedNextId(), "P005", "deleting a published P003/P004 product must not allow its historical ID to be reused");
+const exhaustedIdContext = { products: [], lastIssuedProductNumber: Number.MAX_SAFE_INTEGER, productIdCounterVerified: true };
+const exhaustedNextId = vm.runInNewContext("(" + nextIdFunction + ")", exhaustedIdContext);
+assert.throws(() => exhaustedNextId(), /No safe product ID is available/, "the ID generator must stop before exceeding JavaScript safe integer precision");
 assert.ok(publishFunction.includes("body.baseSha"));
 assert.ok(adminJs.includes("baseSha:catalogueBaseSha"));
 assert.ok(adminJs.includes("catalogueFallback"));
