@@ -1,5 +1,184 @@
 [
   {
+    "id": "P007",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "UPVC MTA (मेल थ्रेडेड एडाप्टर)",
+      "en": "UPVC MTA (Male Threaded Adapter)"
+    },
+    "description": {
+      "hi": "UPVC MTA (Male Threaded Adapter) एक पाइप फिटिंग है, जिसका उपयोग UPVC पाइप को बाहरी चूड़ी (Male Thread) वाले कनेक्शन से जोड़ने के लिए किया जाता है। इसका एक सिरा UPVC पाइप से और दूसरा सिरा अंदरूनी चूड़ी वाली फिटिंग या उपकरण से जोड़ा जा सकता है। इसका उपयोग पानी की सप्लाई और प्लंबिंग सिस्टम में किया जाता है।",
+      "en": "UPVC MTA (Male Threaded Adapter) is a pipe fitting used to connect UPVC pipes to connections with male threads. One end of it can be connected to a UPVC pipe and the other end to a female threaded fitting or appliance. It is used in water supply and plumbing systems."
+    },
+    "features": {
+      "hi": [
+        "UPVC पाइप को थ्रेडेड फिटिंग से जोड़ने में उपयोगी।",
+        "एक सिरे पर पाइप सॉकेट कनेक्शन।",
+        "विभिन्न साइज में उपलब्ध।"
+      ],
+      "en": [
+        "Useful for connecting UPVC pipes with threaded fittings.",
+        "Pipe socket connection at one end.",
+        "Available in different sizes."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P007/7cfa9a7695012c2b14b5bbe0f56dfb6d.jpg",
+    "imageKey": "7cfa9a7695012c2b14b5bbe0f56dfb6d",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P006",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "UPVC रिड्यूसर",
+      "en": "UPVC REDUCER"
+    },
+    "description": {
+      "hi": "UPVC Reducer एक पाइप फिटिंग है, जिसका उपयोग अलग-अलग व्यास वाले UPVC पाइपों को आपस में जोड़ने के लिए किया जाता है। यह पाइपलाइन में बड़े साइज से छोटे साइज के पाइप में कनेक्शन बनाने में मदद करता है। इसका उपयोग पानी की सप्लाई और प्लंबिंग सिस्टम में किया जाता है।",
+      "en": "A UPVC Reducer is a pipe fitting used to connect UPVC pipes of different diameters to each other. It helps to make connections in the pipeline from larger-sized pipes to smaller-sized pipes. It is used in water supply and plumbing systems."
+    },
+    "features": {
+      "hi": [
+        "अलग-अलग व्यास वाले पाइपों को जोड़ने में उपयोगी।",
+        "बड़े पाइप से छोटे पाइप में कनेक्शन बनाने में सहायक।",
+        "विभिन्न साइज में उपलब्ध।"
+      ],
+      "en": [
+        "Useful for connecting pipes of different diameters.",
+        "Useful for making connections from larger pipes to smaller pipes.",
+        "Available in various sizes."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "¾ × ½ inch",
+        "mrp": 0
+      },
+      {
+        "name": "1 × ½ inch",
+        "mrp": 0
+      },
+      {
+        "name": "1 × ¾ inch",
+        "mrp": 0
+      },
+      {
+        "name": "1¼ × 1 inch",
+        "mrp": 0
+      },
+      {
+        "name": "1½ × 1 Inch",
+        "mrp": 0
+      },
+      {
+        "name": "2 × 1 Inch",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P006/41c9f136a81de0c1fe738f5c1c111dd6.jpg",
+    "imageKey": "41c9f136a81de0c1fe738f5c1c111dd6",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P005",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "UPVC सॉकेट",
+      "en": "UPVC SOCKET"
+    },
+    "description": {
+      "hi": "UPVC Socket एक पाइप फिटिंग है, जिसका उपयोग समान आकार के दो UPVC पाइपों को आपस में जोड़ने के लिए किया जाता है। इसका उपयोग पानी की सप्लाई और विभिन्न प्लंबिंग सिस्टम में पाइपलाइन को आगे बढ़ाने के लिए किया जाता है।",
+      "en": "A UPVC Socket is a pipe fitting used to connect two UPVC pipes of the same size. It is used to extend pipelines in water supply and various plumbing systems."
+    },
+    "features": {
+      "hi": [
+        "दो UPVC पाइपों को जोड़ने के लिए उपयोगी।",
+        "समान साइज के पाइपों के लिए डिज़ाइन।"
+      ],
+      "en": [
+        "Useful for joining two UPVC pipes.",
+        "Designed for pipes of the same size."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P005/8cf19ad136fb4804074108d168391a8e.jpg",
+    "imageKey": "8cf19ad136fb4804074108d168391a8e",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P004",
     "brand": "Branded",
     "category": "plumbing",
