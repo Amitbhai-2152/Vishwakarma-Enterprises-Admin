@@ -25,7 +25,7 @@ jobs:
 
       - name: Check JavaScript syntax
         run: |
-          for file in admin.js admin-auth.js auto-hindi.js auto-translate.js feature-editor.js variants-admin.js; do
+          for file in admin.js admin-auth.js auto-hindi.js auto-translate.js feature-editor.js variants-admin.js catalogue-pdf.js; do
             node --check "$file"
           done
           for file in netlify/functions/*.mjs netlify/functions/lib/*.mjs; do
