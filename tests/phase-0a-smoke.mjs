@@ -306,7 +306,7 @@ const invalidImageUploadResponse = await adminPublishModule.default(new Request(
   body: JSON.stringify({
     action: "publish-all",
     products: [{ id: "P901", name: { hi: "पाइप", en: "Pipe" }, image: invalidImageUrl, imageKey: invalidImageKey }],
-    images: [{ productId: "P901", imageKey: invalidImageKey, base64: "YQ==" }],
+    images: [{ productId: "P901", imageKey: "b".repeat(32), base64: "YQ==" }],
     baseSha: "a".repeat(40)
   })
 }));
