@@ -95,9 +95,12 @@
     const variants=currentVariants.map(v=>({name:String(v.name||'').trim(),mrp:Number(v.mrp)||0})).filter(v=>v.name);
     if(!variants.length){toast('Add at least one size/variant and enter its MRP.');return}
     if(variants.some(v=>v.mrp<0||!Number.isFinite(v.mrp))){toast('Please enter a valid MRP for every size/variant.');return}
-    const status=input('productStatus')?.value==='hidden'?'hidden':'active';
+    const statusControl=input('productStatus');const status=statusControl?(statusControl.value==='hidden'?'hidden':'active'):(previous?.status||'active');
     const unit=['piece','meter','kg','litre','box'].includes(input('unit')?.value)?input('unit').value:'piece';
+    const gallery=typeof getEditorGallery==='function'?getEditorGallery():(Array.isArray(previous?.gallery)?previous.gallery:Array.isArray(previous?.images)?previous.images:previous?.image?[previous.image]:[]);
+    const galleryKeys=typeof getEditorGalleryKeys==='function'?getEditorGalleryKeys():(Array.isArray(previous?.galleryKeys)?previous.galleryKeys:gallery.map(()=>''));
     const product={
+      ...(previous||{}),
       id,
       brand:input('brand').value.trim(),
       category:input('category').value,
@@ -108,10 +111,13 @@
       sizes:variants,
       mrp:Number(variants[0].mrp)||0,
       unit,
-      image:selectedImageData||previous?.image||fallbackImage,
+      image:gallery[0]||'',
+      gallery,
+      galleryKeys,
       featured:input('featured').checked,
       status
     };
+    if(Array.isArray(previous?.images))product.images=gallery.slice();
     products=editingId?products.map(p=>p.id===editingId?product:p):[product,...products];
     saveDraft();
     render();
