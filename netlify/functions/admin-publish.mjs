@@ -256,7 +256,15 @@ async function publishCommit(session, products, images, baseSha, submittedLastIs
     throw error;
   }
 
-  let currentLastIssued = maxProductNumber(products);
+  let liveCatalogueProducts;
+  try {
+    if (currentCatalogue?.encoding !== "base64" || typeof currentCatalogue.content !== "string") throw new Error("The current catalogue content is unavailable.");
+    liveCatalogueProducts = JSON.parse(Buffer.from(currentCatalogue.content.replace(/\s/g, ""), "base64").toString("utf8"));
+    if (!Array.isArray(liveCatalogueProducts)) throw new Error("The current catalogue is invalid.");
+  } catch {
+    throw new Error("Could not verify existing product IDs from the live catalogue. Publishing is blocked to prevent ID reuse.");
+  }
+  let currentLastIssued = Math.max(maxProductNumber(products), maxProductNumber(liveCatalogueProducts));
   const counterResponse = await githubRequest(session, "/repos/" + REPO_OWNER + "/" + REPO_NAME + "/contents/data/product-id-counter.json?ref=" + encodeURIComponent(parentSha), { method: "GET" });
   if (counterResponse.status !== 404) {
     if (!counterResponse.ok) {
