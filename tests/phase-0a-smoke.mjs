@@ -457,6 +457,8 @@ const validateBackup = vm.runInNewContext("(" + backupValidatorMatch[0] + ")", {
 const backupWithoutImage = { id: "P999", name: { hi: "नया पाइप", en: "New Pipe" } };
 const noImageBackupResult = validateBackup([backupWithoutImage]);
 assert.equal(noImageBackupResult.error, "", "a product image must remain optional");
+assert.equal(noImageBackupResult.products[0].availability, "confirm", "products with unknown stock status must default to confirmation");
+assert.equal(validateBackup([{ ...backupWithoutImage, availability: "confirm" }]).error, "", "confirm availability must be accepted in backups");
 assert.equal(noImageBackupResult.products[0].image, "", "restored products without images must remain image-free");
 const backupImageKey = "d".repeat(32);
 const backupImageUrl = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/main/images/products/P999/" + backupImageKey + ".jpg";
