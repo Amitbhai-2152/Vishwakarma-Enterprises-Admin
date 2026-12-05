@@ -89,8 +89,8 @@ async function githubJson(session, path, options, label) {
   return result;
 }
 function validateProducts(products) {
-  if (!Array.isArray(products) || products.length > 2000) {
-    throw new Error("The catalogue must be an array with no more than 2,000 products.");
+  if (!Array.isArray(products) || products.length === 0 || products.length > 2000) {
+    throw new Error("The catalogue must contain at least one product and no more than 2,000 products. Empty catalogue publishing is blocked to prevent accidental deletion.");
   }
   const ids = new Set();
   for (const product of products) {
