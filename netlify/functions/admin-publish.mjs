@@ -30,7 +30,7 @@ const SAFE_IMAGE_KEY = /^[a-f0-9]{32}$/i;
 const VALID_AVAILABILITY = new Set(['available', 'on_order', 'unavailable']);
 function maxProductNumber(products) {
   return products.reduce((max, product) => {
-    const match = String(product?.id || '').trim().match(/^P(\\d+)$/i);
+    const match = String(product?.id || '').trim().match(/^P(\d+)$/i);
     return match ? Math.max(max, Number(match[1]) || 0) : max;
   }, 0);
 }
