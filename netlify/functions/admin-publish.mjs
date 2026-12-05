@@ -109,7 +109,7 @@ function validateProducts(products) {
   for (const product of products) {
     const id = String(product?.id || "").trim();
     if (!SAFE_ID.test(id) || ids.has(id)) throw new Error("Every product must have a unique ID containing only letters, numbers, hyphens or underscores.");
-    const numericId = id.match(/^P(\\d+)$/i);
+    const numericId = id.match(/^P(\d+)$/i);
     if (numericId && !Number.isSafeInteger(Number(numericId[1]))) throw new Error("A product ID is outside the supported P-series number range.");
     ids.add(id);
     if (!product.name || typeof product.name !== "object" || Array.isArray(product.name)) {
