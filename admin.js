@@ -66,6 +66,9 @@ async function publish(){
     const images=[];
     let totalImageBytes=0;
     for(const product of next){
+      for(const legacy of [product.gallery,product.images]){
+        if(Array.isArray(legacy)&&legacy.length>1)throw new Error(`Product ${product.id} has multiple legacy images. Keep one image in the product editor before publishing.`);
+      }
       const source=String(product.image||'');
       let imageKey=typeof product.imageKey==='string'?product.imageKey:'';
       if(source.startsWith('data:')){
