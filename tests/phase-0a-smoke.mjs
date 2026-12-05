@@ -148,6 +148,7 @@ assert.ok(publishFunction.includes("validAdminSession(request)"));
 assert.ok(publishFunction.includes("sameOrigin(request)"));
 assert.ok(publishFunction.includes("force: false"));
 assert.ok(publishFunction.includes("MAX_IMAGES_PER_PUBLISH = 1"));
+assert.ok(publishFunction.includes("products.length === 0"), "empty catalogue publishing must be rejected");
 assert.ok(publishFunction.includes("currentCatalogue?.sha !== baseSha"));
 assert.ok(publishFunction.includes("body.baseSha"));
 assert.ok(adminJs.includes("baseSha:catalogueBaseSha"));
