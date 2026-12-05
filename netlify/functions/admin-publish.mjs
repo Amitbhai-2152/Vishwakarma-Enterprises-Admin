@@ -27,7 +27,7 @@ const MAX_IMAGES_PER_PUBLISH = 8;
 const MAX_REQUEST_BYTES = MAX_CATALOGUE_BYTES + MAX_TOTAL_IMAGE_BASE64 + 256 * 1024;
 const SAFE_ID = /^[A-Za-z0-9_-]{1,50}$/;
 const SAFE_IMAGE_KEY = /^[a-f0-9]{32}$/i;
-const VALID_AVAILABILITY = new Set(['available', 'on_order', 'unavailable']);
+const VALID_AVAILABILITY = new Set(['confirm', 'available', 'on_order', 'unavailable']);
 function maxProductNumber(products) {
   return products.reduce((max, product) => {
     const match = String(product?.id || '').trim().match(/^P(\d+)$/i);
@@ -121,7 +121,7 @@ function validateProducts(products) {
       }
     }
 
-    product.availability = product.availability || 'available';
+    product.availability = product.availability || 'confirm';
     if (!VALID_AVAILABILITY.has(product.availability)) {
       throw new Error('Product ' + id + ' has an invalid availability status.');
     }
