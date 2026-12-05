@@ -81,6 +81,27 @@ function validateBackupProducts(items){
     const uniqueImages=[...new Set(imageCandidates)];
     if(uniqueImages.length>1)return {error:'A product contains conflicting image values.',products:[]};
     const image=uniqueImages[0]||'';
+    const availability=product.availability??'available';
+    if(!['available','on_order','unavailable'].includes(availability))return {error:'A product contains an invalid availability status.',products:[]};
+    const sourceSpecs=product.specifications===undefined?{hi:{},en:{}}:product.specifications;
+    if(!sourceSpecs||typeof sourceSpecs!=='object'||Array.isArray(sourceSpecs))return {error:'A product contains invalid technical specifications.',products:[]};
+    const specifications={...sourceSpecs};
+    for(const language of ['hi','en']){
+      const values=sourceSpecs[language]??{};
+      if(!values||typeof values!=='object'||Array.isArray(values)||Object.keys(values).length>40)return {error:'A product contains invalid technical specifications.',products:[]};
+      for(const [label,value] of Object.entries(values))if(!label.trim()||label.length>80||typeof value!=='string'||!value.trim()||value.length>200)return {error:'A product contains an invalid technical specification.',products:[]};
+      specifications[language]=values;
+    }
+    if(sourceSpecs.rows!==undefined){
+      if(!Array.isArray(sourceSpecs.rows)||sourceSpecs.rows.length>40)return {error:'A product contains invalid technical specification rows.',products:[]};
+      for(const row of sourceSpecs.rows){
+        if(!row||typeof row!=='object'||Array.isArray(row))return {error:'A product contains an invalid technical specification row.',products:[]};
+        for(const language of ['hi','en']){
+          const entry=row[language]||{},label=String(entry.label??''),value=String(entry.value??'');
+          if(label.length>80||value.length>200||Boolean(label.trim())!==Boolean(value.trim()))return {error:'A product contains an invalid technical specification row.',products:[]};
+        }
+      }
+    }
     if(image){
       if(image.length>8*1024*1024)return {error:'A product contains an invalid or oversized image.',products:[]};
       if(/^data:/i.test(image)){
@@ -99,7 +120,7 @@ function validateBackupProducts(items){
     if(typeof suppliedKey!=='string'||(suppliedKey&&!/^[a-f0-9]{32}$/i.test(suppliedKey)))return {error:'A product contains an invalid image reference.',products:[]};
     if(suppliedKey&&!image)return {error:'A product has an image reference but no image.',products:[]};
     if(product.imageKey&&legacyKeys[0]&&product.imageKey!==legacyKeys[0])return {error:'A product contains conflicting image references.',products:[]};
-    const clean={...product,image,imageKey:image?suppliedKey:''};
+    const clean={...product,image,imageKey:image?suppliedKey:'',availability,specifications};
     delete clean.gallery;
     delete clean.galleryKeys;
     delete clean.images;
@@ -240,16 +261,13 @@ async function loadProductIdCounter(catalogueData){
   const counterResponse=await fetch(apiBase+'data/product-id-counter.json?ref=main',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
   let remoteLastIssued=0;
   if(counterResponse.status===404){
-    let liveProducts=catalogueData;
-    if(!Array.isArray(liveProducts)){
-      const path=window.ADMIN_CONFIG.dataPath.split('/').map(encodeURIComponent).join('/');
-      const liveResponse=await fetch(apiBase+path+'?ref=main',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
-      if(!liveResponse.ok)throw new Error('Could not verify the current catalogue before generating a product ID.');
-      const liveFile=await liveResponse.json();
-      const decoded=atob(String(liveFile.content||'').replace(/\\s/g,''));
-      liveProducts=JSON.parse(new TextDecoder().decode(Uint8Array.from(decoded,ch=>ch.charCodeAt(0))));
-      if(!Array.isArray(liveProducts))throw new Error('The live catalogue is invalid; new product IDs are disabled.');
-    }
+    const path=window.ADMIN_CONFIG.dataPath.split('/').map(encodeURIComponent).join('/');
+    const liveResponse=await fetch(apiBase+path+'?ref=main',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+    if(!liveResponse.ok)throw new Error('Could not verify the current catalogue before generating a product ID.');
+    const liveFile=await liveResponse.json();
+    const decoded=atob(String(liveFile.content||'').replace(/\s/g,''));
+    const liveProducts=JSON.parse(new TextDecoder().decode(Uint8Array.from(decoded,ch=>ch.charCodeAt(0))));
+    if(!Array.isArray(liveProducts))throw new Error('The live catalogue is invalid; new product IDs are disabled.');
     remoteLastIssued=maxProductNumber(liveProducts);
   }else{
     if(!counterResponse.ok)throw new Error('Could not read the permanent product ID registry. New product IDs are disabled until it can be verified.');
