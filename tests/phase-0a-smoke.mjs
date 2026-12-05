@@ -381,7 +381,7 @@ assert.ok(adminJs.includes("metadata.content") && adminJs.includes("catalogueBas
 assert.ok(productsHtml.includes('id="exportDraftBtn"') && adminJs.includes("vishwakarma-products-draft-backup.json"), "admin must provide a local draft backup action");
 assert.ok(productsHtml.includes('id="importBackupBtn"') && productsHtml.includes('id="importBackupInput"'), "admin must provide a local backup recovery control");
 assert.ok(adminJs.includes("function validateBackupProducts(items)"), "backup restore must validate the product collection before replacing a draft");
-const validatorMatch = adminJs.match(/function validateBackupProducts\\(items\\)\\{[\\s\\S]*?\\n\\}/);
+const validatorMatch = adminJs.match(/function validateBackupProducts\(items\)\{[\s\S]*?\n\}/);
 assert.ok(validatorMatch, "backup validator source must be available for direct tests");
 const validateBackup = vm.runInNewContext("(()=>{const MAX_GALLERY_IMAGES=8;return (" + validatorMatch[0] + ")})()");
 const backupProduct = { id: "P999", name: { hi: "नया पाइप", en: "New Pipe" }, gallery: ["data:image/jpeg;base64,AAAA"] };
