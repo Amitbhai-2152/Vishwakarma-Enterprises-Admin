@@ -7,9 +7,11 @@ let editorSession=0;
 let imageProcessing=false;
 let catalogueBaseSha='';
 let catalogueFallback=false;
+let lastIssuedProductNumber=0;
+let productIdCounterVerified=false;
 $('publishBtn').disabled=true;
-const fallbackImage='https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises/main/images/shop3.jpeg';
-const fallbackProducts=[{id:'P001',category:'plumbing',brand:'Supreme',image:fallbackImage,name:{hi:'PVC पाइप',en:'PVC Pipe'},description:{hi:'मजबूत और भरोसेमंद प्लंबिंग पाइप।',en:'Strong and reliable plumbing pipe.'},mrp:0,unit:'piece',features:{hi:[],en:[]},featured:true},{id:'P002',category:'water',brand:'Your Brand',image:fallbackImage,name:{hi:'पानी की टंकी',en:'Water Tank'},description:{hi:'घर और व्यवसाय के लिए मजबूत पानी भंडारण समाधान।',en:'Durable water storage solution for home and business.'},mrp:0,unit:'piece',features:{hi:[],en:[]},featured:true}];
+const fallbackImage='images/product-placeholder.svg';
+const fallbackProducts=[];
 function clearLegacyTokens(){
   localStorage.removeItem('ve-admin-password-token');
   localStorage.removeItem('ve-github-auth');
@@ -31,8 +33,9 @@ function discardEditor(){discardEditorState();editingId=null;if($('productDialog
 function render(){const q=$('searchInput').value.trim().toLowerCase(),cat=$('categoryFilter').value,pop=$('popularOnly').checked;const list=products.filter(p=>{const t=[p.id,p.brand,p.category,p.name?.hi,p.name?.en,p.description?.hi,p.description?.en,String(p.mrp||''),unitLabel(p.unit),(p.features?.hi||[]).join(' '),(p.features?.en||[]).join(' ')].join(' ').toLowerCase();return(!q||t.includes(q))&&(cat==='all'||p.category===cat)&&(!pop||p.featured)});$('productsGrid').innerHTML=list.map(p=>`<article class="product-item"><img src="${esc(productImage(p)||fallbackImage)}" alt="${esc(p.name?.en||'Product')}" onerror="this.onerror=null;this.src='${fallbackImage}'"><div class="product-body"><div class="product-meta"><span>${esc(p.category||'—')}</span>${p.featured?'<span class="badge">Popular</span>':''}</div><h3>${esc(p.name?.en||p.name?.hi||p.id)}</h3><p>${esc(p.description?.en||p.description?.hi||'')}</p>${formatMrp(p.mrp)?`<div class="product-mrp">MRP / ${esc(unitLabel(p.unit))} <strong>${formatMrp(p.mrp)}</strong></div>`:''}<div class="item-actions"><button class="edit" data-edit="${esc(p.id)}">Edit</button><button data-delete="${esc(p.id)}">Delete</button></div></div></article>`).join('');$('emptyState').hidden=list.length!==0;stats()}
 function lines(v){return Array.isArray(v)?v.join('\n'):String(v||'')}
 function parseLines(v){return String(v||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
-function nextProductId(){const ids=products.map(p=>String(p.id||'').trim().toUpperCase());let max=0;ids.forEach(id=>{const match=id.match(/^P(\d+)$/);if(match)max=Math.max(max,Number(match[1])||0)});let candidate=max+1;while(ids.includes(`P${String(candidate).padStart(3,'0')}`))candidate++;return `P${String(candidate).padStart(3,'0')}`}
-function openEditor(p=null){editorSession++;imageProcessing=false;$('saveBtn').disabled=false;$('imageInput').disabled=false;editingId=p?.id||null;$('dialogTitle').textContent=editingId?'Edit Product':'Add Product';const idField=$('productId');idField.value=p?.id||nextProductId();idField.readOnly=true;idField.setAttribute('aria-readonly','true');idField.title='Product ID is automatic and cannot be changed.';$('brand').value=p?.brand||'';$('nameHi').value=p?.name?.hi||'';$('nameEn').value=p?.name?.en||'';$('category').value=p?.category||'plumbing';$('sizes').value=Array.isArray(p?.sizes)?p.sizes.map(s=>typeof s==='object'?s.name||s.size||'':s).join(', '):p?.sizes||'';$('mrp').value=p?.mrp??'';$('unit').value=['piece','meter','kg','litre','box'].includes(p?.unit)?p.unit:'piece';$('descriptionHi').value=p?.description?.hi||'';$('descriptionEn').value=p?.description?.en||'';$('featuresHi').value=lines(p?.features?.hi);$('featuresEn').value=lines(p?.features?.en);$('featured').checked=!!p?.featured;editorImage=productImage(p);editorImageKey=typeof p?.imageKey==='string'?p.imageKey:(Array.isArray(p?.galleryKeys)&&typeof p.galleryKeys[0]==='string'?p.galleryKeys[0]:'');$('imageInput').value='';renderEditorImage();$('productDialog').showModal()}
+function maxProductNumber(items=products){return items.reduce((max,p)=>{const match=String(p?.id||'').trim().match(/^P(\d+)$/i);if(!match)return max;const number=Number(match[1]);if(!Number.isSafeInteger(number)||number<0)throw new Error('A product ID is outside the supported P-series number range. Correct that ID before generating new products.');return Math.max(max,number)},0)}
+function nextProductId(){if(!productIdCounterVerified)throw new Error('Product IDs are not verified yet. Refresh the live catalogue before adding a product.');const used=new Set(products.map(p=>String(p?.id||'').trim().toUpperCase()));let candidate=lastIssuedProductNumber+1;if(!Number.isSafeInteger(candidate))throw new Error('No safe product ID is available.');while(used.has('P'+String(candidate).padStart(3,'0'))){candidate++;if(!Number.isSafeInteger(candidate))throw new Error('No safe product ID is available.')}return 'P'+String(candidate).padStart(3,'0')}
+function openEditor(p=null){editorSession++;imageProcessing=false;$('saveBtn').disabled=false;$('imageInput').disabled=false;editingId=p?.id||null;$('dialogTitle').textContent=editingId?'Edit Product':'Add Product';const idField=$('productId');try{idField.value=p?.id||nextProductId()}catch(error){toast(error.message||'Could not reserve a product ID.');return}idField.readOnly=true;idField.setAttribute('aria-readonly','true');idField.title='Product ID is automatic and cannot be changed.';$('brand').value=p?.brand||'';$('nameHi').value=p?.name?.hi||'';$('nameEn').value=p?.name?.en||'';$('category').value=p?.category||'plumbing';$('sizes').value=Array.isArray(p?.sizes)?p.sizes.map(s=>typeof s==='object'?s.name||s.size||'':s).join(', '):p?.sizes||'';$('mrp').value=p?.mrp??'';$('unit').value=['piece','meter','kg','litre','box'].includes(p?.unit)?p.unit:'piece';$('descriptionHi').value=p?.description?.hi||'';$('descriptionEn').value=p?.description?.en||'';$('featuresHi').value=lines(p?.features?.hi);$('featuresEn').value=lines(p?.features?.en);$('featured').checked=!!p?.featured;$('productAvailability').value=['confirm','available','on_order','unavailable'].includes(p?.availability)?p.availability:'confirm';window.veLoadProductSpecifications?.(p);editorImage=productImage(p);editorImageKey=typeof p?.imageKey==='string'?p.imageKey:(Array.isArray(p?.galleryKeys)&&typeof p.galleryKeys[0]==='string'?p.galleryKeys[0]:'');$('imageInput').value='';renderEditorImage();$('productDialog').showModal()}
 function imageData(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const image=new Image();image.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(image.width,image.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));const context=canvas.getContext('2d');if(!context){reject(new Error('Image processing is unavailable.'));return}context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(image,0,0,canvas.width,canvas.height);try{resolve(canvas.toDataURL('image/jpeg',.82))}catch(error){reject(new Error('This image could not be safely converted. Choose a JPG, PNG or WebP image.'))}};image.onerror=()=>reject(new Error('This image could not be opened.'));image.src=reader.result};reader.onerror=()=>reject(new Error('This image could not be read.'));reader.readAsDataURL(file)})}
 $('imageInput').addEventListener('change',async e=>{const input=e.target,file=input.files?.[0];if(!file)return;const session=editorSession,productId=editingId;if(!file.type.startsWith('image/')||file.size>12*1024*1024){toast('Choose one image file smaller than 12 MB.');input.value='';return}imageProcessing=true;$('saveBtn').disabled=true;input.disabled=true;try{const prepared=await imageData(file);if(session!==editorSession||productId!==editingId||!$('productDialog').open)return;const key=createImageKey();if(session!==editorSession||productId!==editingId||!$('productDialog').open)return;editorImage=prepared;editorImageKey=key;renderEditorImage();toast('Image prepared. Save Product to keep the replacement.')}catch(error){if(session===editorSession)toast(error.message||'Could not prepare the selected image. The previous image is unchanged.')}finally{if(session===editorSession){imageProcessing=false;input.disabled=false;$('saveBtn').disabled=false;input.value=''}}});
 $('removeImageBtn').addEventListener('click',()=>{editorImage='';editorImageKey='';renderEditorImage()});
@@ -60,6 +63,8 @@ function validateBackupProducts(items){
     const id=String(product.id||'').trim();
     if(!/^[A-Za-z0-9_-]{1,50}$/.test(id)||ids.has(id))return {error:'Backup contains a missing or duplicate product ID.',products:[]};
     ids.add(id);
+    const numericId=id.match(/^P(\d+)$/i);
+    if(numericId&&!Number.isSafeInteger(Number(numericId[1])))return {error:'A product ID is outside the supported P-series number range.',products:[]};
     if(!product.name||typeof product.name!=='object'||Array.isArray(product.name)||typeof product.name.hi!=='string'||!product.name.hi.trim()||typeof product.name.en!=='string'||!product.name.en.trim())return {error:'Every product must have both Hindi and English names.',products:[]};
     const imageCandidates=[];
     if(product.image!==undefined&&product.image!==null&&product.image!==''){
@@ -78,6 +83,27 @@ function validateBackupProducts(items){
     const uniqueImages=[...new Set(imageCandidates)];
     if(uniqueImages.length>1)return {error:'A product contains conflicting image values.',products:[]};
     const image=uniqueImages[0]||'';
+    const availability=product.availability??'confirm';
+    if(!['confirm','available','on_order','unavailable'].includes(availability))return {error:'A product contains an invalid availability status.',products:[]};
+    const sourceSpecs=product.specifications===undefined?{hi:{},en:{}}:product.specifications;
+    if(!sourceSpecs||typeof sourceSpecs!=='object'||Array.isArray(sourceSpecs))return {error:'A product contains invalid technical specifications.',products:[]};
+    const specifications={...sourceSpecs};
+    for(const language of ['hi','en']){
+      const values=sourceSpecs[language]??{};
+      if(!values||typeof values!=='object'||Array.isArray(values)||Object.keys(values).length>40)return {error:'A product contains invalid technical specifications.',products:[]};
+      for(const [label,value] of Object.entries(values))if(!label.trim()||label.length>80||typeof value!=='string'||!value.trim()||value.length>200)return {error:'A product contains an invalid technical specification.',products:[]};
+      specifications[language]=values;
+    }
+    if(sourceSpecs.rows!==undefined){
+      if(!Array.isArray(sourceSpecs.rows)||sourceSpecs.rows.length>40)return {error:'A product contains invalid technical specification rows.',products:[]};
+      for(const row of sourceSpecs.rows){
+        if(!row||typeof row!=='object'||Array.isArray(row))return {error:'A product contains an invalid technical specification row.',products:[]};
+        for(const language of ['hi','en']){
+          const entry=row[language]||{},label=String(entry.label??''),value=String(entry.value??'');
+          if(label.length>80||value.length>200||Boolean(label.trim())!==Boolean(value.trim()))return {error:'A product contains an invalid technical specification row.',products:[]};
+        }
+      }
+    }
     if(image){
       if(image.length>8*1024*1024)return {error:'A product contains an invalid or oversized image.',products:[]};
       if(/^data:/i.test(image)){
@@ -96,7 +122,7 @@ function validateBackupProducts(items){
     if(typeof suppliedKey!=='string'||(suppliedKey&&!/^[a-f0-9]{32}$/i.test(suppliedKey)))return {error:'A product contains an invalid image reference.',products:[]};
     if(suppliedKey&&!image)return {error:'A product has an image reference but no image.',products:[]};
     if(product.imageKey&&legacyKeys[0]&&product.imageKey!==legacyKeys[0])return {error:'A product contains conflicting image references.',products:[]};
-    const clean={...product,image,imageKey:image?suppliedKey:''};
+    const clean={...product,image,imageKey:image?suppliedKey:'',availability,specifications};
     delete clean.gallery;
     delete clean.galleryKeys;
     delete clean.images;
@@ -189,6 +215,7 @@ async function publish(){
     }
 
     products=next;
+    if(Number.isSafeInteger(result.lastIssuedProductNumber))lastIssuedProductNumber=Math.max(lastIssuedProductNumber,result.lastIssuedProductNumber);
     catalogueBaseSha=result.catalogueSha||'';
     let localStateWarning=false;
     try{
@@ -228,6 +255,29 @@ async function publish(){
   }
 }
 $('publishBtn')?.addEventListener('click',publish);
+async function loadProductIdCounter(){
+  productIdCounterVerified=false;
+  const apiBase='https://api.github.com/repos/'+window.ADMIN_CONFIG.repoOwner+'/'+window.ADMIN_CONFIG.repoName+'/contents/';
+  const path=window.ADMIN_CONFIG.dataPath.split('/').map(encodeURIComponent).join('/');
+  const liveResponse=await fetch(apiBase+path+'?ref=main',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+  if(!liveResponse.ok)throw new Error('Could not verify the current catalogue before generating a product ID.');
+  const liveFile=await liveResponse.json();
+  const liveDecoded=atob(String(liveFile.content||'').replace(/\s/g,''));
+  const liveProducts=JSON.parse(new TextDecoder().decode(Uint8Array.from(liveDecoded,ch=>ch.charCodeAt(0))));
+  if(!Array.isArray(liveProducts))throw new Error('The live catalogue is invalid; new product IDs are disabled.');
+  const counterResponse=await fetch(apiBase+'data/product-id-counter.json?ref=main',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+  let remoteLastIssued=maxProductNumber(liveProducts);
+  if(counterResponse.status!==404){
+    if(!counterResponse.ok)throw new Error('Could not read the permanent product ID registry. New product IDs are disabled until it can be verified.');
+    const counterFile=await counterResponse.json();
+    const decoded=atob(String(counterFile.content||'').replace(/\s/g,''));
+    const counter=JSON.parse(new TextDecoder().decode(Uint8Array.from(decoded,ch=>ch.charCodeAt(0))));
+    if(counter?.schemaVersion!==1||!Number.isSafeInteger(counter.lastIssuedProductNumber)||counter.lastIssuedProductNumber<0)throw new Error('The permanent product ID registry is invalid. New product IDs are disabled.');
+    remoteLastIssued=Math.max(remoteLastIssued,counter.lastIssuedProductNumber);
+  }
+  lastIssuedProductNumber=remoteLastIssued;
+  productIdCounterVerified=true;
+}
 async function loadCatalogue(){
   catalogueFallback=false;
   try{
@@ -238,6 +288,7 @@ async function loadCatalogue(){
       if(!Array.isArray(saved))throw new Error('The saved draft format is invalid. The original draft has been preserved.');
       products=saved;
       try{catalogueBaseSha=localStorage.getItem('ve-admin-base-sha')||''}catch(storageError){catalogueBaseSha=''}
+      try{await loadProductIdCounter()}catch(counterError){productIdCounterVerified=false;toast(counterError.message||'Product ID generation is temporarily disabled.')}
       const verified=/^[a-f0-9]{40}$/i.test(catalogueBaseSha);
       $('connectionStatus').textContent=verified?'Draft ready':'Old draft — publishing disabled';
       $('connectionStatus').className=verified?'status-pill online':'status-pill offline';
@@ -261,6 +312,7 @@ async function loadCatalogue(){
     const data=JSON.parse(new TextDecoder().decode(bytes));
     if(!Array.isArray(data))throw new Error('The live product catalogue is not a valid JSON array.');
     products=data;
+    try{await loadProductIdCounter()}catch(counterError){productIdCounterVerified=false;toast(counterError.message||'Product ID generation is temporarily disabled.')}
     catalogueBaseSha=metadata.sha;
     try{localStorage.setItem('ve-admin-base-sha',catalogueBaseSha)}catch(storageError){toast('The live catalogue loaded, but this browser could not save its version marker. Publishing is disabled until storage is available.');catalogueBaseSha=''}
     let connected=false;
@@ -275,8 +327,9 @@ async function loadCatalogue(){
     let hasSavedDraft=false;
     try{hasSavedDraft=!!localStorage.getItem('ve-admin-draft')}catch(storageError){}
     if(!hasSavedDraft){
-      products=[...fallbackProducts];
-      $('connectionStatus').textContent='Read-only fallback';
+      products=[];
+      productIdCounterVerified=false;
+      $('connectionStatus').textContent='Catalogue unavailable — read only';
       $('connectionStatus').className='status-pill offline';
       render();
     }else{

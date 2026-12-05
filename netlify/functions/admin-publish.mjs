@@ -27,6 +27,16 @@ const MAX_IMAGES_PER_PUBLISH = 8;
 const MAX_REQUEST_BYTES = MAX_CATALOGUE_BYTES + MAX_TOTAL_IMAGE_BASE64 + 256 * 1024;
 const SAFE_ID = /^[A-Za-z0-9_-]{1,50}$/;
 const SAFE_IMAGE_KEY = /^[a-f0-9]{32}$/i;
+const VALID_AVAILABILITY = new Set(['confirm', 'available', 'on_order', 'unavailable']);
+function maxProductNumber(products) {
+  return products.reduce((max, product) => {
+    const match = String(product?.id || '').trim().match(/^P(\d+)$/i);
+    if (!match) return max;
+    const number = Number(match[1]);
+    if (!Number.isSafeInteger(number) || number < 0) throw new Error("A product ID is outside the supported P-series number range.");
+    return Math.max(max, number);
+  }, 0);
+}
 
 function base64Utf8(value) {
   const bytes = new TextEncoder().encode(value);
@@ -99,6 +109,8 @@ function validateProducts(products) {
   for (const product of products) {
     const id = String(product?.id || "").trim();
     if (!SAFE_ID.test(id) || ids.has(id)) throw new Error("Every product must have a unique ID containing only letters, numbers, hyphens or underscores.");
+    const numericId = id.match(/^P(\d+)$/i);
+    if (numericId && !Number.isSafeInteger(Number(numericId[1]))) throw new Error("A product ID is outside the supported P-series number range.");
     ids.add(id);
     if (!product.name || typeof product.name !== "object" || Array.isArray(product.name)) {
       throw new Error("Product " + id + " must contain Hindi and English names.");
@@ -108,6 +120,45 @@ function validateProducts(products) {
         throw new Error("Product " + id + " is missing its " + language + " name.");
       }
     }
+
+    product.availability = product.availability || 'confirm';
+    if (!VALID_AVAILABILITY.has(product.availability)) {
+      throw new Error('Product ' + id + ' has an invalid availability status.');
+    }
+    const specifications = product.specifications ?? { hi: {}, en: {} };
+    if (!specifications || typeof specifications !== 'object' || Array.isArray(specifications)) {
+      throw new Error('Product ' + id + ' contains invalid technical specifications.');
+    }
+    const normalizedSpecifications = { ...specifications };
+    for (const language of ['hi', 'en']) {
+      const values = specifications[language] ?? {};
+      if (!values || typeof values !== 'object' || Array.isArray(values) || Object.keys(values).length > 40) {
+        throw new Error('Product ' + id + ' contains invalid technical specifications.');
+      }
+      for (const [label, value] of Object.entries(values)) {
+        if (!label.trim() || label.length > 80 || typeof value !== 'string' || !value.trim() || value.length > 200) {
+          throw new Error('Product ' + id + ' contains an invalid technical specification.');
+        }
+      }
+      normalizedSpecifications[language] = values;
+    }
+    if (specifications.rows !== undefined) {
+      if (!Array.isArray(specifications.rows) || specifications.rows.length > 40) {
+        throw new Error('Product ' + id + ' contains invalid technical specification rows.');
+      }
+      for (const row of specifications.rows) {
+        if (!row || typeof row !== 'object' || Array.isArray(row)) throw new Error('Product ' + id + ' contains an invalid technical specification row.');
+        for (const language of ['hi', 'en']) {
+          const entry = row[language] ?? {};
+          const label = String(entry.label ?? '');
+          const value = String(entry.value ?? '');
+          if (label.length > 80 || value.length > 200 || Boolean(label.trim()) !== Boolean(value.trim())) {
+            throw new Error('Product ' + id + ' contains an invalid technical specification row.');
+          }
+        }
+      }
+    }
+    product.specifications = normalizedSpecifications;
 
     for (const legacy of [product.gallery, product.images]) {
       if (Array.isArray(legacy) && legacy.length > 1) {
@@ -210,6 +261,63 @@ async function publishCommit(session, products, images, baseSha) {
     throw error;
   }
 
+  let liveCatalogueProducts;
+  try {
+    let encodedCatalogue = currentCatalogue?.encoding === "base64" && typeof currentCatalogue.content === "string"
+      ? currentCatalogue.content
+      : "";
+    if (!encodedCatalogue && currentCatalogue?.sha) {
+      const catalogueBlob = await githubJson(
+        session,
+        "/repos/" + REPO_OWNER + "/" + REPO_NAME + "/git/blobs/" + currentCatalogue.sha,
+        { method: "GET" },
+        "Could not read the current catalogue blob."
+      );
+      if (catalogueBlob?.encoding !== "base64" || typeof catalogueBlob.content !== "string") throw new Error("The current catalogue blob is unavailable.");
+      encodedCatalogue = catalogueBlob.content;
+    }
+    if (!encodedCatalogue) throw new Error("The current catalogue content is unavailable.");
+    liveCatalogueProducts = JSON.parse(Buffer.from(encodedCatalogue.replace(/\s/g, ""), "base64").toString("utf8"));
+    if (!Array.isArray(liveCatalogueProducts)) throw new Error("The current catalogue is invalid.");
+  } catch {
+    throw new Error("Could not verify existing product IDs from the live catalogue. Publishing is blocked to prevent ID reuse.");
+  }
+  const liveProductIds = new Set(liveCatalogueProducts.map(product => String(product?.id || "").trim().toUpperCase()));
+  let publishedHighWatermark = maxProductNumber(liveCatalogueProducts);
+  const counterResponse = await githubRequest(session, "/repos/" + REPO_OWNER + "/" + REPO_NAME + "/contents/data/product-id-counter.json?ref=" + encodeURIComponent(parentSha), { method: "GET" });
+  if (counterResponse.status !== 404) {
+    if (!counterResponse.ok) {
+      const error = new Error("Could not verify the permanent product ID registry.");
+      error.status = counterResponse.status;
+      throw error;
+    }
+    const counterFile = await counterResponse.json().catch(() => ({}));
+    let savedCounter;
+    try { savedCounter = JSON.parse(Buffer.from(String(counterFile.content || "").replace(/\s/g, ""), "base64").toString("utf8")); }
+    catch { throw new Error("The permanent product ID registry is unreadable. Publishing is blocked to prevent ID reuse."); }
+    if (counterFile.encoding !== "base64" || savedCounter?.schemaVersion !== 1 || !Number.isSafeInteger(savedCounter.lastIssuedProductNumber) || savedCounter.lastIssuedProductNumber < 0) {
+      throw new Error("The permanent product ID registry is invalid. Publishing is blocked to prevent ID reuse.");
+    }
+    publishedHighWatermark = Math.max(publishedHighWatermark, savedCounter.lastIssuedProductNumber);
+  }
+
+  // Existing live product IDs remain valid. A P-series ID below the permanent
+  // high-water mark that is absent from the live catalogue was previously
+  // published and deleted, so it must never be assigned to a different product.
+  for (const product of products) {
+    const id = String(product?.id || "").trim();
+    const match = id.match(/^P(\d+)$/i);
+    if (!match) continue;
+    const number = Number(match[1]);
+    if (!Number.isSafeInteger(number)) throw new Error("A product ID is outside the supported P-series number range.");
+    if (number <= publishedHighWatermark && !liveProductIds.has(id.toUpperCase())) {
+      throw new Error("Product ID " + id + " was previously issued and is no longer in the live catalogue. It cannot be reused; choose the next available Product ID.");
+    }
+  }
+
+  const lastIssuedProductNumber = Math.max(publishedHighWatermark, maxProductNumber(products));
+  const counterText = JSON.stringify({ schemaVersion: 1, lastIssuedProductNumber, updatedAt: new Date().toISOString() }, null, 2) + "\n";
+
   const catalogueText = JSON.stringify(products, null, 2) + "\n";
   if (new TextEncoder().encode(catalogueText).length > MAX_CATALOGUE_BYTES) {
     throw new Error("The product catalogue is too large to publish.");
@@ -225,8 +333,10 @@ async function publishCommit(session, products, images, baseSha) {
   const baseTree = parentCommit?.tree?.sha;
   if (!baseTree) throw new Error("GitHub did not return the current tree.");
 
+  const encodedCounter = base64Utf8(counterText);
   const blobInputs = [
     { path: "data/products.json", content: encodedCatalogue },
+    { path: "data/product-id-counter.json", content: encodedCounter },
     ...imageEntries
   ];
   const blobs = await Promise.all(blobInputs.map(async item => {
@@ -293,7 +403,8 @@ async function publishCommit(session, products, images, baseSha) {
   }
   return {
     commitSha: commit.sha,
-    catalogueSha: blobs[0].sha,
+    catalogueSha: blobs.find(item => item.path === 'data/products.json')?.sha || '',
+    lastIssuedProductNumber,
     uploadedImageCount: imageEntries.length
   };
 }

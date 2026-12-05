@@ -81,7 +81,7 @@ assert.equal(sameOrigin(crossOriginRequest), false);
 const noOriginRequest = new Request(origin + "/api/admin-auth", { method: "POST" });
 assert.equal(sameOrigin(noOriginRequest), false);
 
-const browserScripts = ["admin.js", "admin-auth.js", "variants-admin.js", "catalogue-pdf.js"];
+const browserScripts = ["admin.js", "admin-auth.js", "variants-admin.js", "product-specifications-admin.js", "catalogue-pdf.js"];
 for (const file of browserScripts) {
   new vm.Script(fs.readFileSync(new URL("../" + file, import.meta.url), "utf8"), { filename: file });
 }
@@ -212,6 +212,7 @@ const singleImageUrl = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" +
 const originalFetch = globalThis.fetch;
 let mockTreePaths = [];
 let savedCatalogueFromBlob = null;
+let savedCounterFromBlob = null;
 let mockBlobCount = 0;
 globalThis.fetch = async (input, options = {}) => {
   const url = String(input);
@@ -224,6 +225,9 @@ globalThis.fetch = async (input, options = {}) => {
   if (url.includes("/git/ref/heads/main") && method === "GET") {
     return reply({ object: { sha: "b".repeat(40) } });
   }
+  if (url.includes("/contents/data/product-id-counter.json?ref=") && method === "GET") {
+    return new Response(JSON.stringify({ message: "Not Found" }), { status: 404 });
+  }
   if (url.includes("/contents/data/products.json?ref=") && method === "GET") {
     return reply({ sha: "a".repeat(40), encoding: "base64", content: Buffer.from("[]").toString("base64") });
   }
@@ -234,6 +238,7 @@ globalThis.fetch = async (input, options = {}) => {
     const blob = JSON.parse(options.body);
     mockBlobCount += 1;
     if (mockBlobCount === 1) savedCatalogueFromBlob = JSON.parse(Buffer.from(blob.content, "base64").toString("utf8"));
+    if (mockBlobCount === 2) savedCounterFromBlob = JSON.parse(Buffer.from(blob.content, "base64").toString("utf8"));
     return reply({ sha: String(mockBlobCount).padStart(40, "d") });
   }
   if (url.endsWith("/git/trees") && method === "POST") {
@@ -264,6 +269,8 @@ try {
       products: [{
         id: "P900",
         name: { hi: "पाइप", en: "Pipe" },
+        availability: "on_order",
+        specifications: { rows: [{ hi: { label: "सामग्री", value: "UPVC" }, en: { label: "Material", value: "UPVC" } }], hi: { "सामग्री": "UPVC" }, en: { "Material": "UPVC" } },
         image: singleImageUrl,
         imageKey: singleImageKey,
         gallery: [singleImageUrl],
@@ -283,11 +290,16 @@ try {
 assert.equal(singleImagePublishResponse.status, 200, "a single-image publish should succeed when all GitHub operations succeed");
 const singleImagePublishResult = await singleImagePublishResponse.json();
 assert.equal(singleImagePublishResult.uploadedImageCount, 1, "the server must confirm the one product image upload");
-assert.equal(mockBlobCount, 2, "the publish should create one catalogue blob and one image blob");
+assert.equal(singleImagePublishResult.lastIssuedProductNumber, 900, "the permanent sequence should advance only as far as published product IDs");
+assert.equal(mockBlobCount, 3, "the publish should create catalogue, ID registry, and one image blob");
+assert.equal(savedCounterFromBlob.lastIssuedProductNumber, 900, "the permanent ID registry should reflect the highest published P-series ID");
 assert.ok(mockTreePaths.includes("data/products.json"));
+assert.ok(mockTreePaths.includes("data/product-id-counter.json"));
 assert.ok(mockTreePaths.includes("images/products/P900/" + singleImageKey + ".jpg"));
 assert.equal(savedCatalogueFromBlob[0].image, singleImageUrl, "the committed catalogue must store the single product image URL");
 assert.equal(savedCatalogueFromBlob[0].imageKey, singleImageKey);
+assert.equal(savedCatalogueFromBlob[0].availability, "on_order", "availability must be preserved in the public catalogue");
+assert.deepEqual(savedCatalogueFromBlob[0].specifications.en, { Material: "UPVC" }, "English technical specifications must be preserved");
 assert.equal("gallery" in savedCatalogueFromBlob[0], false, "the published product must not contain a gallery");
 assert.equal("images" in savedCatalogueFromBlob[0], false, "the published product must not contain an images array");
 
@@ -353,6 +365,80 @@ const invalidImageUploadResponse = await adminPublishModule.default(new Request(
 assert.equal(invalidImageUploadResponse.status, 400, "an upload targeting the wrong product gallery position must be rejected before GitHub writes");
 assert.match((await invalidImageUploadResponse.json()).error, /does not match its product image field/);
 
+const retiredOriginalFetch = globalThis.fetch;
+let retiredBlobWrites = 0;
+globalThis.fetch = async (input, options = {}) => {
+  const url = String(input);
+  const method = String(options.method || "GET").toUpperCase();
+  const reply = value => new Response(JSON.stringify(value), { status: 200, headers: { "Content-Type": "application/json" } });
+  if (url.includes("/git/ref/heads/main") && method === "GET") return reply({ object: { sha: "b".repeat(40) } });
+  if (url.includes("/contents/data/products.json?ref=") && method === "GET") {
+    return reply({ sha: "a".repeat(40), encoding: "base64", content: Buffer.from("[]").toString("base64") });
+  }
+  if (url.includes("/contents/data/product-id-counter.json?ref=") && method === "GET") {
+    return reply({ encoding: "base64", content: Buffer.from(JSON.stringify({ schemaVersion: 1, lastIssuedProductNumber: 905 })).toString("base64") });
+  }
+  if (url.endsWith("/git/blobs") && method === "POST") retiredBlobWrites++;
+  throw new Error("Unexpected request during retired ID test: " + method + " " + url);
+};
+let retiredIdPublishResponse;
+try {
+  retiredIdPublishResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+    method: "POST",
+    headers: { Origin: origin, Cookie: adminSessionPair + "; " + githubPair, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "publish-all",
+      products: [{ id: "P903", name: { hi: "पाइप", en: "Pipe" } }],
+      images: [],
+      baseSha: "a".repeat(40)
+    })
+  }));
+} finally {
+  globalThis.fetch = retiredOriginalFetch;
+}
+assert.equal(retiredIdPublishResponse.status, 400, "a deleted published product ID must not be reintroduced as a new product");
+assert.match((await retiredIdPublishResponse.json()).error, /previously issued and is no longer in the live catalogue/i);
+assert.equal(retiredBlobWrites, 0, "a retired product ID must be rejected before any GitHub blob writes");
+
+const invalidNumericIdResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: adminSessionPair + "; " + githubPair, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    action: "publish-all",
+    products: [{ id: "P999999999999999999999999", name: { hi: "पंप", en: "Pump" } }],
+    images: [],
+    baseSha: "a".repeat(40)
+  })
+}));
+assert.equal(invalidNumericIdResponse.status, 400, "unsafe numeric product IDs must be rejected before publish");
+assert.match((await invalidNumericIdResponse.json()).error, /supported P-series number range/i);
+
+const invalidAvailabilityResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: adminSessionPair + "; " + githubPair, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    action: "publish-all",
+    products: [{ id: "P911", name: { hi: "पंप", en: "Pump" }, availability: "maybe" }],
+    images: [],
+    baseSha: "a".repeat(40)
+  })
+}));
+assert.equal(invalidAvailabilityResponse.status, 400, "unsupported availability states must be rejected");
+assert.match((await invalidAvailabilityResponse.json()).error, /invalid availability status/i);
+
+const invalidSpecificationResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: adminSessionPair + "; " + githubPair, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    action: "publish-all",
+    products: [{ id: "P912", name: { hi: "पंप", en: "Pump" }, specifications: { hi: { "सामग्री": 42 }, en: {} } }],
+    images: [],
+    baseSha: "a".repeat(40)
+  })
+}));
+assert.equal(invalidSpecificationResponse.status, 400, "non-text technical specification values must be rejected");
+assert.match((await invalidSpecificationResponse.json()).error, /invalid technical specification/i);
+
 const legacyMultiImageUrl = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/main/images/products/P903/" + "c".repeat(32) + ".jpg";
 const legacyMultiImageResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
   method: "POST",
@@ -405,6 +491,8 @@ const validateBackup = vm.runInNewContext("(" + backupValidatorMatch[0] + ")", {
 const backupWithoutImage = { id: "P999", name: { hi: "नया पाइप", en: "New Pipe" } };
 const noImageBackupResult = validateBackup([backupWithoutImage]);
 assert.equal(noImageBackupResult.error, "", "a product image must remain optional");
+assert.equal(noImageBackupResult.products[0].availability, "confirm", "products with unknown stock status must default to confirmation");
+assert.equal(validateBackup([{ ...backupWithoutImage, availability: "confirm" }]).error, "", "confirm availability must be accepted in backups");
 assert.equal(noImageBackupResult.products[0].image, "", "restored products without images must remain image-free");
 const backupImageKey = "d".repeat(32);
 const backupImageUrl = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/main/images/products/P999/" + backupImageKey + ".jpg";
@@ -420,6 +508,7 @@ assert.match(validateBackup([{ ...backupWithoutImage, image: "data:image/png;bas
 assert.match(validateBackup([{ ...backupWithoutImage, image: backupImageUrl, imageKey: "not-a-valid-key" }]).error, /invalid image reference/);
 assert.match(validateBackup([{ ...backupWithoutImage }, { ...backupWithoutImage }]).error, /duplicate product ID/);
 assert.match(validateBackup([{ ...backupWithoutImage, name: { hi: "", en: "New Pipe" } }]).error, /Hindi and English names/);
+assert.match(validateBackup([{ ...backupWithoutImage, id: "P999999999999999999999999" }]).error, /supported P-series number range/);
 assert.ok(adminJs.includes("error?.status===409") && adminJs.includes("Your draft is preserved"), "stale catalogue conflicts must preserve the draft and give a clear recovery instruction");
 assert.ok(adminJs.includes("else localStorage.removeItem('ve-admin-base-sha')"), "a draft without a verified SHA must not inherit an old source version");
 assert.ok(adminJs.includes("The live catalogue loaded, but this browser could not save its version marker"), "local storage failure must not replace a successfully loaded live catalogue with fallback products");
@@ -453,6 +542,34 @@ assert.ok(publishFunction.includes("Only one image can be uploaded for each prod
 assert.ok(publishFunction.includes("must have only one image"), "the server must reject legacy multi-image products");
 assert.ok(publishFunction.includes("products.length === 0"), "empty catalogue publishing must be rejected");
 assert.ok(publishFunction.includes("currentCatalogue?.sha !== baseSha"));
+assert.ok(publishFunction.includes("Number.isSafeInteger(Number(numericId[1]))"), "P-series numeric suffixes must remain within JavaScript safe integer precision");
+assert.ok(adminJs.includes("data/product-id-counter.json") && adminJs.includes("function nextProductId"), "product IDs must use the permanent registry and a non-consuming draft preview");
+assert.ok(publishFunction.includes("data/product-id-counter.json") && publishFunction.includes("lastIssuedProductNumber"), "the permanent product ID registry must be committed with the catalogue");
+assert.ok(variantsAdminJs.includes("productAvailability") && variantsAdminJs.includes("specifications"), "the product editor must save availability and specifications");
+assert.ok(productsHtml.includes('id="productAvailability"') && productsHtml.includes("product-specifications-admin.js"), "the product editor must expose the new metadata controls");
+assert.ok(adminJs.includes("function maxProductNumber"), "the admin must validate numeric P-series IDs");
+assert.ok(adminJs.includes("const used=new Set(products.map(p=>String(p?.id||'').trim().toUpperCase()))"), "new draft IDs must avoid IDs already in the current draft");
+assert.doesNotMatch(adminJs, /ve-admin-last-product-number/, "opening or saving a draft must not persist an ID reservation");
+const nextIdFunction = adminJs.match(/function nextProductId\(\)\{[^\n]*\}/)?.[0];
+assert.ok(nextIdFunction, "the product ID preview allocator must be available for focused regression tests");
+const nextIdFactory = vm.runInNewContext("(" + nextIdFunction + ")", {});
+const canceledDraftProducts = [];
+const canceledContext = { products: canceledDraftProducts, lastIssuedProductNumber: 2, productIdCounterVerified: true };
+const canceledNextId = vm.runInNewContext("(" + nextIdFunction + ")", canceledContext);
+assert.equal(canceledNextId(), "P003", "the first unsaved Add Product click must show P003");
+assert.equal(canceledNextId(), "P003", "canceling without saving must not consume P003");
+assert.equal(canceledContext.lastIssuedProductNumber, 2, "previewing a draft ID must not advance the published watermark");
+canceledDraftProducts.push({ id: "P003" });
+assert.equal(canceledNextId(), "P004", "a saved draft product must occupy its ID while it remains in the draft");
+canceledDraftProducts.push({ id: "P004" });
+canceledDraftProducts.splice(0, 1);
+assert.equal(canceledNextId(), "P003", "deleting an unpublished draft product must make its ID reusable");
+const previouslyPublishedContext = { products: [], lastIssuedProductNumber: 4, productIdCounterVerified: true };
+const previouslyPublishedNextId = vm.runInNewContext("(" + nextIdFunction + ")", previouslyPublishedContext);
+assert.equal(previouslyPublishedNextId(), "P005", "deleting a published P003/P004 product must not allow its historical ID to be reused");
+const exhaustedIdContext = { products: [], lastIssuedProductNumber: Number.MAX_SAFE_INTEGER, productIdCounterVerified: true };
+const exhaustedNextId = vm.runInNewContext("(" + nextIdFunction + ")", exhaustedIdContext);
+assert.throws(() => exhaustedNextId(), /No safe product ID is available/, "the ID generator must stop before exceeding JavaScript safe integer precision");
 assert.ok(publishFunction.includes("body.baseSha"));
 assert.ok(adminJs.includes("baseSha:catalogueBaseSha"));
 assert.ok(adminJs.includes("catalogueFallback"));
