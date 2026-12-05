@@ -558,6 +558,7 @@ const canceledContext = { products: canceledDraftProducts, lastIssuedProductNumb
 const canceledNextId = vm.runInNewContext("(" + nextIdFunction + ")", canceledContext);
 assert.equal(canceledNextId(), "P003", "the first unsaved Add Product click must show P003");
 assert.equal(canceledNextId(), "P003", "canceling without saving must not consume P003");
+assert.equal(canceledContext.lastIssuedProductNumber, 2, "previewing a draft ID must not advance the published watermark");
 canceledDraftProducts.push({ id: "P003" });
 assert.equal(canceledNextId(), "P004", "a saved draft product must occupy its ID while it remains in the draft");
 canceledDraftProducts.push({ id: "P004" });
