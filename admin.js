@@ -78,6 +78,7 @@ async function publish(){
           if(!/^[a-f0-9]{32}$/i.test(keys[index]))keys[index]=createImageKey();
           const imageUrl=`https://raw.githubusercontent.com/${window.ADMIN_CONFIG.repoOwner}/${window.ADMIN_CONFIG.repoName}/main/images/products/${product.id}/${keys[index]}.jpg`;
           const base64=match[1];
+          if(base64.length>2*1024*1024)throw new Error(`The image for product ${product.id} is too large after resizing. Choose a smaller photo.`);
           totalImageBytes+=base64.length;
           images.push({productId:product.id,imageIndex:index,imageKey:keys[index],base64});
           gallery[index]=imageUrl;
