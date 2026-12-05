@@ -99,7 +99,7 @@
     const variants=currentVariants.map(v=>({name:String(v.name||'').trim(),mrp:Number(v.mrp)||0})).filter(v=>v.name);
     if(variants.some(v=>v.mrp<0||!Number.isFinite(v.mrp))){toast('Please enter a valid MRP for every size/variant.');return}
     const statusControl=input('productStatus');const status=statusControl?(statusControl.value==='hidden'?'hidden':'active'):(previous?.status||'active');
-    const availability=['available','on_order','unavailable'].includes(input('productAvailability')?.value)?input('productAvailability').value:'available';
+    const availability=['confirm','available','on_order','unavailable'].includes(input('productAvailability')?.value)?input('productAvailability').value:'confirm';
     let specifications={rows:[],hi:{},en:{}};
     try{const parsed=JSON.parse(input('specificationsData')?.value||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))specifications=parsed;else throw new Error('Invalid specifications')}catch(error){toast('Technical specifications could not be read. Please review them before saving.');return}
     const unit=['piece','meter','kg','litre','box'].includes(input('unit')?.value)?input('unit').value:'piece';
