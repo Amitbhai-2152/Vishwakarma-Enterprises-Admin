@@ -1,5 +1,123 @@
 [
   {
+    "id": "P009",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "यूपीवीसी एफटीए (महिला थ्रेडेड एडाप्टर)",
+      "en": "UPVC FTA (Female Threaded Adapter)"
+    },
+    "description": {
+      "hi": "UPVC FTA एक पाइप फिटिंग है, जिसका उपयोग UPVC पाइप को बाहरी चूड़ी (Male Thread) वाले अन्य फिटिंग या उपकरणों से जोड़ने के लिए किया जाता है। इसमें अंदरूनी चूड़ी (Female Thread) होती है, जिससे उपयुक्त Male Thread कनेक्शन आसानी से जोड़ा जा सकता है। इसका उपयोग पानी की सप्लाई और प्लंबिंग सिस्टम में किया जाता है।",
+      "en": "UPVC FTA is a pipe fitting used to connect UPVC pipes to other fittings or devices with Male Threads. It has a female thread, which allows for easy connection with a suitable male thread. It is used in water supply and plumbing systems."
+    },
+    "features": {
+      "hi": [
+        "अंदरूनी चूड़ी (Female Thread) वाला कनेक्शन।",
+        "UPVC पाइप को Male Thread फिटिंग से जोड़ने में उपयोगी।",
+        "पानी की सप्लाई और प्लंबिंग कार्यों में उपयोगी।"
+      ],
+      "en": [
+        "Internal bangle (female thread) connection.",
+        "Useful in connecting UPVC pipe to Male Thread fitting.",
+        "Useful in water supply and plumbing works."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P009/c9a471d1c755dbc1965f4fba93cc7e32.jpg",
+    "imageKey": "c9a471d1c755dbc1965f4fba93cc7e32",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P008",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "यूपीवीसी पीतल एमटीए",
+      "en": "UPVC Brass MTA"
+    },
+    "description": {
+      "hi": "UPVC Brass MTA एक विशेष पाइप फिटिंग है, जिसका उपयोग UPVC पाइप को अन्य थ्रेडेड फिटिंग या उपकरणों से जोड़ने के लिए किया जाता है। इसमें लगा पीतल का बाहरी थ्रेडेड हिस्सा मजबूत और सुविधाजनक कनेक्शन बनाने में सहायक होता है। इसका उपयोग पानी की सप्लाई और प्लंबिंग सिस्टम में किया जाता है।",
+      "en": ""
+    },
+    "features": {
+      "hi": [
+        "पीतल का बाहरी थ्रेडेड कनेक्शन।",
+        "UPVC पाइप को थ्रेडेड फिटिंग से जोड़ने में उपयोगी।",
+        "मजबूत और सुविधाजनक कनेक्शन के लिए डिज़ाइन।"
+      ],
+      "en": [
+        "Brass external threaded connection.",
+        "Useful for connecting UPVC pipe to threaded fittings.",
+        "Design for strong and convenient connection."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P008/559473288361abd81773013ad8a15427.jpg",
+    "imageKey": "559473288361abd81773013ad8a15427",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P007",
     "brand": "Branded",
     "category": "plumbing",
