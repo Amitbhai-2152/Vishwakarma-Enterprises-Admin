@@ -51,7 +51,13 @@
     "unit": "piece",
     "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P002.jpg",
     "featured": false,
-    "status": "active"
+    "status": "active",
+    "gallery": [
+      "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P002.jpg"
+    ],
+    "galleryKeys": [
+      ""
+    ]
   },
   {
     "id": "P001",
@@ -101,6 +107,12 @@
     "unit": "piece",
     "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P001.jpg",
     "featured": true,
-    "status": "active"
+    "status": "active",
+    "gallery": [
+      "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P001.jpg"
+    ],
+    "galleryKeys": [
+      ""
+    ]
   }
 ]
