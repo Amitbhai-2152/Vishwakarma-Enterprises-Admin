@@ -207,6 +207,91 @@ const unauthenticatedExchangeResponse = await githubExchangeModule.default(new R
 }));
 assert.equal(unauthenticatedExchangeResponse.status, 401, "GitHub OAuth exchange must require an admin session");
 
+const multiImageKeys = ["b".repeat(32), "c".repeat(32)];
+const multiImageUrls = multiImageKeys.map(key =>
+  "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/main/images/products/P900/" + key + ".jpg"
+);
+const originalFetch = globalThis.fetch;
+let mockTreePaths = [];
+let savedCatalogueFromBlob = null;
+let mockBlobCount = 0;
+globalThis.fetch = async (input, options = {}) => {
+  const url = String(input);
+  const method = String(options.method || "GET").toUpperCase();
+  const reply = value => new Response(JSON.stringify(value), {
+    status: 200,
+    headers: { "Content-Type": "application/json" }
+  });
+
+  if (url.includes("/git/ref/heads/main") && method === "GET") {
+    return reply({ object: { sha: "b".repeat(40) } });
+  }
+  if (url.includes("/contents/data/products.json?ref=") && method === "GET") {
+    return reply({ sha: "a".repeat(40), encoding: "base64", content: Buffer.from("[]").toString("base64") });
+  }
+  if (url.includes("/git/commits/") && method === "GET") {
+    return reply({ tree: { sha: "c".repeat(40) } });
+  }
+  if (url.endsWith("/git/blobs") && method === "POST") {
+    const blob = JSON.parse(options.body);
+    mockBlobCount += 1;
+    if (mockBlobCount === 1) savedCatalogueFromBlob = JSON.parse(Buffer.from(blob.content, "base64").toString("utf8"));
+    return reply({ sha: String(mockBlobCount).padStart(40, "d") });
+  }
+  if (url.endsWith("/git/trees") && method === "POST") {
+    const tree = JSON.parse(options.body);
+    mockTreePaths = tree.tree.map(entry => entry.path);
+    return reply({ sha: "e".repeat(40) });
+  }
+  if (url.endsWith("/git/commits") && method === "POST") {
+    return reply({ sha: "f".repeat(40) });
+  }
+  if (url.endsWith("/git/refs/heads/main") && method === "PATCH") {
+    return reply({ ref: "refs/heads/main" });
+  }
+  throw new Error("Unexpected mocked GitHub API request: " + method + " " + url);
+};
+
+let multiImagePublishResponse;
+try {
+  multiImagePublishResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+    method: "POST",
+    headers: {
+      Origin: origin,
+      Cookie: adminSessionPair + "; " + githubPair,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      action: "publish-all",
+      products: [{
+        id: "P900",
+        name: { hi: "पाइप", en: "Pipe" },
+        image: multiImageUrls[0],
+        gallery: multiImageUrls,
+        galleryKeys: multiImageKeys
+      }],
+      images: multiImageKeys.map((key, index) => ({
+        productId: "P900",
+        imageIndex: index,
+        imageKey: key,
+        base64: "aGVsbG8="
+      })),
+      baseSha: "a".repeat(40)
+    })
+  }));
+} finally {
+  globalThis.fetch = originalFetch;
+}
+assert.equal(multiImagePublishResponse.status, 200, "a multi-image publish should succeed when all GitHub operations succeed");
+const multiImagePublishResult = await multiImagePublishResponse.json();
+assert.equal(multiImagePublishResult.uploadedImageCount, 2, "the server must confirm every uploaded image");
+assert.equal(mockBlobCount, 3, "the publish should create one catalogue blob and two image blobs");
+assert.ok(mockTreePaths.includes("data/products.json"));
+assert.ok(mockTreePaths.includes("images/products/P900/" + multiImageKeys[0] + ".jpg"));
+assert.ok(mockTreePaths.includes("images/products/P900/" + multiImageKeys[1] + ".jpg"));
+assert.deepEqual(savedCatalogueFromBlob[0].gallery, multiImageUrls, "the committed catalogue must store every uploaded image URL");
+assert.equal(savedCatalogueFromBlob[0].image, multiImageUrls[0], "the first gallery image must remain the product cover");
+
 const invalidImageKey = "a".repeat(32);
 const invalidImageUrl = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/main/images/products/P901/" + invalidImageKey + ".jpg";
 const invalidImageUploadResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
