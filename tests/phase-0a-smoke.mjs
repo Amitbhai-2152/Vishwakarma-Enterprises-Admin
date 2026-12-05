@@ -366,6 +366,32 @@ const invalidImageUploadResponse = await adminPublishModule.default(new Request(
 assert.equal(invalidImageUploadResponse.status, 400, "an upload targeting the wrong product gallery position must be rejected before GitHub writes");
 assert.match((await invalidImageUploadResponse.json()).error, /does not match its product image field/);
 
+const invalidAvailabilityResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: adminSessionPair + "; " + githubPair, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    action: "publish-all",
+    products: [{ id: "P911", name: { hi: "पंप", en: "Pump" }, availability: "maybe" }],
+    images: [],
+    baseSha: "a".repeat(40)
+  })
+}));
+assert.equal(invalidAvailabilityResponse.status, 400, "unsupported availability states must be rejected");
+assert.match((await invalidAvailabilityResponse.json()).error, /invalid availability status/i);
+
+const invalidSpecificationResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: adminSessionPair + "; " + githubPair, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    action: "publish-all",
+    products: [{ id: "P912", name: { hi: "पंप", en: "Pump" }, specifications: { hi: { "सामग्री": 42 }, en: {} } }],
+    images: [],
+    baseSha: "a".repeat(40)
+  })
+}));
+assert.equal(invalidSpecificationResponse.status, 400, "non-text technical specification values must be rejected");
+assert.match((await invalidSpecificationResponse.json()).error, /invalid technical specification/i);
+
 const legacyMultiImageUrl = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/main/images/products/P903/" + "c".repeat(32) + ".jpg";
 const legacyMultiImageResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
   method: "POST",
@@ -466,6 +492,11 @@ assert.ok(publishFunction.includes("Only one image can be uploaded for each prod
 assert.ok(publishFunction.includes("must have only one image"), "the server must reject legacy multi-image products");
 assert.ok(publishFunction.includes("products.length === 0"), "empty catalogue publishing must be rejected");
 assert.ok(publishFunction.includes("currentCatalogue?.sha !== baseSha"));
+assert.ok(adminJs.includes("data/product-id-counter.json") && adminJs.includes("ve-admin-last-product-number"), "product IDs must use a persistent registry and local draft reservation");
+assert.ok(publishFunction.includes("data/product-id-counter.json") && publishFunction.includes("lastIssuedProductNumber"), "the permanent product ID registry must be committed with the catalogue");
+assert.ok(variantsAdminJs.includes("productAvailability") && variantsAdminJs.includes("specifications"), "the product editor must save availability and specifications");
+assert.ok(productsHtml.includes('id="productAvailability"') && productsHtml.includes("product-specifications-admin.js"), "the product editor must expose the new metadata controls");
+assert.ok(adminJs.includes("function maxProductNumber") && adminJs.includes("Math.max(previous,maxProductNumber())+1"), "product IDs must never be calculated only from current active products");
 assert.ok(publishFunction.includes("body.baseSha"));
 assert.ok(adminJs.includes("baseSha:catalogueBaseSha"));
 assert.ok(adminJs.includes("catalogueFallback"));
