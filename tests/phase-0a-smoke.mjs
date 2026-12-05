@@ -389,6 +389,8 @@ assert.ok(variantsAdminJs.includes("...(previous||{})"), "saving product variant
 assert.ok(variantsAdminJs.includes("galleryKeys"), "saving product variants must preserve image identity metadata");
 assert.ok(productsHtml.includes('id="imageInput" type="file" accept="image/*" multiple'), "the editor must accept multiple image files");
 assert.ok(productsHtml.includes('id="imageGalleryPreview"'), "the editor must expose the image preview and deletion area");
+assert.match(productsHtml, /#toast\{top:calc\(88px \+ env\(safe-area-inset-top\)\);bottom:auto/, "product editor notifications must stay above the Netlify bottom banner");
+assert.match(productsHtml, /@media\(max-width:700px\)\{#toast\{top:calc\(76px \+ env\(safe-area-inset-top\)\)/, "product editor notifications must have a mobile-safe top position");
 assert.ok(productsHtml.includes('id="productId" required maxlength="50" placeholder="P001" readonly'), "editing must keep product IDs read-only");
 assert.ok(adminJs.includes("admin-login.html?return=products.html"), "an expired session on Products must return to Products after login");
 
