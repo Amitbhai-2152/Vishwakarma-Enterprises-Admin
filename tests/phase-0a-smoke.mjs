@@ -292,6 +292,43 @@ assert.ok(mockTreePaths.includes("images/products/P900/" + multiImageKeys[1] + "
 assert.deepEqual(savedCatalogueFromBlob[0].gallery, multiImageUrls, "the committed catalogue must store every uploaded image URL");
 assert.equal(savedCatalogueFromBlob[0].image, multiImageUrls[0], "the first gallery image must remain the product cover");
 
+// A stale catalogue SHA must be rejected before any GitHub write is attempted.
+const staleOriginalFetch = globalThis.fetch;
+let staleBlobWrites = 0;
+globalThis.fetch = async (input, options = {}) => {
+  const url = String(input);
+  const method = String(options.method || "GET").toUpperCase();
+  if (url.includes("/git/ref/heads/main") && method === "GET") {
+    return new Response(JSON.stringify({ object: { sha: "b".repeat(40) } }), { status: 200 });
+  }
+  if (url.includes("/contents/data/products.json?ref=") && method === "GET") {
+    return new Response(JSON.stringify({ sha: "c".repeat(40) }), { status: 200 });
+  }
+  if (url.endsWith("/git/blobs") && method === "POST") staleBlobWrites += 1;
+  throw new Error("Unexpected request during stale SHA test: " + method + " " + url);
+};
+let stalePublishResponse;
+try {
+  stalePublishResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+    method: "POST",
+    headers: {
+      Origin: origin,
+      Cookie: adminSessionPair + "; " + githubPair,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      action: "publish-all",
+      products: [{ id: "P903", name: { hi: "नया पाइप", en: "New Pipe" }, gallery: [], galleryKeys: [] }],
+      images: [],
+      baseSha: "a".repeat(40)
+    })
+  }));
+} finally {
+  globalThis.fetch = staleOriginalFetch;
+}
+assert.equal(stalePublishResponse.status, 409, "a stale catalogue version must be rejected as a conflict");
+assert.equal(staleBlobWrites, 0, "a stale draft must be rejected before creating any GitHub blobs");
+
 const previewOrigin = "https://deploy-preview-3--admin.example.test";
 const previewPublishBlockedResponse = await adminPublishModule.default(new Request(previewOrigin + "/api/admin-publish", {
   method: "POST",
