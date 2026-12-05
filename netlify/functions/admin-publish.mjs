@@ -31,7 +31,10 @@ const VALID_AVAILABILITY = new Set(['available', 'on_order', 'unavailable']);
 function maxProductNumber(products) {
   return products.reduce((max, product) => {
     const match = String(product?.id || '').trim().match(/^P(\d+)$/i);
-    return match ? Math.max(max, Number(match[1]) || 0) : max;
+    if (!match) return max;
+    const number = Number(match[1]);
+    if (!Number.isSafeInteger(number) || number < 0) throw new Error("A product ID is outside the supported P-series number range.");
+    return Math.max(max, number);
   }, 0);
 }
 
@@ -106,6 +109,8 @@ function validateProducts(products) {
   for (const product of products) {
     const id = String(product?.id || "").trim();
     if (!SAFE_ID.test(id) || ids.has(id)) throw new Error("Every product must have a unique ID containing only letters, numbers, hyphens or underscores.");
+    const numericId = id.match(/^P(\\d+)$/i);
+    if (numericId && !Number.isSafeInteger(Number(numericId[1]))) throw new Error("A product ID is outside the supported P-series number range.");
     ids.add(id);
     if (!product.name || typeof product.name !== "object" || Array.isArray(product.name)) {
       throw new Error("Product " + id + " must contain Hindi and English names.");
