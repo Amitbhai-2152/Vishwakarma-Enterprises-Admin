@@ -7,9 +7,11 @@ let editorSession=0;
 let imageProcessing=false;
 let catalogueBaseSha='';
 let catalogueFallback=false;
+let lastIssuedProductNumber=0;
+let productIdCounterVerified=false;
 $('publishBtn').disabled=true;
-const fallbackImage='https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises/main/images/shop3.jpeg';
-const fallbackProducts=[{id:'P001',category:'plumbing',brand:'Supreme',image:fallbackImage,name:{hi:'PVC पाइप',en:'PVC Pipe'},description:{hi:'मजबूत और भरोसेमंद प्लंबिंग पाइप।',en:'Strong and reliable plumbing pipe.'},mrp:0,unit:'piece',features:{hi:[],en:[]},featured:true},{id:'P002',category:'water',brand:'Your Brand',image:fallbackImage,name:{hi:'पानी की टंकी',en:'Water Tank'},description:{hi:'घर और व्यवसाय के लिए मजबूत पानी भंडारण समाधान।',en:'Durable water storage solution for home and business.'},mrp:0,unit:'piece',features:{hi:[],en:[]},featured:true}];
+const fallbackImage='images/product-placeholder.svg';
+const fallbackProducts=[];
 function clearLegacyTokens(){
   localStorage.removeItem('ve-admin-password-token');
   localStorage.removeItem('ve-github-auth');
@@ -31,8 +33,9 @@ function discardEditor(){discardEditorState();editingId=null;if($('productDialog
 function render(){const q=$('searchInput').value.trim().toLowerCase(),cat=$('categoryFilter').value,pop=$('popularOnly').checked;const list=products.filter(p=>{const t=[p.id,p.brand,p.category,p.name?.hi,p.name?.en,p.description?.hi,p.description?.en,String(p.mrp||''),unitLabel(p.unit),(p.features?.hi||[]).join(' '),(p.features?.en||[]).join(' ')].join(' ').toLowerCase();return(!q||t.includes(q))&&(cat==='all'||p.category===cat)&&(!pop||p.featured)});$('productsGrid').innerHTML=list.map(p=>`<article class="product-item"><img src="${esc(productImage(p)||fallbackImage)}" alt="${esc(p.name?.en||'Product')}" onerror="this.onerror=null;this.src='${fallbackImage}'"><div class="product-body"><div class="product-meta"><span>${esc(p.category||'—')}</span>${p.featured?'<span class="badge">Popular</span>':''}</div><h3>${esc(p.name?.en||p.name?.hi||p.id)}</h3><p>${esc(p.description?.en||p.description?.hi||'')}</p>${formatMrp(p.mrp)?`<div class="product-mrp">MRP / ${esc(unitLabel(p.unit))} <strong>${formatMrp(p.mrp)}</strong></div>`:''}<div class="item-actions"><button class="edit" data-edit="${esc(p.id)}">Edit</button><button data-delete="${esc(p.id)}">Delete</button></div></div></article>`).join('');$('emptyState').hidden=list.length!==0;stats()}
 function lines(v){return Array.isArray(v)?v.join('\n'):String(v||'')}
 function parseLines(v){return String(v||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
-function nextProductId(){const ids=products.map(p=>String(p.id||'').trim().toUpperCase());let max=0;ids.forEach(id=>{const match=id.match(/^P(\d+)$/);if(match)max=Math.max(max,Number(match[1])||0)});let candidate=max+1;while(ids.includes(`P${String(candidate).padStart(3,'0')}`))candidate++;return `P${String(candidate).padStart(3,'0')}`}
-function openEditor(p=null){editorSession++;imageProcessing=false;$('saveBtn').disabled=false;$('imageInput').disabled=false;editingId=p?.id||null;$('dialogTitle').textContent=editingId?'Edit Product':'Add Product';const idField=$('productId');idField.value=p?.id||nextProductId();idField.readOnly=true;idField.setAttribute('aria-readonly','true');idField.title='Product ID is automatic and cannot be changed.';$('brand').value=p?.brand||'';$('nameHi').value=p?.name?.hi||'';$('nameEn').value=p?.name?.en||'';$('category').value=p?.category||'plumbing';$('sizes').value=Array.isArray(p?.sizes)?p.sizes.map(s=>typeof s==='object'?s.name||s.size||'':s).join(', '):p?.sizes||'';$('mrp').value=p?.mrp??'';$('unit').value=['piece','meter','kg','litre','box'].includes(p?.unit)?p.unit:'piece';$('descriptionHi').value=p?.description?.hi||'';$('descriptionEn').value=p?.description?.en||'';$('featuresHi').value=lines(p?.features?.hi);$('featuresEn').value=lines(p?.features?.en);$('featured').checked=!!p?.featured;editorImage=productImage(p);editorImageKey=typeof p?.imageKey==='string'?p.imageKey:(Array.isArray(p?.galleryKeys)&&typeof p.galleryKeys[0]==='string'?p.galleryKeys[0]:'');$('imageInput').value='';renderEditorImage();$('productDialog').showModal()}
+function maxProductNumber(items=products){return items.reduce((max,p)=>{const match=String(p?.id||'').trim().match(/^P(\d+)$/i);return match?Math.max(max,Number(match[1])||0):max},0)}
+function nextProductId(){if(!productIdCounterVerified)throw new Error('Product IDs are not verified yet. Refresh the live catalogue before adding a product.');const previous=lastIssuedProductNumber;const candidate=Math.max(previous,maxProductNumber())+1;lastIssuedProductNumber=candidate;try{localStorage.setItem('ve-admin-last-product-number',String(candidate))}catch(error){lastIssuedProductNumber=previous;productIdCounterVerified=false;throw new Error('The browser could not save the product ID sequence. Free browser storage before adding a product.')}return 'P'+String(candidate).padStart(3,'0')}
+function openEditor(p=null){editorSession++;imageProcessing=false;$('saveBtn').disabled=false;$('imageInput').disabled=false;editingId=p?.id||null;$('dialogTitle').textContent=editingId?'Edit Product':'Add Product';const idField=$('productId');try{idField.value=p?.id||nextProductId()}catch(error){toast(error.message||'Could not reserve a product ID.');return}idField.readOnly=true;idField.setAttribute('aria-readonly','true');idField.title='Product ID is automatic and cannot be changed.';$('brand').value=p?.brand||'';$('nameHi').value=p?.name?.hi||'';$('nameEn').value=p?.name?.en||'';$('category').value=p?.category||'plumbing';$('sizes').value=Array.isArray(p?.sizes)?p.sizes.map(s=>typeof s==='object'?s.name||s.size||'':s).join(', '):p?.sizes||'';$('mrp').value=p?.mrp??'';$('unit').value=['piece','meter','kg','litre','box'].includes(p?.unit)?p.unit:'piece';$('descriptionHi').value=p?.description?.hi||'';$('descriptionEn').value=p?.description?.en||'';$('featuresHi').value=lines(p?.features?.hi);$('featuresEn').value=lines(p?.features?.en);$('featured').checked=!!p?.featured;$('productAvailability').value=['available','on_order','unavailable'].includes(p?.availability)?p.availability:'available';window.veLoadProductSpecifications?.(p);editorImage=productImage(p);editorImageKey=typeof p?.imageKey==='string'?p.imageKey:(Array.isArray(p?.galleryKeys)&&typeof p.galleryKeys[0]==='string'?p.galleryKeys[0]:'');$('imageInput').value='';renderEditorImage();$('productDialog').showModal()}
 function imageData(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const image=new Image();image.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(image.width,image.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));const context=canvas.getContext('2d');if(!context){reject(new Error('Image processing is unavailable.'));return}context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(image,0,0,canvas.width,canvas.height);try{resolve(canvas.toDataURL('image/jpeg',.82))}catch(error){reject(new Error('This image could not be safely converted. Choose a JPG, PNG or WebP image.'))}};image.onerror=()=>reject(new Error('This image could not be opened.'));image.src=reader.result};reader.onerror=()=>reject(new Error('This image could not be read.'));reader.readAsDataURL(file)})}
 $('imageInput').addEventListener('change',async e=>{const input=e.target,file=input.files?.[0];if(!file)return;const session=editorSession,productId=editingId;if(!file.type.startsWith('image/')||file.size>12*1024*1024){toast('Choose one image file smaller than 12 MB.');input.value='';return}imageProcessing=true;$('saveBtn').disabled=true;input.disabled=true;try{const prepared=await imageData(file);if(session!==editorSession||productId!==editingId||!$('productDialog').open)return;const key=createImageKey();if(session!==editorSession||productId!==editingId||!$('productDialog').open)return;editorImage=prepared;editorImageKey=key;renderEditorImage();toast('Image prepared. Save Product to keep the replacement.')}catch(error){if(session===editorSession)toast(error.message||'Could not prepare the selected image. The previous image is unchanged.')}finally{if(session===editorSession){imageProcessing=false;input.disabled=false;$('saveBtn').disabled=false;input.value=''}}});
 $('removeImageBtn').addEventListener('click',()=>{editorImage='';editorImageKey='';renderEditorImage()});
@@ -40,7 +43,7 @@ $('newProductBtn').onclick=()=>openEditor();$('closeDialog').onclick=discardEdit
 $('productsGrid').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-delete]');if(ed){const p=products.find(x=>x.id===ed.dataset.edit);if(p)openEditor(p)}if(dl){const id=dl.dataset.delete;if(!confirm(`Delete ${id} from the catalogue draft?`))return;const previousProducts=products;products=products.filter(x=>x.id!==id);if(!saveDraft()){products=previousProducts;return}render();toast('Removed from the current draft. Publish to make it live.')}});
 $('searchInput').oninput=render;$('categoryFilter').onchange=render;$('popularOnly').onchange=render;$('refreshBtn').onclick=async()=>{if(localStorage.getItem('ve-admin-draft')&&!confirm('Discard the current unsaved product draft and reload the latest catalogue?'))return;localStorage.removeItem('ve-admin-draft');localStorage.removeItem('ve-admin-base-sha');catalogueBaseSha='';await loadCatalogue()};
 $('exportDraftBtn').onclick=()=>{
-  const backup={schemaVersion:1,exportedAt:new Date().toISOString(),baseSha:catalogueBaseSha||null,products};
+  const backup={schemaVersion:1,exportedAt:new Date().toISOString(),baseSha:catalogueBaseSha||null,lastIssuedProductNumber,products};
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);
   const link=document.createElement('a');
@@ -115,12 +118,13 @@ $('importBackupInput').addEventListener('change',async event=>{
     const validation=validateBackupProducts(backup.products);
     if(validation.error)throw new Error(validation.error);
     if(!confirm('Restore '+validation.products.length+' products from this backup? The current unsaved draft will be replaced.'))return;
-    const previousProducts=products,previousSha=catalogueBaseSha,previousFallback=catalogueFallback;
+    const previousProducts=products,previousSha=catalogueBaseSha,previousFallback=catalogueFallback,previousLastIssued=lastIssuedProductNumber;
     products=validation.products;
+    lastIssuedProductNumber=Math.max(lastIssuedProductNumber,Number.isSafeInteger(backup.lastIssuedProductNumber)?backup.lastIssuedProductNumber:0,maxProductNumber(products));
     catalogueBaseSha=/^[a-f0-9]{40}$/i.test(String(backup.baseSha||''))?backup.baseSha:'';
     catalogueFallback=false;
     if(!saveDraft()){
-      products=previousProducts;catalogueBaseSha=previousSha;catalogueFallback=previousFallback;
+      products=previousProducts;catalogueBaseSha=previousSha;catalogueFallback=previousFallback;lastIssuedProductNumber=previousLastIssued;
       return;
     }
     render();
@@ -133,7 +137,7 @@ $('importBackupInput').addEventListener('change',async event=>{
   }
 });
 $('productForm').addEventListener('submit',e=>{e.preventDefault();if(imageProcessing){toast('Please wait until image preparation finishes before saving this product.');return}const previous=products.find(p=>p.id===editingId);const rawMrp=$('mrp').value.trim();const mrp=rawMrp===''?0:Number(rawMrp);if(rawMrp!==''&&(!Number.isFinite(mrp)||mrp<0)){toast('Please enter a valid MRP.');$('mrp').focus();return}const product={...(previous||{}),id:editingId||$('productId').value.trim()||nextProductId(),brand:$('brand').value.trim(),category:$('category').value,name:{hi:$('nameHi').value.trim(),en:$('nameEn').value.trim()},description:{hi:$('descriptionHi').value.trim(),en:$('descriptionEn').value.trim()},features:{hi:parseLines($('featuresHi').value),en:parseLines($('featuresEn').value)},specifications:previous?.specifications||{hi:{},en:{}},sizes:$('sizes').value.split(',').map(x=>x.trim()).filter(Boolean),mrp,unit:['piece','meter','kg','litre','box'].includes($('unit').value)?$('unit').value:'piece',image:getEditorImage(),imageKey:getEditorImage()?getEditorImageKey(): '',featured:$('featured').checked};delete product.gallery;delete product.galleryKeys;delete product.images;if(!product.name.hi||!product.name.en){toast('Please fill both names.');return}if(products.some(p=>p.id===product.id&&p.id!==editingId)){toast('That Product ID already exists.');return}const previousProducts=products;products=editingId?products.map(p=>p.id===editingId?product:p):[product,...products];if(!saveDraft()){products=previousProducts;return}render();$('productDialog').close();toast('Draft saved. Click Publish to update the public catalogue.')});
-function saveDraft(){let previousDraft=null,previousSha=null;try{previousDraft=localStorage.getItem('ve-admin-draft');previousSha=localStorage.getItem('ve-admin-base-sha');localStorage.setItem('ve-admin-draft',JSON.stringify(products));if(/^[a-f0-9]{40}$/i.test(String(catalogueBaseSha||'')))localStorage.setItem('ve-admin-base-sha',catalogueBaseSha);else localStorage.removeItem('ve-admin-base-sha');return true}catch(error){try{if(previousDraft===null)localStorage.removeItem('ve-admin-draft');else localStorage.setItem('ve-admin-draft',previousDraft);if(previousSha===null)localStorage.removeItem('ve-admin-base-sha');else localStorage.setItem('ve-admin-base-sha',previousSha)}catch{}toast('The browser could not save this draft because its local storage is full or unavailable. Your existing saved draft was preserved. Remove the selected image or download a backup, then try again.');return false}}
+function saveDraft(){let previousDraft=null,previousSha=null,previousCounter=null;try{previousDraft=localStorage.getItem('ve-admin-draft');previousSha=localStorage.getItem('ve-admin-base-sha');previousCounter=localStorage.getItem('ve-admin-last-product-number');localStorage.setItem('ve-admin-draft',JSON.stringify(products));if(/^[a-f0-9]{40}$/i.test(String(catalogueBaseSha||'')))localStorage.setItem('ve-admin-base-sha',catalogueBaseSha);else localStorage.removeItem('ve-admin-base-sha');localStorage.setItem('ve-admin-last-product-number',String(lastIssuedProductNumber));return true}catch(error){try{if(previousDraft===null)localStorage.removeItem('ve-admin-draft');else localStorage.setItem('ve-admin-draft',previousDraft);if(previousSha===null)localStorage.removeItem('ve-admin-base-sha');else localStorage.setItem('ve-admin-base-sha',previousSha);if(previousCounter===null)localStorage.removeItem('ve-admin-last-product-number');else localStorage.setItem('ve-admin-last-product-number',previousCounter)}catch{}toast('The browser could not save this draft because its local storage is full or unavailable. Your existing saved draft was preserved. Remove the selected image or download a backup, then try again.');return false}}
 function updatePublishAvailability(){const valid=/^[a-f0-9]{40}$/i.test(String(catalogueBaseSha||''))&&!catalogueFallback;$('publishBtn').disabled=!valid;$('publishBtn').title=valid?'Publish against the catalogue version this draft was based on.':'Publishing is disabled until a verified catalogue version is loaded.'}
 async function publish(){
   if(!products.length){toast('Publishing an empty catalogue is blocked to protect the public product list.');return}
@@ -174,7 +178,7 @@ async function publish(){
       method:'POST',
       credentials:'same-origin',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({action:'publish-all',products:next,images,baseSha:catalogueBaseSha}),
+      body:JSON.stringify({action:'publish-all',products:next,images,baseSha:catalogueBaseSha,lastIssuedProductNumber}),
       cache:'no-store'
     });
     const result=await response.json().catch(()=>({}));
@@ -189,10 +193,12 @@ async function publish(){
     }
 
     products=next;
+    if(Number.isSafeInteger(result.lastIssuedProductNumber))lastIssuedProductNumber=Math.max(lastIssuedProductNumber,result.lastIssuedProductNumber);
     catalogueBaseSha=result.catalogueSha||'';
     let localStateWarning=false;
     try{
       if(catalogueBaseSha)localStorage.setItem('ve-admin-base-sha',catalogueBaseSha);
+      localStorage.setItem('ve-admin-last-product-number',String(lastIssuedProductNumber));
       localStorage.removeItem('ve-admin-draft');
     }catch(error){
       localStateWarning=true;
@@ -228,6 +234,37 @@ async function publish(){
   }
 }
 $('publishBtn')?.addEventListener('click',publish);
+async function loadProductIdCounter(catalogueData){
+  productIdCounterVerified=false;
+  const apiBase='https://api.github.com/repos/'+window.ADMIN_CONFIG.repoOwner+'/'+window.ADMIN_CONFIG.repoName+'/contents/';
+  const counterResponse=await fetch(apiBase+'data/product-id-counter.json?ref=main',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+  let remoteLastIssued=0;
+  if(counterResponse.status===404){
+    let liveProducts=catalogueData;
+    if(!Array.isArray(liveProducts)){
+      const path=window.ADMIN_CONFIG.dataPath.split('/').map(encodeURIComponent).join('/');
+      const liveResponse=await fetch(apiBase+path+'?ref=main',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+      if(!liveResponse.ok)throw new Error('Could not verify the current catalogue before generating a product ID.');
+      const liveFile=await liveResponse.json();
+      const decoded=atob(String(liveFile.content||'').replace(/\\s/g,''));
+      liveProducts=JSON.parse(new TextDecoder().decode(Uint8Array.from(decoded,ch=>ch.charCodeAt(0))));
+      if(!Array.isArray(liveProducts))throw new Error('The live catalogue is invalid; new product IDs are disabled.');
+    }
+    remoteLastIssued=maxProductNumber(liveProducts);
+  }else{
+    if(!counterResponse.ok)throw new Error('Could not read the permanent product ID registry. New product IDs are disabled until it can be verified.');
+    const counterFile=await counterResponse.json();
+    const decoded=atob(String(counterFile.content||'').replace(/\\s/g,''));
+    const counter=JSON.parse(new TextDecoder().decode(Uint8Array.from(decoded,ch=>ch.charCodeAt(0))));
+    if(counter?.schemaVersion!==1||!Number.isSafeInteger(counter.lastIssuedProductNumber)||counter.lastIssuedProductNumber<0)throw new Error('The permanent product ID registry is invalid. New product IDs are disabled.');
+    remoteLastIssued=counter.lastIssuedProductNumber;
+  }
+  let localLastIssued=0;
+  try{localLastIssued=Number(localStorage.getItem('ve-admin-last-product-number'))||0}catch(error){throw new Error('Browser storage is unavailable, so the product ID sequence cannot be protected.');}
+  lastIssuedProductNumber=Math.max(remoteLastIssued,localLastIssued,maxProductNumber(catalogueData));
+  try{localStorage.setItem('ve-admin-last-product-number',String(lastIssuedProductNumber))}catch(error){throw new Error('Browser storage is unavailable, so the product ID sequence cannot be protected.');}
+  productIdCounterVerified=true;
+}
 async function loadCatalogue(){
   catalogueFallback=false;
   try{
@@ -238,6 +275,7 @@ async function loadCatalogue(){
       if(!Array.isArray(saved))throw new Error('The saved draft format is invalid. The original draft has been preserved.');
       products=saved;
       try{catalogueBaseSha=localStorage.getItem('ve-admin-base-sha')||''}catch(storageError){catalogueBaseSha=''}
+      try{await loadProductIdCounter(products)}catch(counterError){productIdCounterVerified=false;toast(counterError.message||'Product ID generation is temporarily disabled.')}
       const verified=/^[a-f0-9]{40}$/i.test(catalogueBaseSha);
       $('connectionStatus').textContent=verified?'Draft ready':'Old draft — publishing disabled';
       $('connectionStatus').className=verified?'status-pill online':'status-pill offline';
@@ -261,6 +299,7 @@ async function loadCatalogue(){
     const data=JSON.parse(new TextDecoder().decode(bytes));
     if(!Array.isArray(data))throw new Error('The live product catalogue is not a valid JSON array.');
     products=data;
+    try{await loadProductIdCounter(data)}catch(counterError){productIdCounterVerified=false;toast(counterError.message||'Product ID generation is temporarily disabled.')}
     catalogueBaseSha=metadata.sha;
     try{localStorage.setItem('ve-admin-base-sha',catalogueBaseSha)}catch(storageError){toast('The live catalogue loaded, but this browser could not save its version marker. Publishing is disabled until storage is available.');catalogueBaseSha=''}
     let connected=false;
@@ -275,8 +314,9 @@ async function loadCatalogue(){
     let hasSavedDraft=false;
     try{hasSavedDraft=!!localStorage.getItem('ve-admin-draft')}catch(storageError){}
     if(!hasSavedDraft){
-      products=[...fallbackProducts];
-      $('connectionStatus').textContent='Read-only fallback';
+      products=[];
+      productIdCounterVerified=false;
+      $('connectionStatus').textContent='Catalogue unavailable — read only';
       $('connectionStatus').className='status-pill offline';
       render();
     }else{
