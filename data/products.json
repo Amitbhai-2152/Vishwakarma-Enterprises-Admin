@@ -1,5 +1,59 @@
 [
   {
+    "id": "P002",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "यूपीवीसी Brass टी",
+      "en": "UPVC BRASS TEE"
+    },
+    "description": {
+      "hi": "UPVC Brass Tee एक विशेष पाइप फिटिंग है, जिसका उपयोग UPVC पाइपलाइन में तीन तरफ कनेक्शन बनाने के लिए किया जाता है। इसमें लगा पीतल का थ्रेडेड हिस्सा अन्य थ्रेडेड फिटिंग या उपकरणों से कनेक्शन बनाने में सहायक होता है। इसका उपयोग पानी की सप्लाई और प्लंबिंग सिस्टम में किया जाता है।",
+      "en": "The UPVC Brass Tee is a special pipe fitting used to make three-way connections in UPVC pipelines. The brass threaded part attached to it helps in making connections with other threaded fittings or devices. It is used in water supply and plumbing systems."
+    },
+    "features": {
+      "hi": [
+        "तीन तरफ पाइप कनेक्शन बनाने के लिए उपयोगी।",
+        "UPVC पाइपलाइन में उपयोग के लिए डिज़ाइन"
+      ],
+      "en": [
+        "Useful for making pipe connections on three sides.",
+        "Designed for use in UPVC pipelines"
+      ]
+    },
+    "specifications": {
+      "hi": {},
+      "en": {}
+    },
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½ \"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P002.jpg",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P001",
     "brand": "Branded",
     "category": "plumbing",
