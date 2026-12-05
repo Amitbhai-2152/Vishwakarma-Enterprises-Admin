@@ -232,7 +232,7 @@ function validateImageUploads(products, images) {
 
   return entries;
 }
-async function publishCommit(session, products, images, baseSha, submittedLastIssuedProductNumber) {
+async function publishCommit(session, products, images, baseSha) {
   if (!/^[a-f0-9]{40}$/i.test(String(baseSha || ""))) {
     const error = new Error("This draft has no verified source version. Reload the catalogue before publishing.");
     error.status = 409;
@@ -282,7 +282,8 @@ async function publishCommit(session, products, images, baseSha, submittedLastIs
   } catch {
     throw new Error("Could not verify existing product IDs from the live catalogue. Publishing is blocked to prevent ID reuse.");
   }
-  let currentLastIssued = Math.max(maxProductNumber(products), maxProductNumber(liveCatalogueProducts));
+  const liveProductIds = new Set(liveCatalogueProducts.map(product => String(product?.id || "").trim().toUpperCase()));
+  let publishedHighWatermark = maxProductNumber(liveCatalogueProducts);
   const counterResponse = await githubRequest(session, "/repos/" + REPO_OWNER + "/" + REPO_NAME + "/contents/data/product-id-counter.json?ref=" + encodeURIComponent(parentSha), { method: "GET" });
   if (counterResponse.status !== 404) {
     if (!counterResponse.ok) {
@@ -297,12 +298,24 @@ async function publishCommit(session, products, images, baseSha, submittedLastIs
     if (counterFile.encoding !== "base64" || savedCounter?.schemaVersion !== 1 || !Number.isSafeInteger(savedCounter.lastIssuedProductNumber) || savedCounter.lastIssuedProductNumber < 0) {
       throw new Error("The permanent product ID registry is invalid. Publishing is blocked to prevent ID reuse.");
     }
-    currentLastIssued = Math.max(currentLastIssued, savedCounter.lastIssuedProductNumber);
+    publishedHighWatermark = Math.max(publishedHighWatermark, savedCounter.lastIssuedProductNumber);
   }
-  if (submittedLastIssuedProductNumber !== undefined && (!Number.isSafeInteger(submittedLastIssuedProductNumber) || submittedLastIssuedProductNumber < 0)) {
-    throw new Error("The submitted product ID sequence is invalid.");
+
+  // Existing live product IDs remain valid. A P-series ID below the permanent
+  // high-water mark that is absent from the live catalogue was previously
+  // published and deleted, so it must never be assigned to a different product.
+  for (const product of products) {
+    const id = String(product?.id || "").trim();
+    const match = id.match(/^P(\d+)$/i);
+    if (!match) continue;
+    const number = Number(match[1]);
+    if (!Number.isSafeInteger(number)) throw new Error("A product ID is outside the supported P-series number range.");
+    if (number <= publishedHighWatermark && !liveProductIds.has(id.toUpperCase())) {
+      throw new Error("Product ID " + id + " was previously issued and is no longer in the live catalogue. It cannot be reused; choose the next available Product ID.");
+    }
   }
-  const lastIssuedProductNumber = Math.max(currentLastIssued, Number.isSafeInteger(submittedLastIssuedProductNumber) ? submittedLastIssuedProductNumber : 0);
+
+  const lastIssuedProductNumber = Math.max(publishedHighWatermark, maxProductNumber(products));
   const counterText = JSON.stringify({ schemaVersion: 1, lastIssuedProductNumber, updatedAt: new Date().toISOString() }, null, 2) + "\n";
 
   const catalogueText = JSON.stringify(products, null, 2) + "\n";
@@ -454,7 +467,7 @@ export default async request => {
     const images = Array.isArray(body.images) ? body.images : [];
     validateImageUploads(products, images);
 
-    const published = await publishCommit(session, products, images, body.baseSha, body.lastIssuedProductNumber);
+    const published = await publishCommit(session, products, images, body.baseSha);
     return jsonResponse({ ok: true, ...published, productCount: products.length }, 200, sessionHeaders);
   } catch (error) {
     const status = error.status === 409 ? 409 : error.status === 401 ? 401 : 400;
