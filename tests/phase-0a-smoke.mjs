@@ -563,7 +563,7 @@ assert.equal(canceledNextId(), "P004", "a saved draft product must occupy its ID
 canceledDraftProducts.push({ id: "P004" });
 canceledDraftProducts.splice(0, 1);
 assert.equal(canceledNextId(), "P003", "deleting an unpublished draft product must make its ID reusable");
-const previouslyPublishedContext = { products: [{ id: "P004" }], lastIssuedProductNumber: 4, productIdCounterVerified: true };
+const previouslyPublishedContext = { products: [], lastIssuedProductNumber: 4, productIdCounterVerified: true };
 const previouslyPublishedNextId = vm.runInNewContext("(" + nextIdFunction + ")", previouslyPublishedContext);
 assert.equal(previouslyPublishedNextId(), "P005", "deleting a published P003/P004 product must not allow its historical ID to be reused");
 assert.ok(publishFunction.includes("body.baseSha"));
