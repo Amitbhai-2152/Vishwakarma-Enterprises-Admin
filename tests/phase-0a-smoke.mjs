@@ -117,7 +117,7 @@ assert.match(mobileActions, /id="setupLink"[^>]*>GitHub Login<\/a>/, "mobile men
 assert.match(mobileActions, /href="index\.html" class="ghost-btn">Dashboard<\/a>/, "mobile menu must include Dashboard");
 assert.match(mobileActions, /id="logoutBtn"/, "mobile menu must include Logout");
 assert.match(adminJs, /function bindMobileNavigation\(\)/, "admin script must bind the mobile navigation");
-assert.match(adminJs, /toggle\.addEventListener\("click"/, "mobile menu toggle must open and close the menu");
+assert.match(adminJs, /toggle\.addEventListener\(\x27click\x27/, "mobile menu toggle must open and close the menu");
 assert.match(adminJs, /event\.key==='Escape'/, "mobile menu must close with Escape");
 assert.match(adminJs, /actions\.classList\.toggle\('is-open',open\)/, "mobile menu must expose a controlled open state");
 assert.match(adminCss, /\.mobile-menu-toggle:focus-visible/, "mobile menu toggle must have a visible keyboard focus state");
