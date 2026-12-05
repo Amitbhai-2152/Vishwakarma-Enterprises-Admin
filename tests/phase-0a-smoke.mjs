@@ -379,6 +379,8 @@ assert.ok(adminJs.includes("session!==editorSession") && adminJs.includes("produ
 assert.ok(adminJs.includes("The browser could not save this draft because its local storage is full"), "local draft storage failures must be reported");
 assert.ok(adminJs.includes("if(!saveDraft())"), "failed local draft persistence must not be reported as a successful save");
 assert.ok(variantsAdminJs.includes("if(!saveDraft())"), "variant form must keep the editor open if the draft cannot be persisted");
+assert.doesNotMatch(variantsAdminJs, /if\(!variants\.length\)\s*\{toast\(/, "existing products without size variants must remain editable");
+assert.ok(variantsAdminJs.includes("currentVariants.find(v=>!String(v.name||'').trim())?.mrp??previous.mrp"), "an existing no-variant product must retain its standalone MRP when saved");
 assert.ok(adminJs.includes("This image could not be safely converted"), "image conversion failures must be surfaced instead of hanging");
 assert.ok(adminJs.includes("data-image-remove"), "the editor must provide image removal controls");
 assert.ok(adminJs.includes("data-image-primary"), "the editor must allow choosing a cover image");
