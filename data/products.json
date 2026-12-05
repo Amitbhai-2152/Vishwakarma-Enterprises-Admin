@@ -1,5 +1,123 @@
 [
   {
+    "id": "P004",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "UPVC ब्रास एल्बो",
+      "en": "UPVC BRASS Elbow"
+    },
+    "description": {
+      "hi": "UPVC Brass L Elbow एक विशेष पाइप फिटिंग है, जिसका उपयोग पाइपलाइन की दिशा 90 डिग्री पर बदलने के लिए किया जाता है। इसमें लगा पीतल का थ्रेडेड हिस्सा अन्य उपयुक्त थ्रेडेड फिटिंग या उपकरणों से कनेक्शन बनाने में सहायक होता है। इसका उपयोग पानी की सप्लाई और प्लंबिंग सिस्टम में किया जाता है।",
+      "en": "The UPVC Brass L Elbow is a special pipe fitting used to change the direction of the pipeline by 90 degrees. The brass threaded part attached to it helps in making connections with other suitable threaded fittings or devices. It is used in water supply and plumbing systems."
+    },
+    "features": {
+      "hi": [
+        "पाइपलाइन की दिशा 90 डिग्री बदलने में उपयोगी।",
+        "UPVC पाइपलाइन में उपयोग के लिए उपयुक्त।"
+      ],
+      "en": [
+        "Useful for changing the direction of the pipeline by 90 degrees.",
+        "Suitable for use in UPVC pipelines."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1 × 1 Inch",
+        "mrp": 0
+      },
+      {
+        "name": "1 × ½ Inch",
+        "mrp": 0
+      },
+      {
+        "name": "½ × ½ Inch",
+        "mrp": 0
+      },
+      {
+        "name": "1 × ¾ Inch",
+        "mrp": 0
+      },
+      {
+        "name": "¾ × ¾ Inch",
+        "mrp": 0
+      },
+      {
+        "name": "¾ × ½ Inch",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P004/579b2a723d2b82da42b554a698fe05c1.jpg",
+    "imageKey": "579b2a723d2b82da42b554a698fe05c1",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P003",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "UPVC L एल्बो",
+      "en": "UPVC L Elbow"
+    },
+    "description": {
+      "hi": "UPVC L Elbow एक पाइप फिटिंग है, जिसका उपयोग पाइपलाइन की दिशा को 90 डिग्री पर बदलने के लिए किया जाता है। इसका उपयोग पानी की सप्लाई और विभिन्न प्लंबिंग सिस्टम में पाइपों को जोड़ने के लिए किया जाता है।",
+      "en": "The UPVC L Elbow is a pipe fitting used to change the direction of the pipeline by 90 degrees. It is used to connect pipes in water supply and various plumbing systems."
+    },
+    "features": {
+      "hi": [
+        "पाइपलाइन की दिशा 90 डिग्री बदलने में उपयोगी।",
+        "UPVC पाइपों को जोड़ने के लिए डिज़ाइन।"
+      ],
+      "en": [
+        "Useful for changing the direction of the pipeline by 90 degrees.",
+        "Designed to connect UPVC pipes."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "available",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½ \"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P003/747e94dea47916cf0d2c33a14f1bd5db.jpg",
+    "imageKey": "747e94dea47916cf0d2c33a14f1bd5db",
+    "featured": true,
+    "status": "active"
+  },
+  {
     "id": "P002",
     "brand": "Branded",
     "category": "plumbing",
@@ -52,12 +170,8 @@
     "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P002.jpg",
     "featured": false,
     "status": "active",
-    "gallery": [
-      "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P002.jpg"
-    ],
-    "galleryKeys": [
-      ""
-    ]
+    "imageKey": "",
+    "availability": "confirm"
   },
   {
     "id": "P001",
@@ -108,11 +222,7 @@
     "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P001.jpg",
     "featured": true,
     "status": "active",
-    "gallery": [
-      "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P001.jpg"
-    ],
-    "galleryKeys": [
-      ""
-    ]
+    "imageKey": "",
+    "availability": "confirm"
   }
 ]
