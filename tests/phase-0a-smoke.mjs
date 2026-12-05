@@ -1,0 +1,256 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+import {
+  ADMIN_COOKIE,
+  GITHUB_COOKIE,
+  REPO_OWNER,
+  makeAdminCookie,
+  makeGithubCookie,
+  readGithubSession,
+  sameOrigin,
+  validAdminSession
+} from "../netlify/functions/lib/session.mjs";
+
+process.env.ADMIN_PASSWORD = "phase0a-test-password";
+process.env.GITHUB_CLIENT_SECRET = "phase0a-test-client-secret";
+
+const origin = "https://admin.example.test";
+const baseRequest = new Request(origin + "/api/admin-auth", {
+  method: "POST",
+  headers: { Origin: origin }
+});
+
+const adminCookie = await makeAdminCookie(baseRequest, process.env.ADMIN_PASSWORD);
+assert.ok(adminCookie.startsWith(ADMIN_COOKIE + "="));
+assert.match(adminCookie, /HttpOnly/);
+assert.match(adminCookie, /Secure/);
+assert.match(adminCookie, /SameSite=Lax/);
+
+const adminPair = adminCookie.split(";")[0];
+const authenticatedRequest = new Request(origin + "/api/admin-auth", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: adminPair }
+});
+assert.equal(await validAdminSession(authenticatedRequest), true);
+
+const adminValueParts = adminPair.slice((ADMIN_COOKIE + "=").length).split(".");
+const tamperedSignature = (adminValueParts[1][0] === "A" ? "B" : "A") + adminValueParts[1].slice(1);
+const tamperedAdminValue = ADMIN_COOKIE + "=" + adminValueParts[0] + "." + tamperedSignature;
+const tamperedAdminRequest = new Request(origin + "/api/admin-auth", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: tamperedAdminValue }
+});
+assert.equal(await validAdminSession(tamperedAdminRequest), false);
+
+const githubSession = {
+  login: REPO_OWNER,
+  accessToken: "not-a-real-token",
+  refreshToken: "not-a-real-refresh-token",
+  accessExpiresAt: Date.now() + 3600000,
+  refreshExpiresAt: Date.now() + 86400000,
+  sessionExp: Date.now() + 86400000
+};
+const githubCookie = await makeGithubCookie(baseRequest, githubSession);
+assert.ok(githubCookie.startsWith(GITHUB_COOKIE + "="));
+assert.match(githubCookie, /HttpOnly/);
+assert.match(githubCookie, /Secure/);
+const githubPair = githubCookie.split(";")[0];
+const githubRequest = new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: githubPair }
+});
+assert.deepEqual(await readGithubSession(githubRequest), githubSession);
+
+const githubValueParts = githubPair.slice((GITHUB_COOKIE + "=").length).split(".");
+const tamperedCiphertext = (githubValueParts[1][0] === "A" ? "B" : "A") + githubValueParts[1].slice(1);
+const tamperedGithubValue = GITHUB_COOKIE + "=" + githubValueParts[0] + "." + tamperedCiphertext;
+const tamperedGithubRequest = new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: tamperedGithubValue }
+});
+assert.equal(await readGithubSession(tamperedGithubRequest), null);
+
+assert.equal(sameOrigin(authenticatedRequest), true);
+const crossOriginRequest = new Request(origin + "/api/admin-auth", {
+  method: "POST",
+  headers: { Origin: "https://attacker.example" }
+});
+assert.equal(sameOrigin(crossOriginRequest), false);
+const noOriginRequest = new Request(origin + "/api/admin-auth", { method: "POST" });
+assert.equal(sameOrigin(noOriginRequest), false);
+
+const browserScripts = ["admin.js", "admin-auth.js"];
+for (const file of browserScripts) {
+  new vm.Script(fs.readFileSync(new URL("../" + file, import.meta.url), "utf8"), { filename: file });
+}
+for (const file of ["admin-login.html", "oauth-callback.html", "setup.html"]) {
+  const html = fs.readFileSync(new URL("../" + file, import.meta.url), "utf8");
+  const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
+  for (const [index, match] of scripts.entries()) {
+    if (match[1].trim()) new vm.Script(match[1], { filename: file + " inline script " + index });
+  }
+}
+
+const netlifyConfig = fs.readFileSync(new URL("../netlify.toml", import.meta.url), "utf8");
+const indexHtml = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+assert.match(netlifyConfig, /from\s*=\s*"\/"[\s\S]*?to\s*=\s*"\/admin-login\.html"[\s\S]*?status\s*=\s*200[\s\S]*?force\s*=\s*true/, "the admin root must be force-rewritten to the login page");
+assert.ok(indexHtml.includes('src="admin-auth.js"'), "direct dashboard access must also run the authentication guard");
+
+const adminJs = fs.readFileSync(new URL("../admin.js", import.meta.url), "utf8");
+const productsHtml = fs.readFileSync(new URL("../products.html", import.meta.url), "utf8");
+const authBrowser = fs.readFileSync(new URL("../admin-auth.js", import.meta.url), "utf8");
+assert.match(authBrowser, /getElementById\("logoutBtn"\)/, "shared auth must bind the actual logout button directly");
+assert.match(authBrowser, /addEventListener\("click"[\s\S]*?capture:\s*true/, "logout must use capture phase so page handlers cannot swallow it");
+assert.match(authBrowser, /JSON\.stringify\(\{ action: "logout" \}\)/, "logout button must call the server-side logout endpoint");
+assert.match(indexHtml, /id="logoutBtn"/, "dashboard must expose the shared logout button");
+assert.match(productsHtml, /id="logoutBtn"/, "products page must expose the shared logout button");
+
+const callback = fs.readFileSync(new URL("../oauth-callback.html", import.meta.url), "utf8");
+const loginHtml = fs.readFileSync(new URL("../admin-login.html", import.meta.url), "utf8");
+const authFunction = fs.readFileSync(new URL("../netlify/functions/admin-auth.mjs", import.meta.url), "utf8");
+const loginFunction = fs.readFileSync(new URL("../netlify/functions/admin-login.mjs", import.meta.url), "utf8");
+const sessionHelper = fs.readFileSync(new URL("../netlify/functions/lib/session.mjs", import.meta.url), "utf8");
+const exchangeFunction = fs.readFileSync(new URL("../netlify/functions/github-exchange.mjs", import.meta.url), "utf8");
+const publishFunction = fs.readFileSync(new URL("../netlify/functions/admin-publish.mjs", import.meta.url), "utf8");
+const adminAuthModule = await import("../netlify/functions/admin-auth.mjs");
+const adminLoginModule = await import("../netlify/functions/admin-login.mjs");
+const githubExchangeModule = await import("../netlify/functions/github-exchange.mjs");
+const adminPublishModule = await import("../netlify/functions/admin-publish.mjs");
+assert.equal(adminAuthModule.config.path, "/api/admin-auth");
+assert.equal(adminLoginModule.config.path, "/api/admin-login");
+assert.equal(adminLoginModule.config.rateLimit.windowLimit, 10);
+assert.equal(githubExchangeModule.config.path, "/api/github-exchange");
+assert.equal(adminPublishModule.config.path, "/api/admin-publish");
+assert.equal(adminPublishModule.config.rateLimit.windowLimit, 30);
+assert.deepEqual(adminLoginModule.config.rateLimit.aggregateBy, ["ip", "domain"]);
+assert.deepEqual(adminPublishModule.config.rateLimit.aggregateBy, ["ip", "domain"]);
+
+// Exercise the real request handlers, not only their source text.
+const loginHandlerResponse = await adminLoginModule.default(new Request(origin + "/api/admin-login", {
+  method: "POST",
+  headers: { Origin: origin, "Content-Type": "application/json" },
+  body: JSON.stringify({ password: process.env.ADMIN_PASSWORD })
+}));
+assert.equal(loginHandlerResponse.status, 200, "correct admin password must create a session");
+const loginSetCookie = loginHandlerResponse.headers.get("set-cookie") || "";
+const adminSessionPair = loginSetCookie.split(";")[0];
+assert.ok(adminSessionPair.startsWith(ADMIN_COOKIE + "="), "login must issue the HttpOnly admin session cookie");
+
+const handlerVerifyResponse = await adminAuthModule.default(new Request(origin + "/api/admin-auth", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: adminSessionPair, "Content-Type": "application/json" },
+  body: JSON.stringify({ action: "verify" })
+}));
+assert.equal(handlerVerifyResponse.status, 200);
+assert.deepEqual(await handlerVerifyResponse.json(), { ok: true }, "the real auth handler must verify a valid session");
+
+const wrongPasswordResponse = await adminLoginModule.default(new Request(origin + "/api/admin-login", {
+  method: "POST",
+  headers: { Origin: origin, "Content-Type": "application/json" },
+  body: JSON.stringify({ password: "incorrect-password" })
+}));
+assert.equal(wrongPasswordResponse.status, 401, "incorrect passwords must be rejected");
+
+const crossOriginLoginResponse = await adminLoginModule.default(new Request(origin + "/api/admin-login", {
+  method: "POST",
+  headers: { Origin: "https://attacker.example", "Content-Type": "application/json" },
+  body: JSON.stringify({ password: process.env.ADMIN_PASSWORD })
+}));
+assert.equal(crossOriginLoginResponse.status, 403, "cross-origin login requests must be rejected");
+
+const expiredPayload = Buffer.from(JSON.stringify({ exp: Date.now() - 1000 })).toString("base64url");
+const signingKey = await crypto.subtle.importKey(
+  "raw",
+  new TextEncoder().encode(process.env.ADMIN_PASSWORD + "|" + process.env.GITHUB_CLIENT_SECRET),
+  { name: "HMAC", hash: "SHA-256" },
+  false,
+  ["sign"]
+);
+const expiredSignature = Buffer.from(await crypto.subtle.sign("HMAC", signingKey, new TextEncoder().encode(expiredPayload))).toString("base64url");
+const expiredAdminRequest = new Request(origin + "/api/admin-auth", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: ADMIN_COOKIE + "=" + expiredPayload + "." + expiredSignature, "Content-Type": "application/json" },
+  body: JSON.stringify({ action: "verify" })
+});
+assert.equal(await validAdminSession(expiredAdminRequest), false, "expired admin sessions must be rejected");
+
+const expiredGithubCookie = await makeGithubCookie(baseRequest, { ...githubSession, sessionExp: Date.now() - 1000 });
+const expiredGithubRequest = new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: expiredGithubCookie.split(";")[0] }
+});
+assert.equal(await readGithubSession(expiredGithubRequest), null, "expired GitHub sessions must be rejected");
+
+const unauthenticatedPublishResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, "Content-Type": "application/json" },
+  body: JSON.stringify({ action: "publish-all" })
+}));
+assert.equal(unauthenticatedPublishResponse.status, 401, "publishing without an admin session must be rejected");
+assert.equal((await unauthenticatedPublishResponse.json()).code, "ADMIN_AUTH_REQUIRED");
+
+const publishWithoutGithubResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: adminSessionPair, "Content-Type": "application/json" },
+  body: JSON.stringify({ action: "publish-all", products: [{ id: "P001", name: { hi: "पाइप", en: "Pipe" } }], images: [], baseSha: "a".repeat(40) })
+}));
+assert.equal(publishWithoutGithubResponse.status, 401, "publishing without a GitHub session must be rejected");
+assert.equal((await publishWithoutGithubResponse.json()).code, "GITHUB_AUTH_REQUIRED");
+
+const unauthenticatedExchangeResponse = await githubExchangeModule.default(new Request(origin + "/api/github-exchange", {
+  method: "POST",
+  headers: { Origin: origin, "Content-Type": "application/json" },
+  body: JSON.stringify({ code: "dummy-code-value", code_verifier: "a".repeat(64), redirect_uri: origin + "/oauth-callback.html" })
+}));
+assert.equal(unauthenticatedExchangeResponse.status, 401, "GitHub OAuth exchange must require an admin session");
+
+const handlerLogoutResponse = await adminAuthModule.default(new Request(origin + "/api/admin-auth", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: adminSessionPair, "Content-Type": "application/json" },
+  body: JSON.stringify({ action: "logout" })
+}));
+assert.equal(handlerLogoutResponse.status, 200, "logout must succeed for a same-origin request");
+const logoutSetCookie = handlerLogoutResponse.headers.get("set-cookie") || "";
+assert.match(logoutSetCookie, /ve_admin_session=/, "logout must clear the admin session cookie");
+assert.match(logoutSetCookie, /ve_github_session=/, "logout must clear the GitHub session cookie");
+
+assert.ok(adminJs.includes("https://api.github.com/repos/"), "admin may read the public catalogue SHA");
+assert.ok(adminJs.includes("metadata.content") && adminJs.includes("catalogueBaseSha=metadata.sha"), "catalogue content and source SHA must come from one GitHub snapshot");
+assert.ok(productsHtml.includes('id="exportDraftBtn"') && adminJs.includes("vishwakarma-products-draft-backup.json"), "admin must provide a local draft backup action");
+assert.doesNotMatch(adminJs, /Authorization\s*:\s*['"]Bearer/, "browser must not send GitHub bearer tokens");
+assert.doesNotMatch(adminJs, /localStorage\.setItem\(['"]ve-github-(?:auth|token)/, "browser must not store GitHub access tokens");
+assert.doesNotMatch(callback, /localStorage\.setItem\(['"]ve-github-(?:auth|token)/, "OAuth callback must not store GitHub tokens");
+assert.doesNotMatch(callback, /access_token\s*:/, "OAuth callback must not receive GitHub tokens");
+assert.ok(loginHtml.includes("fetch('/api/admin-login'"), "login form must call rate-limited login endpoint");
+assert.ok(loginHtml.includes("credentials:'same-origin'"));
+
+assert.doesNotMatch(authFunction, /rateLimit/);
+assert.ok(authFunction.includes("sameOrigin(request)"));
+assert.ok(loginFunction.includes("rateLimit"));
+assert.ok(loginFunction.includes("makeAdminCookie"));
+assert.doesNotMatch(loginFunction, /localStorage|ve-admin-password-token/);
+assert.ok(sessionHelper.includes("HttpOnly"));
+assert.ok(sessionHelper.includes("SameSite=Lax"));
+
+assert.ok(exchangeFunction.includes("repository?.permissions?.push !== true"));
+assert.ok(exchangeFunction.includes("makeGithubCookie"));
+assert.doesNotMatch(exchangeFunction, /access_token\s*:/, "OAuth exchange must not return tokens to the browser");
+
+assert.ok(publishFunction.includes("validAdminSession(request)"));
+assert.ok(publishFunction.includes("sameOrigin(request)"));
+assert.ok(publishFunction.includes("force: false"));
+assert.ok(publishFunction.includes("MAX_IMAGES_PER_PUBLISH = 1"));
+assert.ok(publishFunction.includes("products.length === 0"), "empty catalogue publishing must be rejected");
+assert.ok(publishFunction.includes("currentCatalogue?.sha !== baseSha"));
+assert.ok(publishFunction.includes("body.baseSha"));
+assert.ok(adminJs.includes("baseSha:catalogueBaseSha"));
+assert.ok(adminJs.includes("catalogueFallback"));
+assert.ok(adminJs.includes("admin-login.html?return=products.html"), "an expired session on Products must return to Products after login");
+
+const data = JSON.parse(fs.readFileSync(new URL("../data/products.json", import.meta.url), "utf8"));
+assert.ok(Array.isArray(data), "catalogue remains a valid JSON array");
+const ids = data.map(product => product.id);
+assert.equal(new Set(ids).size, ids.length, "existing product IDs remain unique");
+
+console.log("Phase 0A security smoke tests passed.");

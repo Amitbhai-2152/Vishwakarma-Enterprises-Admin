@@ -2,17 +2,10 @@
   publish = "."
   functions = "netlify/functions"
 
+# The admin root must show the login page before the dashboard.
+# A forced 200 rewrite is needed because / already resolves to index.html.
 [[redirects]]
-  from = "/api/github-exchange"
-  to = "/.netlify/functions/github-exchange"
+  from = "/"
+  to = "/admin-login.html"
   status = 200
-
-[[redirects]]
-  from = "/api/admin-auth"
-  to = "/.netlify/functions/admin-auth"
-  status = 200
-
-[[redirects]]
-  from = "/oauth-callback.html"
-  to = "/oauth-callback.html"
-  status = 200
+  force = true

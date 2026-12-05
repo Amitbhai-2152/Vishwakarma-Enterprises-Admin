@@ -1,0 +1,52 @@
+name: Phase 0A security checks
+
+on:
+  push:
+    branches:
+      - repair/phase-0a-auth-security
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  security-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repair branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check JavaScript syntax
+        run: |
+          for file in admin.js admin-auth.js auto-hindi.js auto-translate.js feature-editor.js variants-admin.js; do
+            node --check "$file"
+          done
+          for file in netlify/functions/*.mjs netlify/functions/lib/*.mjs; do
+            node --check "$file"
+          done
+          node --check tests/phase-0a-smoke.mjs
+
+      - name: Test inline browser scripts
+        run: node tests/phase-0a-smoke.mjs
+
+      - name: Validate catalogue JSON and Netlify TOML
+        run: |
+          python - <<'PY'
+          import json
+          import tomllib
+          with open("data/products.json", "rb") as file:
+              data = json.load(file)
+          assert isinstance(data, list)
+          ids = [item["id"] for item in data]
+          assert len(ids) == len(set(ids))
+          with open("netlify.toml", "rb") as file:
+              tomllib.load(file)
+          print("JSON and TOML validation passed.")
+          PY
