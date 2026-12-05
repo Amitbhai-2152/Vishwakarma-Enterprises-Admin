@@ -207,10 +207,8 @@ const unauthenticatedExchangeResponse = await githubExchangeModule.default(new R
 }));
 assert.equal(unauthenticatedExchangeResponse.status, 401, "GitHub OAuth exchange must require an admin session");
 
-const multiImageKeys = ["b".repeat(32), "c".repeat(32)];
-const multiImageUrls = multiImageKeys.map(key =>
-  "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/main/images/products/P900/" + key + ".jpg"
-);
+const singleImageKey = "b".repeat(32);
+const singleImageUrl = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/main/images/products/P900/" + singleImageKey + ".jpg";
 const originalFetch = globalThis.fetch;
 let mockTreePaths = [];
 let savedCatalogueFromBlob = null;
@@ -252,9 +250,9 @@ globalThis.fetch = async (input, options = {}) => {
   throw new Error("Unexpected mocked GitHub API request: " + method + " " + url);
 };
 
-let multiImagePublishResponse;
+let singleImagePublishResponse;
 try {
-  multiImagePublishResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+  singleImagePublishResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
     method: "POST",
     headers: {
       Origin: origin,
@@ -266,31 +264,30 @@ try {
       products: [{
         id: "P900",
         name: { hi: "पाइप", en: "Pipe" },
-        image: multiImageUrls[0],
-        gallery: multiImageUrls,
-        galleryKeys: multiImageKeys
+        image: singleImageUrl,
+        imageKey: singleImageKey
       }],
-      images: multiImageKeys.map((key, index) => ({
+      images: [{
         productId: "P900",
-        imageIndex: index,
-        imageKey: key,
+        imageKey: singleImageKey,
         base64: "aGVsbG8="
-      })),
+      }],
       baseSha: "a".repeat(40)
     })
   }));
 } finally {
   globalThis.fetch = originalFetch;
 }
-assert.equal(multiImagePublishResponse.status, 200, "a multi-image publish should succeed when all GitHub operations succeed");
-const multiImagePublishResult = await multiImagePublishResponse.json();
-assert.equal(multiImagePublishResult.uploadedImageCount, 2, "the server must confirm every uploaded image");
-assert.equal(mockBlobCount, 3, "the publish should create one catalogue blob and two image blobs");
+assert.equal(singleImagePublishResponse.status, 200, "a single-image publish should succeed when all GitHub operations succeed");
+const singleImagePublishResult = await singleImagePublishResponse.json();
+assert.equal(singleImagePublishResult.uploadedImageCount, 1, "the server must confirm the one product image upload");
+assert.equal(mockBlobCount, 2, "the publish should create one catalogue blob and one image blob");
 assert.ok(mockTreePaths.includes("data/products.json"));
-assert.ok(mockTreePaths.includes("images/products/P900/" + multiImageKeys[0] + ".jpg"));
-assert.ok(mockTreePaths.includes("images/products/P900/" + multiImageKeys[1] + ".jpg"));
-assert.deepEqual(savedCatalogueFromBlob[0].gallery, multiImageUrls, "the committed catalogue must store every uploaded image URL");
-assert.equal(savedCatalogueFromBlob[0].image, multiImageUrls[0], "the first gallery image must remain the product cover");
+assert.ok(mockTreePaths.includes("images/products/P900/" + singleImageKey + ".jpg"));
+assert.equal(savedCatalogueFromBlob[0].image, singleImageUrl, "the committed catalogue must store the single product image URL");
+assert.equal(savedCatalogueFromBlob[0].imageKey, singleImageKey);
+assert.equal("gallery" in savedCatalogueFromBlob[0], false, "the published product must not contain a gallery");
+assert.equal("images" in savedCatalogueFromBlob[0], false, "the published product must not contain an images array");
 
 const previewOrigin = "https://deploy-preview-3--admin.example.test";
 const previewPublishBlockedResponse = await adminPublishModule.default(new Request(previewOrigin + "/api/admin-publish", {
@@ -308,13 +305,13 @@ const invalidImageUploadResponse = await adminPublishModule.default(new Request(
   headers: { Origin: origin, Cookie: adminSessionPair + "; " + githubPair, "Content-Type": "application/json" },
   body: JSON.stringify({
     action: "publish-all",
-    products: [{ id: "P901", name: { hi: "पाइप", en: "Pipe" }, image: invalidImageUrl, gallery: [invalidImageUrl], galleryKeys: [invalidImageKey] }],
-    images: [{ productId: "P901", imageIndex: 1, imageKey: invalidImageKey, base64: "YQ==" }],
+    products: [{ id: "P901", name: { hi: "पाइप", en: "Pipe" }, image: invalidImageUrl, imageKey: invalidImageKey }],
+    images: [{ productId: "P901", imageKey: invalidImageKey, base64: "YQ==" }],
     baseSha: "a".repeat(40)
   })
 }));
 assert.equal(invalidImageUploadResponse.status, 400, "an upload targeting the wrong product gallery position must be rejected before GitHub writes");
-assert.match((await invalidImageUploadResponse.json()).error, /does not match its product gallery position/);
+assert.match((await invalidImageUploadResponse.json()).error, /does not match its product image field/);
 
 const tooManyImageUploadsResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
   method: "POST",
@@ -368,27 +365,30 @@ assert.ok(publishFunction.includes("MAX_IMAGES_PER_PUBLISH = 8"));
 assert.ok(publishFunction.includes("MAX_TOTAL_IMAGE_BASE64"));
 assert.ok(publishFunction.includes("uploadedImageCount"), "publishing must report how many images were actually uploaded");
 assert.ok(publishFunction.includes("validateImageUploads"), "the server must validate product-specific image uploads");
+assert.ok(publishFunction.includes("Only one image can be uploaded for each product"), "the server must enforce one image per product");
+assert.ok(publishFunction.includes("must have only one image"), "the server must reject legacy multi-image products");
 assert.ok(publishFunction.includes("products.length === 0"), "empty catalogue publishing must be rejected");
 assert.ok(publishFunction.includes("currentCatalogue?.sha !== baseSha"));
 assert.ok(publishFunction.includes("body.baseSha"));
 assert.ok(adminJs.includes("baseSha:catalogueBaseSha"));
 assert.ok(adminJs.includes("catalogueFallback"));
-assert.ok(adminJs.includes("function getEditorGallery()"), "the editor must hold a product-specific image gallery");
+assert.ok(adminJs.includes("function getEditorImage()"), "the editor must hold one product-specific image");
 assert.ok(adminJs.includes("function discardEditor()"), "Cancel must discard the current editor's uncommitted image selection");
 assert.ok(adminJs.includes("session!==editorSession") && adminJs.includes("productId!==editingId"), "asynchronous image selection must be isolated to its editor session");
+assert.ok(adminJs.includes("removeImageBtn"), "the editor must allow removing its one selected image");
 assert.ok(adminJs.includes("The browser could not save this draft because its local storage is full"), "local draft storage failures must be reported");
 assert.ok(adminJs.includes("if(!saveDraft())"), "failed local draft persistence must not be reported as a successful save");
 assert.ok(variantsAdminJs.includes("if(!saveDraft())"), "variant form must keep the editor open if the draft cannot be persisted");
 assert.doesNotMatch(variantsAdminJs, /if\(!variants\.length\)\s*\{toast\(/, "existing products without size variants must remain editable");
 assert.ok(variantsAdminJs.includes("currentVariants.find(v=>!String(v.name||'').trim())?.mrp??previous.mrp"), "an existing no-variant product must retain its standalone MRP when saved");
 assert.ok(adminJs.includes("This image could not be safely converted"), "image conversion failures must be surfaced instead of hanging");
-assert.ok(adminJs.includes("data-image-remove"), "the editor must provide image removal controls");
-assert.ok(adminJs.includes("data-image-primary"), "the editor must allow choosing a cover image");
-assert.doesNotMatch(adminJs, /selectedImageData/, "a single global image selection must not leak between products");
+assert.doesNotMatch(adminJs, /data-image-primary|Cover image|galleryPreview/, "the editor must not expose gallery or cover-image selection");
+assert.doesNotMatch(adminJs, /MAX_GALLERY_IMAGES|getEditorGallery|productGallery/, "the editor must not support product image galleries");
+assert.doesNotMatch(adminJs, /selectedImageData/, "a global image selection must not leak between products");
 assert.ok(variantsAdminJs.includes("...(previous||{})"), "saving product variants must preserve existing product fields");
-assert.ok(variantsAdminJs.includes("galleryKeys"), "saving product variants must preserve image identity metadata");
-assert.ok(productsHtml.includes('id="imageInput" type="file" accept="image/*" multiple'), "the editor must accept multiple image files");
-assert.ok(productsHtml.includes('id="imageGalleryPreview"'), "the editor must expose the image preview and deletion area");
+assert.ok(variantsAdminJs.includes("getEditorImage"), "saving product variants must preserve the single product image");
+assert.ok(productsHtml.includes('id="imageInput" type="file" accept="image/*"'), "the editor must accept one image file");
+assert.doesNotMatch(productsHtml, /imageInput[^>]*multiple|imageGalleryPreview|Make cover|Cover image/, "the editor must not expose multiple-image or cover-image controls");
 assert.match(productsHtml, /#toast\{top:calc\(88px \+ env\(safe-area-inset-top\)\);bottom:auto/, "product editor notifications must stay above the Netlify bottom banner");
 assert.match(productsHtml, /@media\(max-width:700px\)\{#toast\{top:calc\(76px \+ env\(safe-area-inset-top\)\)/, "product editor notifications must have a mobile-safe top position");
 assert.ok(productsHtml.includes('id="productId" required maxlength="50" placeholder="P001" readonly'), "editing must keep product IDs read-only");
