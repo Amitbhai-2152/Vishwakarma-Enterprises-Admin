@@ -281,8 +281,7 @@ try {
         imageKey: singleImageKey,
         base64: "aGVsbG8="
       }],
-      baseSha: "a".repeat(40),
-      lastIssuedProductNumber: 905
+      baseSha: "a".repeat(40)
     })
   }));
 } finally {
@@ -291,9 +290,9 @@ try {
 assert.equal(singleImagePublishResponse.status, 200, "a single-image publish should succeed when all GitHub operations succeed");
 const singleImagePublishResult = await singleImagePublishResponse.json();
 assert.equal(singleImagePublishResult.uploadedImageCount, 1, "the server must confirm the one product image upload");
-assert.equal(singleImagePublishResult.lastIssuedProductNumber, 905, "the server must return the persisted product ID sequence, including deleted IDs");
+assert.equal(singleImagePublishResult.lastIssuedProductNumber, 900, "the permanent sequence should advance only as far as published product IDs");
 assert.equal(mockBlobCount, 3, "the publish should create catalogue, ID registry, and one image blob");
-assert.equal(savedCounterFromBlob.lastIssuedProductNumber, 905, "the permanent ID registry must retain a higher previously issued ID");
+assert.equal(savedCounterFromBlob.lastIssuedProductNumber, 900, "the permanent ID registry should reflect the highest published P-series ID");
 assert.ok(mockTreePaths.includes("data/products.json"));
 assert.ok(mockTreePaths.includes("data/product-id-counter.json"));
 assert.ok(mockTreePaths.includes("images/products/P900/" + singleImageKey + ".jpg"));
@@ -365,6 +364,41 @@ const invalidImageUploadResponse = await adminPublishModule.default(new Request(
 }));
 assert.equal(invalidImageUploadResponse.status, 400, "an upload targeting the wrong product gallery position must be rejected before GitHub writes");
 assert.match((await invalidImageUploadResponse.json()).error, /does not match its product image field/);
+
+const retiredOriginalFetch = globalThis.fetch;
+let retiredBlobWrites = 0;
+globalThis.fetch = async (input, options = {}) => {
+  const url = String(input);
+  const method = String(options.method || "GET").toUpperCase();
+  const reply = value => new Response(JSON.stringify(value), { status: 200, headers: { "Content-Type": "application/json" } });
+  if (url.includes("/git/ref/heads/main") && method === "GET") return reply({ object: { sha: "b".repeat(40) } });
+  if (url.includes("/contents/data/products.json?ref=") && method === "GET") {
+    return reply({ sha: "a".repeat(40), encoding: "base64", content: Buffer.from("[]").toString("base64") });
+  }
+  if (url.includes("/contents/data/product-id-counter.json?ref=") && method === "GET") {
+    return reply({ encoding: "base64", content: Buffer.from(JSON.stringify({ schemaVersion: 1, lastIssuedProductNumber: 905 })).toString("base64") });
+  }
+  if (url.endsWith("/git/blobs") && method === "POST") retiredBlobWrites++;
+  throw new Error("Unexpected request during retired ID test: " + method + " " + url);
+};
+let retiredIdPublishResponse;
+try {
+  retiredIdPublishResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+    method: "POST",
+    headers: { Origin: origin, Cookie: adminSessionPair + "; " + githubPair, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "publish-all",
+      products: [{ id: "P903", name: { hi: "पाइप", en: "Pipe" } }],
+      images: [],
+      baseSha: "a".repeat(40)
+    })
+  }));
+} finally {
+  globalThis.fetch = retiredOriginalFetch;
+}
+assert.equal(retiredIdPublishResponse.status, 400, "a deleted published product ID must not be reintroduced as a new product");
+assert.match((await retiredIdPublishResponse.json()).error, /previously issued and is no longer in the live catalogue/i);
+assert.equal(retiredBlobWrites, 0, "a retired product ID must be rejected before any GitHub blob writes");
 
 const invalidNumericIdResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
   method: "POST",
@@ -513,7 +547,25 @@ assert.ok(adminJs.includes("data/product-id-counter.json") && adminJs.includes("
 assert.ok(publishFunction.includes("data/product-id-counter.json") && publishFunction.includes("lastIssuedProductNumber"), "the permanent product ID registry must be committed with the catalogue");
 assert.ok(variantsAdminJs.includes("productAvailability") && variantsAdminJs.includes("specifications"), "the product editor must save availability and specifications");
 assert.ok(productsHtml.includes('id="productAvailability"') && productsHtml.includes("product-specifications-admin.js"), "the product editor must expose the new metadata controls");
-assert.ok(adminJs.includes("function maxProductNumber") && adminJs.includes("Math.max(previous,maxProductNumber())+1"), "product IDs must never be calculated only from current active products");
+assert.ok(adminJs.includes("function maxProductNumber"), "the admin must validate numeric P-series IDs");
+assert.ok(adminJs.includes("const used=new Set(products.map(p=>String(p?.id||'').trim().toUpperCase()))"), "new draft IDs must avoid IDs already in the current draft");
+assert.doesNotMatch(adminJs, /ve-admin-last-product-number/, "opening or saving a draft must not persist an ID reservation");
+const nextIdFunction = adminJs.match(/function nextProductId\(\)\{[^\n]*\}/)?.[0];
+assert.ok(nextIdFunction, "the product ID preview allocator must be available for focused regression tests");
+const nextIdFactory = vm.runInNewContext("(" + nextIdFunction + ")", {});
+const canceledDraftProducts = [];
+const canceledContext = { products: canceledDraftProducts, lastIssuedProductNumber: 2, productIdCounterVerified: true };
+const canceledNextId = vm.runInNewContext("(" + nextIdFunction + ")", canceledContext);
+assert.equal(canceledNextId(), "P003", "the first unsaved Add Product click must show P003");
+assert.equal(canceledNextId(), "P003", "canceling without saving must not consume P003");
+canceledDraftProducts.push({ id: "P003" });
+assert.equal(canceledNextId(), "P004", "a saved draft product must occupy its ID while it remains in the draft");
+canceledDraftProducts.push({ id: "P004" });
+canceledDraftProducts.splice(0, 1);
+assert.equal(canceledNextId(), "P003", "deleting an unpublished draft product must make its ID reusable");
+const previouslyPublishedContext = { products: [{ id: "P004" }], lastIssuedProductNumber: 4, productIdCounterVerified: true };
+const previouslyPublishedNextId = vm.runInNewContext("(" + nextIdFunction + ")", previouslyPublishedContext);
+assert.equal(previouslyPublishedNextId(), "P005", "deleting a published P003/P004 product must not allow its historical ID to be reused");
 assert.ok(publishFunction.includes("body.baseSha"));
 assert.ok(adminJs.includes("baseSha:catalogueBaseSha"));
 assert.ok(adminJs.includes("catalogueFallback"));
