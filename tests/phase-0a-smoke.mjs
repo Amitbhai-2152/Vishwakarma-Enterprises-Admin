@@ -107,6 +107,13 @@ assert.ok(indexHtml.includes('src="admin-auth.js"'), "direct dashboard access mu
 
 const adminJs = fs.readFileSync(new URL("../admin.js", import.meta.url), "utf8");
 const productsHtml = fs.readFileSync(new URL("../products.html", import.meta.url), "utf8");
+const authBrowser = fs.readFileSync(new URL("../admin-auth.js", import.meta.url), "utf8");
+assert.match(authBrowser, /getElementById\("logoutBtn"\)/, "shared auth must bind the actual logout button directly");
+assert.match(authBrowser, /addEventListener\("click"[\s\S]*?capture:\s*true/, "logout must use capture phase so page handlers cannot swallow it");
+assert.match(authBrowser, /JSON\.stringify\(\{ action: "logout" \}\)/, "logout button must call the server-side logout endpoint");
+assert.match(indexHtml, /id="logoutBtn"/, "dashboard must expose the shared logout button");
+assert.match(productsHtml, /id="logoutBtn"/, "products page must expose the shared logout button");
+
 const callback = fs.readFileSync(new URL("../oauth-callback.html", import.meta.url), "utf8");
 const loginHtml = fs.readFileSync(new URL("../admin-login.html", import.meta.url), "utf8");
 const authFunction = fs.readFileSync(new URL("../netlify/functions/admin-auth.mjs", import.meta.url), "utf8");
