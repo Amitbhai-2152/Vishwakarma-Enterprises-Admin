@@ -258,29 +258,27 @@ $('publishBtn')?.addEventListener('click',publish);
 async function loadProductIdCounter(catalogueData){
   productIdCounterVerified=false;
   const apiBase='https://api.github.com/repos/'+window.ADMIN_CONFIG.repoOwner+'/'+window.ADMIN_CONFIG.repoName+'/contents/';
+  const path=window.ADMIN_CONFIG.dataPath.split('/').map(encodeURIComponent).join('/');
+  const liveResponse=await fetch(apiBase+path+'?ref=main',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+  if(!liveResponse.ok)throw new Error('Could not verify the current catalogue before generating a product ID.');
+  const liveFile=await liveResponse.json();
+  const liveDecoded=atob(String(liveFile.content||'').replace(/\s/g,''));
+  const liveProducts=JSON.parse(new TextDecoder().decode(Uint8Array.from(liveDecoded,ch=>ch.charCodeAt(0))));
+  if(!Array.isArray(liveProducts))throw new Error('The live catalogue is invalid; new product IDs are disabled.');
   const counterResponse=await fetch(apiBase+'data/product-id-counter.json?ref=main',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
-  let remoteLastIssued=0;
-  if(counterResponse.status===404){
-    const path=window.ADMIN_CONFIG.dataPath.split('/').map(encodeURIComponent).join('/');
-    const liveResponse=await fetch(apiBase+path+'?ref=main',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
-    if(!liveResponse.ok)throw new Error('Could not verify the current catalogue before generating a product ID.');
-    const liveFile=await liveResponse.json();
-    const decoded=atob(String(liveFile.content||'').replace(/\s/g,''));
-    const liveProducts=JSON.parse(new TextDecoder().decode(Uint8Array.from(decoded,ch=>ch.charCodeAt(0))));
-    if(!Array.isArray(liveProducts))throw new Error('The live catalogue is invalid; new product IDs are disabled.');
-    remoteLastIssued=maxProductNumber(liveProducts);
-  }else{
+  let remoteLastIssued=maxProductNumber(liveProducts);
+  if(counterResponse.status!==404){
     if(!counterResponse.ok)throw new Error('Could not read the permanent product ID registry. New product IDs are disabled until it can be verified.');
     const counterFile=await counterResponse.json();
-    const decoded=atob(String(counterFile.content||'').replace(/\\s/g,''));
+    const decoded=atob(String(counterFile.content||'').replace(/\s/g,''));
     const counter=JSON.parse(new TextDecoder().decode(Uint8Array.from(decoded,ch=>ch.charCodeAt(0))));
     if(counter?.schemaVersion!==1||!Number.isSafeInteger(counter.lastIssuedProductNumber)||counter.lastIssuedProductNumber<0)throw new Error('The permanent product ID registry is invalid. New product IDs are disabled.');
-    remoteLastIssued=counter.lastIssuedProductNumber;
+    remoteLastIssued=Math.max(remoteLastIssued,counter.lastIssuedProductNumber);
   }
   let localLastIssued=0;
-  try{localLastIssued=Number(localStorage.getItem('ve-admin-last-product-number'))||0}catch(error){throw new Error('Browser storage is unavailable, so the product ID sequence cannot be protected.');}
+  try{localLastIssued=Number(localStorage.getItem('ve-admin-last-product-number'))||0}catch(error){throw new Error('Browser storage is unavailable, so the product ID sequence cannot be protected.')}
   lastIssuedProductNumber=Math.max(remoteLastIssued,localLastIssued,maxProductNumber(catalogueData));
-  try{localStorage.setItem('ve-admin-last-product-number',String(lastIssuedProductNumber))}catch(error){throw new Error('Browser storage is unavailable, so the product ID sequence cannot be protected.');}
+  try{localStorage.setItem('ve-admin-last-product-number',String(lastIssuedProductNumber))}catch(error){throw new Error('Browser storage is unavailable, so the product ID sequence cannot be protected.')}
   productIdCounterVerified=true;
 }
 async function loadCatalogue(){
