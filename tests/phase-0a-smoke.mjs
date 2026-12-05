@@ -381,6 +381,16 @@ assert.ok(adminJs.includes("metadata.content") && adminJs.includes("catalogueBas
 assert.ok(productsHtml.includes('id="exportDraftBtn"') && adminJs.includes("vishwakarma-products-draft-backup.json"), "admin must provide a local draft backup action");
 assert.ok(productsHtml.includes('id="importBackupBtn"') && productsHtml.includes('id="importBackupInput"'), "admin must provide a local backup recovery control");
 assert.ok(adminJs.includes("function validateBackupProducts(items)"), "backup restore must validate the product collection before replacing a draft");
+const validatorMatch = adminJs.match(/function validateBackupProducts\\(items\\)\\{[\\s\\S]*?\\n\\}/);
+assert.ok(validatorMatch, "backup validator source must be available for direct tests");
+const validateBackup = vm.runInNewContext("(()=>{const MAX_GALLERY_IMAGES=8;return (" + validatorMatch[0] + ")})()");
+const backupProduct = { id: "P999", name: { hi: "नया पाइप", en: "New Pipe" }, gallery: ["data:image/jpeg;base64,AAAA"] };
+assert.equal(validateBackup([backupProduct]), "");
+assert.equal(validateBackup([{ ...backupProduct, gallery: ["data:image/png;base64,AAAA"] }]), "A product contains an invalid image gallery.");
+assert.equal(validateBackup([{ ...backupProduct, gallery: [], images: Array(9).fill("https://example.test/image.jpg") }]), "A product contains an invalid image gallery.");
+assert.equal(validateBackup([{ ...backupProduct, gallery: [], image: "x".repeat(2049) }]), "A product contains an invalid image gallery.");
+assert.equal(validateBackup([{ ...backupProduct, id: "P999" }, { ...backupProduct, id: "P999" }]), "Backup contains a missing or duplicate product ID.");
+assert.equal(validateBackup([{ ...backupProduct, name: { hi: "", en: "New Pipe" } }]), "Every product must have both Hindi and English names.");
 assert.ok(adminJs.includes("error?.status===409") && adminJs.includes("Your draft is preserved"), "stale catalogue conflicts must preserve the draft and give a clear recovery instruction");
 assert.ok(adminJs.includes("else localStorage.removeItem('ve-admin-base-sha')"), "a draft without a verified SHA must not inherit an old source version");
 assert.ok(adminJs.includes("The live catalogue loaded, but this browser could not save its version marker"), "local storage failure must not replace a successfully loaded live catalogue with fallback data");
