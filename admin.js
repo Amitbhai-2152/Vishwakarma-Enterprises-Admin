@@ -341,3 +341,25 @@ async function loadCatalogue(){
   }
 }
 loadCatalogue();
+
+function bindMobileNavigation(){
+  const toggle=$('mobileMenuToggle');
+  const actions=$('topActions');
+  if(!toggle||!actions)return;
+  const setOpen=open=>{
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu');
+    actions.classList.toggle('is-open',open);
+  };
+  toggle.addEventListener('click',()=>setOpen(toggle.getAttribute('aria-expanded')!=='true'));
+  document.addEventListener('click',event=>{
+    if(toggle.getAttribute('aria-expanded')==='true'&&!actions.contains(event.target)&&!toggle.contains(event.target))setOpen(false);
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape')setOpen(false);
+  });
+  actions.querySelectorAll('a,button').forEach(control=>{
+    if(control.id!=='logoutBtn')control.addEventListener('click',()=>setOpen(false));
+  });
+}
+bindMobileNavigation();
