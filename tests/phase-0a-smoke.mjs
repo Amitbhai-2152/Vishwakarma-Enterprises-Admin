@@ -265,7 +265,9 @@ try {
         id: "P900",
         name: { hi: "पाइप", en: "Pipe" },
         image: singleImageUrl,
-        imageKey: singleImageKey
+        imageKey: singleImageKey,
+        gallery: [singleImageUrl],
+        galleryKeys: [singleImageKey]
       }],
       images: [{
         productId: "P900",
@@ -312,6 +314,25 @@ const invalidImageUploadResponse = await adminPublishModule.default(new Request(
 }));
 assert.equal(invalidImageUploadResponse.status, 400, "an upload targeting the wrong product gallery position must be rejected before GitHub writes");
 assert.match((await invalidImageUploadResponse.json()).error, /does not match its product image field/);
+
+const legacyMultiImageUrl = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/main/images/products/P903/" + "c".repeat(32) + ".jpg";
+const legacyMultiImageResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: adminSessionPair + "; " + githubPair, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    action: "publish-all",
+    products: [{
+      id: "P903",
+      name: { hi: "पाइप", en: "Pipe" },
+      image: invalidImageUrl,
+      gallery: [invalidImageUrl, legacyMultiImageUrl]
+    }],
+    images: [],
+    baseSha: "a".repeat(40)
+  })
+}));
+assert.equal(legacyMultiImageResponse.status, 400, "legacy products with multiple images must be rejected before publishing");
+assert.match((await legacyMultiImageResponse.json()).error, /must have only one image/);
 
 const tooManyImageUploadsResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
   method: "POST",
@@ -376,6 +397,7 @@ assert.ok(adminJs.includes("function getEditorImage()"), "the editor must hold o
 assert.ok(adminJs.includes("function discardEditor()"), "Cancel must discard the current editor's uncommitted image selection");
 assert.ok(adminJs.includes("session!==editorSession") && adminJs.includes("productId!==editingId"), "asynchronous image selection must be isolated to its editor session");
 assert.ok(adminJs.includes("removeImageBtn"), "the editor must allow removing its one selected image");
+assert.ok(adminJs.includes("multiple legacy images"), "the client must stop accidental publishing of old multi-image drafts");
 assert.ok(adminJs.includes("The browser could not save this draft because its local storage is full"), "local draft storage failures must be reported");
 assert.ok(adminJs.includes("if(!saveDraft())"), "failed local draft persistence must not be reported as a successful save");
 assert.ok(variantsAdminJs.includes("if(!saveDraft())"), "variant form must keep the editor open if the draft cannot be persisted");
