@@ -31,9 +31,8 @@
     document.documentElement.classList.remove("ve-auth-pending");
   }).catch(showVerificationError);
 
-  document.addEventListener("click", async event => {
-    const button = event.target.closest("#logoutBtn");
-    if (!button) return;
+  const logout = async button => {
+    if (button.disabled) return;
     button.disabled = true;
     button.textContent = "Signing out…";
     try {
@@ -45,9 +44,7 @@
         cache: "no-store"
       });
       if (!response.ok) throw new Error("The server could not end this session. Please retry.");
-      localStorage.removeItem("ve-admin-password-token");
-      localStorage.removeItem("ve-github-auth");
-      localStorage.removeItem("ve-github-token");
+      ["ve-admin-password-token", "ve-github-auth", "ve-github-token"].forEach(key => localStorage.removeItem(key));
       sessionStorage.removeItem("ve-github-connected");
       location.replace("admin-login.html");
     } catch (error) {
@@ -55,5 +52,21 @@
       button.textContent = "Retry logout";
       alert(error.message || "Logout failed. Please retry.");
     }
-  });
+  };
+
+  const bindLogoutButton = () => {
+    const button = document.getElementById("logoutBtn");
+    if (!button) return;
+    // Bind directly in capture phase so a page-level handler cannot swallow the logout click.
+    button.addEventListener("click", event => {
+      event.preventDefault();
+      void logout(button);
+    }, { capture: true });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindLogoutButton, { once: true });
+  } else {
+    bindLogoutButton();
+  }
 })();
