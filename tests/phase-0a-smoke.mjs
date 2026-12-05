@@ -81,7 +81,7 @@ assert.equal(sameOrigin(crossOriginRequest), false);
 const noOriginRequest = new Request(origin + "/api/admin-auth", { method: "POST" });
 assert.equal(sameOrigin(noOriginRequest), false);
 
-const browserScripts = ["admin.js", "admin-auth.js", "variants-admin.js", "catalogue-pdf.js"];
+const browserScripts = ["admin.js", "admin-auth.js", "variants-admin.js", "product-specifications-admin.js", "catalogue-pdf.js"];
 for (const file of browserScripts) {
   new vm.Script(fs.readFileSync(new URL("../" + file, import.meta.url), "utf8"), { filename: file });
 }
@@ -212,6 +212,7 @@ const singleImageUrl = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" +
 const originalFetch = globalThis.fetch;
 let mockTreePaths = [];
 let savedCatalogueFromBlob = null;
+let savedCounterFromBlob = null;
 let mockBlobCount = 0;
 globalThis.fetch = async (input, options = {}) => {
   const url = String(input);
@@ -224,6 +225,9 @@ globalThis.fetch = async (input, options = {}) => {
   if (url.includes("/git/ref/heads/main") && method === "GET") {
     return reply({ object: { sha: "b".repeat(40) } });
   }
+  if (url.includes("/contents/data/product-id-counter.json?ref=") && method === "GET") {
+    return new Response(JSON.stringify({ message: "Not Found" }), { status: 404 });
+  }
   if (url.includes("/contents/data/products.json?ref=") && method === "GET") {
     return reply({ sha: "a".repeat(40), encoding: "base64", content: Buffer.from("[]").toString("base64") });
   }
@@ -234,6 +238,7 @@ globalThis.fetch = async (input, options = {}) => {
     const blob = JSON.parse(options.body);
     mockBlobCount += 1;
     if (mockBlobCount === 1) savedCatalogueFromBlob = JSON.parse(Buffer.from(blob.content, "base64").toString("utf8"));
+    if (mockBlobCount === 2) savedCounterFromBlob = JSON.parse(Buffer.from(blob.content, "base64").toString("utf8"));
     return reply({ sha: String(mockBlobCount).padStart(40, "d") });
   }
   if (url.endsWith("/git/trees") && method === "POST") {
@@ -264,6 +269,8 @@ try {
       products: [{
         id: "P900",
         name: { hi: "पाइप", en: "Pipe" },
+        availability: "on_order",
+        specifications: { rows: [{ hi: { label: "सामग्री", value: "UPVC" }, en: { label: "Material", value: "UPVC" } }], hi: { "सामग्री": "UPVC" }, en: { "Material": "UPVC" } },
         image: singleImageUrl,
         imageKey: singleImageKey,
         gallery: [singleImageUrl],
@@ -274,7 +281,8 @@ try {
         imageKey: singleImageKey,
         base64: "aGVsbG8="
       }],
-      baseSha: "a".repeat(40)
+      baseSha: "a".repeat(40),
+      lastIssuedProductNumber: 905
     })
   }));
 } finally {
@@ -283,11 +291,16 @@ try {
 assert.equal(singleImagePublishResponse.status, 200, "a single-image publish should succeed when all GitHub operations succeed");
 const singleImagePublishResult = await singleImagePublishResponse.json();
 assert.equal(singleImagePublishResult.uploadedImageCount, 1, "the server must confirm the one product image upload");
-assert.equal(mockBlobCount, 2, "the publish should create one catalogue blob and one image blob");
+assert.equal(singleImagePublishResult.lastIssuedProductNumber, 905, "the server must return the persisted product ID sequence, including deleted IDs");
+assert.equal(mockBlobCount, 3, "the publish should create catalogue, ID registry, and one image blob");
+assert.equal(savedCounterFromBlob.lastIssuedProductNumber, 905, "the permanent ID registry must retain a higher previously issued ID");
 assert.ok(mockTreePaths.includes("data/products.json"));
+assert.ok(mockTreePaths.includes("data/product-id-counter.json"));
 assert.ok(mockTreePaths.includes("images/products/P900/" + singleImageKey + ".jpg"));
 assert.equal(savedCatalogueFromBlob[0].image, singleImageUrl, "the committed catalogue must store the single product image URL");
 assert.equal(savedCatalogueFromBlob[0].imageKey, singleImageKey);
+assert.equal(savedCatalogueFromBlob[0].availability, "on_order", "availability must be preserved in the public catalogue");
+assert.deepEqual(savedCatalogueFromBlob[0].specifications.en, { Material: "UPVC" }, "English technical specifications must be preserved");
 assert.equal("gallery" in savedCatalogueFromBlob[0], false, "the published product must not contain a gallery");
 assert.equal("images" in savedCatalogueFromBlob[0], false, "the published product must not contain an images array");
 
