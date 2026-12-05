@@ -342,6 +342,11 @@ assert.match(logoutSetCookie, /ve_github_session=/, "logout must clear the GitHu
 assert.ok(adminJs.includes("https://api.github.com/repos/"), "admin may read the public catalogue SHA");
 assert.ok(adminJs.includes("metadata.content") && adminJs.includes("catalogueBaseSha=metadata.sha"), "catalogue content and source SHA must come from one GitHub snapshot");
 assert.ok(productsHtml.includes('id="exportDraftBtn"') && adminJs.includes("vishwakarma-products-draft-backup.json"), "admin must provide a local draft backup action");
+assert.ok(productsHtml.includes('id="importBackupBtn"') && productsHtml.includes('id="importBackupInput"'), "admin must provide a local backup recovery control");
+assert.ok(adminJs.includes("function validateBackupProducts(items)"), "backup restore must validate the product collection before replacing a draft");
+assert.ok(adminJs.includes("error?.status===409") && adminJs.includes("Your draft is preserved"), "stale catalogue conflicts must preserve the draft and give a clear recovery instruction");
+assert.ok(adminJs.includes("else localStorage.removeItem('ve-admin-base-sha')"), "a draft without a verified SHA must not inherit an old source version");
+assert.ok(adminJs.includes("The live catalogue loaded, but this browser could not save its version marker"), "local storage failure must not replace a successfully loaded live catalogue with fallback data");
 assert.doesNotMatch(adminJs, /Authorization\s*:\s*['"]Bearer/, "browser must not send GitHub bearer tokens");
 assert.doesNotMatch(adminJs, /localStorage\.setItem\(['"]ve-github-(?:auth|token)/, "browser must not store GitHub access tokens");
 assert.doesNotMatch(callback, /localStorage\.setItem\(['"]ve-github-(?:auth|token)/, "OAuth callback must not store GitHub tokens");
