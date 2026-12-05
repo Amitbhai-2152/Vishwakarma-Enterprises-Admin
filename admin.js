@@ -54,8 +54,49 @@ $('exportDraftBtn').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(url),1000);
   toast('Product draft backup downloaded.');
 };
+function validateBackupProducts(items){
+  if(!Array.isArray(items)||items.length===0||items.length>2000)return 'Backup must contain between 1 and 2,000 products.';
+  const ids=new Set();
+  for(const product of items){
+    const id=String(product?.id||'').trim();
+    if(!/^[A-Za-z0-9_-]{1,50}$/.test(id)||ids.has(id))return 'Backup contains a missing or duplicate product ID.';
+    ids.add(id);
+    if(!product||typeof product!=='object'||Array.isArray(product)||!product.name||typeof product.name!=='object'||typeof product.name.hi!=='string'||!product.name.hi.trim()||typeof product.name.en!=='string'||!product.name.en.trim())return 'Every product must have both Hindi and English names.';
+    const gallery=Array.isArray(product.gallery)&&product.gallery.length?product.gallery:Array.isArray(product.images)&&product.images.length?product.images:(product.image?[product.image]:[]);
+    if(gallery.length>MAX_GALLERY_IMAGES||gallery.some(src=>typeof src!=='string'||!src.trim()||(src.startsWith('data:')?(!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/i.test(src)||src.length>8*1024*1024):src.length>2048)))return 'A product contains an invalid image gallery.';
+  }
+  return '';
+}
+$('importBackupBtn').onclick=()=>$('importBackupInput').click();
+$('importBackupInput').addEventListener('change',async event=>{
+  const file=event.target.files?.[0];
+  if(!file)return;
+  try{
+    if(file.size>8*1024*1024)throw new Error('Backup file is too large. Choose a file smaller than 8 MB.');
+    const backup=JSON.parse(await file.text());
+    if(backup?.schemaVersion!==1)throw new Error('Unsupported backup format. Use a backup downloaded from this admin panel.');
+    const validationError=validateBackupProducts(backup.products);
+    if(validationError)throw new Error(validationError);
+    if(!confirm('Restore '+backup.products.length+' products from this backup? The current unsaved draft will be replaced.'))return;
+    const previousProducts=products,previousSha=catalogueBaseSha,previousFallback=catalogueFallback;
+    products=backup.products;
+    catalogueBaseSha=/^[a-f0-9]{40}$/i.test(String(backup.baseSha||''))?backup.baseSha:'';
+    catalogueFallback=false;
+    if(!saveDraft()){
+      products=previousProducts;catalogueBaseSha=previousSha;catalogueFallback=previousFallback;
+      return;
+    }
+    render();
+    updatePublishAvailability();
+    toast(catalogueBaseSha?'Backup restored as a draft. Publish will still verify that its source version is current.':'Backup restored, but it has no valid source version. Refresh the live catalogue and reconcile before publishing.');
+  }catch(error){
+    toast(error.message||'Could not restore this backup. Your current draft was not changed.');
+  }finally{
+    event.target.value='';
+  }
+});
 $('productForm').addEventListener('submit',e=>{e.preventDefault();if(imageProcessing){toast('Please wait until image preparation finishes before saving this product.');return}const previous=products.find(p=>p.id===editingId);const rawMrp=$('mrp').value.trim();const mrp=rawMrp===''?0:Number(rawMrp);if(rawMrp!==''&&(!Number.isFinite(mrp)||mrp<0)){toast('Please enter a valid MRP.');$('mrp').focus();return}const gallery=getEditorGallery(),galleryKeys=getEditorGalleryKeys();const product={...(previous||{}),id:editingId||$('productId').value.trim()||nextProductId(),brand:$('brand').value.trim(),category:$('category').value,name:{hi:$('nameHi').value.trim(),en:$('nameEn').value.trim()},description:{hi:$('descriptionHi').value.trim(),en:$('descriptionEn').value.trim()},features:{hi:parseLines($('featuresHi').value),en:parseLines($('featuresEn').value)},specifications:previous?.specifications||{hi:{},en:{}},sizes:$('sizes').value.split(',').map(x=>x.trim()).filter(Boolean),mrp,unit:['piece','meter','kg','litre','box'].includes($('unit').value)?$('unit').value:'piece',image:gallery[0]||'',gallery,galleryKeys,featured:$('featured').checked};if(Array.isArray(previous?.images))product.images=gallery.slice();if(!product.name.hi||!product.name.en){toast('Please fill both names.');return}if(products.some(p=>p.id===product.id&&p.id!==editingId)){toast('That Product ID already exists.');return}const previousProducts=products;products=editingId?products.map(p=>p.id===editingId?product:p):[product,...products];if(!saveDraft()){products=previousProducts;return}render();$('productDialog').close();toast('Draft saved. Click Publish to update the public catalogue.')});
-function saveDraft(){let previousDraft=null,previousSha=null;try{previousDraft=localStorage.getItem('ve-admin-draft');previousSha=localStorage.getItem('ve-admin-base-sha');localStorage.setItem('ve-admin-draft',JSON.stringify(products));if(catalogueBaseSha)localStorage.setItem('ve-admin-base-sha',catalogueBaseSha);return true}catch(error){try{if(previousDraft===null)localStorage.removeItem('ve-admin-draft');else localStorage.setItem('ve-admin-draft',previousDraft);if(previousSha===null)localStorage.removeItem('ve-admin-base-sha');else localStorage.setItem('ve-admin-base-sha',previousSha)}catch{}toast('The browser could not save this draft because its local storage is full. Your existing saved draft was preserved. Remove some newly selected images or download a backup, then try again.');return false}}
+function saveDraft(){let previousDraft=null,previousSha=null;try{previousDraft=localStorage.getItem('ve-admin-draft');previousSha=localStorage.getItem('ve-admin-base-sha');localStorage.setItem('ve-admin-draft',JSON.stringify(products));if(/^[a-f0-9]{40}$/i.test(String(catalogueBaseSha||'')))localStorage.setItem('ve-admin-base-sha',catalogueBaseSha);else localStorage.removeItem('ve-admin-base-sha');return true}catch(error){try{if(previousDraft===null)localStorage.removeItem('ve-admin-draft');else localStorage.setItem('ve-admin-draft',previousDraft);if(previousSha===null)localStorage.removeItem('ve-admin-base-sha');else localStorage.setItem('ve-admin-base-sha',previousSha)}catch{}toast('The browser could not save this draft because its local storage is full. Your existing saved draft was preserved. Remove some newly selected images or download a backup, then try again.');return false}}
 function updatePublishAvailability(){const valid=/^[a-f0-9]{40}$/i.test(String(catalogueBaseSha||''))&&!catalogueFallback;$('publishBtn').disabled=!valid;$('publishBtn').title=valid?'Publish against the catalogue version this draft was based on.':'Publishing is disabled until a verified catalogue version is loaded.'}
 async function publish(){
   if(!products.length){toast('Publishing an empty catalogue is blocked to protect the public product list.');return}
@@ -136,9 +177,15 @@ async function publish(){
       location.href='setup.html?return=products';
       return;
     }
-    $('connectionStatus').textContent='Publish failed';
-    $('connectionStatus').className='status-pill offline';
-    toast(error.message||'Publish failed. No change was confirmed.');
+    if(error?.status===409){
+      $('connectionStatus').textContent='Catalogue conflict';
+      $('connectionStatus').className='status-pill offline';
+      toast((error.message||'The catalogue changed since this draft was loaded.')+' Your draft is preserved. Download a backup before refreshing the latest catalogue.');
+    }else{
+      $('connectionStatus').textContent='Publish failed';
+      $('connectionStatus').className='status-pill offline';
+      toast(error.message||'Publish failed. Your draft has been preserved; no change was confirmed.');
+    }
   }finally{
     button.disabled=false;
     button.textContent='Publish Changes';
@@ -178,8 +225,8 @@ async function loadCatalogue(){
     if(!Array.isArray(data))throw new Error('The live product catalogue is not a valid JSON array.');
     products=data;
     catalogueBaseSha=metadata.sha;
-    localStorage.setItem('ve-admin-base-sha',catalogueBaseSha);
-    const connected=sessionStorage.getItem('ve-github-connected')==='true';
+    try{localStorage.setItem('ve-admin-base-sha',catalogueBaseSha)}catch(storageError){toast('The live catalogue loaded, but this browser could not save its version marker. Publishing is disabled until storage is available.');catalogueBaseSha='';}
+    let connected=false;try{connected=sessionStorage.getItem('ve-github-connected')==='true'}catch(storageError){}
     $('connectionStatus').textContent=connected?'Connected':'Connect GitHub to publish';
     $('connectionStatus').className='status-pill online';
     render();
@@ -187,7 +234,8 @@ async function loadCatalogue(){
   }catch(error){
     catalogueFallback=true;
     catalogueBaseSha='';
-    if(!localStorage.getItem('ve-admin-draft')){
+    let hasSavedDraft=false;try{hasSavedDraft=!!localStorage.getItem('ve-admin-draft')}catch(storageError){}
+    if(!hasSavedDraft){
       products=[...fallbackProducts];
       catalogueFallback=true;
       catalogueBaseSha='';

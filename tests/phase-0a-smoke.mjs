@@ -292,6 +292,43 @@ assert.ok(mockTreePaths.includes("images/products/P900/" + multiImageKeys[1] + "
 assert.deepEqual(savedCatalogueFromBlob[0].gallery, multiImageUrls, "the committed catalogue must store every uploaded image URL");
 assert.equal(savedCatalogueFromBlob[0].image, multiImageUrls[0], "the first gallery image must remain the product cover");
 
+// A stale catalogue SHA must be rejected before any GitHub write is attempted.
+const staleOriginalFetch = globalThis.fetch;
+let staleBlobWrites = 0;
+globalThis.fetch = async (input, options = {}) => {
+  const url = String(input);
+  const method = String(options.method || "GET").toUpperCase();
+  if (url.includes("/git/ref/heads/main") && method === "GET") {
+    return new Response(JSON.stringify({ object: { sha: "b".repeat(40) } }), { status: 200 });
+  }
+  if (url.includes("/contents/data/products.json?ref=") && method === "GET") {
+    return new Response(JSON.stringify({ sha: "c".repeat(40) }), { status: 200 });
+  }
+  if (url.endsWith("/git/blobs") && method === "POST") staleBlobWrites += 1;
+  throw new Error("Unexpected request during stale SHA test: " + method + " " + url);
+};
+let stalePublishResponse;
+try {
+  stalePublishResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+    method: "POST",
+    headers: {
+      Origin: origin,
+      Cookie: adminSessionPair + "; " + githubPair,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      action: "publish-all",
+      products: [{ id: "P903", name: { hi: "नया पाइप", en: "New Pipe" }, gallery: [], galleryKeys: [] }],
+      images: [],
+      baseSha: "a".repeat(40)
+    })
+  }));
+} finally {
+  globalThis.fetch = staleOriginalFetch;
+}
+assert.equal(stalePublishResponse.status, 409, "a stale catalogue version must be rejected as a conflict");
+assert.equal(staleBlobWrites, 0, "a stale draft must be rejected before creating any GitHub blobs");
+
 const previewOrigin = "https://deploy-preview-3--admin.example.test";
 const previewPublishBlockedResponse = await adminPublishModule.default(new Request(previewOrigin + "/api/admin-publish", {
   method: "POST",
@@ -342,6 +379,21 @@ assert.match(logoutSetCookie, /ve_github_session=/, "logout must clear the GitHu
 assert.ok(adminJs.includes("https://api.github.com/repos/"), "admin may read the public catalogue SHA");
 assert.ok(adminJs.includes("metadata.content") && adminJs.includes("catalogueBaseSha=metadata.sha"), "catalogue content and source SHA must come from one GitHub snapshot");
 assert.ok(productsHtml.includes('id="exportDraftBtn"') && adminJs.includes("vishwakarma-products-draft-backup.json"), "admin must provide a local draft backup action");
+assert.ok(productsHtml.includes('id="importBackupBtn"') && productsHtml.includes('id="importBackupInput"'), "admin must provide a local backup recovery control");
+assert.ok(adminJs.includes("function validateBackupProducts(items)"), "backup restore must validate the product collection before replacing a draft");
+const validatorMatch = adminJs.match(/function validateBackupProducts\(items\)\{[\s\S]*?\n\}/);
+assert.ok(validatorMatch, "backup validator source must be available for direct tests");
+const validateBackup = vm.runInNewContext("(()=>{const MAX_GALLERY_IMAGES=8;return (" + validatorMatch[0] + ")})()");
+const backupProduct = { id: "P999", name: { hi: "नया पाइप", en: "New Pipe" }, gallery: ["data:image/jpeg;base64,AAAA"] };
+assert.equal(validateBackup([backupProduct]), "");
+assert.equal(validateBackup([{ ...backupProduct, gallery: ["data:image/png;base64,AAAA"] }]), "A product contains an invalid image gallery.");
+assert.equal(validateBackup([{ ...backupProduct, gallery: [], images: Array(9).fill("https://example.test/image.jpg") }]), "A product contains an invalid image gallery.");
+assert.equal(validateBackup([{ ...backupProduct, gallery: [], image: "x".repeat(2049) }]), "A product contains an invalid image gallery.");
+assert.equal(validateBackup([{ ...backupProduct, id: "P999" }, { ...backupProduct, id: "P999" }]), "Backup contains a missing or duplicate product ID.");
+assert.equal(validateBackup([{ ...backupProduct, name: { hi: "", en: "New Pipe" } }]), "Every product must have both Hindi and English names.");
+assert.ok(adminJs.includes("error?.status===409") && adminJs.includes("Your draft is preserved"), "stale catalogue conflicts must preserve the draft and give a clear recovery instruction");
+assert.ok(adminJs.includes("else localStorage.removeItem('ve-admin-base-sha')"), "a draft without a verified SHA must not inherit an old source version");
+assert.ok(adminJs.includes("The live catalogue loaded, but this browser could not save its version marker"), "local storage failure must not replace a successfully loaded live catalogue with fallback data");
 assert.doesNotMatch(adminJs, /Authorization\s*:\s*['"]Bearer/, "browser must not send GitHub bearer tokens");
 assert.doesNotMatch(adminJs, /localStorage\.setItem\(['"]ve-github-(?:auth|token)/, "browser must not store GitHub access tokens");
 assert.doesNotMatch(callback, /localStorage\.setItem\(['"]ve-github-(?:auth|token)/, "OAuth callback must not store GitHub tokens");
