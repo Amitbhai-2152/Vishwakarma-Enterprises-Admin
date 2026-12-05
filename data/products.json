@@ -1,5 +1,182 @@
 [
   {
+    "id": "P012",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "यूपीवीसी यूनियन",
+      "en": "UPVC Union"
+    },
+    "description": {
+      "hi": "UPVC Union एक पाइप फिटिंग है, जिसका उपयोग दो UPVC पाइपों को इस प्रकार जोड़ने के लिए किया जाता है कि आवश्यकता पड़ने पर उन्हें आसानी से खोला और दोबारा जोड़ा जा सके। इसमें यूनियन नट की सहायता से कनेक्शन बनाया जाता है। इसका उपयोग पानी की सप्लाई और प्लंबिंग सिस्टम में किया जाता है।",
+      "en": "A UPVC Union is a pipe fitting used to connect two UPVC pipes in such a way that they can be easily disconnected and reconnected when needed. The connection is made with the help of a union nut. It is used in water supply and plumbing systems."
+    },
+    "features": {
+      "hi": [
+        "दो UPVC पाइपों को जोड़ने में उपयोगी।",
+        "आवश्यकता पड़ने पर कनेक्शन खोलना आसान।",
+        "यूनियन नट से कनेक्शन सुरक्षित करने में सहायक।"
+      ],
+      "en": [
+        "Useful for joining two UPVC pipes.",
+        "Easy to open the connection when needed.",
+        "Helps secure the connection with the union nut."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P012/e51f9fd61ae6b5eb13bfa5df299c5b3e.jpg",
+    "imageKey": "e51f9fd61ae6b5eb13bfa5df299c5b3e",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P011",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "पानी की टंकी का निपल",
+      "en": "Water Tank Nipple"
+    },
+    "description": {
+      "hi": "वाटर टैंक निप्पल एक प्लंबिंग फिटिंग है, जिसका उपयोग पानी की टंकी में इनलेट या आउटलेट कनेक्शन बनाने के लिए किया जाता है। इसे टंकी के छेद में लगाकर उपयुक्त पाइप, वाल्व या अन्य फिटिंग से कनेक्शन बनाया जाता है। इसका उपयोग घरों और विभिन्न जल आपूर्ति प्रणालियों में किया जाता है।",
+      "en": "A water tank nipple is a plumbing fitting used to make inlet or outlet connections in a water tank. It is inserted into the hole in the tank to make a connection with a suitable pipe, valve, or other fitting. It is used in homes and various water supply systems."
+    },
+    "features": {
+      "hi": [
+        "पानी की टंकी में इनलेट और आउटलेट कनेक्शन बनाने में उपयोगी।",
+        "टंकी और पाइपलाइन को जोड़ने में सहायक।",
+        "लंबिंग और जल आपूर्ति प्रणालियों में उपयोगी।"
+      ],
+      "en": [
+        "Useful in making inlet and outlet connections in water tank.",
+        "Helpful in connecting tank and pipeline.",
+        "Useful in plumbing and water supply systems."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P011/1d71ca40f7765600614a968ddf21bfd0.jpg",
+    "imageKey": "1d71ca40f7765600614a968ddf21bfd0",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P010",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "यूपीवीसी पीतल एफटीए",
+      "en": "UPVC Brass FTA"
+    },
+    "description": {
+      "hi": "UPVC Brass FTA एक विशेष पाइप फिटिंग है, जिसका उपयोग UPVC पाइप को बाहरी चूड़ी (Male Thread) वाली फिटिंग या उपकरणों से जोड़ने के लिए किया जाता है। इसमें लगा पीतल का अंदरूनी थ्रेडेड हिस्सा मजबूत और सुविधाजनक कनेक्शन बनाने में सहायक होता है। इसका उपयोग पानी की सप्लाई और विभिन्न प्लंबिंग सिस्टम में किया जाता है।",
+      "en": "UPVC Brass FTA is a special pipe fitting used to connect UPVC pipes to fittings or devices with male threads. The brass internal threaded part in it helps to create a strong and convenient connection. It is used in water supply and various plumbing systems."
+    },
+    "features": {
+      "hi": [
+        "पीतल का अंदरूनी चूड़ी वाला कनेक्शन।",
+        "UPVC पाइप को Male Thread फिटिंग से जोड़ने में उपयोगी।",
+        "मजबूत थ्रेडेड कनेक्शन के लिए डिज़ाइन।"
+      ],
+      "en": [
+        "Brass inner bangle connection.",
+        "Useful in connecting UPVC pipe to Male Thread fitting.",
+        "Design for strong threaded connections."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P010/5fbd6eb3f9cb775c3150722799d0ea51.jpg",
+    "imageKey": "5fbd6eb3f9cb775c3150722799d0ea51",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P009",
     "brand": "Branded",
     "category": "plumbing",
