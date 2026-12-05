@@ -1,0 +1,157 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+import {
+  ADMIN_COOKIE,
+  GITHUB_COOKIE,
+  REPO_OWNER,
+  jsonResponse,
+  makeAdminCookie,
+  makeGithubCookie,
+  readGithubSession,
+  sameOrigin,
+  validAdminSession
+} from "../netlify/functions/lib/session.mjs";
+
+process.env.ADMIN_PASSWORD = "phase0a-test-password";
+process.env.GITHUB_CLIENT_SECRET = "phase0a-test-client-secret";
+
+const origin = "https://admin.example.test";
+const baseRequest = new Request(origin + "/api/admin-auth", {
+  method: "POST",
+  headers: { Origin: origin }
+});
+
+const adminCookie = await makeAdminCookie(baseRequest, process.env.ADMIN_PASSWORD);
+assert.ok(adminCookie.startsWith(ADMIN_COOKIE + "="));
+assert.match(adminCookie, /HttpOnly/);
+assert.match(adminCookie, /Secure/);
+assert.match(adminCookie, /SameSite=Lax/);
+
+const adminPair = adminCookie.split(";")[0];
+const authenticatedRequest = new Request(origin + "/api/admin-auth", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: adminPair }
+});
+assert.equal(await validAdminSession(authenticatedRequest), true);
+
+const tamperedAdminValue = adminPair.slice(0, -1) + (adminPair.endsWith("A") ? "B" : "A");
+const tamperedAdminRequest = new Request(origin + "/api/admin-auth", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: tamperedAdminValue }
+});
+assert.equal(await validAdminSession(tamperedAdminRequest), false);
+
+const githubSession = {
+  login: REPO_OWNER,
+  accessToken: "not-a-real-token",
+  refreshToken: "not-a-real-refresh-token",
+  accessExpiresAt: Date.now() + 3600000,
+  refreshExpiresAt: Date.now() + 86400000,
+  sessionExp: Date.now() + 86400000
+};
+const githubCookie = await makeGithubCookie(baseRequest, githubSession);
+assert.ok(githubCookie.startsWith(GITHUB_COOKIE + "="));
+assert.match(githubCookie, /HttpOnly/);
+assert.match(githubCookie, /Secure/);
+const githubPair = githubCookie.split(";")[0];
+const githubRequest = new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: githubPair }
+});
+assert.deepEqual(await readGithubSession(githubRequest), githubSession);
+
+const tamperedGithubValue = githubPair.slice(0, -1) + (githubPair.endsWith("A") ? "B" : "A");
+const tamperedGithubRequest = new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: tamperedGithubValue }
+});
+assert.equal(await readGithubSession(tamperedGithubRequest), null);
+
+assert.equal(sameOrigin(authenticatedRequest), true);
+const crossOriginRequest = new Request(origin + "/api/admin-auth", {
+  method: "POST",
+  headers: { Origin: "https://attacker.example" }
+});
+assert.equal(sameOrigin(crossOriginRequest), false);
+const noOriginRequest = new Request(origin + "/api/admin-auth", { method: "POST" });
+assert.equal(sameOrigin(noOriginRequest), false);
+
+const logoutResponse = jsonResponse({ ok: true }, 200, {
+  "Set-Cookie": ["ve_admin_session=; Max-Age=0", "ve_github_session=; Max-Age=0"]
+});
+const setCookieHeader = logoutResponse.headers.get("set-cookie") || "";
+assert.match(setCookieHeader, /ve_admin_session=/);
+assert.match(setCookieHeader, /ve_github_session=/);
+
+const browserScripts = ["admin.js", "admin-auth.js"];
+for (const file of browserScripts) {
+  new vm.Script(fs.readFileSync(new URL("../" + file, import.meta.url), "utf8"), { filename: file });
+}
+for (const file of ["admin-login.html", "oauth-callback.html", "setup.html"]) {
+  const html = fs.readFileSync(new URL("../" + file, import.meta.url), "utf8");
+  const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
+  for (const [index, match] of scripts.entries()) {
+    if (match[1].trim()) new vm.Script(match[1], { filename: file + " inline script " + index });
+  }
+}
+
+const adminJs = fs.readFileSync(new URL("../admin.js", import.meta.url), "utf8");
+const productsHtml = fs.readFileSync(new URL("../products.html", import.meta.url), "utf8");
+const callback = fs.readFileSync(new URL("../oauth-callback.html", import.meta.url), "utf8");
+const loginHtml = fs.readFileSync(new URL("../admin-login.html", import.meta.url), "utf8");
+const authFunction = fs.readFileSync(new URL("../netlify/functions/admin-auth.mjs", import.meta.url), "utf8");
+const loginFunction = fs.readFileSync(new URL("../netlify/functions/admin-login.mjs", import.meta.url), "utf8");
+const sessionHelper = fs.readFileSync(new URL("../netlify/functions/lib/session.mjs", import.meta.url), "utf8");
+const exchangeFunction = fs.readFileSync(new URL("../netlify/functions/github-exchange.mjs", import.meta.url), "utf8");
+const publishFunction = fs.readFileSync(new URL("../netlify/functions/admin-publish.mjs", import.meta.url), "utf8");
+const adminAuthModule = await import("../netlify/functions/admin-auth.mjs");
+const adminLoginModule = await import("../netlify/functions/admin-login.mjs");
+const githubExchangeModule = await import("../netlify/functions/github-exchange.mjs");
+const adminPublishModule = await import("../netlify/functions/admin-publish.mjs");
+assert.equal(adminAuthModule.config.path, "/api/admin-auth");
+assert.equal(adminLoginModule.config.path, "/api/admin-login");
+assert.equal(adminLoginModule.config.rateLimit.windowLimit, 10);
+assert.equal(githubExchangeModule.config.path, "/api/github-exchange");
+assert.equal(adminPublishModule.config.path, "/api/admin-publish");
+assert.equal(adminPublishModule.config.rateLimit.windowLimit, 30);
+assert.deepEqual(adminLoginModule.config.rateLimit.aggregateBy, ["ip", "domain"]);
+assert.deepEqual(adminPublishModule.config.rateLimit.aggregateBy, ["ip", "domain"]);
+
+assert.ok(adminJs.includes("https://api.github.com/repos/"), "admin may read the public catalogue SHA");
+assert.ok(adminJs.includes("metadata.content") && adminJs.includes("catalogueBaseSha=metadata.sha"), "catalogue content and source SHA must come from one GitHub snapshot");
+assert.ok(productsHtml.includes('id="exportDraftBtn"') && adminJs.includes("vishwakarma-products-draft-backup.json"), "admin must provide a local draft backup action");
+assert.doesNotMatch(adminJs, /Authorization\s*:\s*['"]Bearer/, "browser must not send GitHub bearer tokens");
+assert.doesNotMatch(adminJs, /localStorage\.setItem\(['"]ve-github-(?:auth|token)/, "browser must not store GitHub access tokens");
+assert.doesNotMatch(callback, /localStorage\.setItem\(['"]ve-github-(?:auth|token)/, "OAuth callback must not store GitHub tokens");
+assert.doesNotMatch(callback, /access_token\s*:/, "OAuth callback must not receive GitHub tokens");
+assert.ok(loginHtml.includes("fetch('/api/admin-login'"), "login form must call rate-limited login endpoint");
+assert.ok(loginHtml.includes("credentials:'same-origin'"));
+
+assert.doesNotMatch(authFunction, /rateLimit/);
+assert.ok(authFunction.includes("sameOrigin(request)"));
+assert.ok(loginFunction.includes("rateLimit"));
+assert.ok(loginFunction.includes("makeAdminCookie"));
+assert.doesNotMatch(loginFunction, /localStorage|ve-admin-password-token/);
+assert.ok(sessionHelper.includes("HttpOnly"));
+assert.ok(sessionHelper.includes("SameSite=Lax"));
+
+assert.ok(exchangeFunction.includes("repository?.permissions?.push !== true"));
+assert.ok(exchangeFunction.includes("makeGithubCookie"));
+assert.doesNotMatch(exchangeFunction, /access_token\s*:/, "OAuth exchange must not return tokens to the browser");
+
+assert.ok(publishFunction.includes("validAdminSession(request)"));
+assert.ok(publishFunction.includes("sameOrigin(request)"));
+assert.ok(publishFunction.includes("force: false"));
+assert.ok(publishFunction.includes("MAX_IMAGES_PER_PUBLISH = 1"));
+assert.ok(publishFunction.includes("currentCatalogue?.sha !== baseSha"));
+assert.ok(publishFunction.includes("body.baseSha"));
+assert.ok(adminJs.includes("baseSha:catalogueBaseSha"));
+assert.ok(adminJs.includes("catalogueFallback"));
+
+const data = JSON.parse(fs.readFileSync(new URL("../data/products.json", import.meta.url), "utf8"));
+assert.ok(Array.isArray(data), "catalogue remains a valid JSON array");
+const ids = data.map(product => product.id);
+assert.equal(new Set(ids).size, ids.length, "existing product IDs remain unique");
+
+console.log("Phase 0A security smoke tests passed.");

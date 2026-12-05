@@ -2,16 +2,19 @@ const $ = id => document.getElementById(id);
 let products=[];
 let editingId=null;
 let selectedImageData='';
+let catalogueBaseSha='';
+let catalogueFallback=false;
+$('publishBtn').disabled=true;
 const fallbackImage='https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises/main/images/shop3.jpeg';
 const fallbackProducts=[{id:'P001',category:'plumbing',brand:'Supreme',image:fallbackImage,name:{hi:'PVC पाइप',en:'PVC Pipe'},description:{hi:'मजबूत और भरोसेमंद प्लंबिंग पाइप।',en:'Strong and reliable plumbing pipe.'},mrp:0,unit:'piece',features:{hi:[],en:[]},featured:true},{id:'P002',category:'water',brand:'Your Brand',image:fallbackImage,name:{hi:'पानी की टंकी',en:'Water Tank'},description:{hi:'घर और व्यवसाय के लिए मजबूत पानी भंडारण समाधान।',en:'Durable water storage solution for home and business.'},mrp:0,unit:'piece',features:{hi:[],en:[]},featured:true}];
-const AUTH_KEY='ve-github-auth';
-function authState(){try{return JSON.parse(localStorage.getItem(AUTH_KEY)||'null')||{}}catch{return {}}}
-function clearAuth(){localStorage.removeItem(AUTH_KEY);localStorage.removeItem('ve-github-token')}
-async function refreshAccessToken(){const a=authState();if(!a.refresh_token)return '';try{const body=new URLSearchParams({client_id:window.ADMIN_CONFIG.githubClientId,grant_type:'refresh_token',refresh_token:a.refresh_token});const r=await fetch('https://github.com/login/oauth/access_token',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/x-www-form-urlencoded'},body});const data=await r.json().catch(()=>({}));if(!r.ok||data.error||!data.access_token){clearAuth();return ''}localStorage.setItem(AUTH_KEY,JSON.stringify({...a,...data,stored_at:Date.now()}));localStorage.setItem('ve-github-token',data.access_token);return data.access_token}catch{return ''}}
-async function token(){const a=authState();if(a.access_token){const age=Math.max(0,Date.now()-(a.stored_at||0)),life=(a.expires_in||28800)*1000;if(!a.expires_in||age<Math.max(0,life-120000))return a.access_token}return refreshAccessToken()}
+function clearLegacyTokens(){
+  localStorage.removeItem('ve-admin-password-token');
+  localStorage.removeItem('ve-github-auth');
+  localStorage.removeItem('ve-github-token');
+}
 function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(window.__t);window.__t=setTimeout(()=>e.classList.remove('show'),3200)}
 function stats(){const plumbing=products.filter(p=>p.category==='plumbing').length;$('totalCount').textContent=products.length;$('popularCount').textContent=products.filter(p=>p.featured).length;$('plumbingCount').textContent=plumbing;$('otherCount').textContent=Math.max(0,products.length-plumbing)}
-function esc(v){return String(v??'').replace(/[&<>\\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\\"':'&quot;',"'":'&#39;'}[c]))}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function formatMrp(v){const n=Number(v);return Number.isFinite(n)&&n>0?`₹${n.toLocaleString('en-IN',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})}`:''}
 function unitLabel(unit){return({piece:'Piece',meter:'Meter',kg:'Kg',litre:'Litre',box:'Box'})[unit]||'Piece'}
 function render(){const q=$('searchInput').value.trim().toLowerCase(),cat=$('categoryFilter').value,pop=$('popularOnly').checked;const list=products.filter(p=>{const t=[p.id,p.brand,p.category,p.name?.hi,p.name?.en,p.description?.hi,p.description?.en,String(p.mrp||''),unitLabel(p.unit),(p.features?.hi||[]).join(' '),(p.features?.en||[]).join(' ')].join(' ').toLowerCase();return(!q||t.includes(q))&&(cat==='all'||p.category===cat)&&(!pop||p.featured)});$('productsGrid').innerHTML=list.map(p=>`<article class="product-item"><img src="${esc(p.image||fallbackImage)}" alt="${esc(p.name?.en||'Product')}" onerror="this.onerror=null;this.src='${fallbackImage}'"><div class="product-body"><div class="product-meta"><span>${esc(p.category||'—')}</span>${p.featured?'<span class="badge">Popular</span>':''}</div><h3>${esc(p.name?.en||p.name?.hi||p.id)}</h3><p>${esc(p.description?.en||p.description?.hi||'')}</p>${formatMrp(p.mrp)?`<div class="product-mrp">MRP / ${esc(unitLabel(p.unit))} <strong>${formatMrp(p.mrp)}</strong></div>`:''}<div class="item-actions"><button class="edit" data-edit="${esc(p.id)}">Edit</button><button data-delete="${esc(p.id)}">Delete</button></div></div></article>`).join('');$('emptyState').hidden=list.length!==0;stats()}
@@ -23,15 +26,141 @@ function imageData(file){return new Promise((resolve,reject)=>{const r=new FileR
 $('imageInput').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(f.size>12*1024*1024){toast('Please choose an image smaller than 12 MB.');e.target.value='';return}try{selectedImageData=await imageData(f);$('imagePreview').src=selectedImageData;$('imagePreview').hidden=false;$('imageHint').textContent='Image prepared and resized. Publish to send it to GitHub.'}catch{toast('Could not read that image.')}});
 $('newProductBtn').onclick=()=>openEditor();$('closeDialog').onclick=()=>$('productDialog').close();$('cancelBtn').onclick=()=>$('productDialog').close();
 $('productsGrid').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-delete]');if(ed){const p=products.find(x=>x.id===ed.dataset.edit);if(p)openEditor(p)}if(dl){const id=dl.dataset.delete;if(!confirm(`Delete ${id} from the catalogue draft?`))return;products=products.filter(x=>x.id!==id);saveDraft();render();toast('Removed from the current draft. Publish to make it live.')}});
-$('searchInput').oninput=render;$('categoryFilter').onchange=render;$('popularOnly').onchange=render;$('refreshBtn').onclick=async()=>{localStorage.removeItem('ve-admin-draft');await loadCatalogue()};
+$('searchInput').oninput=render;$('categoryFilter').onchange=render;$('popularOnly').onchange=render;$('refreshBtn').onclick=async()=>{if(localStorage.getItem('ve-admin-draft')&&!confirm('Discard the current unsaved product draft and reload the latest catalogue?'))return;localStorage.removeItem('ve-admin-draft');localStorage.removeItem('ve-admin-base-sha');catalogueBaseSha='';await loadCatalogue()};
+$('exportDraftBtn').onclick=()=>{
+  const backup={schemaVersion:1,exportedAt:new Date().toISOString(),baseSha:catalogueBaseSha||null,products};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='vishwakarma-products-draft-backup.json';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast('Product draft backup downloaded.');
+};
 $('productForm').addEventListener('submit',e=>{e.preventDefault();const previous=products.find(p=>p.id===editingId);const rawMrp=$('mrp').value.trim();const mrp=rawMrp===''?0:Number(rawMrp);if(rawMrp!==''&&(!Number.isFinite(mrp)||mrp<0)){toast('Please enter a valid MRP.');$('mrp').focus();return}const product={id:editingId||$('productId').value.trim()||nextProductId(),brand:$('brand').value.trim(),category:$('category').value,name:{hi:$('nameHi').value.trim(),en:$('nameEn').value.trim()},description:{hi:$('descriptionHi').value.trim(),en:$('descriptionEn').value.trim()},features:{hi:parseLines($('featuresHi').value),en:parseLines($('featuresEn').value)},specifications:previous?.specifications||{hi:{},en:{}},sizes:$('sizes').value.split(',').map(x=>x.trim()).filter(Boolean),mrp,unit:['piece','meter','kg','litre','box'].includes($('unit').value)?$('unit').value:'piece', image:selectedImageData||previous?.image||fallbackImage,featured:$('featured').checked};if(!product.name.hi||!product.name.en){toast('Please fill both names.');return}if(products.some(p=>p.id===product.id&&p.id!==editingId)){toast('That Product ID already exists.');return}products=editingId?products.map(p=>p.id===editingId?product:p):[product,...products];saveDraft();render();$('productDialog').close();toast('Draft saved. Click Publish to update the public catalogue.')});
-function saveDraft(){localStorage.setItem('ve-admin-draft',JSON.stringify(products))}
-function authHeaders(t){return{Authorization:'Bearer '+t,Accept:'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'}}
-function encodeBase64(text){return btoa(unescape(encodeURIComponent(text)))}
-async function getRemoteFile(path){const t=await token();if(!t)throw Object.assign(new Error('GitHub login is required.'),{code:'AUTH_REQUIRED'});const r=await fetch(`https://api.github.com/repos/${window.ADMIN_CONFIG.repoOwner}/${window.ADMIN_CONFIG.repoName}/contents/${path}?ref=main`,{headers:authHeaders(t),cache:'no-store'});if(r.status===401){clearAuth();throw Object.assign(new Error('GitHub login expired. Please sign in again.'),{code:'AUTH_REQUIRED'})}if(r.status===404)return null;if(!r.ok)throw new Error(r.status===403?'The GitHub App is not authorized for this repository. Check the App installation.':`GitHub returned ${r.status}.`);return r.json()}
-async function putRepoFile(path,content,sha,message){const t=await token();if(!t)throw Object.assign(new Error('GitHub login is required.'),{code:'AUTH_REQUIRED'});const body={message,content:encodeBase64(content),branch:'main'};if(sha)body.sha=sha;const r=await fetch(`https://api.github.com/repos/${window.ADMIN_CONFIG.repoOwner}/${window.ADMIN_CONFIG.repoName}/contents/${path}`,{method:'PUT',headers:authHeaders(t),body:JSON.stringify(body)});if(r.status===401){clearAuth();throw Object.assign(new Error('GitHub login expired.'),{code:'AUTH_REQUIRED'})}if(!r.ok){let detail='GitHub publish failed.';try{const j=await r.json();detail=j.message||detail}catch{}throw new Error(detail)}return r.json()}
-async function uploadImage(product){if(!selectedImageData?.startsWith('data:image/'))return product.image;const path=`images/products/${String(product.id).replace(/[^a-zA-Z0-9_-]/g,'-')}.jpg`;const existing=await getRemoteFile(path);const t=await token();if(!t)throw Object.assign(new Error('GitHub login is required.'),{code:'AUTH_REQUIRED'});const body={message:`Update product image ${product.id}`,content:selectedImageData.split(',')[1],branch:'main'};if(existing?.sha)body.sha=existing.sha;const r=await fetch(`https://api.github.com/repos/${window.ADMIN_CONFIG.repoOwner}/${window.ADMIN_CONFIG.repoName}/contents/${path}`,{method:'PUT',headers:authHeaders(t),body:JSON.stringify(body)});if(r.status===401){clearAuth();throw Object.assign(new Error('GitHub login expired.'),{code:'AUTH_REQUIRED'})}if(!r.ok){let detail='Image upload failed.';try{const j=await r.json();detail=j.message||detail}catch{}throw new Error(detail)}return `https://raw.githubusercontent.com/${window.ADMIN_CONFIG.repoOwner}/${window.ADMIN_CONFIG.repoName}/main/${path}`}
-async function publish(){const t=await token();if(!t){location.href='setup.html?return=products';return}const button=$('publishBtn');button.disabled=true;button.textContent='Publishing…';try{const current=await getRemoteFile(window.ADMIN_CONFIG.dataPath);const next=JSON.parse(JSON.stringify(products));if(selectedImageData){const p=editingId?next.find(x=>x.id===editingId):next.find(x=>x.image===selectedImageData);if(p)p.image=await uploadImage(p)}await putRepoFile(window.ADMIN_CONFIG.dataPath,JSON.stringify(next,null,2)+'\n',current?.sha,`Update product catalogue (${next.length} products)`);products=next;selectedImageData='';localStorage.removeItem('ve-admin-draft');$('connectionStatus').textContent='Connected';$('connectionStatus').className='status-pill online';render();toast(`Published ${next.length} product${next.length===1?'':'s'} successfully.`)}catch(error){if(error?.code==='AUTH_REQUIRED'){location.href='setup.html?return=products';return}$('connectionStatus').textContent='Publish failed';$('connectionStatus').className='status-pill offline';toast(error.message||'Publish failed. No change was confirmed.')}finally{button.disabled=false;button.textContent='Publish Changes'}}
+function saveDraft(){localStorage.setItem('ve-admin-draft',JSON.stringify(products));if(catalogueBaseSha)localStorage.setItem('ve-admin-base-sha',catalogueBaseSha)}
+function updatePublishAvailability(){const valid=/^[a-f0-9]{40}$/i.test(String(catalogueBaseSha||''))&&!catalogueFallback;$('publishBtn').disabled=!valid;$('publishBtn').title=valid?'Publish against the catalogue version this draft was based on.':'Publishing is disabled until a verified catalogue version is loaded.'}
+async function publish(){
+  if(!/^[a-f0-9]{40}$/i.test(String(catalogueBaseSha||''))||catalogueFallback){toast('Publishing is blocked because this draft has no verified source catalogue version. Reload the latest catalogue first.');return}
+  const button=$('publishBtn');
+  button.disabled=true;
+  button.textContent='Publishing…';
+  try{
+    const next=JSON.parse(JSON.stringify(products));
+    const images=[];
+    if(selectedImageData?.startsWith('data:image/')){
+      const target=editingId?next.find(product=>product.id===editingId):next.find(product=>product.image===selectedImageData);
+      if(target){
+        images.push({productId:target.id,base64:selectedImageData.split(',')[1]});
+        const url=`https://raw.githubusercontent.com/${window.ADMIN_CONFIG.repoOwner}/${window.ADMIN_CONFIG.repoName}/main/images/products/${target.id}.jpg`;
+        target.image=url;
+        if(Array.isArray(target.gallery)&&target.gallery.length)target.gallery[0]=url;
+        if(Array.isArray(target.images)&&target.images.length)target.images[0]=url;
+      }
+    }
+
+    const response=await fetch('/api/admin-publish',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({action:'publish-all',products:next,images,baseSha:catalogueBaseSha}),
+      cache:'no-store'
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok||!result.ok){
+      const error=new Error(result.error||'Publishing failed.');
+      error.code=result.code||(response.status===401?'GITHUB_AUTH_REQUIRED':'ADMIN_API_ERROR');
+      error.status=response.status;
+      throw error;
+    }
+
+    products=next;
+    catalogueBaseSha=result.catalogueSha||'';
+    if(catalogueBaseSha)localStorage.setItem('ve-admin-base-sha',catalogueBaseSha);
+    selectedImageData='';
+    localStorage.removeItem('ve-admin-draft');
+    sessionStorage.setItem('ve-github-connected','true');
+    $('connectionStatus').textContent='Connected';
+    $('connectionStatus').className='status-pill online';
+    render();
+    toast(`Published ${result.productCount} product${result.productCount===1?'':'s'} successfully.`);
+  }catch(error){
+    if(error?.code==='ADMIN_AUTH_REQUIRED'){
+      location.href='admin-login.html?return=products';
+      return;
+    }
+    if(error?.code==='GITHUB_AUTH_REQUIRED'){
+      sessionStorage.removeItem('ve-github-connected');
+      location.href='setup.html?return=products';
+      return;
+    }
+    $('connectionStatus').textContent='Publish failed';
+    $('connectionStatus').className='status-pill offline';
+    toast(error.message||'Publish failed. No change was confirmed.');
+  }finally{
+    button.disabled=false;
+    button.textContent='Publish Changes';
+  }
+}
 $('publishBtn')?.addEventListener('click',publish);
-async function loadCatalogue(){try{const d=localStorage.getItem('ve-admin-draft');if(d){products=JSON.parse(d);const connected=!!(await token());$('connectionStatus').textContent=connected?'Draft ready':'Draft mode';$('connectionStatus').className='status-pill online';render();return}const r=await fetch(window.ADMIN_CONFIG.dataUrl+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();products=Array.isArray(data)&&data.length?data:fallbackProducts;const connected=!!(await token());$('connectionStatus').textContent=connected?'Connected':'Read-only';$('connectionStatus').className='status-pill online';render()}catch{products=[...fallbackProducts];$('connectionStatus').textContent='Read-only fallback';$('connectionStatus').className='status-pill offline';render()}}
+async function loadCatalogue(){
+  catalogueFallback=false;
+  try{
+    const draft=localStorage.getItem('ve-admin-draft');
+    if(draft){
+      const saved=JSON.parse(draft);
+      if(!Array.isArray(saved))throw new Error('The saved draft format is invalid. The original draft has been preserved.');
+      products=saved;
+      catalogueBaseSha=localStorage.getItem('ve-admin-base-sha')||'';
+      const verified=/^[a-f0-9]{40}$/i.test(catalogueBaseSha);
+      $('connectionStatus').textContent=verified?'Draft ready':'Old draft — publishing disabled';
+      $('connectionStatus').className=verified?'status-pill online':'status-pill offline';
+      render();
+      updatePublishAvailability();
+      if(!verified)toast('This draft was created before version protection. It is preserved, but cannot be published until you reload the latest catalogue.');
+      return;
+    }
+
+    const cataloguePath=window.ADMIN_CONFIG.dataPath.split('/').map(encodeURIComponent).join('/');
+    const metadataResponse=await fetch(
+      `https://api.github.com/repos/${window.ADMIN_CONFIG.repoOwner}/${window.ADMIN_CONFIG.repoName}/contents/${cataloguePath}?ref=main`,
+      {headers:{Accept:'application/vnd.github+json'},cache:'no-store'}
+    );
+    if(!metadataResponse.ok)throw new Error('Could not load and verify the live catalogue from GitHub.');
+    const metadata=await metadataResponse.json();
+    if(metadata.encoding!=='base64'||typeof metadata.content!=='string')throw new Error('GitHub did not return readable catalogue content.');
+    if(!/^[a-f0-9]{40}$/i.test(String(metadata.sha||'')))throw new Error('GitHub did not return a valid catalogue version.');
+    const binary=atob(metadata.content.replace(/\s/g,''));
+    const bytes=Uint8Array.from(binary,char=>char.charCodeAt(0));
+    const data=JSON.parse(new TextDecoder().decode(bytes));
+    if(!Array.isArray(data))throw new Error('The live product catalogue is not a valid JSON array.');
+    products=data;
+    catalogueBaseSha=metadata.sha;
+    localStorage.setItem('ve-admin-base-sha',catalogueBaseSha);
+    const connected=sessionStorage.getItem('ve-github-connected')==='true';
+    $('connectionStatus').textContent=connected?'Connected':'Connect GitHub to publish';
+    $('connectionStatus').className='status-pill online';
+    render();
+    updatePublishAvailability();
+  }catch(error){
+    catalogueFallback=true;
+    catalogueBaseSha='';
+    if(!localStorage.getItem('ve-admin-draft')){
+      products=[...fallbackProducts];
+      catalogueFallback=true;
+      catalogueBaseSha='';
+      $('connectionStatus').textContent='Read-only fallback';
+      $('connectionStatus').className='status-pill offline';
+      render();
+    }else{
+      $('connectionStatus').textContent='Draft could not be verified';
+      $('connectionStatus').className='status-pill offline';
+    }
+    updatePublishAvailability();
+    toast(error.message||'Catalogue could not be verified. Publishing is disabled.');
+  }
+}
 loadCatalogue();
