@@ -257,6 +257,8 @@ async function publish(){
 $('publishBtn')?.addEventListener('click',publish);
 async function loadProductIdCounter(catalogueData){
   productIdCounterVerified=false;
+  let localLastIssued=0;
+  try{localLastIssued=Number(localStorage.getItem('ve-admin-last-product-number'))||0;lastIssuedProductNumber=localLastIssued}catch(error){throw new Error('Browser storage is unavailable, so the product ID sequence cannot be protected.')}
   const apiBase='https://api.github.com/repos/'+window.ADMIN_CONFIG.repoOwner+'/'+window.ADMIN_CONFIG.repoName+'/contents/';
   const path=window.ADMIN_CONFIG.dataPath.split('/').map(encodeURIComponent).join('/');
   const liveResponse=await fetch(apiBase+path+'?ref=main',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
@@ -275,8 +277,6 @@ async function loadProductIdCounter(catalogueData){
     if(counter?.schemaVersion!==1||!Number.isSafeInteger(counter.lastIssuedProductNumber)||counter.lastIssuedProductNumber<0)throw new Error('The permanent product ID registry is invalid. New product IDs are disabled.');
     remoteLastIssued=Math.max(remoteLastIssued,counter.lastIssuedProductNumber);
   }
-  let localLastIssued=0;
-  try{localLastIssued=Number(localStorage.getItem('ve-admin-last-product-number'))||0}catch(error){throw new Error('Browser storage is unavailable, so the product ID sequence cannot be protected.')}
   lastIssuedProductNumber=Math.max(remoteLastIssued,localLastIssued,maxProductNumber(catalogueData));
   try{localStorage.setItem('ve-admin-last-product-number',String(lastIssuedProductNumber))}catch(error){throw new Error('Browser storage is unavailable, so the product ID sequence cannot be protected.')}
   productIdCounterVerified=true;
