@@ -220,7 +220,6 @@ async function publish(){
     let localStateWarning=false;
     try{
       if(catalogueBaseSha)localStorage.setItem('ve-admin-base-sha',catalogueBaseSha);
-      localStorage.setItem('ve-admin-last-product-number',String(lastIssuedProductNumber));
       localStorage.removeItem('ve-admin-draft');
     }catch(error){
       localStateWarning=true;
