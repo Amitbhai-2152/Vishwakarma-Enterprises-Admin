@@ -5,6 +5,7 @@ import {
   ADMIN_COOKIE,
   GITHUB_COOKIE,
   REPO_OWNER,
+  REPO_NAME,
   makeAdminCookie,
   makeGithubCookie,
   readGithubSession,
@@ -80,7 +81,7 @@ assert.equal(sameOrigin(crossOriginRequest), false);
 const noOriginRequest = new Request(origin + "/api/admin-auth", { method: "POST" });
 assert.equal(sameOrigin(noOriginRequest), false);
 
-const browserScripts = ["admin.js", "admin-auth.js"];
+const browserScripts = ["admin.js", "admin-auth.js", "variants-admin.js", "catalogue-pdf.js"];
 for (const file of browserScripts) {
   new vm.Script(fs.readFileSync(new URL("../" + file, import.meta.url), "utf8"), { filename: file });
 }
@@ -98,6 +99,7 @@ assert.match(netlifyConfig, /from\s*=\s*"\/"[\s\S]*?to\s*=\s*"\/admin-login\.htm
 assert.ok(indexHtml.includes('src="admin-auth.js"'), "direct dashboard access must also run the authentication guard");
 
 const adminJs = fs.readFileSync(new URL("../admin.js", import.meta.url), "utf8");
+const variantsAdminJs = fs.readFileSync(new URL("../variants-admin.js", import.meta.url), "utf8");
 const productsHtml = fs.readFileSync(new URL("../products.html", import.meta.url), "utf8");
 const authBrowser = fs.readFileSync(new URL("../admin-auth.js", import.meta.url), "utf8");
 assert.match(authBrowser, /getElementById\("logoutBtn"\)/, "shared auth must bind the actual logout button directly");
@@ -205,6 +207,34 @@ const unauthenticatedExchangeResponse = await githubExchangeModule.default(new R
 }));
 assert.equal(unauthenticatedExchangeResponse.status, 401, "GitHub OAuth exchange must require an admin session");
 
+const invalidImageKey = "a".repeat(32);
+const invalidImageUrl = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/main/images/products/P901/" + invalidImageKey + ".jpg";
+const invalidImageUploadResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: adminSessionPair + "; " + githubPair, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    action: "publish-all",
+    products: [{ id: "P901", name: { hi: "पाइप", en: "Pipe" }, image: invalidImageUrl, gallery: [invalidImageUrl], galleryKeys: [invalidImageKey] }],
+    images: [{ productId: "P901", imageIndex: 1, imageKey: invalidImageKey, base64: "YQ==" }],
+    baseSha: "a".repeat(40)
+  })
+}));
+assert.equal(invalidImageUploadResponse.status, 400, "an upload targeting the wrong product gallery position must be rejected before GitHub writes");
+assert.match((await invalidImageUploadResponse.json()).error, /does not match its product gallery position/);
+
+const tooManyImageUploadsResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: adminSessionPair + "; " + githubPair, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    action: "publish-all",
+    products: [{ id: "P902", name: { hi: "पाइप", en: "Pipe" }, gallery: [], galleryKeys: [] }],
+    images: Array.from({ length: 9 }, () => ({})),
+    baseSha: "a".repeat(40)
+  })
+}));
+assert.equal(tooManyImageUploadsResponse.status, 400, "more than eight image uploads must be rejected before GitHub writes");
+assert.match((await tooManyImageUploadsResponse.json()).error, /no more than 8 new images/);
+
 const handlerLogoutResponse = await adminAuthModule.default(new Request(origin + "/api/admin-auth", {
   method: "POST",
   headers: { Origin: origin, Cookie: adminSessionPair, "Content-Type": "application/json" },
@@ -240,12 +270,25 @@ assert.doesNotMatch(exchangeFunction, /access_token\s*:/, "OAuth exchange must n
 assert.ok(publishFunction.includes("validAdminSession(request)"));
 assert.ok(publishFunction.includes("sameOrigin(request)"));
 assert.ok(publishFunction.includes("force: false"));
-assert.ok(publishFunction.includes("MAX_IMAGES_PER_PUBLISH = 1"));
+assert.ok(publishFunction.includes("MAX_IMAGES_PER_PUBLISH = 8"));
+assert.ok(publishFunction.includes("MAX_TOTAL_IMAGE_BASE64"));
+assert.ok(publishFunction.includes("uploadedImageCount"), "publishing must report how many images were actually uploaded");
+assert.ok(publishFunction.includes("validateImageUploads"), "the server must validate product-specific image uploads");
 assert.ok(publishFunction.includes("products.length === 0"), "empty catalogue publishing must be rejected");
 assert.ok(publishFunction.includes("currentCatalogue?.sha !== baseSha"));
 assert.ok(publishFunction.includes("body.baseSha"));
 assert.ok(adminJs.includes("baseSha:catalogueBaseSha"));
 assert.ok(adminJs.includes("catalogueFallback"));
+assert.ok(adminJs.includes("function getEditorGallery()"), "the editor must hold a product-specific image gallery");
+assert.ok(adminJs.includes("function discardEditor()"), "Cancel must discard the current editor's uncommitted image selection");
+assert.ok(adminJs.includes("data-image-remove"), "the editor must provide image removal controls");
+assert.ok(adminJs.includes("data-image-primary"), "the editor must allow choosing a cover image");
+assert.doesNotMatch(adminJs, /selectedImageData/, "a single global image selection must not leak between products");
+assert.ok(variantsAdminJs.includes("...(previous||{})"), "saving product variants must preserve existing product fields");
+assert.ok(variantsAdminJs.includes("galleryKeys"), "saving product variants must preserve image identity metadata");
+assert.ok(productsHtml.includes('id="imageInput" type="file" accept="image/*" multiple'), "the editor must accept multiple image files");
+assert.ok(productsHtml.includes('id="imageGalleryPreview"'), "the editor must expose the image preview and deletion area");
+assert.ok(productsHtml.includes('id="productId" required maxlength="50" placeholder="P001" readonly'), "editing must keep product IDs read-only");
 assert.ok(adminJs.includes("admin-login.html?return=products.html"), "an expired session on Products must return to Products after login");
 
 const data = JSON.parse(fs.readFileSync(new URL("../data/products.json", import.meta.url), "utf8"));
