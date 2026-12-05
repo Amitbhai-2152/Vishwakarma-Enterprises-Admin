@@ -97,7 +97,6 @@
     if(!id||!nameHi||!nameEn){toast('Please fill Product ID and both names.');return}
     if(products.some(p=>p.id===id&&p.id!==editingId)){toast('That Product ID already exists.');return}
     const variants=currentVariants.map(v=>({name:String(v.name||'').trim(),mrp:Number(v.mrp)||0})).filter(v=>v.name);
-    if(!variants.length){toast('Add at least one size/variant and enter its MRP.');return}
     if(variants.some(v=>v.mrp<0||!Number.isFinite(v.mrp))){toast('Please enter a valid MRP for every size/variant.');return}
     const statusControl=input('productStatus');const status=statusControl?(statusControl.value==='hidden'?'hidden':'active'):(previous?.status||'active');
     const unit=['piece','meter','kg','litre','box'].includes(input('unit')?.value)?input('unit').value:'piece';
@@ -113,7 +112,7 @@
       features:{hi:parseLines(input('featuresHi').value),en:parseLines(input('featuresEn').value)},
       specifications:previous?.specifications||{hi:{},en:{}},
       sizes:variants,
-      mrp:Number(variants[0].mrp)||0,
+      mrp:variants.length?Number(variants[0].mrp)||0:(previous&&(!Array.isArray(previous.sizes)||previous.sizes.length===0)?Number(currentVariants.find(v=>!String(v.name||'').trim())?.mrp??previous.mrp)||0:0),
       unit,
       image:gallery[0]||'',
       gallery,
