@@ -63,7 +63,7 @@ function validateBackupProducts(items){
     const id=String(product.id||'').trim();
     if(!/^[A-Za-z0-9_-]{1,50}$/.test(id)||ids.has(id))return {error:'Backup contains a missing or duplicate product ID.',products:[]};
     ids.add(id);
-    const numericId=id.match(/^P(\\d+)$/i);
+    const numericId=id.match(/^P(\d+)$/i);
     if(numericId&&!Number.isSafeInteger(Number(numericId[1])))return {error:'A product ID is outside the supported P-series number range.',products:[]};
     if(!product.name||typeof product.name!=='object'||Array.isArray(product.name)||typeof product.name.hi!=='string'||!product.name.hi.trim()||typeof product.name.en!=='string'||!product.name.en.trim())return {error:'Every product must have both Hindi and English names.',products:[]};
     const imageCandidates=[];
