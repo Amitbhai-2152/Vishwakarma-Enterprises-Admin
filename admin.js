@@ -226,7 +226,7 @@ async function loadCatalogue(){
     products=data;
     catalogueBaseSha=metadata.sha;
     try{localStorage.setItem('ve-admin-base-sha',catalogueBaseSha)}catch(storageError){toast('The live catalogue loaded, but this browser could not save its version marker. Publishing is disabled until storage is available.');catalogueBaseSha='';}
-    const connected=sessionStorage.getItem('ve-github-connected')==='true';
+    let connected=false;try{connected=sessionStorage.getItem('ve-github-connected')==='true'}catch(storageError){}
     $('connectionStatus').textContent=connected?'Connected':'Connect GitHub to publish';
     $('connectionStatus').className='status-pill online';
     render();
@@ -234,7 +234,8 @@ async function loadCatalogue(){
   }catch(error){
     catalogueFallback=true;
     catalogueBaseSha='';
-    if(!localStorage.getItem('ve-admin-draft')){
+    let hasSavedDraft=false;try{hasSavedDraft=!!localStorage.getItem('ve-admin-draft')}catch(storageError){}
+    if(!hasSavedDraft){
       products=[...fallbackProducts];
       catalogueFallback=true;
       catalogueBaseSha='';
