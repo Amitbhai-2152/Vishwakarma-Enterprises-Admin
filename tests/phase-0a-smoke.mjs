@@ -101,12 +101,29 @@ assert.ok(indexHtml.includes('src="admin-auth.js"'), "direct dashboard access mu
 const adminJs = fs.readFileSync(new URL("../admin.js", import.meta.url), "utf8");
 const variantsAdminJs = fs.readFileSync(new URL("../variants-admin.js", import.meta.url), "utf8");
 const productsHtml = fs.readFileSync(new URL("../products.html", import.meta.url), "utf8");
+const adminCss = fs.readFileSync(new URL("../admin.css", import.meta.url), "utf8");
 const authBrowser = fs.readFileSync(new URL("../admin-auth.js", import.meta.url), "utf8");
 assert.match(authBrowser, /getElementById\("logoutBtn"\)/, "shared auth must bind the actual logout button directly");
 assert.match(authBrowser, /addEventListener\("click"[\s\S]*?capture:\s*true/, "logout must use capture phase so page handlers cannot swallow it");
 assert.match(authBrowser, /JSON\.stringify\(\{ action: "logout" \}\)/, "logout button must call the server-side logout endpoint");
 assert.match(indexHtml, /id="logoutBtn"/, "dashboard must expose the shared logout button");
 assert.match(productsHtml, /id="logoutBtn"/, "products page must expose the shared logout button");
+
+assert.match(productsHtml, /id="mobileMenuToggle"[^>]*aria-controls="topActions"[^>]*aria-expanded="false"/, "products header must expose an accessible mobile menu toggle");
+assert.match(productsHtml, /<div class="top-actions" id="topActions">/, "navigation actions must be grouped inside the mobile menu panel");
+const mobileActions = productsHtml.match(/<div class="top-actions" id="topActions">([\s\S]*?)<\/div>/)?.[1] || "";
+assert.match(mobileActions, /id="connectionStatus"/, "mobile menu must include the GitHub connection status");
+assert.match(mobileActions, /id="setupLink"[^>]*>GitHub Login<\/a>/, "mobile menu must include GitHub Login");
+assert.match(mobileActions, /href="index\.html" class="ghost-btn">Dashboard<\/a>/, "mobile menu must include Dashboard");
+assert.match(mobileActions, /id="logoutBtn"/, "mobile menu must include Logout");
+assert.match(adminJs, /function bindMobileNavigation\(\)/, "admin script must bind the mobile navigation");
+assert.match(adminJs, /toggle\.addEventListener\(\x27click\x27/, "mobile menu toggle must open and close the menu");
+assert.match(adminJs, /event\.key==='Escape'/, "mobile menu must close with Escape");
+assert.match(adminJs, /actions\.classList\.toggle\('is-open',open\)/, "mobile menu must expose a controlled open state");
+assert.match(adminCss, /\.mobile-menu-toggle:focus-visible/, "mobile menu toggle must have a visible keyboard focus state");
+assert.match(adminCss, /\.top-actions\.is-open\{display:flex\}/, "mobile navigation actions must be visible when the menu is open");
+assert.match(adminCss, /\.top-actions \.ghost-btn\{display:flex/, "mobile menu links must not remain hidden");
+
 
 const callback = fs.readFileSync(new URL("../oauth-callback.html", import.meta.url), "utf8");
 const loginHtml = fs.readFileSync(new URL("../admin-login.html", import.meta.url), "utf8");
