@@ -122,8 +122,12 @@
       status
     };
     if(Array.isArray(previous?.images))product.images=gallery.slice();
+    const previousProducts=products;
     products=editingId?products.map(p=>p.id===editingId?product:p):[product,...products];
-    saveDraft();
+    if(!saveDraft()){
+      products=previousProducts;
+      return;
+    }
     render();
     input('productDialog').close();
     toast('Draft saved with size-wise MRP. Click Publish to update the public catalogue.');
