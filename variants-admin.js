@@ -86,6 +86,10 @@
     if(e.target!==form())return;
     e.preventDefault();
     e.stopImmediatePropagation();
+    if(typeof isImageProcessing==='function'&&isImageProcessing()){
+      toast('Please wait until image preparation finishes before saving this product.');
+      return;
+    }
     const previous=products.find(p=>p.id===editingId);
     const id=input('productId').value.trim();
     const nameHi=input('nameHi').value.trim();
