@@ -165,6 +165,7 @@ assert.ok(publishFunction.includes("currentCatalogue?.sha !== baseSha"));
 assert.ok(publishFunction.includes("body.baseSha"));
 assert.ok(adminJs.includes("baseSha:catalogueBaseSha"));
 assert.ok(adminJs.includes("catalogueFallback"));
+assert.ok(adminJs.includes("admin-login.html?return=products.html"), "an expired session on Products must return to Products after login");
 
 const data = JSON.parse(fs.readFileSync(new URL("../data/products.json", import.meta.url), "utf8"));
 assert.ok(Array.isArray(data), "catalogue remains a valid JSON array");
