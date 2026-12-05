@@ -9,7 +9,11 @@ Separate product-catalogue manager for the public Vishwakarma Enterprises websit
 - The admin panel edits a browser draft first.
 - **Publish Changes** sends the catalogue to a protected Netlify Function.
 - The function validates the request and creates one GitHub commit containing the catalogue and any newly selected primary product image.
-- Product images are stored in `images/products/`.
+- Product images are stored in `images/products/<product-id>/<image-key>.jpg`; the catalogue keeps a `gallery` array of image URLs and `image` as the cover-image compatibility field.
+- Each product can have up to 8 images. A single publish can upload up to 8 new images, subject to a 3 MB combined Base64 upload limit so the request stays below Netlify's buffered function payload limit.
+- The admin editor keeps image selections local to the product being edited. Cancel discards the editor session; removing or reordering photos changes only that product's unsaved gallery until Save Product is clicked.
+- Product edits preserve existing IDs and existing gallery URLs when no replacement or removal is requested.
+- Catalogue publishing is blocked on Netlify Deploy Preview URLs so preview tests cannot accidentally change the live `main` catalogue; publish from the Production admin URL only.
 - Drafts are tied to the exact product-file SHA from the GitHub content response. A stale draft is rejected instead of replacing newer catalogue data.
 - Use **Download Backup** before discarding an older or unverified draft.
 - The public website reads the committed catalogue from this repository; it does not need a separate code deployment for a catalogue-only update.

@@ -1,7 +1,11 @@
 const $ = id => document.getElementById(id);
 let products=[];
 let editingId=null;
-let selectedImageData='';
+let editorGallery=[];
+let editorGalleryKeys=[];
+let editorSession=0;
+let imageProcessing=false;
+const MAX_GALLERY_IMAGES=8;
 let catalogueBaseSha='';
 let catalogueFallback=false;
 $('publishBtn').disabled=true;
@@ -17,15 +21,25 @@ function stats(){const plumbing=products.filter(p=>p.category==='plumbing').leng
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function formatMrp(v){const n=Number(v);return Number.isFinite(n)&&n>0?`₹${n.toLocaleString('en-IN',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})}`:''}
 function unitLabel(unit){return({piece:'Piece',meter:'Meter',kg:'Kg',litre:'Litre',box:'Box'})[unit]||'Piece'}
-function render(){const q=$('searchInput').value.trim().toLowerCase(),cat=$('categoryFilter').value,pop=$('popularOnly').checked;const list=products.filter(p=>{const t=[p.id,p.brand,p.category,p.name?.hi,p.name?.en,p.description?.hi,p.description?.en,String(p.mrp||''),unitLabel(p.unit),(p.features?.hi||[]).join(' '),(p.features?.en||[]).join(' ')].join(' ').toLowerCase();return(!q||t.includes(q))&&(cat==='all'||p.category===cat)&&(!pop||p.featured)});$('productsGrid').innerHTML=list.map(p=>`<article class="product-item"><img src="${esc(p.image||fallbackImage)}" alt="${esc(p.name?.en||'Product')}" onerror="this.onerror=null;this.src='${fallbackImage}'"><div class="product-body"><div class="product-meta"><span>${esc(p.category||'—')}</span>${p.featured?'<span class="badge">Popular</span>':''}</div><h3>${esc(p.name?.en||p.name?.hi||p.id)}</h3><p>${esc(p.description?.en||p.description?.hi||'')}</p>${formatMrp(p.mrp)?`<div class="product-mrp">MRP / ${esc(unitLabel(p.unit))} <strong>${formatMrp(p.mrp)}</strong></div>`:''}<div class="item-actions"><button class="edit" data-edit="${esc(p.id)}">Edit</button><button data-delete="${esc(p.id)}">Delete</button></div></div></article>`).join('');$('emptyState').hidden=list.length!==0;stats()}
+function primaryImage(p){const gallery=Array.isArray(p?.gallery)&&p.gallery.length?p.gallery:Array.isArray(p?.images)&&p.images.length?p.images:p?.image?[p.image]:[];return gallery.find(value=>typeof value==='string'&&value.trim())||''}
+function productGallery(p){const gallery=Array.isArray(p?.gallery)&&p.gallery.length?p.gallery:Array.isArray(p?.images)&&p.images.length?p.images:p?.image?[p.image]:[];return gallery.filter(value=>typeof value==='string'&&value.trim())}
+function createImageKey(){if(!window.crypto?.getRandomValues)throw new Error('Secure image IDs are unavailable in this browser. Please use an updated browser.');const bytes=new Uint8Array(16);window.crypto.getRandomValues(bytes);return Array.from(bytes,value=>value.toString(16).padStart(2,'0')).join('')}
+function getEditorGallery(){return editorGallery.slice()}
+function getEditorGalleryKeys(){return editorGalleryKeys.slice()}
+function isImageProcessing(){return imageProcessing}
+function renderEditorGallery(){const preview=$('imagePreview'),hint=$('imageHint'),list=$('imageGalleryPreview');const cover=editorGallery[0]||'';preview.src=cover;preview.hidden=!cover;list.innerHTML=editorGallery.map((src,index)=>`<div class="image-preview-card"><img src="${esc(src)}" alt="Product image ${index+1}"><div class="image-preview-meta"><strong>${index===0?'Cover image':'Image '+(index+1)}</strong><div class="image-preview-actions">${index>0?`<button type="button" class="mini-btn" data-image-primary="${index}">Make cover</button>`:''}<button type="button" class="mini-btn image-remove-btn" data-image-remove="${index}">Remove</button></div></div></div>`).join('');hint.textContent=editorGallery.length?`${editorGallery.length} image${editorGallery.length===1?'':'s'} selected. Changes are saved to the draft when you click Save Product.`:'No product images selected. Choose one or more images.'}
+function discardEditorState(){editorSession++;imageProcessing=false;$('saveBtn').disabled=false;$('imageInput').disabled=false;editorGallery=[];editorGalleryKeys=[];$('imageInput').value='';renderEditorGallery();}
+function discardEditor(){discardEditorState();editingId=null;if($('productDialog').open)$('productDialog').close()}
+function render(){const q=$('searchInput').value.trim().toLowerCase(),cat=$('categoryFilter').value,pop=$('popularOnly').checked;const list=products.filter(p=>{const t=[p.id,p.brand,p.category,p.name?.hi,p.name?.en,p.description?.hi,p.description?.en,String(p.mrp||''),unitLabel(p.unit),(p.features?.hi||[]).join(' '),(p.features?.en||[]).join(' ')].join(' ').toLowerCase();return(!q||t.includes(q))&&(cat==='all'||p.category===cat)&&(!pop||p.featured)});$('productsGrid').innerHTML=list.map(p=>`<article class="product-item"><img src="${esc(primaryImage(p)||fallbackImage)}" alt="${esc(p.name?.en||'Product')}" onerror="this.onerror=null;this.src='${fallbackImage}'"><div class="product-body"><div class="product-meta"><span>${esc(p.category||'—')}</span>${p.featured?'<span class="badge">Popular</span>':''}</div><h3>${esc(p.name?.en||p.name?.hi||p.id)}</h3><p>${esc(p.description?.en||p.description?.hi||'')}</p>${formatMrp(p.mrp)?`<div class="product-mrp">MRP / ${esc(unitLabel(p.unit))} <strong>${formatMrp(p.mrp)}</strong></div>`:''}<div class="item-actions"><button class="edit" data-edit="${esc(p.id)}">Edit</button><button data-delete="${esc(p.id)}">Delete</button></div></div></article>`).join('');$('emptyState').hidden=list.length!==0;stats()}
 function lines(v){return Array.isArray(v)?v.join('\n'):String(v||'')}
 function parseLines(v){return String(v||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
 function nextProductId(){const ids=products.map(p=>String(p.id||'').trim().toUpperCase());let max=0;ids.forEach(id=>{const match=id.match(/^P(\d+)$/);if(match)max=Math.max(max,Number(match[1])||0)});let candidate=max+1;while(ids.includes(`P${String(candidate).padStart(3,'0')}`))candidate++;return `P${String(candidate).padStart(3,'0')}`}
-function openEditor(p=null){editingId=p?.id||null;$('dialogTitle').textContent=editingId?'Edit Product':'Add Product';const idField=$('productId');idField.value=p?.id||nextProductId();idField.readOnly=true;idField.setAttribute('aria-readonly','true');idField.title='Product ID is automatic and cannot be changed.';$('brand').value=p?.brand||'';$('nameHi').value=p?.name?.hi||'';$('nameEn').value=p?.name?.en||'';$('category').value=p?.category||'plumbing';$('sizes').value=Array.isArray(p?.sizes)?p.sizes.map(s=>typeof s==='object'?s.name||s.size||'':s).join(', '):p?.sizes||'';$('mrp').value=p?.mrp??'';$('unit').value=['piece','meter','kg','litre','box'].includes(p?.unit)?p.unit:'piece';$('descriptionHi').value=p?.description?.hi||'';$('descriptionEn').value=p?.description?.en||'';$('featuresHi').value=lines(p?.features?.hi);$('featuresEn').value=lines(p?.features?.en);$('featured').checked=!!p?.featured;selectedImageData='';$('imageInput').value='';$('imagePreview').src=p?.image||'';$('imagePreview').hidden=!p?.image;$('imageHint').textContent=p?.image?'Current image kept unless you select a new one.':'Choose a product photo.';$('productDialog').showModal()}
-function imageData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const max=1200,s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.82))};img.onerror=reject;img.src=r.result};r.onerror=reject;r.readAsDataURL(file)})}
-$('imageInput').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(f.size>12*1024*1024){toast('Please choose an image smaller than 12 MB.');e.target.value='';return}try{selectedImageData=await imageData(f);$('imagePreview').src=selectedImageData;$('imagePreview').hidden=false;$('imageHint').textContent='Image prepared and resized. Publish to send it to GitHub.'}catch{toast('Could not read that image.')}});
-$('newProductBtn').onclick=()=>openEditor();$('closeDialog').onclick=()=>$('productDialog').close();$('cancelBtn').onclick=()=>$('productDialog').close();
-$('productsGrid').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-delete]');if(ed){const p=products.find(x=>x.id===ed.dataset.edit);if(p)openEditor(p)}if(dl){const id=dl.dataset.delete;if(!confirm(`Delete ${id} from the catalogue draft?`))return;products=products.filter(x=>x.id!==id);saveDraft();render();toast('Removed from the current draft. Publish to make it live.')}});
+function openEditor(p=null){editorSession++;imageProcessing=false;$('saveBtn').disabled=false;$('imageInput').disabled=false;editingId=p?.id||null;$('dialogTitle').textContent=editingId?'Edit Product':'Add Product';const idField=$('productId');idField.value=p?.id||nextProductId();idField.readOnly=true;idField.setAttribute('aria-readonly','true');idField.title='Product ID is automatic and cannot be changed.';$('brand').value=p?.brand||'';$('nameHi').value=p?.name?.hi||'';$('nameEn').value=p?.name?.en||'';$('category').value=p?.category||'plumbing';$('sizes').value=Array.isArray(p?.sizes)?p.sizes.map(s=>typeof s==='object'?s.name||s.size||'':s).join(', '):p?.sizes||'';$('mrp').value=p?.mrp??'';$('unit').value=['piece','meter','kg','litre','box'].includes(p?.unit)?p.unit:'piece';$('descriptionHi').value=p?.description?.hi||'';$('descriptionEn').value=p?.description?.en||'';$('featuresHi').value=lines(p?.features?.hi);$('featuresEn').value=lines(p?.features?.en);$('featured').checked=!!p?.featured;editorGallery=productGallery(p);const savedKeys=Array.isArray(p?.galleryKeys)?p.galleryKeys:[];editorGalleryKeys=editorGallery.map((_,index)=>typeof savedKeys[index]==='string'?savedKeys[index]:'');$('imageInput').value='';renderEditorGallery();$('productDialog').showModal()}
+function imageData(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const image=new Image();image.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(image.width,image.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));const context=canvas.getContext('2d');if(!context){reject(new Error('Image processing is unavailable.'));return}context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(image,0,0,canvas.width,canvas.height);try{resolve(canvas.toDataURL('image/jpeg',.82))}catch(error){reject(new Error('This image could not be safely converted. Choose a JPG, PNG or WebP image.'))}};image.onerror=()=>reject(new Error('This image could not be opened.'));image.src=reader.result};reader.onerror=()=>reject(new Error('This image could not be read.'));reader.readAsDataURL(file)})}
+$('imageInput').addEventListener('change',async e=>{const input=e.target,files=Array.from(input.files||[]);if(!files.length)return;const session=editorSession,productId=editingId;const available=MAX_GALLERY_IMAGES-editorGallery.length;if(files.length>available){toast(`A product can have up to ${MAX_GALLERY_IMAGES} images. Remove an image before adding more.`);input.value='';return}const invalid=files.find(file=>!file.type.startsWith('image/')||file.size>12*1024*1024);if(invalid){toast('Choose image files smaller than 12 MB each.');input.value='';return}imageProcessing=true;$('saveBtn').disabled=true;input.disabled=true;try{const prepared=[];for(const file of files){prepared.push(await imageData(file));if(session!==editorSession||productId!==editingId||!$('productDialog').open)return}const keys=prepared.map(()=>createImageKey());if(session!==editorSession||productId!==editingId||!$('productDialog').open)return;editorGallery.push(...prepared);editorGalleryKeys.push(...keys);renderEditorGallery();toast(`${prepared.length} image${prepared.length===1?'':'s'} added to this product. Save Product to keep the changes.`)}catch(error){if(session===editorSession)toast(error.message||'Could not prepare the selected images. No images were added.')}finally{if(session===editorSession){imageProcessing=false;input.disabled=false;$('saveBtn').disabled=false;input.value=''}}});
+$('imageGalleryPreview').addEventListener('click',e=>{const makePrimary=e.target.closest('[data-image-primary]'),remove=e.target.closest('[data-image-remove]');if(makePrimary){const index=Number(makePrimary.dataset.imagePrimary);if(Number.isInteger(index)&&index>0&&index<editorGallery.length){const image=editorGallery.splice(index,1)[0],key=editorGalleryKeys.splice(index,1)[0];editorGallery.unshift(image);editorGalleryKeys.unshift(key);renderEditorGallery()}}if(remove){const index=Number(remove.dataset.imageRemove);if(Number.isInteger(index)&&index>=0&&index<editorGallery.length){editorGallery.splice(index,1);editorGalleryKeys.splice(index,1);renderEditorGallery()}}});
+$('newProductBtn').onclick=()=>openEditor();$('closeDialog').onclick=discardEditor;$('cancelBtn').onclick=discardEditor;$('productDialog').addEventListener('cancel',()=>{discardEditorState();editingId=null});$('productDialog').addEventListener('close',()=>{discardEditorState();editingId=null});
+$('productsGrid').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-delete]');if(ed){const p=products.find(x=>x.id===ed.dataset.edit);if(p)openEditor(p)}if(dl){const id=dl.dataset.delete;if(!confirm(`Delete ${id} from the catalogue draft?`))return;const previousProducts=products;products=products.filter(x=>x.id!==id);if(!saveDraft()){products=previousProducts;return}render();toast('Removed from the current draft. Publish to make it live.')}});
 $('searchInput').oninput=render;$('categoryFilter').onchange=render;$('popularOnly').onchange=render;$('refreshBtn').onclick=async()=>{if(localStorage.getItem('ve-admin-draft')&&!confirm('Discard the current unsaved product draft and reload the latest catalogue?'))return;localStorage.removeItem('ve-admin-draft');localStorage.removeItem('ve-admin-base-sha');catalogueBaseSha='';await loadCatalogue()};
 $('exportDraftBtn').onclick=()=>{
   const backup={schemaVersion:1,exportedAt:new Date().toISOString(),baseSha:catalogueBaseSha||null,products};
@@ -40,8 +54,8 @@ $('exportDraftBtn').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(url),1000);
   toast('Product draft backup downloaded.');
 };
-$('productForm').addEventListener('submit',e=>{e.preventDefault();const previous=products.find(p=>p.id===editingId);const rawMrp=$('mrp').value.trim();const mrp=rawMrp===''?0:Number(rawMrp);if(rawMrp!==''&&(!Number.isFinite(mrp)||mrp<0)){toast('Please enter a valid MRP.');$('mrp').focus();return}const product={id:editingId||$('productId').value.trim()||nextProductId(),brand:$('brand').value.trim(),category:$('category').value,name:{hi:$('nameHi').value.trim(),en:$('nameEn').value.trim()},description:{hi:$('descriptionHi').value.trim(),en:$('descriptionEn').value.trim()},features:{hi:parseLines($('featuresHi').value),en:parseLines($('featuresEn').value)},specifications:previous?.specifications||{hi:{},en:{}},sizes:$('sizes').value.split(',').map(x=>x.trim()).filter(Boolean),mrp,unit:['piece','meter','kg','litre','box'].includes($('unit').value)?$('unit').value:'piece', image:selectedImageData||previous?.image||fallbackImage,featured:$('featured').checked};if(!product.name.hi||!product.name.en){toast('Please fill both names.');return}if(products.some(p=>p.id===product.id&&p.id!==editingId)){toast('That Product ID already exists.');return}products=editingId?products.map(p=>p.id===editingId?product:p):[product,...products];saveDraft();render();$('productDialog').close();toast('Draft saved. Click Publish to update the public catalogue.')});
-function saveDraft(){localStorage.setItem('ve-admin-draft',JSON.stringify(products));if(catalogueBaseSha)localStorage.setItem('ve-admin-base-sha',catalogueBaseSha)}
+$('productForm').addEventListener('submit',e=>{e.preventDefault();if(imageProcessing){toast('Please wait until image preparation finishes before saving this product.');return}const previous=products.find(p=>p.id===editingId);const rawMrp=$('mrp').value.trim();const mrp=rawMrp===''?0:Number(rawMrp);if(rawMrp!==''&&(!Number.isFinite(mrp)||mrp<0)){toast('Please enter a valid MRP.');$('mrp').focus();return}const gallery=getEditorGallery(),galleryKeys=getEditorGalleryKeys();const product={...(previous||{}),id:editingId||$('productId').value.trim()||nextProductId(),brand:$('brand').value.trim(),category:$('category').value,name:{hi:$('nameHi').value.trim(),en:$('nameEn').value.trim()},description:{hi:$('descriptionHi').value.trim(),en:$('descriptionEn').value.trim()},features:{hi:parseLines($('featuresHi').value),en:parseLines($('featuresEn').value)},specifications:previous?.specifications||{hi:{},en:{}},sizes:$('sizes').value.split(',').map(x=>x.trim()).filter(Boolean),mrp,unit:['piece','meter','kg','litre','box'].includes($('unit').value)?$('unit').value:'piece',image:gallery[0]||'',gallery,galleryKeys,featured:$('featured').checked};if(Array.isArray(previous?.images))product.images=gallery.slice();if(!product.name.hi||!product.name.en){toast('Please fill both names.');return}if(products.some(p=>p.id===product.id&&p.id!==editingId)){toast('That Product ID already exists.');return}const previousProducts=products;products=editingId?products.map(p=>p.id===editingId?product:p):[product,...products];if(!saveDraft()){products=previousProducts;return}render();$('productDialog').close();toast('Draft saved. Click Publish to update the public catalogue.')});
+function saveDraft(){let previousDraft=null,previousSha=null;try{previousDraft=localStorage.getItem('ve-admin-draft');previousSha=localStorage.getItem('ve-admin-base-sha');localStorage.setItem('ve-admin-draft',JSON.stringify(products));if(catalogueBaseSha)localStorage.setItem('ve-admin-base-sha',catalogueBaseSha);return true}catch(error){try{if(previousDraft===null)localStorage.removeItem('ve-admin-draft');else localStorage.setItem('ve-admin-draft',previousDraft);if(previousSha===null)localStorage.removeItem('ve-admin-base-sha');else localStorage.setItem('ve-admin-base-sha',previousSha)}catch{}toast('The browser could not save this draft because its local storage is full. Your existing saved draft was preserved. Remove some newly selected images or download a backup, then try again.');return false}}
 function updatePublishAvailability(){const valid=/^[a-f0-9]{40}$/i.test(String(catalogueBaseSha||''))&&!catalogueFallback;$('publishBtn').disabled=!valid;$('publishBtn').title=valid?'Publish against the catalogue version this draft was based on.':'Publishing is disabled until a verified catalogue version is loaded.'}
 async function publish(){
   if(!products.length){toast('Publishing an empty catalogue is blocked to protect the public product list.');return}
@@ -52,16 +66,32 @@ async function publish(){
   try{
     const next=JSON.parse(JSON.stringify(products));
     const images=[];
-    if(selectedImageData?.startsWith('data:image/')){
-      const target=editingId?next.find(product=>product.id===editingId):next.find(product=>product.image===selectedImageData);
-      if(target){
-        images.push({productId:target.id,base64:selectedImageData.split(',')[1]});
-        const url=`https://raw.githubusercontent.com/${window.ADMIN_CONFIG.repoOwner}/${window.ADMIN_CONFIG.repoName}/main/images/products/${target.id}.jpg`;
-        target.image=url;
-        if(Array.isArray(target.gallery)&&target.gallery.length)target.gallery[0]=url;
-        if(Array.isArray(target.images)&&target.images.length)target.images[0]=url;
+    let totalImageBytes=0;
+    for(const product of next){
+      const gallery=productGallery(product);
+      const existingKeys=Array.isArray(product.galleryKeys)?product.galleryKeys:[];
+      const keys=gallery.map((_,index)=>typeof existingKeys[index]==='string'?existingKeys[index]:'');
+      for(let index=0;index<gallery.length;index++){
+        const source=gallery[index];
+        if(source.startsWith('data:')){
+          const match=/^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/i.exec(source);
+          if(!match)throw new Error(`An image for ${product.id} is not in the supported JPEG format. Re-select that image.`);
+          if(!/^[a-f0-9]{32}$/i.test(keys[index]))keys[index]=createImageKey();
+          const imageUrl=`https://raw.githubusercontent.com/${window.ADMIN_CONFIG.repoOwner}/${window.ADMIN_CONFIG.repoName}/main/images/products/${product.id}/${keys[index]}.jpg`;
+          const base64=match[1];
+          if(base64.length>2*1024*1024)throw new Error(`The image for product ${product.id} is too large after resizing. Choose a smaller photo.`);
+          totalImageBytes+=base64.length;
+          images.push({productId:product.id,imageIndex:index,imageKey:keys[index],base64});
+          gallery[index]=imageUrl;
+        }
       }
+      product.gallery=gallery;
+      product.galleryKeys=keys;
+      product.image=gallery[0]||'';
+      if(Array.isArray(product.images))product.images=gallery.slice();
     }
+    if(images.length>8)throw new Error('A maximum of 8 new images can be uploaded in one publish. Publish this draft in smaller batches.');
+    if(totalImageBytes>3*1024*1024)throw new Error('The selected images are too large to upload together. Publish fewer images at a time.');
 
     const response=await fetch('/api/admin-publish',{
       method:'POST',
@@ -77,17 +107,25 @@ async function publish(){
       error.status=response.status;
       throw error;
     }
+    if(Number(result.uploadedImageCount)!==images.length){
+      throw new Error('The server did not confirm every image upload. The catalogue was not marked as successfully published. Please refresh the catalogue status before retrying.');
+    }
 
     products=next;
     catalogueBaseSha=result.catalogueSha||'';
-    if(catalogueBaseSha)localStorage.setItem('ve-admin-base-sha',catalogueBaseSha);
-    selectedImageData='';
-    localStorage.removeItem('ve-admin-draft');
-    sessionStorage.setItem('ve-github-connected','true');
-    $('connectionStatus').textContent='Connected';
+    let localStateWarning=false;
+    try{
+      if(catalogueBaseSha)localStorage.setItem('ve-admin-base-sha',catalogueBaseSha);
+      localStorage.removeItem('ve-admin-draft');
+    }catch(error){
+      localStateWarning=true;
+    }
+    try{sessionStorage.setItem('ve-github-connected','true')}catch(error){localStateWarning=true}
+    $('connectionStatus').textContent=localStateWarning?'Published — reload recommended':'Connected';
     $('connectionStatus').className='status-pill online';
     render();
-    toast(`Published ${result.productCount} product${result.productCount===1?'':'s'} successfully.`);
+    const successMessage=`Published ${result.productCount} product${result.productCount===1?'':'s'} and ${images.length} image${images.length===1?'':'s'} successfully.`;
+    toast(localStateWarning?successMessage+' However, browser storage could not be updated. Reload the latest catalogue before making another edit.':successMessage);
   }catch(error){
     if(error?.code==='ADMIN_AUTH_REQUIRED'){
       location.href='admin-login.html?return=products.html';

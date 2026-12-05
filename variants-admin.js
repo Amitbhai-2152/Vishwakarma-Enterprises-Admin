@@ -86,6 +86,10 @@
     if(e.target!==form())return;
     e.preventDefault();
     e.stopImmediatePropagation();
+    if(typeof isImageProcessing==='function'&&isImageProcessing()){
+      toast('Please wait until image preparation finishes before saving this product.');
+      return;
+    }
     const previous=products.find(p=>p.id===editingId);
     const id=input('productId').value.trim();
     const nameHi=input('nameHi').value.trim();
@@ -93,11 +97,13 @@
     if(!id||!nameHi||!nameEn){toast('Please fill Product ID and both names.');return}
     if(products.some(p=>p.id===id&&p.id!==editingId)){toast('That Product ID already exists.');return}
     const variants=currentVariants.map(v=>({name:String(v.name||'').trim(),mrp:Number(v.mrp)||0})).filter(v=>v.name);
-    if(!variants.length){toast('Add at least one size/variant and enter its MRP.');return}
     if(variants.some(v=>v.mrp<0||!Number.isFinite(v.mrp))){toast('Please enter a valid MRP for every size/variant.');return}
-    const status=input('productStatus')?.value==='hidden'?'hidden':'active';
+    const statusControl=input('productStatus');const status=statusControl?(statusControl.value==='hidden'?'hidden':'active'):(previous?.status||'active');
     const unit=['piece','meter','kg','litre','box'].includes(input('unit')?.value)?input('unit').value:'piece';
+    const gallery=typeof getEditorGallery==='function'?getEditorGallery():(Array.isArray(previous?.gallery)?previous.gallery:Array.isArray(previous?.images)?previous.images:previous?.image?[previous.image]:[]);
+    const galleryKeys=typeof getEditorGalleryKeys==='function'?getEditorGalleryKeys():(Array.isArray(previous?.galleryKeys)?previous.galleryKeys:gallery.map(()=>''));
     const product={
+      ...(previous||{}),
       id,
       brand:input('brand').value.trim(),
       category:input('category').value,
@@ -106,14 +112,21 @@
       features:{hi:parseLines(input('featuresHi').value),en:parseLines(input('featuresEn').value)},
       specifications:previous?.specifications||{hi:{},en:{}},
       sizes:variants,
-      mrp:Number(variants[0].mrp)||0,
+      mrp:variants.length?Number(variants[0].mrp)||0:(previous&&(!Array.isArray(previous.sizes)||previous.sizes.length===0)?Number(currentVariants.find(v=>!String(v.name||'').trim())?.mrp??previous.mrp)||0:0),
       unit,
-      image:selectedImageData||previous?.image||fallbackImage,
+      image:gallery[0]||'',
+      gallery,
+      galleryKeys,
       featured:input('featured').checked,
       status
     };
+    if(Array.isArray(previous?.images))product.images=gallery.slice();
+    const previousProducts=products;
     products=editingId?products.map(p=>p.id===editingId?product:p):[product,...products];
-    saveDraft();
+    if(!saveDraft()){
+      products=previousProducts;
+      return;
+    }
     render();
     input('productDialog').close();
     toast('Draft saved with size-wise MRP. Click Publish to update the public catalogue.');
