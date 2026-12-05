@@ -258,8 +258,21 @@ async function publishCommit(session, products, images, baseSha, submittedLastIs
 
   let liveCatalogueProducts;
   try {
-    if (currentCatalogue?.encoding !== "base64" || typeof currentCatalogue.content !== "string") throw new Error("The current catalogue content is unavailable.");
-    liveCatalogueProducts = JSON.parse(Buffer.from(currentCatalogue.content.replace(/\s/g, ""), "base64").toString("utf8"));
+    let encodedCatalogue = currentCatalogue?.encoding === "base64" && typeof currentCatalogue.content === "string"
+      ? currentCatalogue.content
+      : "";
+    if (!encodedCatalogue && currentCatalogue?.sha) {
+      const catalogueBlob = await githubJson(
+        session,
+        "/repos/" + REPO_OWNER + "/" + REPO_NAME + "/git/blobs/" + currentCatalogue.sha,
+        { method: "GET" },
+        "Could not read the current catalogue blob."
+      );
+      if (catalogueBlob?.encoding !== "base64" || typeof catalogueBlob.content !== "string") throw new Error("The current catalogue blob is unavailable.");
+      encodedCatalogue = catalogueBlob.content;
+    }
+    if (!encodedCatalogue) throw new Error("The current catalogue content is unavailable.");
+    liveCatalogueProducts = JSON.parse(Buffer.from(encodedCatalogue.replace(/\s/g, ""), "base64").toString("utf8"));
     if (!Array.isArray(liveCatalogueProducts)) throw new Error("The current catalogue is invalid.");
   } catch {
     throw new Error("Could not verify existing product IDs from the live catalogue. Publishing is blocked to prevent ID reuse.");
