@@ -366,6 +366,19 @@ const invalidImageUploadResponse = await adminPublishModule.default(new Request(
 assert.equal(invalidImageUploadResponse.status, 400, "an upload targeting the wrong product gallery position must be rejected before GitHub writes");
 assert.match((await invalidImageUploadResponse.json()).error, /does not match its product image field/);
 
+const invalidNumericIdResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: adminSessionPair + "; " + githubPair, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    action: "publish-all",
+    products: [{ id: "P999999999999999999999999", name: { hi: "पंप", en: "Pump" } }],
+    images: [],
+    baseSha: "a".repeat(40)
+  })
+}));
+assert.equal(invalidNumericIdResponse.status, 400, "unsafe numeric product IDs must be rejected before publish");
+assert.match((await invalidNumericIdResponse.json()).error, /supported P-series number range/i);
+
 const invalidAvailabilityResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
   method: "POST",
   headers: { Origin: origin, Cookie: adminSessionPair + "; " + githubPair, "Content-Type": "application/json" },
@@ -459,6 +472,7 @@ assert.match(validateBackup([{ ...backupWithoutImage, image: "data:image/png;bas
 assert.match(validateBackup([{ ...backupWithoutImage, image: backupImageUrl, imageKey: "not-a-valid-key" }]).error, /invalid image reference/);
 assert.match(validateBackup([{ ...backupWithoutImage }, { ...backupWithoutImage }]).error, /duplicate product ID/);
 assert.match(validateBackup([{ ...backupWithoutImage, name: { hi: "", en: "New Pipe" } }]).error, /Hindi and English names/);
+assert.match(validateBackup([{ ...backupWithoutImage, id: "P999999999999999999999999" }]).error, /supported P-series number range/);
 assert.ok(adminJs.includes("error?.status===409") && adminJs.includes("Your draft is preserved"), "stale catalogue conflicts must preserve the draft and give a clear recovery instruction");
 assert.ok(adminJs.includes("else localStorage.removeItem('ve-admin-base-sha')"), "a draft without a verified SHA must not inherit an old source version");
 assert.ok(adminJs.includes("The live catalogue loaded, but this browser could not save its version marker"), "local storage failure must not replace a successfully loaded live catalogue with fallback products");
@@ -492,6 +506,7 @@ assert.ok(publishFunction.includes("Only one image can be uploaded for each prod
 assert.ok(publishFunction.includes("must have only one image"), "the server must reject legacy multi-image products");
 assert.ok(publishFunction.includes("products.length === 0"), "empty catalogue publishing must be rejected");
 assert.ok(publishFunction.includes("currentCatalogue?.sha !== baseSha"));
+assert.ok(publishFunction.includes("Number.isSafeInteger(Number(numericId[1]))"), "P-series numeric suffixes must remain within JavaScript safe integer precision");
 assert.ok(adminJs.includes("data/product-id-counter.json") && adminJs.includes("ve-admin-last-product-number"), "product IDs must use a persistent registry and local draft reservation");
 assert.ok(publishFunction.includes("data/product-id-counter.json") && publishFunction.includes("lastIssuedProductNumber"), "the permanent product ID registry must be committed with the catalogue");
 assert.ok(variantsAdminJs.includes("productAvailability") && variantsAdminJs.includes("specifications"), "the product editor must save availability and specifications");
