@@ -543,7 +543,7 @@ assert.ok(publishFunction.includes("must have only one image"), "the server must
 assert.ok(publishFunction.includes("products.length === 0"), "empty catalogue publishing must be rejected");
 assert.ok(publishFunction.includes("currentCatalogue?.sha !== baseSha"));
 assert.ok(publishFunction.includes("Number.isSafeInteger(Number(numericId[1]))"), "P-series numeric suffixes must remain within JavaScript safe integer precision");
-assert.ok(adminJs.includes("data/product-id-counter.json") && adminJs.includes("ve-admin-last-product-number"), "product IDs must use a persistent registry and local draft reservation");
+assert.ok(adminJs.includes("data/product-id-counter.json") && adminJs.includes("function nextProductId"), "product IDs must use the permanent registry and a non-consuming draft preview");
 assert.ok(publishFunction.includes("data/product-id-counter.json") && publishFunction.includes("lastIssuedProductNumber"), "the permanent product ID registry must be committed with the catalogue");
 assert.ok(variantsAdminJs.includes("productAvailability") && variantsAdminJs.includes("specifications"), "the product editor must save availability and specifications");
 assert.ok(productsHtml.includes('id="productAvailability"') && productsHtml.includes("product-specifications-admin.js"), "the product editor must expose the new metadata controls");
