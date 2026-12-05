@@ -35,7 +35,9 @@ const authenticatedRequest = new Request(origin + "/api/admin-auth", {
 });
 assert.equal(await validAdminSession(authenticatedRequest), true);
 
-const tamperedAdminValue = adminPair.slice(0, -1) + (adminPair.endsWith("A") ? "B" : "A");
+const adminValueParts = adminPair.slice((ADMIN_COOKIE + "=").length).split(".");
+const tamperedSignature = (adminValueParts[1][0] === "A" ? "B" : "A") + adminValueParts[1].slice(1);
+const tamperedAdminValue = ADMIN_COOKIE + "=" + adminValueParts[0] + "." + tamperedSignature;
 const tamperedAdminRequest = new Request(origin + "/api/admin-auth", {
   method: "POST",
   headers: { Origin: origin, Cookie: tamperedAdminValue }
@@ -61,7 +63,9 @@ const githubRequest = new Request(origin + "/api/admin-publish", {
 });
 assert.deepEqual(await readGithubSession(githubRequest), githubSession);
 
-const tamperedGithubValue = githubPair.slice(0, -1) + (githubPair.endsWith("A") ? "B" : "A");
+const githubValueParts = githubPair.slice((GITHUB_COOKIE + "=").length).split(".");
+const tamperedCiphertext = (githubValueParts[1][0] === "A" ? "B" : "A") + githubValueParts[1].slice(1);
+const tamperedGithubValue = GITHUB_COOKIE + "=" + githubValueParts[0] + "." + tamperedCiphertext;
 const tamperedGithubRequest = new Request(origin + "/api/admin-publish", {
   method: "POST",
   headers: { Origin: origin, Cookie: tamperedGithubValue }
