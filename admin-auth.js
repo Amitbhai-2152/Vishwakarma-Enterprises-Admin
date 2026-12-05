@@ -1,6 +1,7 @@
 (() => {
   "use strict";
-  const page = location.pathname.split("/").pop() || "index.html";
+  const route = location.pathname.split("/").filter(Boolean).pop() || "index.html";
+  const page = route.includes(".") ? route : `${route}.html`;
   const protectedPages = new Set(["index.html", "products.html", "setup.html"]);
   if (!protectedPages.has(page)) return;
 
