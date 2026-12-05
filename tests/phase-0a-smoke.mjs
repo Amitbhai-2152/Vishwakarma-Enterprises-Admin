@@ -291,6 +291,44 @@ assert.equal(savedCatalogueFromBlob[0].imageKey, singleImageKey);
 assert.equal("gallery" in savedCatalogueFromBlob[0], false, "the published product must not contain a gallery");
 assert.equal("images" in savedCatalogueFromBlob[0], false, "the published product must not contain an images array");
 
+// A stale catalogue SHA must be rejected before any GitHub blob write is attempted.
+const staleOriginalFetch = globalThis.fetch;
+let staleBlobWrites = 0;
+globalThis.fetch = async (input, options = {}) => {
+  const url = String(input);
+  const method = String(options.method || "GET").toUpperCase();
+  if (url.includes("/git/ref/heads/main") && method === "GET") {
+    return new Response(JSON.stringify({ object: { sha: "b".repeat(40) } }), { status: 200 });
+  }
+  if (url.includes("/contents/data/products.json?ref=") && method === "GET") {
+    return new Response(JSON.stringify({ sha: "c".repeat(40) }), { status: 200 });
+  }
+  if (url.endsWith("/git/blobs") && method === "POST") staleBlobWrites += 1;
+  throw new Error("Unexpected request during stale SHA test: " + method + " " + url);
+};
+let stalePublishResponse;
+try {
+  stalePublishResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+    method: "POST",
+    headers: {
+      Origin: origin,
+      Cookie: adminSessionPair + "; " + githubPair,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      action: "publish-all",
+      products: [{ id: "P903", name: { hi: "नया पाइप", en: "New Pipe" }, image: "", imageKey: "" }],
+      images: [],
+      baseSha: "a".repeat(40)
+    })
+  }));
+} finally {
+  globalThis.fetch = staleOriginalFetch;
+}
+assert.equal(stalePublishResponse.status, 409, "a stale catalogue version must be rejected as a conflict");
+assert.equal(staleBlobWrites, 0, "a stale draft must be rejected before creating any GitHub blobs");
+assert.match((await stalePublishResponse.json()).error, /catalogue changed after this draft was loaded/i);
+
 const previewOrigin = "https://deploy-preview-3--admin.example.test";
 const previewPublishBlockedResponse = await adminPublishModule.default(new Request(previewOrigin + "/api/admin-publish", {
   method: "POST",
@@ -360,6 +398,31 @@ assert.match(logoutSetCookie, /ve_github_session=/, "logout must clear the GitHu
 assert.ok(adminJs.includes("https://api.github.com/repos/"), "admin may read the public catalogue SHA");
 assert.ok(adminJs.includes("metadata.content") && adminJs.includes("catalogueBaseSha=metadata.sha"), "catalogue content and source SHA must come from one GitHub snapshot");
 assert.ok(productsHtml.includes('id="exportDraftBtn"') && adminJs.includes("vishwakarma-products-draft-backup.json"), "admin must provide a local draft backup action");
+assert.ok(productsHtml.includes('id="importBackupBtn"') && productsHtml.includes('id="importBackupInput"'), "admin must provide a local backup recovery control");
+const backupValidatorMatch = adminJs.match(/function validateBackupProducts\(items\)\{[\s\S]*?\n\}/);
+assert.ok(backupValidatorMatch, "backup validator source must be available for direct tests");
+const validateBackup = vm.runInNewContext("(" + backupValidatorMatch[0] + ")", { URL });
+const backupWithoutImage = { id: "P999", name: { hi: "नया पाइप", en: "New Pipe" } };
+const noImageBackupResult = validateBackup([backupWithoutImage]);
+assert.equal(noImageBackupResult.error, "", "a product image must remain optional");
+assert.equal(noImageBackupResult.products[0].image, "", "restored products without images must remain image-free");
+const backupImageKey = "d".repeat(32);
+const backupImageUrl = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/main/images/products/P999/" + backupImageKey + ".jpg";
+const legacySingleImageResult = validateBackup([{ ...backupWithoutImage, gallery: [backupImageUrl], galleryKeys: [backupImageKey] }]);
+assert.equal(legacySingleImageResult.error, "", "a one-image legacy backup must remain recoverable");
+assert.equal(legacySingleImageResult.products[0].image, backupImageUrl);
+assert.equal(legacySingleImageResult.products[0].imageKey, backupImageKey);
+assert.equal("gallery" in legacySingleImageResult.products[0], false, "restored backups must be normalized to the single-image data model");
+assert.match(validateBackup([{ ...backupWithoutImage, gallery: [backupImageUrl, backupImageUrl + "?duplicate"] }]).error, /more than one image/);
+assert.match(validateBackup([{ ...backupWithoutImage, image: "javascript:alert(1)" }]).error, /invalid image URL/);
+assert.match(validateBackup([{ ...backupWithoutImage, image: "http://example.test/image.jpg" }]).error, /invalid image URL/);
+assert.match(validateBackup([{ ...backupWithoutImage, image: "data:image/png;base64,AAAA" }]).error, /prepared JPEG/);
+assert.match(validateBackup([{ ...backupWithoutImage, image: backupImageUrl, imageKey: "not-a-valid-key" }]).error, /invalid image reference/);
+assert.match(validateBackup([{ ...backupWithoutImage }, { ...backupWithoutImage }]).error, /duplicate product ID/);
+assert.match(validateBackup([{ ...backupWithoutImage, name: { hi: "", en: "New Pipe" } }]).error, /Hindi and English names/);
+assert.ok(adminJs.includes("error?.status===409") && adminJs.includes("Your draft is preserved"), "stale catalogue conflicts must preserve the draft and give a clear recovery instruction");
+assert.ok(adminJs.includes("else localStorage.removeItem('ve-admin-base-sha')"), "a draft without a verified SHA must not inherit an old source version");
+assert.ok(adminJs.includes("The live catalogue loaded, but this browser could not save its version marker"), "local storage failure must not replace a successfully loaded live catalogue with fallback products");
 assert.doesNotMatch(adminJs, /Authorization\s*:\s*['"]Bearer/, "browser must not send GitHub bearer tokens");
 assert.doesNotMatch(adminJs, /localStorage\.setItem\(['"]ve-github-(?:auth|token)/, "browser must not store GitHub access tokens");
 assert.doesNotMatch(callback, /localStorage\.setItem\(['"]ve-github-(?:auth|token)/, "OAuth callback must not store GitHub tokens");
