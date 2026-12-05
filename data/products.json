@@ -1,5 +1,233 @@
 [
   {
+    "id": "P016",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "UPVC रिड्यूसिंग एल्बो",
+      "en": "UPVC Reducing Elbow"
+    },
+    "description": {
+      "hi": "यूपीवीसी रिड्यूसिंग एल्बो एक पाइप फिटिंग है, जिसका उपयोग पाइपलाइन की दिशा बदलने और अलग-अलग व्यास वाले पाइपों को जोड़ने के लिए किया जाता है। यह आमतौर पर 90 डिग्री का मोड़ बनाने में उपयोगी होता है।",
+      "en": "A UPVC reducing elbow is a pipe fitting used to change the direction of a pipeline and to connect pipes of different diameters. It is generally useful for making a 90-degree bend."
+    },
+    "features": {
+      "hi": [
+        "पाइपलाइन की दिशा बदलने के लिए उपयोगी।",
+        "अलग-अलग व्यास के पाइपों को जोड़ने में सहायक।",
+        "90 डिग्री का मोड़ बनाने के लिए उपयोग किया जाता है।"
+      ],
+      "en": [
+        "Useful for changing the direction of the pipeline.",
+        "Useful for connecting pipes of different diameters.",
+        "Used to make a 90-degree turn."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1″ × ¾″",
+        "mrp": 0
+      },
+      {
+        "name": "1¼″ × 1″",
+        "mrp": 0
+      },
+      {
+        "name": "1½″ × 1",
+        "mrp": 0
+      },
+      {
+        "name": "2″ × 1½″",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P016/57948ebf173b06b503303271e836270c.jpg",
+    "imageKey": "57948ebf173b06b503303271e836270c",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P015",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "UPVC रिड्यूसिंग टी",
+      "en": "UPVC Reducing Tee"
+    },
+    "description": {
+      "hi": "यूपीवीसी रिड्यूसिंग टी एक तीन तरफा पाइप फिटिंग है, जिसका उपयोग मुख्य पाइपलाइन से छोटे व्यास की ब्रांच लाइन जोड़ने के लिए किया जाता है। इसकी मदद से अलग-अलग पाइप साइज़ के बीच कनेक्शन बनाया जा सकता है।",
+      "en": "The UPVC Reducing Tee is a three-way pipe fitting used to connect a smaller-diameter branch line to the main pipeline. With its help, connections can be made between pipes of different sizes."
+    },
+    "features": {
+      "hi": [
+        "तीन तरफा पाइप कनेक्शन के लिए उपयोगी।",
+        "मुख्य पाइप से छोटी ब्रांच लाइन जोड़ने में सहायक।",
+        "अलग-अलग पाइप व्यास के बीच कनेक्शन बनाता है।"
+      ],
+      "en": [
+        "Useful for three-way pipe connections.",
+        "Useful for connecting a small branch line to the main pipe.",
+        "Creates connections between pipes of different diameters."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1″ × 1″ × ¾″",
+        "mrp": 0
+      },
+      {
+        "name": "1½″ × 1½″ × 1″",
+        "mrp": 0
+      },
+      {
+        "name": "1¼″ × 1¼″ × 1″",
+        "mrp": 0
+      },
+      {
+        "name": "2″ × 2″ × 1½″",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P015/bc881ff54ccdc2f4e9638ab658dfb38e.jpg",
+    "imageKey": "bc881ff54ccdc2f4e9638ab658dfb38e",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P014",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "UPVC एंड कैप",
+      "en": "UPVC End Cap"
+    },
+    "description": {
+      "hi": "यूपीवीसी एंड कैप एक प्लंबिंग फिटिंग है, जिसका उपयोग यूपीवीसी पाइप के खुले सिरे को बंद करने के लिए किया जाता है। यह पाइपलाइन में पानी के प्रवाह को रोकने और पाइप के अंतिम सिरे को बंद रखने में मदद करता है।",
+      "en": "The UPVC end cap is a plumbing fitting used to close the open end of a UPVC pipe. It helps to stop the flow of water in the pipeline and keep the end of the pipe closed."
+    },
+    "features": {
+      "hi": [
+        "यूपीवीसी पाइप के खुले सिरे को बंद करने के लिए उपयोगी।",
+        "पानी के प्रवाह को रोकने में मदद करता है।",
+        "पाइपलाइन के अंतिम सिरे पर लगाया जाता है।"
+      ],
+      "en": [
+        "Useful for closing the open end of a UPVC pipe.",
+        "Helps prevent water flow.",
+        "It is installed at the end of the pipeline."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P014/d0a6f06a0c73cfc12598c8406858f59a.jpg",
+    "imageKey": "d0a6f06a0c73cfc12598c8406858f59a",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P013",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "UPVC बुश",
+      "en": "UPVC BUSH"
+    },
+    "description": {
+      "hi": "यूपीवीसी बुश एक प्लंबिंग फिटिंग है, जिसका उपयोग बड़े आकार के सॉकेट या फिटिंग में छोटे आकार के पाइप को जोड़ने के लिए किया जाता है। यह पाइपलाइन में अलग-अलग व्यास के कनेक्शन बनाने में उपयोगी है।",
+      "en": "A UPVC bush is a plumbing fitting used to connect a smaller-sized pipe to a larger-sized socket or fitting. It is useful for making connections of different diameters in pipelines."
+    },
+    "features": {
+      "hi": [
+        "अलग-अलग पाइप साइज़ के बीच कनेक्शन बनाने में उपयोगी।",
+        "बड़े सॉकेट में छोटे पाइप को जोड़ने के लिए डिज़ाइन किया गया।",
+        "यूपीवीसी पाइपलाइन सिस्टम में उपयोगी।"
+      ],
+      "en": [
+        "Useful for making connections between different pipe sizes.",
+        "Designed to connect a small pipe to a large socket.",
+        "Useful in UPVC pipeline systems."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P013/c57b6870a27e202f5a5b77f2ce4327e5.jpg",
+    "imageKey": "c57b6870a27e202f5a5b77f2ce4327e5",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P012",
     "brand": "Branded",
     "category": "plumbing",
