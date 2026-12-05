@@ -90,7 +90,7 @@ async function publish(){
     toast(`Published ${result.productCount} product${result.productCount===1?'':'s'} successfully.`);
   }catch(error){
     if(error?.code==='ADMIN_AUTH_REQUIRED'){
-      location.href='admin-login.html?return=products';
+      location.href='admin-login.html?return=products.html';
       return;
     }
     if(error?.code==='GITHUB_AUTH_REQUIRED'){
