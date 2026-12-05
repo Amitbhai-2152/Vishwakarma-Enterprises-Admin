@@ -34,7 +34,7 @@ function render(){const q=$('searchInput').value.trim().toLowerCase(),cat=$('cat
 function lines(v){return Array.isArray(v)?v.join('\n'):String(v||'')}
 function parseLines(v){return String(v||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
 function maxProductNumber(items=products){return items.reduce((max,p)=>{const match=String(p?.id||'').trim().match(/^P(\d+)$/i);if(!match)return max;const number=Number(match[1]);if(!Number.isSafeInteger(number)||number<0)throw new Error('A product ID is outside the supported P-series number range. Correct that ID before generating new products.');return Math.max(max,number)},0)}
-function nextProductId(){if(!productIdCounterVerified)throw new Error('Product IDs are not verified yet. Refresh the live catalogue before adding a product.');const previous=lastIssuedProductNumber;const candidate=Math.max(previous,maxProductNumber())+1;lastIssuedProductNumber=candidate;try{localStorage.setItem('ve-admin-last-product-number',String(candidate))}catch(error){lastIssuedProductNumber=previous;productIdCounterVerified=false;throw new Error('The browser could not save the product ID sequence. Free browser storage before adding a product.')}return 'P'+String(candidate).padStart(3,'0')}
+function nextProductId(){if(!productIdCounterVerified)throw new Error('Product IDs are not verified yet. Refresh the live catalogue before adding a product.');const used=new Set(products.map(p=>String(p?.id||'').trim().toUpperCase()));let candidate=lastIssuedProductNumber+1;while(used.has('P'+String(candidate).padStart(3,'0'))){candidate++;if(!Number.isSafeInteger(candidate))throw new Error('No safe product ID is available.')}return 'P'+String(candidate).padStart(3,'0')}
 function openEditor(p=null){editorSession++;imageProcessing=false;$('saveBtn').disabled=false;$('imageInput').disabled=false;editingId=p?.id||null;$('dialogTitle').textContent=editingId?'Edit Product':'Add Product';const idField=$('productId');try{idField.value=p?.id||nextProductId()}catch(error){toast(error.message||'Could not reserve a product ID.');return}idField.readOnly=true;idField.setAttribute('aria-readonly','true');idField.title='Product ID is automatic and cannot be changed.';$('brand').value=p?.brand||'';$('nameHi').value=p?.name?.hi||'';$('nameEn').value=p?.name?.en||'';$('category').value=p?.category||'plumbing';$('sizes').value=Array.isArray(p?.sizes)?p.sizes.map(s=>typeof s==='object'?s.name||s.size||'':s).join(', '):p?.sizes||'';$('mrp').value=p?.mrp??'';$('unit').value=['piece','meter','kg','litre','box'].includes(p?.unit)?p.unit:'piece';$('descriptionHi').value=p?.description?.hi||'';$('descriptionEn').value=p?.description?.en||'';$('featuresHi').value=lines(p?.features?.hi);$('featuresEn').value=lines(p?.features?.en);$('featured').checked=!!p?.featured;$('productAvailability').value=['confirm','available','on_order','unavailable'].includes(p?.availability)?p.availability:'confirm';window.veLoadProductSpecifications?.(p);editorImage=productImage(p);editorImageKey=typeof p?.imageKey==='string'?p.imageKey:(Array.isArray(p?.galleryKeys)&&typeof p.galleryKeys[0]==='string'?p.galleryKeys[0]:'');$('imageInput').value='';renderEditorImage();$('productDialog').showModal()}
 function imageData(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const image=new Image();image.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(image.width,image.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));const context=canvas.getContext('2d');if(!context){reject(new Error('Image processing is unavailable.'));return}context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(image,0,0,canvas.width,canvas.height);try{resolve(canvas.toDataURL('image/jpeg',.82))}catch(error){reject(new Error('This image could not be safely converted. Choose a JPG, PNG or WebP image.'))}};image.onerror=()=>reject(new Error('This image could not be opened.'));image.src=reader.result};reader.onerror=()=>reject(new Error('This image could not be read.'));reader.readAsDataURL(file)})}
 $('imageInput').addEventListener('change',async e=>{const input=e.target,file=input.files?.[0];if(!file)return;const session=editorSession,productId=editingId;if(!file.type.startsWith('image/')||file.size>12*1024*1024){toast('Choose one image file smaller than 12 MB.');input.value='';return}imageProcessing=true;$('saveBtn').disabled=true;input.disabled=true;try{const prepared=await imageData(file);if(session!==editorSession||productId!==editingId||!$('productDialog').open)return;const key=createImageKey();if(session!==editorSession||productId!==editingId||!$('productDialog').open)return;editorImage=prepared;editorImageKey=key;renderEditorImage();toast('Image prepared. Save Product to keep the replacement.')}catch(error){if(session===editorSession)toast(error.message||'Could not prepare the selected image. The previous image is unchanged.')}finally{if(session===editorSession){imageProcessing=false;input.disabled=false;$('saveBtn').disabled=false;input.value=''}}});
@@ -43,7 +43,7 @@ $('newProductBtn').onclick=()=>openEditor();$('closeDialog').onclick=discardEdit
 $('productsGrid').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-delete]');if(ed){const p=products.find(x=>x.id===ed.dataset.edit);if(p)openEditor(p)}if(dl){const id=dl.dataset.delete;if(!confirm(`Delete ${id} from the catalogue draft?`))return;const previousProducts=products;products=products.filter(x=>x.id!==id);if(!saveDraft()){products=previousProducts;return}render();toast('Removed from the current draft. Publish to make it live.')}});
 $('searchInput').oninput=render;$('categoryFilter').onchange=render;$('popularOnly').onchange=render;$('refreshBtn').onclick=async()=>{if(localStorage.getItem('ve-admin-draft')&&!confirm('Discard the current unsaved product draft and reload the latest catalogue?'))return;localStorage.removeItem('ve-admin-draft');localStorage.removeItem('ve-admin-base-sha');catalogueBaseSha='';await loadCatalogue()};
 $('exportDraftBtn').onclick=()=>{
-  const backup={schemaVersion:1,exportedAt:new Date().toISOString(),baseSha:catalogueBaseSha||null,lastIssuedProductNumber,products};
+  const backup={schemaVersion:1,exportedAt:new Date().toISOString(),baseSha:catalogueBaseSha||null,products};
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);
   const link=document.createElement('a');
@@ -141,13 +141,12 @@ $('importBackupInput').addEventListener('change',async event=>{
     const validation=validateBackupProducts(backup.products);
     if(validation.error)throw new Error(validation.error);
     if(!confirm('Restore '+validation.products.length+' products from this backup? The current unsaved draft will be replaced.'))return;
-    const previousProducts=products,previousSha=catalogueBaseSha,previousFallback=catalogueFallback,previousLastIssued=lastIssuedProductNumber;
+    const previousProducts=products,previousSha=catalogueBaseSha,previousFallback=catalogueFallback;
     products=validation.products;
-    lastIssuedProductNumber=Math.max(lastIssuedProductNumber,Number.isSafeInteger(backup.lastIssuedProductNumber)?backup.lastIssuedProductNumber:0,maxProductNumber(products));
     catalogueBaseSha=/^[a-f0-9]{40}$/i.test(String(backup.baseSha||''))?backup.baseSha:'';
     catalogueFallback=false;
     if(!saveDraft()){
-      products=previousProducts;catalogueBaseSha=previousSha;catalogueFallback=previousFallback;lastIssuedProductNumber=previousLastIssued;
+      products=previousProducts;catalogueBaseSha=previousSha;catalogueFallback=previousFallback;
       return;
     }
     render();
@@ -201,7 +200,7 @@ async function publish(){
       method:'POST',
       credentials:'same-origin',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({action:'publish-all',products:next,images,baseSha:catalogueBaseSha,lastIssuedProductNumber}),
+      body:JSON.stringify({action:'publish-all',products:next,images,baseSha:catalogueBaseSha}),
       cache:'no-store'
     });
     const result=await response.json().catch(()=>({}));
@@ -259,8 +258,6 @@ async function publish(){
 $('publishBtn')?.addEventListener('click',publish);
 async function loadProductIdCounter(catalogueData){
   productIdCounterVerified=false;
-  let localLastIssued=0;
-  try{const savedNumber=Number(localStorage.getItem('ve-admin-last-product-number')||0);if(!Number.isSafeInteger(savedNumber)||savedNumber<0)throw new Error('invalid');localLastIssued=savedNumber;lastIssuedProductNumber=localLastIssued}catch(error){throw new Error('The saved product ID sequence is invalid or browser storage is unavailable. New product IDs are disabled until it is corrected.')}
   const apiBase='https://api.github.com/repos/'+window.ADMIN_CONFIG.repoOwner+'/'+window.ADMIN_CONFIG.repoName+'/contents/';
   const path=window.ADMIN_CONFIG.dataPath.split('/').map(encodeURIComponent).join('/');
   const liveResponse=await fetch(apiBase+path+'?ref=main',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
@@ -279,8 +276,7 @@ async function loadProductIdCounter(catalogueData){
     if(counter?.schemaVersion!==1||!Number.isSafeInteger(counter.lastIssuedProductNumber)||counter.lastIssuedProductNumber<0)throw new Error('The permanent product ID registry is invalid. New product IDs are disabled.');
     remoteLastIssued=Math.max(remoteLastIssued,counter.lastIssuedProductNumber);
   }
-  lastIssuedProductNumber=Math.max(remoteLastIssued,localLastIssued,maxProductNumber(catalogueData));
-  try{localStorage.setItem('ve-admin-last-product-number',String(lastIssuedProductNumber))}catch(error){throw new Error('Browser storage is unavailable, so the product ID sequence cannot be protected.')}
+  lastIssuedProductNumber=Math.max(remoteLastIssued,maxProductNumber(catalogueData));
   productIdCounterVerified=true;
 }
 async function loadCatalogue(){
