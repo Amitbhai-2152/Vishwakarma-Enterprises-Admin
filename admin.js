@@ -84,7 +84,7 @@ function validateBackupProducts(items){
     if(uniqueImages.length>1)return {error:'A product contains conflicting image values.',products:[]};
     const image=uniqueImages[0]||'';
     const availability=product.availability??'confirm';
-    if(!['available','on_order','unavailable'].includes(availability))return {error:'A product contains an invalid availability status.',products:[]};
+    if(!['confirm','available','on_order','unavailable'].includes(availability))return {error:'A product contains an invalid availability status.',products:[]};
     const sourceSpecs=product.specifications===undefined?{hi:{},en:{}}:product.specifications;
     if(!sourceSpecs||typeof sourceSpecs!=='object'||Array.isArray(sourceSpecs))return {error:'A product contains invalid technical specifications.',products:[]};
     const specifications={...sourceSpecs};
