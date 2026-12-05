@@ -21,9 +21,13 @@ export const config = {
 
 const API = "https://api.github.com";
 const MAX_CATALOGUE_BYTES = 2 * 1024 * 1024;
-const MAX_IMAGE_BASE64 = 3 * 1024 * 1024;
-const MAX_IMAGES_PER_PUBLISH = 1;
+const MAX_IMAGE_BASE64 = 2 * 1024 * 1024;
+const MAX_TOTAL_IMAGE_BASE64 = 3 * 1024 * 1024;
+const MAX_IMAGES_PER_PUBLISH = 8;
+const MAX_GALLERY_IMAGES = 8;
+const MAX_REQUEST_BYTES = MAX_CATALOGUE_BYTES + MAX_TOTAL_IMAGE_BASE64 + 256 * 1024;
 const SAFE_ID = /^[A-Za-z0-9_-]{1,50}$/;
+const SAFE_IMAGE_KEY = /^[a-f0-9]{32}$/i;
 
 function base64Utf8(value) {
   const bytes = new TextEncoder().encode(value);
@@ -105,7 +109,81 @@ function validateProducts(products) {
         throw new Error("Product " + id + " is missing its " + language + " name.");
       }
     }
+
+    const gallery = Array.isArray(product.gallery)
+      ? product.gallery
+      : (typeof product.image === "string" && product.image ? [product.image] : []);
+    if (gallery.length > MAX_GALLERY_IMAGES) {
+      throw new Error("Product " + id + " exceeds the maximum of " + MAX_GALLERY_IMAGES + " images.");
+    }
+    for (const imageUrl of gallery) {
+      if (typeof imageUrl !== "string" || imageUrl.length > 2048 || /^data:/i.test(imageUrl)) {
+        throw new Error("Product " + id + " contains an invalid or unuploaded image. Please re-select that image.");
+      }
+    }
+    product.gallery = gallery.slice();
+    product.image = gallery[0] || "";
+    if (Array.isArray(product.images)) product.images = gallery.slice();
+
+    const suppliedKeys = Array.isArray(product.galleryKeys) ? product.galleryKeys : [];
+    product.galleryKeys = gallery.map((_, index) => {
+      const key = suppliedKeys[index];
+      if (key && (typeof key !== "string" || !SAFE_IMAGE_KEY.test(key))) {
+        throw new Error("Product " + id + " contains an invalid image reference.");
+      }
+      return typeof key === "string" ? key : "";
+    });
   }
+}
+
+function validateImageUploads(products, images) {
+  if (!Array.isArray(images)) throw new Error("The image upload list is invalid.");
+  if (images.length > MAX_IMAGES_PER_PUBLISH) {
+    throw new Error("You can upload no more than " + MAX_IMAGES_PER_PUBLISH + " new images in one publish. Publish this draft in smaller batches.");
+  }
+
+  const productById = new Map(products.map(product => [String(product.id), product]));
+  const seen = new Set();
+  const entries = [];
+  let totalBase64 = 0;
+
+  for (const item of images) {
+    const productId = String(item?.productId || "");
+    const imageIndex = Number(item?.imageIndex);
+    const imageKey = String(item?.imageKey || "");
+    const encoded = String(item?.base64 || "");
+    const product = productById.get(productId);
+
+    if (!SAFE_ID.test(productId) || !product ||
+        !Number.isInteger(imageIndex) || imageIndex < 0 || imageIndex >= MAX_GALLERY_IMAGES ||
+        !SAFE_IMAGE_KEY.test(imageKey) ||
+        !encoded || encoded.length > MAX_IMAGE_BASE64 ||
+        !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) {
+      throw new Error("An uploaded image is invalid or too large.");
+    }
+
+    const identity = productId + ":" + imageIndex;
+    if (seen.has(identity)) throw new Error("An image was submitted more than once for the same product.");
+    seen.add(identity);
+
+    const expectedUrl = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME +
+      "/main/images/products/" + productId + "/" + imageKey + ".jpg";
+    if (product.gallery?.[imageIndex] !== expectedUrl || product.galleryKeys?.[imageIndex] !== imageKey) {
+      throw new Error("An uploaded image does not match its product gallery position.");
+    }
+
+    totalBase64 += encoded.length;
+    if (totalBase64 > MAX_TOTAL_IMAGE_BASE64) {
+      throw new Error("The selected images are too large to upload together. Publish fewer images at a time.");
+    }
+
+    entries.push({
+      path: "images/products/" + productId + "/" + imageKey + ".jpg",
+      content: encoded
+    });
+  }
+
+  return entries;
 }
 async function publishCommit(session, products, images, baseSha) {
   if (!/^[a-f0-9]{40}$/i.test(String(baseSha || ""))) {
@@ -113,6 +191,8 @@ async function publishCommit(session, products, images, baseSha) {
     error.status = 409;
     throw error;
   }
+
+  const imageEntries = validateImageUploads(products, images);
   const ref = await githubJson(
     session,
     "/repos/" + REPO_OWNER + "/" + REPO_NAME + "/git/ref/heads/main",
@@ -132,27 +212,6 @@ async function publishCommit(session, products, images, baseSha) {
     const error = new Error("The catalogue changed after this draft was loaded. Your draft has been preserved; reload and reconcile the latest catalogue before publishing.");
     error.status = 409;
     throw error;
-  }
-  const imageEntries = [];
-  for (const item of images) {
-    const id = String(item?.productId || "");
-    const encoded = String(item?.base64 || "");
-    if (!SAFE_ID.test(id) || !encoded || encoded.length > MAX_IMAGE_BASE64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) {
-      throw new Error("An image is invalid or too large.");
-    }
-    if (!products.some(product => product.id === id)) throw new Error("An uploaded image does not match a product in this catalogue.");
-    const imageUrl = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/main/images/products/" + id + ".jpg";
-    const product = products.find(entry => entry.id === id);
-    product.image = imageUrl;
-    if (Array.isArray(product.gallery) && product.gallery.length) product.gallery[0] = imageUrl;
-    if (Array.isArray(product.images) && product.images.length) product.images[0] = imageUrl;
-    imageEntries.push({ path: "images/products/" + id + ".jpg", content: encoded });
-  }
-
-  for (const product of products) {
-    if (typeof product.image === "string" && product.image.startsWith("data:")) {
-      throw new Error("Product " + product.id + " still contains an unuploaded image. Please select the image again.");
-    }
   }
 
   const catalogueText = JSON.stringify(products, null, 2) + "\n";
@@ -183,7 +242,7 @@ async function publishCommit(session, products, images, baseSha) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content: item.content, encoding: "base64" })
       },
-      "Could not prepare a catalogue file for publishing."
+      "Could not prepare a catalogue file or product image for publishing."
     );
     if (!blob?.sha) throw new Error("GitHub did not return a file object.");
     return { path: item.path, mode: "100644", type: "blob", sha: blob.sha };
@@ -208,7 +267,7 @@ async function publishCommit(session, products, images, baseSha) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        message: "Publish product catalogue (" + products.length + " products)",
+        message: "Publish product catalogue (" + products.length + " products, " + imageEntries.length + " new images)",
         tree: tree.sha,
         parents: [parentSha]
       })
@@ -236,9 +295,12 @@ async function publishCommit(session, products, images, baseSha) {
     }
     throw error;
   }
-  return { commitSha: commit.sha, catalogueSha: blobs[0].sha };
+  return {
+    commitSha: commit.sha,
+    catalogueSha: blobs[0].sha,
+    uploadedImageCount: imageEntries.length
+  };
 }
-
 export default async request => {
   if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405, { Allow: "POST" });
   if (!sameOrigin(request)) return jsonResponse({ ok: false, error: "Request origin is not allowed." }, 403);
@@ -247,8 +309,8 @@ export default async request => {
   }
 
   const contentLength = Number(request.headers.get("content-length") || 0);
-  if (contentLength > MAX_CATALOGUE_BYTES + MAX_IMAGE_BASE64 + 256 * 1024) {
-    return jsonResponse({ ok: false, error: "Publish request is too large." }, 413);
+  if (contentLength > MAX_REQUEST_BYTES) {
+    return jsonResponse({ ok: false, error: "Publish request is too large. Publish fewer images at a time." }, 413);
   }
 
   let body;
@@ -256,6 +318,10 @@ export default async request => {
     return jsonResponse({ ok: false, error: "Invalid request body." }, 400);
   }
   if (body?.action !== "publish-all") return jsonResponse({ ok: false, error: "Unknown publishing action." }, 400);
+  const serializedBytes = new TextEncoder().encode(JSON.stringify(body)).length;
+  if (serializedBytes > MAX_REQUEST_BYTES) {
+    return jsonResponse({ ok: false, error: "Publish request is too large. Publish fewer images at a time." }, 413);
+  }
 
   let session = await readGithubSession(request);
   if (!session) {
@@ -283,14 +349,7 @@ export default async request => {
     validateProducts(products);
 
     const images = Array.isArray(body.images) ? body.images : [];
-    if (images.length > MAX_IMAGES_PER_PUBLISH) {
-      return jsonResponse({ ok: false, error: "You can publish no more than " + MAX_IMAGES_PER_PUBLISH + " new images in one operation." }, 400, sessionHeaders);
-    }
-    const imageIds = new Set();
-    for (const image of images) {
-      if (imageIds.has(String(image?.productId || ""))) throw new Error("Only one new primary image per product can be uploaded in one publish operation.");
-      imageIds.add(String(image?.productId || ""));
-    }
+    validateImageUploads(products, images);
 
     const published = await publishCommit(session, products, images, body.baseSha);
     return jsonResponse({ ok: true, ...published, productCount: products.length }, 200, sessionHeaders);
