@@ -44,6 +44,7 @@ $('productForm').addEventListener('submit',e=>{e.preventDefault();const previous
 function saveDraft(){localStorage.setItem('ve-admin-draft',JSON.stringify(products));if(catalogueBaseSha)localStorage.setItem('ve-admin-base-sha',catalogueBaseSha)}
 function updatePublishAvailability(){const valid=/^[a-f0-9]{40}$/i.test(String(catalogueBaseSha||''))&&!catalogueFallback;$('publishBtn').disabled=!valid;$('publishBtn').title=valid?'Publish against the catalogue version this draft was based on.':'Publishing is disabled until a verified catalogue version is loaded.'}
 async function publish(){
+  if(!products.length){toast('Publishing an empty catalogue is blocked to protect the public product list.');return}
   if(!/^[a-f0-9]{40}$/i.test(String(catalogueBaseSha||''))||catalogueFallback){toast('Publishing is blocked because this draft has no verified source catalogue version. Reload the latest catalogue first.');return}
   const button=$('publishBtn');
   button.disabled=true;
