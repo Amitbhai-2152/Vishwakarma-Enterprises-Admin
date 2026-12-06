@@ -1,5 +1,133 @@
 [
   {
+    "id": "P018",
+    "familyId": "F001",
+    "brand": "Prince",
+    "category": "plumbing",
+    "name": {
+      "hi": "यूपीवीसी पाइप",
+      "en": "UPVC PIPE"
+    },
+    "description": {
+      "hi": "प्रिंस यूपीवीसी पाइप का उपयोग पानी की सप्लाई और प्लंबिंग सिस्टम में किया जाता है। इसे उपयुक्त यूपीवीसी फिटिंग के साथ जोड़कर घरों और अन्य जल आपूर्ति प्रणालियों में पाइपलाइन तैयार की जा सकती है।",
+      "en": "Prince UPVC pipes are used in water supply and plumbing systems. It can be combined with suitable UPVC fittings to form plumbing in homes and other water supply systems."
+    },
+    "features": {
+      "hi": [
+        "पानी की सप्लाई और प्लंबिंग कार्यों में उपयोगी।",
+        "उपयुक्त यूपीवीसी फिटिंग के साथ कनेक्शन।",
+        "विभिन्न साइज़ में उपलब्ध।"
+      ],
+      "en": [
+        "Useful in water supply and plumbing works.",
+        "Connection with suitable UPVC fittings.",
+        "Available in various sizes."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P018/5a9b347da76577bd7964538d8ca82f47.jpg",
+    "imageKey": "5a9b347da76577bd7964538d8ca82f47",
+    "featured": true,
+    "status": "active"
+  },
+  {
+    "id": "P017",
+    "familyId": "F001",
+    "brand": "Flowzone",
+    "category": "plumbing",
+    "name": {
+      "hi": "यूपीवीसी पाइप",
+      "en": "UPVC Pipe"
+    },
+    "description": {
+      "hi": "Flowzone UPVC पाइप का उपयोग पानी की सप्लाई और प्लंबिंग सिस्टम में किया जाता है। यह यूपीवीसी फिटिंग के साथ पाइपलाइन कनेक्शन बनाने के लिए उपयोगी है। घरों और अन्य उपयुक्त जल आपूर्ति प्रणालियों में इसका इस्तेमाल किया जा सकता है।",
+      "en": "Flowzone UPVC pipes are used in water supply and plumbing systems. It is useful for making pipeline connections with UPVC fittings. It can be used in homes and other suitable water supply systems."
+    },
+    "features": {
+      "hi": [
+        "पानी की सप्लाई और प्लंबिंग कार्यों में उपयोगी।",
+        "यूपीवीसी फिटिंग के साथ कनेक्शन के लिए उपयुक्त।",
+        "विभिन्न पाइप साइज़ में उपलब्धता।"
+      ],
+      "en": [
+        "Useful in water supply and plumbing works.",
+        "Suitable for connection with UPVC fittings.",
+        "Availability in various pipe sizes."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P017/d3a8be49298f5005fd3a80b0a27e51e1.jpg",
+    "imageKey": "d3a8be49298f5005fd3a80b0a27e51e1",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P016",
     "brand": "Branded",
     "category": "plumbing",
