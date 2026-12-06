@@ -1,5 +1,123 @@
 [
   {
+    "id": "P030",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "CPVC ब्रास टी",
+      "en": "CPVC BRASS TEE"
+    },
+    "description": {
+      "hi": "CPVC Brass Tee एक तीन तरफा पाइप फिटिंग है, जिसका उपयोग CPVC पाइपलाइन में ब्रांच कनेक्शन बनाने के लिए किया जाता है। इसमें लगा ब्रास थ्रेडेड हिस्सा उपयुक्त थ्रेडेड फिटिंग या कनेक्शन से जोड़ने में मदद करता है। इसका उपयोग गर्म और ठंडे पानी की सप्लाई सिस्टम में किया जाता है।",
+      "en": "The CPVC Brass Tee is a three-way pipe fitting used to create branch connections in CPVC pipelines. The brass threaded part attached to it helps in connecting it to the appropriate threaded fitting or connection. It is used in hot and cold water supply systems."
+    },
+    "features": {
+      "hi": [
+        "तीन तरफा पाइप कनेक्शन के लिए उपयोगी",
+        "गर्म और ठंडे पानी की सप्लाई में उपयोगी।",
+        "CPVC पाइपलाइन में ब्रांच कनेक्शन बनाने में सहायक।"
+      ],
+      "en": [
+        "Useful for three-way pipe connections",
+        "Useful for hot and cold water supply.",
+        "Useful for making branch connections in CPVC pipelines."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P030/ab7f584f470261d86670d230759e4512.jpg",
+    "imageKey": "ab7f584f470261d86670d230759e4512",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P029",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "CPVC टी",
+      "en": "CPVC Tee"
+    },
+    "description": {
+      "hi": "CPVC Tee एक तीन तरफा पाइप फिटिंग है, जिसका उपयोग पाइपलाइन में मुख्य पाइप से दूसरी ब्रांच लाइन जोड़ने के लिए किया जाता है। यह पानी के प्रवाह को अलग-अलग दिशाओं में बाँटने में मदद करती है। इसका उपयोग CPVC पाइपलाइन और गर्म एवं ठंडे पानी की सप्लाई सिस्टम में किया जाता है।",
+      "en": "The CPVC Tee is a three-way pipe fitting used to connect a second branch line to the main pipe in a pipeline. It helps to distribute the flow of water in different directions. It is used in CPVC pipelines and hot and cold water supply systems."
+    },
+    "features": {
+      "hi": [
+        "CPVC पाइपलाइन सिस्टम के लिए उपयुक्त।",
+        "मुख्य पाइप से ब्रांच लाइन जोड़ने में सहायक।",
+        "तीन तरफा पाइप कनेक्शन के लिए उपयोगी।"
+      ],
+      "en": [
+        "Suitable for CPVC pipeline systems.",
+        "Helps in connecting the branch line to the main pipe.",
+        "Useful for three-way pipe connections."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P029/8f906132981eec78c13cd7f7933c4f94.jpg",
+    "imageKey": "8f906132981eec78c13cd7f7933c4f94",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P028",
     "familyId": "F003",
     "brand": "Prince Premium",
