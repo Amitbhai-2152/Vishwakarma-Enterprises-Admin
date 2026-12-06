@@ -106,6 +106,7 @@ function validateProducts(products) {
     throw new Error("The catalogue must contain at least one product and no more than 2,000 products. Empty catalogue publishing is blocked to prevent accidental deletion.");
   }
   const ids = new Set();
+  const families = new Map();
   for (const product of products) {
     const id = String(product?.id || "").trim();
     if (!SAFE_ID.test(id) || ids.has(id)) throw new Error("Every product must have a unique ID containing only letters, numbers, hyphens or underscores.");
@@ -119,6 +120,25 @@ function validateProducts(products) {
       if (typeof product.name[language] !== "string" || !product.name[language].trim()) {
         throw new Error("Product " + id + " is missing its " + language + " name.");
       }
+    }
+
+    if (product.familyId !== undefined && product.familyId !== null && product.familyId !== "") {
+      if (typeof product.familyId !== "string") throw new Error("Product " + id + " contains an invalid Family ID.");
+      const familyId = product.familyId.trim().toUpperCase();
+      const familyMatch = familyId.match(/^F(\\d{3,})$/);
+      const familyNumber = familyMatch ? Number(familyMatch[1]) : NaN;
+      if (!familyMatch || !Number.isSafeInteger(familyNumber) || familyNumber < 1) {
+        throw new Error("Product " + id + " contains an invalid Family ID. Use IDs such as F001.");
+      }
+      product.familyId = familyId;
+      const signature = { name: product.name.en.trim().toLowerCase(), category: String(product.category || "").trim() };
+      const previousFamily = families.get(familyId);
+      if (previousFamily && (previousFamily.name !== signature.name || previousFamily.category !== signature.category)) {
+        throw new Error("Products sharing Family ID " + familyId + " must have the same English name and category.");
+      }
+      families.set(familyId, signature);
+    } else {
+      delete product.familyId;
     }
 
     product.availability = product.availability || 'confirm';
