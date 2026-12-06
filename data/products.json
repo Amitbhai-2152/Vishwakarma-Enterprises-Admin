@@ -1,5 +1,91 @@
 [
   {
+    "id": "P044",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "सीपीवीसी एलीबो",
+      "en": "CPVC Elebo"
+    },
+    "description": {
+      "hi": "कपवक ९०° एल्बो इस ा प्लंबिंग फिटिंग देसिग्नेड तो चेंज थे डायरेक्शन ऑफ़ अ सपवक पाइपलाइन बी ९० डिग्रीज. आईटी फीचर्स सॉकेट कनेक्शन्स ात बोथ एंड्स फॉर जोईनिंग सपवक पाइप्स. आईटी इस सीओ",
+      "en": "CPVC 90° Elbow is a plumbing fitting designed to change the direction of a CPVC pipeline by 90 degrees. It features socket connections at both ends for joining CPVC pipes. It is commonly used in residential and commercial hot and cold water plumbing systems."
+    },
+    "features": {
+      "hi": [
+        "CPVC पाइपों के साथ उपयोगी।",
+        "पाइपलाइन की दिशा 90° बदलने के लिए।",
+        "CPVC मटेरियल से निर्मित।"
+      ],
+      "en": [
+        "Useful with CPVC pipes.",
+        "To change the direction of the pipeline by 90°.",
+        "Made from CPVC material."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"×3/4\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P044/44f5c1ce293acc3e4807dc1893bdb5d6.jpg",
+    "imageKey": "44f5c1ce293acc3e4807dc1893bdb5d6",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P043",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "सीपीवीसी टी",
+      "en": "CPVC Tee"
+    },
+    "description": {
+      "hi": "मुख्य पाइप से नई शाखा जोड़ने में उपयोगी।CPVC Tee एक तीन तरफा प्लंबिंग फिटिंग है, जिसका उपयोग CPVC पाइपलाइन में एक मुख्य पाइप से दूसरी शाखा (Branch Line) जोड़ने के लिए किया जाता है। इसके तीनों कनेक्शन समान साइज के होते हैं। इसका उपयोग घरों, बाथरूम और व्यावसायिक भवनों की गर्म एवं ठंडे पानी की सप्लाई लाइनों में किया जाता है।",
+      "en": "Useful in connecting a new branch to the main pipe. CPVC Tee is a three-way plumbing fitting, which is used to connect a branch line from one main pipe to another in CPVC pipeline. Its three connections are of equal size. It is used in hot and cold water supply lines of homes, bathrooms and commercial buildings."
+    },
+    "features": {
+      "hi": [
+        "मुख्य पाइप से नई शाखा जोड़ने में उपयोगी।",
+        "तीन तरफा पाइप कनेक्शन।",
+        "CPVC मटेरियल से निर्मित।"
+      ],
+      "en": [
+        "Useful in connecting new branch to main pipe.",
+        "Three-way pipe connection.",
+        "Made from CPVC material."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"×3/4\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P043/5182259a738fa3e4cbb1dba1280e29e2.jpg",
+    "imageKey": "5182259a738fa3e4cbb1dba1280e29e2",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P042",
     "brand": "Branded",
     "category": "plumbing",
