@@ -1,5 +1,125 @@
 [
   {
+    "id": "P047",
+    "brand": "",
+    "category": "plumbing",
+    "name": {
+      "hi": "सीपीवीसी सिंगल पीस स्ट्रैप क्लैंप",
+      "en": "CPVC Single Piece Strap Clamp"
+    },
+    "description": {
+      "hi": "CPVC Single Piece Strap Clamp एक पाइप सपोर्ट एक्सेसरी है, जिसका उपयोग CPVC पाइप को दीवार, छत या अन्य सतह पर मजबूती से फिक्स करने के लिए किया जाता है। इसका सिंगल पीस डिजाइन पाइप को निर्धारित स्थान पर सहारा देता है। इसे उपयुक्त स्क्रू और फास्टनर की सहायता से लगाया जाता है।",
+      "en": "CPVC Single Piece Strap Clamp is a pipe support accessory, used to firmly fix CPVC pipe to wall, ceiling or other surface. Its single piece design supports the pipe in place. It is installed with the help of suitable screws and fasteners."
+    },
+    "features": {
+      "hi": [
+        "सिंगल पीस स्ट्रैप डिजाइन।",
+        "CPVC पाइप को सहारा देने के लिए उपयोगी।",
+        "स्क्रू से फिक्स करने की सुविधा।",
+        "दीवार और छत पर इंस्टॉलेशन के लिए उपयोगी।"
+      ],
+      "en": [
+        "Single piece strap design.",
+        "Useful for supporting CPVC pipe.",
+        "Facility to fix with screw.",
+        "Useful for installation on wall and ceiling."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P047/8d73cb2e591ade8745d963a8e54a8a5b.jpg",
+    "imageKey": "8d73cb2e591ade8745d963a8e54a8a5b",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P046",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "सीपीवीसी पेंच बांधा हुआ क्लैंप",
+      "en": "CPVC Screw Fastened Clamp"
+    },
+    "description": {
+      "hi": "CPVC Screw Fastened Clamp एक पाइप सपोर्ट एक्सेसरी है, जिसका उपयोग CPVC पाइप को दीवार, छत या अन्य सतह पर सुरक्षित रूप से फिक्स करने के लिए किया जाता है। इसमें स्क्रू की सहायता से क्लैंप को सतह पर लगाया जाता है, जिससे पाइप अपनी निर्धारित स्थिति में बना रहता है। इसका उपयोग घरेलू और व्यावसायिक प्लंबिंग इंस्टॉलेशन में किया जाता है।",
+      "en": "CPVC Screw Fastened Clamp is a pipe support accessory, used to securely fix CPVC pipe to a wall, ceiling or other surface. In this, the clamp is fixed on the surface with the help of a screw, due to which the pipe remains in its fixed position. It is used in domestic and commercial plumbing installations."
+    },
+    "features": {
+      "hi": [
+        "CPVC पाइप को सुरक्षित सहारा देने के लिए।",
+        "स्क्रू द्वारा फिक्स करने वाला डिजाइन।",
+        "दीवार और छत पर लगाने में उपयोगी।"
+      ],
+      "en": [
+        "To provide secure support to CPVC pipe.",
+        "Screw fixing design.",
+        "Useful for applying on wall and ceiling."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P046/f171c8c7560ad5bf18cdc717193c28b5.jpg",
+    "imageKey": "f171c8c7560ad5bf18cdc717193c28b5",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P045",
     "brand": "Branded",
     "category": "plumbing",
