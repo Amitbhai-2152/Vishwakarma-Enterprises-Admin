@@ -1,5 +1,123 @@
 [
   {
+    "id": "P035",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "सीपीवीसी एमटीए",
+      "en": "CPVC MTA"
+    },
+    "description": {
+      "hi": "Female Threaded कनेक्शन के साथ उपयोगी।CPVC MTA (Male Threaded Adapter) एक पाइप फिटिंग है, जिसका उपयोग CPVC पाइप को बाहरी चूड़ी (Male Thread) वाले कनेक्शन से जोड़ने के लिए किया जाता है। इसके एक सिरे पर पाइप जोड़ने के लिए सॉकेट और दूसरे सिरे पर बाहरी थ्रेड होता है। इसका उपयोग गर्म और ठंडे पानी की सप्लाई सिस्टम में किया जाता है।",
+      "en": "Useful with Female Threaded Connections. CPVC MTA (Male Threaded Adapter) is a pipe fitting used to connect CPVC pipe with an external threaded (Male Thread) connection. It has a socket at one end for connecting the pipe and an external thread at the other end. It is used in hot and cold water supply systems."
+    },
+    "features": {
+      "hi": [
+        "Female Threaded कनेक्शन के साथ उपयोगी।",
+        "एक तरफ पाइप सॉकेट और दूसरी तरफ बाहरी चूड़ी।",
+        "CPVC पाइप को थ्रेडेड फिटिंग से जोड़ने के लिए उपयोगी।"
+      ],
+      "en": [
+        "Useful with Female Threaded connections.",
+        "Pipe socket on one side and external bangle on the other side.",
+        "Useful for connecting CPVC pipe to threaded fittings."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P035/f7ff32ed25ef1b9731a831d8522c4959.jpg",
+    "imageKey": "f7ff32ed25ef1b9731a831d8522c4959",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P034",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "CPVC रिड्यूसर",
+      "en": "CPVC Reducer"
+    },
+    "description": {
+      "hi": "CPVC Reducer एक पाइप फिटिंग है, जिसका उपयोग अलग-अलग व्यास वाले CPVC पाइपों को जोड़ने के लिए किया जाता है। यह बड़े साइज़ की पाइपलाइन से छोटे साइज़ की पाइपलाइन में कनेक्शन बनाने में मदद करता है। इसका उपयोग गर्म और ठंडे पानी की सप्लाई सिस्टम में किया जाता है।",
+      "en": "CPVC Reducer is a pipe fitting, used to join CPVC pipes of different diameters. It helps in making connections from larger size pipeline to smaller size pipeline. It is used in hot and cold water supply systems."
+    },
+    "features": {
+      "hi": [
+        "CPVC पाइपलाइन सिस्टम के लिए उपयुक्त।",
+        "बड़े पाइप से छोटे पाइप में कनेक्शन बनाने में सहायक।",
+        "अलग-अलग व्यास वाले CPVC पाइपों को जोड़ने के लिए उपयोगी।"
+      ],
+      "en": [
+        "Suitable for CPVC pipeline system.",
+        "Helpful in making connections from larger pipes to smaller pipes.",
+        "Useful for joining CPVC pipes of different diameters."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P034/db5ba4d4bbe24eafbd7408dfe351d295.jpg",
+    "imageKey": "db5ba4d4bbe24eafbd7408dfe351d295",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P033",
     "brand": "Branded",
     "category": "plumbing",
