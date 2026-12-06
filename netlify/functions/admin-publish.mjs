@@ -125,7 +125,7 @@ function validateProducts(products) {
     if (product.familyId !== undefined && product.familyId !== null && product.familyId !== "") {
       if (typeof product.familyId !== "string") throw new Error("Product " + id + " contains an invalid Family ID.");
       const familyId = product.familyId.trim().toUpperCase();
-      const familyMatch = familyId.match(/^F(\\d{3,})$/);
+      const familyMatch = familyId.match(/^F(\d{3,})$/);
       const familyNumber = familyMatch ? Number(familyMatch[1]) : NaN;
       if (!familyMatch || !Number.isSafeInteger(familyNumber) || familyNumber < 1) {
         throw new Error("Product " + id + " contains an invalid Family ID. Use IDs such as F001.");
