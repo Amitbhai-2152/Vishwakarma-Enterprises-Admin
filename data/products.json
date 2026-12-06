@@ -1,5 +1,109 @@
 [
   {
+    "id": "P027",
+    "familyId": "F003",
+    "brand": "Ashirvad",
+    "category": "plumbing",
+    "name": {
+      "hi": "यूपीवीसी कॉलम पाइप",
+      "en": "UPVC Column Pipe"
+    },
+    "description": {
+      "hi": "यूपीवीसी कॉलम पाइप का उपयोग सबमर्सिबल पंप को बोरवेल में स्थापित करने और पंप से पानी को ऊपर तक पहुँचाने के लिए किया जाता है। यह पंप के साथ पानी की डिलीवरी लाइन के रूप में काम करता है। इसका चयन पंप की क्षमता, पानी की गहराई और पाइप की निर्धारित प्रेशर रेटिंग के अनुसार किया जाता है।",
+      "en": "UPVC column pipes are used to install submersible pumps in borewells and to deliver water from the pump to the surface. It serves as a water delivery line for the pump. It is selected based on the pump capacity, water depth, and the specified pressure rating of the pipe."
+    },
+    "features": {
+      "hi": [
+        "बोरवेल और जल आपूर्ति प्रणालियों में उपयोगी।",
+        "बोरवेल से पानी ऊपर पहुँचाने में उपयोगी।",
+        "सबमर्सिबल पंप के साथ उपयोग के लिए डिज़ाइन किया गया।"
+      ],
+      "en": [
+        "Useful in borewells and water supply systems.",
+        "Useful in pumping water up from borewell.",
+        "Designed for use with submersible pumps."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "5\"",
+        "mrp": 0
+      },
+      {
+        "name": "6\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P027/2c5ba44cceba00f43f28f3f4173a509a.jpg",
+    "imageKey": "2c5ba44cceba00f43f28f3f4173a509a",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P026",
+    "familyId": "F002",
+    "brand": "Prince",
+    "category": "plumbing",
+    "name": {
+      "hi": "यूपीवीसी आवरण पाइप",
+      "en": "UPVC Casing Pipe"
+    },
+    "description": {
+      "hi": "यूपीवीसी केसिंग पाइप का उपयोग बोरवेल और कुएँ की संरचना में किया जाता है। इसे बोरहोल के अंदर लगाया जाता है, ताकि मिट्टी और आसपास की सामग्री को बोरवेल में गिरने से रोकने तथा बोरवेल की दीवारों को सहारा देने में मदद मिले। इसका उपयोग उपयुक्त बोरवेल और भूजल प्रणालियों में किया जाता है।",
+      "en": "UPVC casing pipes are used in the construction of borewells and wells. It is installed inside the borehole to prevent soil and surrounding material from falling into the borewell and to help support the walls of the borewell. It is used in suitable borewells and groundwater systems."
+    },
+    "features": {
+      "hi": [
+        "मिट्टी और आसपास की सामग्री को बोरवेल में",
+        "बोरहोल की संरचना को सहारा देने में मदद करता है।",
+        "बोरवेल और कुएँ के निर्माण में उपयोगी।"
+      ],
+      "en": [
+        "Soil and surrounding material in borewell",
+        "Helps support the structure of the borehole.",
+        "Useful in construction of borewells and wells."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "5\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P026/5a3a4474c2113be6d86e0cb5b92442fa.jpg",
+    "imageKey": "5a3a4474c2113be6d86e0cb5b92442fa",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P025",
     "familyId": "F002",
     "brand": "Ashirvad",
