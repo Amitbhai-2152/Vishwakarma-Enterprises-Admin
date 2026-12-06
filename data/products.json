@@ -1,5 +1,325 @@
 [
   {
+    "id": "P052",
+    "familyId": "F004",
+    "brand": "Vectus",
+    "category": "plumbing",
+    "name": {
+      "hi": "CPVC पाइप",
+      "en": "CPVC Pipe"
+    },
+    "description": {
+      "hi": "CPVC पाइप गर्म और ठंडे पानी की सप्लाई के लिए उपयोग किया जाने वाला मजबूत पाइप है। इसका उपयोग घरों, भवनों और व्यावसायिक स्थानों की प्लंबिंग व्यवस्था में किया जाता है। यह जंग और सामान्य पाइपिंग संबंधी समस्याओं के प्रति प्रतिरोधी होता है।",
+      "en": "CPVC pipe is a strong pipe used for hot and cold water supply. It is used in the plumbing systems of homes, buildings, and commercial spaces. It is resistant to corrosion and common piping problems."
+    },
+    "features": {
+      "hi": [
+        "गर्म और ठंडे पानी की सप्लाई के लिए उपयोगी।",
+        "जंग और corrosion के प्रति प्रतिरोधी।",
+        "विभिन्न आकारों में उपलब्ध।"
+      ],
+      "en": [
+        "Useful for supplying hot and cold water.",
+        "Resistant to rust and corrosion.",
+        "Available in various sizes."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P052/ffb352587d4a78d909f752dcef0f59fa.jpg",
+    "imageKey": "ffb352587d4a78d909f752dcef0f59fa",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P051",
+    "familyId": "F004",
+    "brand": "Prince",
+    "category": "plumbing",
+    "name": {
+      "hi": "CPVC पाइप",
+      "en": "CPVC Pipe"
+    },
+    "description": {
+      "hi": "CPVC पाइप गर्म और ठंडे पानी की सप्लाई के लिए उपयोग किया जाने वाला मजबूत पाइप है। इसका उपयोग घरों, भवनों और व्यावसायिक स्थानों की प्लंबिंग व्यवस्था में किया जाता है। यह जंग और सामान्य पाइपिंग संबंधी समस्याओं के प्रति प्रतिरोधी होता है।",
+      "en": "CPVC pipe is a strong pipe used for the supply of hot and cold water. It is used in the plumbing systems of homes, buildings, and commercial spaces. It is resistant to corrosion and common piping problems."
+    },
+    "features": {
+      "hi": [
+        "गर्म और ठंडे पानी की सप्लाई के लिए उपयोगी।",
+        "जंग और corrosion के प्रति प्रतिरोधी।",
+        "विभिन्न आकारों में उपलब्ध।"
+      ],
+      "en": [
+        "Useful for supplying hot and cold water.",
+        "Resistant to rust and corrosion.",
+        "Available in various sizes."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P051/cc0085726f1416131f551bbcac21aba1.jpg",
+    "imageKey": "cc0085726f1416131f551bbcac21aba1",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P050",
+    "familyId": "F004",
+    "brand": "Apollo",
+    "category": "plumbing",
+    "name": {
+      "hi": "CPVC पाइप",
+      "en": "CPVC Pipe"
+    },
+    "description": {
+      "hi": "CPVC पाइप गर्म और ठंडे पानी की सप्लाई के लिए उपयोग किया जाने वाला मजबूत पाइप है। इसका उपयोग घरों, भवनों और व्यावसायिक स्थानों की प्लंबिंग व्यवस्था में किया जाता है। यह जंग और सामान्य पाइपिंग संबंधी समस्याओं के प्रति प्रतिरोधी होता है।",
+      "en": "CPVC pipe is a strong pipe used for hot and cold water supply. It is used in the plumbing systems of homes, buildings, and commercial spaces. It is resistant to corrosion and common piping problems."
+    },
+    "features": {
+      "hi": [
+        "गर्म और ठंडे पानी की सप्लाई के लिए उपयोगी।",
+        "जंग और corrosion के प्रति प्रतिरोधी।",
+        "विभिन्न आकारों में उपलब्ध।"
+      ],
+      "en": [
+        "Useful for supplying hot and cold water.",
+        "Resistant to rust and corrosion.",
+        "Available in various sizes."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P050/1dd5cdb143a4d376ac55e1b1c0199e89.jpg",
+    "imageKey": "1dd5cdb143a4d376ac55e1b1c0199e89",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P049",
+    "familyId": "F004",
+    "brand": "Flowzone",
+    "category": "plumbing",
+    "name": {
+      "hi": "CPVC पाइप",
+      "en": "CPVC Pipe"
+    },
+    "description": {
+      "hi": "CPVC पाइप गर्म और ठंडे पानी की सप्लाई के लिए उपयोग किया जाने वाला मजबूत पाइप है। इसका उपयोग घरों, भवनों और व्यावसायिक स्थानों की प्लंबिंग व्यवस्था में किया जाता है। यह जंग और सामान्य पाइपिंग संबंधी समस्याओं के प्रति प्रतिरोधी होता है।",
+      "en": "CPVC pipe is a strong pipe used for supplying hot and cold water. It is used in the plumbing systems of homes, buildings, and commercial spaces. It is resistant to corrosion and common piping problems."
+    },
+    "features": {
+      "hi": [
+        "गर्म और ठंडे पानी की सप्लाई के लिए उपयोगी।",
+        "जंग और corrosion के प्रति प्रतिरोधी।",
+        "विभिन्न आकारों में उपलब्ध।"
+      ],
+      "en": [
+        "Useful for supplying hot and cold water.",
+        "Resistant to rust and corrosion.",
+        "Available in various sizes."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P049/40aaffdc615dd87e7a44121a3407b9b2.jpg",
+    "imageKey": "40aaffdc615dd87e7a44121a3407b9b2",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P048",
+    "familyId": "F004",
+    "brand": "Altra tech",
+    "category": "plumbing",
+    "name": {
+      "hi": "CPVC पाइप",
+      "en": "CPVC Pipe"
+    },
+    "description": {
+      "hi": "CPVC पाइप गर्म और ठंडे पानी की सप्लाई के लिए उपयोग किया जाने वाला मजबूत पाइप है। इसका उपयोग घरों, भवनों और व्यावसायिक स्थानों की प्लंबिंग व्यवस्था में किया जाता है। यह जंग और सामान्य पाइपिंग संबंधी समस्याओं के प्रति प्रतिरोधी होता है।",
+      "en": "CPVC pipe is a strong pipe used for hot and cold water supply. It is used in the plumbing systems of homes, buildings, and commercial spaces. It is resistant to corrosion and common piping problems."
+    },
+    "features": {
+      "hi": [
+        "गर्म और ठंडे पानी की सप्लाई के लिए उपयोगी।",
+        "जंग और corrosion के प्रति प्रतिरोधी।",
+        "विभिन्न आकारों में उपलब्ध।"
+      ],
+      "en": [
+        "Useful for supplying hot and cold water.",
+        "Resistant to rust and corrosion.",
+        "Available in various sizes."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P048/e44f9cc890c854664a0d02f9b4ab7268.jpg",
+    "imageKey": "e44f9cc890c854664a0d02f9b4ab7268",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P047",
     "brand": "",
     "category": "plumbing",
