@@ -1,5 +1,64 @@
 [
   {
+    "id": "P041",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "सीपीवीसी बुश को कम करना",
+      "en": "CPVC Reducing Bush"
+    },
+    "description": {
+      "hi": "CPVC Reducing Bush एक प्लंबिंग फिटिंग है, जिसका उपयोग बड़े व्यास वाले CPVC पाइप या फिटिंग के कनेक्शन को छोटे व्यास में बदलने के लिए किया जाता है। इसकी सहायता से अलग-अलग साइज के CPVC पाइपों को एक ही पाइपलाइन में जोड़ा जा सकता है। इसका उपयोग घरों और व्यावसायिक भवनों की हॉट एवं कोल्ड वाटर सप्लाई लाइनों में किया जाता है।",
+      "en": "CPVC Reducing Bush is a plumbing fitting used to convert a connection from a larger diameter CPVC pipe or fitting to a smaller diameter one. With its help, CPVC pipes of different sizes can be connected into a single pipeline. It is used in hot and cold water supply lines of homes and commercial buildings."
+    },
+    "features": {
+      "hi": [
+        "अलग-अलग व्यास के पाइपों को जोड़ने में सहायक।",
+        "बड़े साइज से छोटे साइज में कनेक्शन बनाने के लिए।",
+        "CPVC पाइपलाइन के लिए उपयोगी फिटिंग।"
+      ],
+      "en": [
+        "Helpful in connecting pipes of different diameters.",
+        "To make connection from larger size to smaller size.",
+        "Useful fittings for CPVC plumbing."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\" × 1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\" × 1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\" × 3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\" × 1\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\" × 1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P041/a90506647d4dec81e632ca89458ed73a.jpg",
+    "imageKey": "a90506647d4dec81e632ca89458ed73a",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P040",
     "brand": "Branded",
     "category": "plumbing",
