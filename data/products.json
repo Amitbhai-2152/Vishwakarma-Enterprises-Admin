@@ -1,5 +1,250 @@
 [
   {
+    "id": "P023",
+    "familyId": "F002",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "यूपीवीसी पाइप क्लैंप",
+      "en": "UPVC Pipe Clamp"
+    },
+    "description": {
+      "hi": "यूपीवीसी पाइप क्लैंप का उपयोग पाइप को दीवार या अन्य सतह पर मजबूती से पकड़कर लगाने के लिए किया जाता है। यह पाइप को सही स्थिति में रखने और पाइपलाइन को व्यवस्थित रखने में मदद करता है।",
+      "en": "UPVC pipe clamps are used to securely fasten pipes to walls or other surfaces. It helps to keep the pipe in the correct position and the pipeline organized."
+    },
+    "features": {
+      "hi": [
+        "पाइप को दीवार या सतह पर पकड़कर रखने के लिए उपयोगी।",
+        "पाइपलाइन को व्यवस्थित रखने में मदद करता है।",
+        "यूपीवीसी पाइप के लिए उपयुक्त साइज़ में उपलब्ध।"
+      ],
+      "en": [
+        "Useful for holding pipes to a wall or surface.",
+        "Helps keep the pipeline organized.",
+        "Available in sizes to suit UPVC pipe."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P023/6383ae281ad24cc99c6327ac3a110484.jpg",
+    "imageKey": "6383ae281ad24cc99c6327ac3a110484",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P022",
+    "familyId": "F002",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "यूपीवीसी पाइप क्लैंप",
+      "en": "UPVC Pipe Clamp"
+    },
+    "description": {
+      "hi": "यूपीवीसी पाइप क्लैंप का उपयोग पाइप को दीवार या अन्य सतह पर मजबूती से पकड़कर लगाने के लिए किया जाता है। यह पाइप को सही स्थिति में रखने और पाइपलाइन को व्यवस्थित रखने में मदद करता है।",
+      "en": "UPVC pipe clamps are used to hold pipes firmly to a wall or other surface. This helps to keep the pipes in perfect condition and keep the plumbing organized."
+    },
+    "features": {
+      "hi": [
+        "पाइप को दीवार या सतह पर पकड़कर रखने के लिए उपयोगी।",
+        "पाइपलाइन को व्यवस्थित रखने में मदद करता है।",
+        "यूपीवीसी पाइप के लिए उपयुक्त साइज़ में उपलब्ध।"
+      ],
+      "en": [
+        "Useful for holding pipes to a wall or surface.",
+        "Helps keep the pipeline organized.",
+        "Available in sizes to suit UPVC pipe."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P022/8152563ce45130b7569772276238e874.jpg",
+    "imageKey": "8152563ce45130b7569772276238e874",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P021",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "यूपीवीसी मोड़",
+      "en": "UPVC Bend"
+    },
+    "description": {
+      "hi": "यूपीवीसी बेंड एक पाइप फिटिंग है, जिसका उपयोग पाइपलाइन की दिशा बदलने के लिए किया जाता है। इसे यूपीवीसी पाइप के साथ जोड़कर आवश्यकतानुसार पाइपलाइन में मोड़ बनाया जाता है।",
+      "en": "A UPVC bend is a pipe fitting used to change the direction of a pipeline. It is connected to the UPVC pipe to create bends in the pipeline as required."
+    },
+    "features": {
+      "hi": [
+        "यूपीवीसी पाइप के साथ कनेक्शन के लिए उपयुक्त।",
+        "पाइपलाइन की दिशा बदलने के लिए उपयोगी।",
+        "प्लंबिंग और पानी की सप्लाई में उपयोगी।",
+        "अलग-अलग साइज़ में उपलब्ध।"
+      ],
+      "en": [
+        "Suitable for connection with UPVC pipe.",
+        "Useful for changing the direction of the pipeline.",
+        "Useful in plumbing and water supply.",
+        "Available in different sizes."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P021/17e8c4cb9dfdfc42ffa48a970b948a17.jpg",
+    "imageKey": "17e8c4cb9dfdfc42ffa48a970b948a17",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P020",
+    "familyId": "F001",
+    "brand": "Supreme",
+    "category": "plumbing",
+    "name": {
+      "hi": "यूपीवीसी पाइप",
+      "en": "UPVC PIPE"
+    },
+    "description": {
+      "hi": "सुप्रीम यूपीवीसी पाइप का उपयोग पानी की सप्लाई और प्लंबिंग सिस्टम में किया जाता है। इसे उपयुक्त यूपीवीसी फिटिंग के साथ जोड़कर घरों और अन्य उपयुक्त जल आपूर्ति प्रणालियों में पाइपलाइन तैयार की जा सकती है।",
+      "en": "Supreme UPVC pipes are used in water supply and plumbing systems. By connecting it with suitable UPVC fittings, pipelines can be laid in homes and other suitable water supply systems."
+    },
+    "features": {
+      "hi": [
+        "पानी की सप्लाई और प्लंबिंग कार्यों में उपयोगी।",
+        "उपयुक्त यूपीवीसी फिटिंग के साथ कनेक्शन।",
+        "विभिन्न साइज़ में उपलब्ध।"
+      ],
+      "en": [
+        "Useful in water supply and plumbing works.",
+        "Connection with suitable UPVC fittings.",
+        "Available in various sizes."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P020/97446e646efd8dc23fc0f83d7f9b9505.jpg",
+    "imageKey": "97446e646efd8dc23fc0f83d7f9b9505",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P019",
     "familyId": "F001",
     "brand": "Astral",
