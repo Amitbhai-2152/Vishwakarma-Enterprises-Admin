@@ -1,5 +1,64 @@
 [
   {
+    "id": "P036",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "CPVC ब्रास MTA",
+      "en": "CPVC BRASS MTA"
+    },
+    "description": {
+      "hi": "CPVC Brass MTA एक विशेष प्लंबिंग फिटिंग है, जिसका उपयोग CPVC पाइप को Female Threaded कनेक्शन वाली फिटिंग या उपकरण से जोड़ने के लिए किया जाता है। इसमें ब्रास का Male Threaded हिस्सा होता है, जो उपयुक्त थ्रेडेड कनेक्शन बनाने में मदद करता है।",
+      "en": "CPVC Brass MTA is a special plumbing fitting used to connect CPVC pipe to a fitting or appliance with a Female Threaded connection. It has a male threaded part of brass, which helps in making a proper threaded connection."
+    },
+    "features": {
+      "hi": [
+        "प्लंबिंग और पानी की सप्लाई सिस्टम में उपयोग किया जाता है।",
+        "Female Threaded कनेक्शन के साथ उपयोगी।",
+        "CPVC पाइप को थ्रेडेड फिटिंग से जोड़ने के लिए उपयोगी।"
+      ],
+      "en": [
+        "Used in plumbing and water supply systems.",
+        "Useful with Female Threaded connections.",
+        "Useful for connecting CPVC pipe to threaded fittings."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P036/7e681e4e91d6a108653a93270c8b0f87.jpg",
+    "imageKey": "7e681e4e91d6a108653a93270c8b0f87",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P035",
     "brand": "Branded",
     "category": "plumbing",
