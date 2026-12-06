@@ -1,5 +1,48 @@
 [
   {
+    "id": "P045",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "ब्रास L",
+      "en": "Brass L"
+    },
+    "description": {
+      "hi": "एक तरफ CPVC Socket Connection।CPVC Brass L Elbow एक 90 डिग्री की प्लंबिंग फिटिंग है, जिसका उपयोग CPVC पाइपलाइन को धातु के थ्रेडेड कनेक्शन से जोड़ने के लिए किया जाता है। इसमें एक तरफ CPVC Pipe Socket और दूसरी तरफ Brass Female Thread (पीतल की अंदरूनी चूड़ी) होती है। इसका उपयोग दीवार के अंदर और बाहर लगे नल, एंगल वाल्व तथा अन्य थ्रेडेड प्लंबिंग फिटिंग को जोड़ने में किया जाता है।",
+      "en": "One Side CPVC Socket Connection. CPVC Brass L Elbow is a 90 degree plumbing fitting used to connect CPVC plumbing with a metal threaded connection. It has CPVC Pipe Socket on one side and Brass Female Thread (brass inner bangle) on the other side. It is used to connect taps, angle valves and other threaded plumbing fittings inside and outside the wall."
+    },
+    "features": {
+      "hi": [
+        "एक तरफ CPVC Socket Connection।",
+        "90° L आकार का डिजाइन।",
+        "CPVC और Brass का संयुक्त निर्माण।"
+      ],
+      "en": [
+        "CPVC Socket Connection on one side.",
+        "90° L shaped design.",
+        "Combined construction of CPVC and Brass."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"×1/2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P045/a46afad1b7a921d2be1b90797eecc3f0.jpg",
+    "imageKey": "a46afad1b7a921d2be1b90797eecc3f0",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P044",
     "brand": "Branded",
     "category": "plumbing",
