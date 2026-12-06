@@ -38,7 +38,7 @@ function nextProductId(){if(!productIdCounterVerified)throw new Error('Product I
 function normalizeFamilyId(value){
   const raw=String(value??'').trim().toUpperCase();
   if(!raw)return '';
-  const match=raw.match(/^F(\\d{1,12})$/);
+  const match=raw.match(/^F(\d{1,12})$/);
   if(!match)throw new Error('Family ID must use the format F001, F002, and so on.');
   const number=Number(match[1]);
   if(!Number.isSafeInteger(number)||number<1)throw new Error('Family ID must contain a valid positive number.');
@@ -78,7 +78,7 @@ function refreshFamilyIdOptions(){
 function nextFamilyId(){
   let max=0;
   for(const item of products){
-    const match=String(item?.familyId||'').trim().match(/^F(\\d{1,12})$/i);
+    const match=String(item?.familyId||'').trim().match(/^F(\d{1,12})$/i);
     if(!match)continue;
     const number=Number(match[1]);
     if(Number.isSafeInteger(number))max=Math.max(max,number);
