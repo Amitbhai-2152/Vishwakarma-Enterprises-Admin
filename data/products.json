@@ -1,5 +1,61 @@
 [
   {
+    "id": "P028",
+    "familyId": "F003",
+    "brand": "Prince Premium",
+    "category": "plumbing",
+    "name": {
+      "hi": "यूपीवीसी कॉलम पाइप",
+      "en": "UPVC Column Pipe"
+    },
+    "description": {
+      "hi": "यूपीवीसी कॉलम पाइप का उपयोग सबमर्सिबल पंप को बोरवेल में स्थापित करने और पंप से पानी को ऊपर तक पहुँचाने के लिए किया जाता है। यह पंप के साथ पानी की डिलीवरी लाइन के रूप में काम करता है। इसका चयन पंप की क्षमता, पानी की गहराई और पाइप की निर्धारित प्रेशर रेटिंग के अनुसार किया जाता है।",
+      "en": "UPVC column pipes are used to install submersible pumps in borewells and to deliver water from the pump to the surface. It serves as the water delivery line for the pump. It is selected based on the pump's capacity, the depth of the water, and the pipe's specified pressure rating."
+    },
+    "features": {
+      "hi": [
+        "बोरवेल और जल आपूर्ति प्रणालियों में उपयोगी।",
+        "बोरवेल से पानी ऊपर पहुँचाने में उपयोगी।",
+        "सबमर्सिबल पंप के साथ उपयोग के लिए डिज़ाइन किया गया।"
+      ],
+      "en": [
+        "Useful in borewells and water supply systems.",
+        "Useful in pumping water up from borewell.",
+        "Designed for use with submersible pumps."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "5\"",
+        "mrp": 0
+      },
+      {
+        "name": "6\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P028/5a436405a7d7a7e79ef16b44c3f72748.jpg",
+    "imageKey": "5a436405a7d7a7e79ef16b44c3f72748",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P027",
     "familyId": "F003",
     "brand": "Ashirvad",
