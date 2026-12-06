@@ -1,5 +1,64 @@
 [
   {
+    "id": "P031",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "CPVC एलबो",
+      "en": "CPVC Elebo"
+    },
+    "description": {
+      "hi": "विभिन्न साइज़ में उपलब्ध।CPVC Elbow एक पाइप फिटिंग है, जिसका उपयोग CPVC पाइपलाइन की दिशा बदलने के लिए किया जाता है। इसका उपयोग पाइपों को जोड़कर आवश्यकतानुसार मोड़ बनाने में किया जाता है। यह गर्म और ठंडे पानी की सप्लाई सिस्टम में",
+      "en": "Available in various sizes.The CPVC Elbow is a pipe fitting used to change the direction of CPVC pipelines. It is used to create bends as needed by connecting pipes. It is used in hot and cold water supply systems."
+    },
+    "features": {
+      "hi": [
+        "विभिन्न साइज़ में उपलब्ध।CPVC पाइप और उपयुक्त फिटिंग के साथ इस्तेमाल किया जाता है।",
+        "विभिन्न साइज़ में उपलब्ध।",
+        "CPVC पाइपलाइन की दिशा बदलने के लिए उपयोगी।"
+      ],
+      "en": [
+        "Available in various sizes.Used with CPVC pipes and suitable fittings.",
+        "Available in various sizes.",
+        "Useful for changing the direction of CPVC pipelines."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P031/84745b90b3ece771ea277e9328bf9730.jpg",
+    "imageKey": "84745b90b3ece771ea277e9328bf9730",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P030",
     "brand": "Branded",
     "category": "plumbing",
