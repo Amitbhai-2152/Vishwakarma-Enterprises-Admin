@@ -1,5 +1,101 @@
 [
   {
+    "id": "P025",
+    "familyId": "F002",
+    "brand": "Ashirvad",
+    "category": "plumbing",
+    "name": {
+      "hi": "यूपीवीसी आवरण पाइप",
+      "en": "UPVC Casing Pipe"
+    },
+    "description": {
+      "hi": "यूपीवीसी केसिंग पाइप का उपयोग बोरवेल और कुएँ की संरचना में किया जाता है। इसे बोरहोल के अंदर लगाया जाता है, ताकि मिट्टी और आसपास की सामग्री को बोरवेल में गिरने से रोकने तथा बोरवेल की दीवारों को सहारा देने में मदद मिले। इसका उपयोग उपयुक्त बोरवेल और भूजल प्रणालियों में किया जाता है।",
+      "en": "UPVC casing pipe is used in borewell and well structure. It is installed inside the borehole to prevent soil and surrounding material from falling into the borewell and to help support the walls of the borewell. It is used in suitable borewell and ground water systems."
+    },
+    "features": {
+      "hi": [
+        "बोरवेल में मिट्टी और आसपास की सामग्री",
+        "बोरहोल की संरचना को सहारा देने में मदद करता है।",
+        "बोरवेल और कुएँ के निर्माण में उपयोगी।"
+      ],
+      "en": [
+        "Soil and surrounding material in the borewell",
+        "Helps support the structure of the borehole.",
+        "Useful in construction of borewells and wells."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "5\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P025/0338df0c70a0d2b80cce828cf12e9b32.jpg",
+    "imageKey": "0338df0c70a0d2b80cce828cf12e9b32",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P024",
+    "familyId": "F002",
+    "brand": "Astral",
+    "category": "plumbing",
+    "name": {
+      "hi": "UPVC केसिंग पाइप",
+      "en": "UPVC Casing Pipe"
+    },
+    "description": {
+      "hi": "यूपीवीसी केसिंग पाइप का उपयोग बोरवेल और कुएँ की संरचना में किया जाता है। इसे बोरहोल के अंदर लगाया जाता है, ताकि मिट्टी और आसपास की सामग्री को बोरवेल में गिरने से रोकने तथा बोरवेल की दीवारों को सहारा देने में मदद मिले। इसका उपयोग उपयुक्त बोरवेल और भूजल प्रणालियों में किया जाता है।",
+      "en": "UPVC casing pipe is used in borewell and well structure. It is installed inside the borehole to prevent soil and surrounding material from falling into the borewell and to help support the walls of the borewell. It is used in suitable borewell and ground water systems."
+    },
+    "features": {
+      "hi": [
+        "बोरवेल और कुएँ के निर्माण में उपयोगी।",
+        "बोरहोल की संरचना को सहारा देने में मदद करता है।",
+        "मिट्टी और आसपास की सामग्री को बोरवेल में"
+      ],
+      "en": [
+        "Useful in construction of borewells and wells.",
+        "Helps support the structure of the borehole.",
+        "Soil and surrounding material in borewell"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "5\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P024/1c05e26ad69035fd41c464c88d9efe42.jpg",
+    "imageKey": "1c05e26ad69035fd41c464c88d9efe42",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P023",
     "brand": "Branded",
     "category": "plumbing",
