@@ -432,6 +432,22 @@ const invalidNumericIdResponse = await adminPublishModule.default(new Request(or
 assert.equal(invalidNumericIdResponse.status, 400, "unsafe numeric product IDs must be rejected before publish");
 assert.match((await invalidNumericIdResponse.json()).error, /supported P-series number range/i);
 
+const mismatchedFamilyResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
+  method: "POST",
+  headers: { Origin: origin, Cookie: adminSessionPair + "; " + githubPair, "Content-Type": "application/json" },
+  body: JSON.stringify({
+    action: "publish-all",
+    products: [
+      { id: "P913", familyId: "F913", name: { hi: "पाइप", en: "Pipe" }, category: "plumbing" },
+      { id: "P914", familyId: "F913", name: { hi: "टी", en: "Tee" }, category: "plumbing" }
+    ],
+    images: [],
+    baseSha: "a".repeat(40)
+  })
+}));
+assert.equal(mismatchedFamilyResponse.status, 400, "the publish endpoint must reject a Family ID that groups different product names");
+assert.match((await mismatchedFamilyResponse.json()).error, /Products sharing Family ID F913 must have the same English name and category/);
+
 const invalidAvailabilityResponse = await adminPublishModule.default(new Request(origin + "/api/admin-publish", {
   method: "POST",
   headers: { Origin: origin, Cookie: adminSessionPair + "; " + githubPair, "Content-Type": "application/json" },
@@ -506,13 +522,27 @@ assert.ok(productsHtml.includes('id="exportDraftBtn"') && adminJs.includes("vish
 assert.ok(productsHtml.includes('id="importBackupBtn"') && productsHtml.includes('id="importBackupInput"'), "admin must provide a local backup recovery control");
 const backupValidatorMatch = adminJs.match(/function validateBackupProducts\(items\)\{[\s\S]*?\n\}/);
 assert.ok(backupValidatorMatch, "backup validator source must be available for direct tests");
-const validateBackup = vm.runInNewContext("(" + backupValidatorMatch[0] + ")", { URL });
+const familyNormalizerMatch = adminJs.match(/function normalizeFamilyId\(value\)\{[\s\S]*?\n\}/);
+assert.ok(familyNormalizerMatch, "Family ID normalizer source must be available for focused tests");
+const normalizeFamilyId = vm.runInNewContext("(" + familyNormalizerMatch[0] + ")", {});
+assert.equal(normalizeFamilyId("f1"), "F001", "Family IDs must normalize to a stable three-digit format");
+assert.equal(normalizeFamilyId("F012"), "F012", "existing three-digit Family IDs must remain unchanged");
+assert.throws(() => normalizeFamilyId("F000"), /positive number/, "zero must not be a valid Family ID");
+assert.throws(() => normalizeFamilyId("family-1"), /format F001/, "Family IDs must use the F-number format");
+const validateBackup = vm.runInNewContext("(" + backupValidatorMatch[0] + ")", { URL, normalizeFamilyId });
 const backupWithoutImage = { id: "P999", name: { hi: "नया पाइप", en: "New Pipe" } };
 const noImageBackupResult = validateBackup([backupWithoutImage]);
 assert.equal(noImageBackupResult.error, "", "a product image must remain optional");
 assert.equal(noImageBackupResult.products[0].availability, "confirm", "products with unknown stock status must default to confirmation");
 assert.equal(validateBackup([{ ...backupWithoutImage, availability: "confirm" }]).error, "", "confirm availability must be accepted in backups");
 assert.equal(noImageBackupResult.products[0].image, "", "restored products without images must remain image-free");
+
+assert.equal(validateBackup([{ ...backupWithoutImage, familyId: "f2" }]).products[0].familyId, "F002", "backup restore must normalize Family IDs");
+assert.match(validateBackup([{ ...backupWithoutImage, familyId: "family-2" }]).error, /invalid Family ID/i, "backup restore must reject malformed Family IDs");
+assert.match(validateBackup([
+  { ...backupWithoutImage, id: "P999", familyId: "F003" },
+  { ...backupWithoutImage, id: "P998", familyId: "F003", name: { hi: "टी", en: "Tee" } }
+]).error, /different English names or categories/i, "backup restore must reject a Family ID shared by different products");
 const backupImageKey = "d".repeat(32);
 const backupImageUrl = "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/main/images/products/P999/" + backupImageKey + ".jpg";
 const legacySingleImageResult = validateBackup([{ ...backupWithoutImage, gallery: [backupImageUrl], galleryKeys: [backupImageKey] }]);
@@ -620,8 +650,6 @@ assert.ok(Array.isArray(data), "catalogue remains a valid JSON array");
 const ids = data.map(product => product.id);
 assert.equal(new Set(ids).size, ids.length, "existing product IDs remain unique");
 
-console.log("Phase 0A security smoke tests passed.");
-
 // Product-family grouping safeguards.
 
 assert.match(productsHtml, /id="familyId"/, "the product editor must expose an optional Family ID field");
@@ -633,4 +661,4 @@ assert.match(adminJs, /Family \$\{esc\(p\.familyId\)\}/, "admin product cards mu
 assert.match(variantsAdminJs, /familyId:familyId\|\|undefined/, "the active variant editor must save the optional Family ID");
 assert.match(publishFunction, /const families = new Map\(\)/, "the publish endpoint must validate Family ID group consistency");
 assert.match(publishFunction, /Products sharing Family ID/, "the publish endpoint must reject inconsistent product families");
-
+console.log("Phase 0A security smoke tests passed.");
