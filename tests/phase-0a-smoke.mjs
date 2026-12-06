@@ -285,6 +285,7 @@ try {
       action: "publish-all",
       products: [{
         id: "P900",
+        familyId: "F900",
         name: { hi: "पाइप", en: "Pipe" },
         availability: "on_order",
         specifications: { rows: [{ hi: { label: "सामग्री", value: "UPVC" }, en: { label: "Material", value: "UPVC" } }], hi: { "सामग्री": "UPVC" }, en: { "Material": "UPVC" } },
@@ -316,6 +317,7 @@ assert.ok(mockTreePaths.includes("images/products/P900/" + singleImageKey + ".jp
 assert.equal(savedCatalogueFromBlob[0].image, singleImageUrl, "the committed catalogue must store the single product image URL");
 assert.equal(savedCatalogueFromBlob[0].imageKey, singleImageKey);
 assert.equal(savedCatalogueFromBlob[0].availability, "on_order", "availability must be preserved in the public catalogue");
+assert.equal(savedCatalogueFromBlob[0].familyId, "F900", "the published catalogue must preserve the optional Family ID");
 assert.deepEqual(savedCatalogueFromBlob[0].specifications.en, { Material: "UPVC" }, "English technical specifications must be preserved");
 assert.equal("gallery" in savedCatalogueFromBlob[0], false, "the published product must not contain a gallery");
 assert.equal("images" in savedCatalogueFromBlob[0], false, "the published product must not contain an images array");
@@ -619,3 +621,16 @@ const ids = data.map(product => product.id);
 assert.equal(new Set(ids).size, ids.length, "existing product IDs remain unique");
 
 console.log("Phase 0A security smoke tests passed.");
+
+// Product-family grouping safeguards.
+
+assert.match(productsHtml, /id="familyId"/, "the product editor must expose an optional Family ID field");
+assert.match(productsHtml, /id="familyIdOptions"/, "existing product families must be selectable from suggestions");
+assert.match(productsHtml, /id="newFamilyIdBtn"/, "the product editor must provide safe Family ID generation");
+assert.match(adminJs, /function normalizeFamilyId\(value\)/, "Family IDs must be normalized and validated");
+assert.match(adminJs, /function familyValidationMessage\(/, "the admin must prevent grouping products with different names or categories");
+assert.match(adminJs, /Family \$\{esc\(p\.familyId\)\}/, "admin product cards must show their Family ID");
+assert.match(variantsAdminJs, /familyId:familyId\|\|undefined/, "the active variant editor must save the optional Family ID");
+assert.match(publishFunction, /const families = new Map\(\)/, "the publish endpoint must validate Family ID group consistency");
+assert.match(publishFunction, /Products sharing Family ID/, "the publish endpoint must reject inconsistent product families");
+
