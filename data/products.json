@@ -1,5 +1,182 @@
 [
   {
+    "id": "P040",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "सीपीवीसी संघ",
+      "en": "CPVC Union"
+    },
+    "description": {
+      "hi": "CPVC Union एक विशेष प्रकार की प्लंबिंग फिटिंग है, जिसका उपयोग दो CPVC पाइपों को आपस में जोड़ने के लिए किया जाता है। इसकी विशेष डिजाइन के कारण पाइपलाइन को आवश्यकता पड़ने पर आसानी से खोला और दोबारा जोड़ा जा सकता है। इसका उपयोग घरों, बाथरूम और अन्य पानी की सप्लाई लाइनों में किया जाता है।",
+      "en": "A CPVC Union is a special type of plumbing fitting used to connect two CPVC pipes to each other. Due to its special design, the pipeline can be easily opened and reconnected when needed. It is used in homes, bathrooms, and other water supply lines."
+    },
+    "features": {
+      "hi": [
+        "ट और कोल्ड वाटर प्लंबिंग में उपयोग।",
+        "पाइपलाइन की मरम्मत और रखरखाव में उपयोगी।",
+        "CPVC पाइपलाइन के लिए विशेष फिटिंग।"
+      ],
+      "en": [
+        "Use in tap and cold water plumbing.",
+        "Useful in pipeline repair and maintenance.",
+        "Special fitting for CPVC pipeline."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P040/1409218328c2f3f03d37971c2d66aad2.jpg",
+    "imageKey": "1409218328c2f3f03d37971c2d66aad2",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P039",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "सीपीवीसी टैंक निपल",
+      "en": "CPVC Tank Nipple"
+    },
+    "description": {
+      "hi": "CPVC Tank Nipple एक विशेष प्लंबिंग फिटिंग है, जिसका उपयोग पानी की टंकी की दीवार से पाइपलाइन का कनेक्शन बनाने के लिए किया जाता है। इसमें टैंक के साथ कनेक्शन को सुरक्षित और पानी के रिसाव को कम करने के लिए सीलिंग वॉशर या रबर गैस्केट दिया जा सकता है।",
+      "en": "The CPVC Tank Nipple is a special plumbing fitting used to connect the pipeline to the wall of the water tank. It may be provided with a sealing washer or rubber gasket to secure the connection to the tank and reduce water leakage."
+    },
+    "features": {
+      "hi": [
+        "सीलिंग के लिए रबर गैस्केट उपलब्ध हो सकता है।",
+        "घरेलू प्लंबिंग कार्यों में उपयोगी।",
+        "पानी की टंकी में पाइप कनेक्शन बनाने के लिए उपयोगी।"
+      ],
+      "en": [
+        "Rubber gasket may be available for sealing.",
+        "Useful in domestic plumbing works.",
+        "Useful for making pipe connections in water tank."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P039/c10ea8be26193a3c4fa7733272fc5bf2.jpg",
+    "imageKey": "c10ea8be26193a3c4fa7733272fc5bf2",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P038",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "CPVC ब्रास FTA",
+      "en": "CPVC BRASS FTA"
+    },
+    "description": {
+      "hi": "एक सिरे पर CPVC पाइप सॉकेट।CPVC Brass FTA एक विशेष प्लंबिंग फिटिंग है, जिसका उपयोग CPVC पाइप को बाहरी चूड़ी (Male Thread) वाले अन्य फिटिंग या उपकरणों से जोड़ने के लिए किया जाता है। इसमें लगा पीतल का अंदरूनी थ्रेडेड हिस्सा मजबूत और सुविधाजनक थ्रेडेड कनेक्शन बनाने में सहायक होता है।",
+      "en": "CPVC pipe socket on one end. CPVC Brass FTA is a special plumbing fitting used to connect CPVC pipe to other fittings or devices with an external male thread. The internally threaded part of brass helps in making a strong and convenient threaded connection."
+    },
+    "features": {
+      "hi": [
+        "एक सिरे पर CPVC पाइप सॉकेट।",
+        "गर्म और ठंडे पानी की सप्लाई सिस्टम में उपयोगी।",
+        "indi पीतल का अंदरूनी चूड़ी वाला कनेक्शन।"
+      ],
+      "en": [
+        "CPVC pipe socket at one end.",
+        "Useful in hot and cold water supply systems.",
+        "indi Brass inner bangle connection."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P038/e97cd148666998e14cca8fa33917a872.jpg",
+    "imageKey": "e97cd148666998e14cca8fa33917a872",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P037",
     "brand": "Branded",
     "category": "plumbing",
