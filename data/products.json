@@ -1,5 +1,123 @@
 [
   {
+    "id": "P033",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "CPVC सॉकेट",
+      "en": "CPVC Socket"
+    },
+    "description": {
+      "hi": "समान व्यास वाले पाइपों के कनेक्शन में सहायक।CPVC Socket एक पाइप फिटिंग है, जिसका उपयोग दो समान व्यास वाले CPVC पाइपों को सीधा जोड़ने के लिए किया जाता है। यह पाइपलाइन में मजबूत और उपयुक्त कनेक्शन बनाने में मदद करता है। इसका उपयोग गर्म और ठंडे पानी की सप्लाई सिस्टम में किया जाता है।",
+      "en": "Useful for connecting pipes of the same diameter.A CPVC Socket is a pipe fitting used to directly connect two CPVC pipes of the same diameter. It helps to create strong and suitable connections in the pipeline. It is used in hot and cold water supply systems."
+    },
+    "features": {
+      "hi": [
+        "समान व्यास वाले पाइपों के कनेक्शन में सहायक।",
+        "CPVC पाइपलाइन सिस्टम के लिए उपयुक्त।",
+        "दो CPVC पाइपों को सीधा जोड़ने के लिए उपयोगी।"
+      ],
+      "en": [
+        "Useful for connecting pipes of the same diameter.",
+        "Suitable for CPVC pipeline systems.",
+        "Useful for connecting two CPVC pipes directly."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P033/59198abe8de7da1c12703896faa66591.jpg",
+    "imageKey": "59198abe8de7da1c12703896faa66591",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P032",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "CPVC ब्रास एल्बो",
+      "en": "CPVC BRASS Elebo"
+    },
+    "description": {
+      "hi": "गर्म और ठंडे पानी की सप्लाई में उपयोगी।CPVC Brass Elbow एक विशेष पाइप फिटिंग है, जिसका उपयोग CPVC पाइपलाइन की दिशा बदलने और थ्रेडेड कनेक्शन बनाने के लिए किया जाता है। इसमें लगा ब्रास थ्रेडेड हिस्सा उपयुक्त थ्रेडेड फिटिंग या उपकरण से कनेक्शन बनाने में मदद करता है। इसका उपयोग गर्म और ठंडे पानी की सप्लाई सिस्टम में किया जाता है।",
+      "en": "Useful for hot and cold water supply.The CPVC Brass Elbow is a special pipe fitting used to change the direction of CPVC pipelines and to make threaded connections. The brass threaded part attached to it helps in making connections with suitable threaded fittings or equipment. It is used in hot and cold water supply systems."
+    },
+    "features": {
+      "hi": [
+        "गर्म और ठंडे पानी की सप्लाई में उपयोगी।",
+        "थ्रेडेड फिटिंग और उपकरणों से कनेक्शन में सहायक",
+        "CPVC पाइपलाइन में मोड़ बनाने के लिए उपयोगी।"
+      ],
+      "en": [
+        "Useful for hot and cold water supply.",
+        "Assists in connections with threaded fittings and equipment",
+        "Useful for making bends in CPVC pipelines."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P032/6e281d5c1ae96e698b272bc1bd1843da.jpg",
+    "imageKey": "6e281d5c1ae96e698b272bc1bd1843da",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P031",
     "brand": "Branded",
     "category": "plumbing",
