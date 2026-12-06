@@ -96,6 +96,10 @@
     const nameEn=input('nameEn').value.trim();
     if(!id||!nameHi||!nameEn){toast('Please fill Product ID and both names.');return}
     if(products.some(p=>p.id===id&&p.id!==editingId)){toast('That Product ID already exists.');return}
+    let familyId='';
+    try{familyId=normalizeFamilyId(input('familyId')?.value)}catch(error){toast(error.message||'Invalid Family ID.');input('familyId')?.focus();return}
+    const familyError=familyValidationMessage({category:input('category').value,name:{en:nameEn}},familyId,id);
+    if(familyError){toast(familyError);input('familyId')?.focus();return}
     const variants=currentVariants.map(v=>({name:String(v.name||'').trim(),mrp:Number(v.mrp)||0})).filter(v=>v.name);
     if(variants.some(v=>v.mrp<0||!Number.isFinite(v.mrp))){toast('Please enter a valid MRP for every size/variant.');return}
     const statusControl=input('productStatus');const status=statusControl?(statusControl.value==='hidden'?'hidden':'active'):(previous?.status||'active');
@@ -108,6 +112,7 @@
     const product={
       ...(previous||{}),
       id,
+      familyId:familyId||undefined,
       brand:input('brand').value.trim(),
       category:input('category').value,
       name:{hi:nameHi,en:nameEn},

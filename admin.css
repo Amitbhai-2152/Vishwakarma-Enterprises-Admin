@@ -20,3 +20,5 @@ body{background:#f4f6f9;color:#263142} .topbar{min-height:74px;background:rgba(2
   .top-actions .status-pill{display:block;max-width:none;padding:9px 12px;text-align:center;white-space:normal;font-size:12px}
   .top-actions .ghost-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;box-sizing:border-box;text-align:center}
 }
+
+.family-badge{display:inline-flex;align-items:center;border:1px solid #d8e3f1;background:#f3f7fc;color:#36516f;border-radius:999px;padding:3px 8px;font-size:10px;font-weight:700;letter-spacing:.02em}
