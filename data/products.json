@@ -1,5 +1,64 @@
 [
   {
+    "id": "P042",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "CPVC एंड कैप",
+      "en": "CPVC End Cap"
+    },
+    "description": {
+      "hi": "CPVC End Cap एक प्लंबिंग फिटिंग है, जिसका उपयोग CPVC पाइप के खुले सिरे को स्थायी रूप से बंद करने के लिए किया जाता है। इसे पाइप के सिरे पर लगाकर पानी के प्रवाह को रोका जाता है। इसका उपयोग घरेलू और व्यावसायिक हॉट एवं कोल्ड वाटर पाइपलाइन में किया जाता है।",
+      "en": "CPVC End Cap is a plumbing fitting used to permanently close the open end of a CPVC pipe. By placing it at the end of the pipe, the flow of water is stopped. It is used in domestic and commercial hot and cold water pipelines."
+    },
+    "features": {
+      "hi": [
+        "पाइपलाइन में पानी का प्रवाह रोकने के लिए उपयोगी।",
+        "Socket Connection डिजाइन।",
+        "CPVC पाइप के खुले सिरे को बंद करने के लिए।"
+      ],
+      "en": [
+        "Useful to stop the flow of water in pipeline.",
+        "Socket Connection Design.",
+        "To close the open end of a CPVC pipe."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P042/6345bae7408ebe0ce4e793afaa61654e.jpg",
+    "imageKey": "6345bae7408ebe0ce4e793afaa61654e",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P041",
     "brand": "Branded",
     "category": "plumbing",
