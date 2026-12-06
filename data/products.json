@@ -1,5 +1,64 @@
 [
   {
+    "id": "P037",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "सीपीवीसी एफटीए",
+      "en": "CPVC FTA"
+    },
+    "description": {
+      "hi": "Male Threaded कनेक्शन के साथ उपयोगी।CPVC FTA (Female Threaded Adapter) एक प्लंबिंग फिटिंग है, जिसका उपयोग CPVC पाइप को बाहरी चूड़ी (Male Thread) वाले कनेक्शन से जोड़ने के लिए किया जाता है। इसके एक सिरे पर CPVC पाइप जोड़ने के लिए सॉकेट और दूसरे सिरे पर अंदरूनी चूड़ी होती है।",
+      "en": "Useful with Male Threaded Connections. CPVC FTA (Female Threaded Adapter) is a plumbing fitting used to connect CPVC pipe with an external threaded (Male Thread) connection. It has a socket at one end for connecting CPVC pipe and an inner bangle at the other end."
+    },
+    "features": {
+      "hi": [
+        "Male Threaded कनेक्शन के साथ उपयोगी।एक तरफ पाइप सॉकेट और दूसरी तरफ अंदरूनी चूड़ी।Male Threaded कनेक्शन के साथ उपयोगी।",
+        "एक तरफ पाइप सॉकेट और दूसरी तरफ अंदरूनी चूड़ी।",
+        "CPVC पाइप को थ्रेडेड फिटिंग से जोड़ने के लिए उपयोगी।"
+      ],
+      "en": [
+        "Useful with Male Threaded connection. Pipe socket on one side and inner bangle on the other side. Useful with Male Threaded connection.",
+        "Pipe socket on one side and inner bangle on the other side.",
+        "Useful for connecting CPVC pipe to threaded fittings."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P037/9dc6dddca5520b371f4bcca92facef9f.jpg",
+    "imageKey": "9dc6dddca5520b371f4bcca92facef9f",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P036",
     "brand": "Branded",
     "category": "plumbing",
