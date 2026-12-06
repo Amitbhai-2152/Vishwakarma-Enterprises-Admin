@@ -1,5 +1,69 @@
 [
   {
+    "id": "P019",
+    "familyId": "F001",
+    "brand": "Astral",
+    "category": "plumbing",
+    "name": {
+      "hi": "यूपीवीसी पाइप",
+      "en": "UPVC PIPE"
+    },
+    "description": {
+      "hi": "एस्ट्रल यूपीवीसी पाइप का उपयोग पानी की सप्लाई और प्लंबिंग सिस्टम में किया जाता है। इसे उपयुक्त यूपीवीसी फिटिंग के साथ जोड़कर घरों और अन्य उपयुक्त जल आपूर्ति प्रणालियों में पाइपलाइन तैयार की जा सकती है।",
+      "en": "Astral UPVC pipes are used in water supply and plumbing systems. It can be combined with suitable UPVC fittings to form plumbing in homes and other suitable water supply systems."
+    },
+    "features": {
+      "hi": [
+        "पानी की सप्लाई और प्लंबिंग कार्यों में उपयोगी।",
+        "उपयुक्त यूपीवीसी फिटिंग के साथ कनेक्शन।",
+        "विभिन्न साइज़ में उपलब्ध।"
+      ],
+      "en": [
+        "Useful in water supply and plumbing works.",
+        "Connection with suitable UPVC fittings.",
+        "Available in various sizes."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P019/1e1f50b18c001d82ba7eaa13689bb8a7.jpg",
+    "imageKey": "1e1f50b18c001d82ba7eaa13689bb8a7",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P018",
     "familyId": "F001",
     "brand": "Prince",
