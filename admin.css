@@ -22,3 +22,5 @@ body{background:#f4f6f9;color:#263142} .topbar{min-height:74px;background:rgba(2
 }
 
 .family-badge{display:inline-flex;align-items:center;border:1px solid #d8e3f1;background:#f3f7fc;color:#36516f;border-radius:999px;padding:3px 8px;font-size:10px;font-weight:700;letter-spacing:.02em}
+
+.item-actions .duplicate{background:#edf6f2;color:#21634d;border-color:#cfe7dd}.item-actions .duplicate:hover{background:#e3f1eb}
