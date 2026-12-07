@@ -1,5 +1,329 @@
 [
   {
+    "id": "P081",
+    "familyId": "F005",
+    "brand": "Vectus",
+    "category": "plumbing",
+    "name": {
+      "hi": "2 लेयर वाला वॉटर स्टोरेज टैंक",
+      "en": "2 Layer Water Storage Tank"
+    },
+    "description": {
+      "hi": "2 Layer Water Tank एक प्लास्टिक की पानी स्टोर करने वाली टंकी है, जिसमें दो अलग-अलग परतों का निर्माण होता है। इसकी बाहरी परत धूप और UV किरणों से सुरक्षा प्रदान करने के लिए बनाई जाती है तथा अंदरूनी परत पानी के सुरक्षित भंडारण के लिए food-grade material से बनाई जा सकती है।",
+      "en": "The 2-Layer Water Tank is a plastic water storage tank constructed with two distinct layers. Its outer layer is designed to provide protection from sunlight and UV rays, and the inner layer can be made of food-grade material for the safe storage of water."
+    },
+    "features": {
+      "hi": [
+        "अलग-अलग storage capacities में उपलब्ध।",
+        "पानी के भंडारण के लिए उपयोगी।",
+        "UV-stabilized outer layer (model-dependent)।",
+        "घरों और commercial buildings के लिए उपयो"
+      ],
+      "en": [
+        "Available in different storage capacities.",
+        "Useful for storing water.",
+        "UV-stabilized outer layer (model-dependent).",
+        "For use in homes and commercial buildings"
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          },
+          "en": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          }
+        }
+      ],
+      "hi": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      },
+      "en": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "500Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "1000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "2000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "3000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "4,000 Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "5,000 Ltr",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "litre",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P081/8aa8136aa8acc0779ced03a816ac5704.jpg",
+    "imageKey": "8aa8136aa8acc0779ced03a816ac5704",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P080",
+    "familyId": "F005",
+    "brand": "Nirmaan",
+    "category": "plumbing",
+    "name": {
+      "hi": "2 लेयर वाला वॉटर स्टोरेज टैंक",
+      "en": "2 Layer Water Storage Tank"
+    },
+    "description": {
+      "hi": "2 Layer Water Tank एक प्लास्टिक की पानी स्टोर करने वाली टंकी है, जिसमें दो अलग-अलग परतों का निर्माण होता है। इसकी बाहरी परत धूप और UV किरणों से सुरक्षा प्रदान करने के लिए बनाई जाती है तथा अंदरूनी परत पानी के सुरक्षित भंडारण के लिए food-grade material से बनाई जा सकती है।",
+      "en": "The 2-Layer Water Tank is a plastic water storage tank constructed with two distinct layers. Its outer layer is designed to provide protection from sunlight and UV rays, and the inner layer can be made of food-grade material for the safe storage of water."
+    },
+    "features": {
+      "hi": [
+        "अलग-अलग storage capacities में उपलब्ध।",
+        "पानी के भंडारण के लिए उपयोगी।",
+        "UV-stabilized outer layer (model-dependent)।",
+        "घरों और commercial buildings के लिए उपयो"
+      ],
+      "en": [
+        "Available in different storage capacities.",
+        "Useful for storing water.",
+        "UV-stabilized outer layer (model-dependent).",
+        "For use in homes and commercial buildings"
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          },
+          "en": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          }
+        }
+      ],
+      "hi": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      },
+      "en": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "500Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "1000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "2000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "3000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "4,000 Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "5,000 Ltr",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "litre",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P080/c4f68a6bdd627dbcee67aad0e93ad60b.jpg",
+    "imageKey": "c4f68a6bdd627dbcee67aad0e93ad60b",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P079",
+    "familyId": "F005",
+    "brand": "Apollo",
+    "category": "plumbing",
+    "name": {
+      "hi": "2 लेयर वाला वॉटर स्टोरेज टैंक",
+      "en": "2 Layer Water Storage Tank"
+    },
+    "description": {
+      "hi": "2 Layer Water Tank एक प्लास्टिक की पानी स्टोर करने वाली टंकी है, जिसमें दो अलग-अलग परतों का निर्माण होता है। इसकी बाहरी परत धूप और UV किरणों से सुरक्षा प्रदान करने के लिए बनाई जाती है तथा अंदरूनी परत पानी के सुरक्षित भंडारण के लिए food-grade material से बनाई जा सकती है।",
+      "en": "The 2-Layer Water Tank is a plastic water storage tank constructed with two distinct layers. Its outer layer is designed to provide protection from sunlight and UV rays, and the inner layer can be made of food-grade material for the safe storage of water."
+    },
+    "features": {
+      "hi": [
+        "अलग-अलग storage capacities में उपलब्ध।",
+        "पानी के भंडारण के लिए उपयोगी।",
+        "UV-stabilized outer layer (model-dependent)।",
+        "घरों और commercial buildings के लिए उपयो"
+      ],
+      "en": [
+        "Available in different storage capacities.",
+        "Useful for storing water.",
+        "UV-stabilized outer layer (model-dependent).",
+        "For use in homes and commercial buildings"
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          },
+          "en": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          }
+        }
+      ],
+      "hi": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      },
+      "en": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "500Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "1000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "2000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "3000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "4,000 Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "5,000 Ltr",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "litre",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P079/790805fa4948eca141d374c81007a612.jpg",
+    "imageKey": "790805fa4948eca141d374c81007a612",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P078",
+    "familyId": "F005",
+    "brand": "Prince",
+    "category": "plumbing",
+    "name": {
+      "hi": "2 लेयर वाला वॉटर स्टोरेज टैंक",
+      "en": "2 Layer Water Storage Tank"
+    },
+    "description": {
+      "hi": "2 Layer Water Tank एक प्लास्टिक की पानी स्टोर करने वाली टंकी है, जिसमें दो अलग-अलग परतों का निर्माण होता है। इसकी बाहरी परत धूप और UV किरणों से सुरक्षा प्रदान करने के लिए बनाई जाती है तथा अंदरूनी परत पानी के सुरक्षित भंडारण के लिए food-grade material से बनाई जा सकती है।",
+      "en": "The 2-Layer Water Tank is a plastic water storage tank constructed with two distinct layers. Its outer layer is designed to provide protection from sunlight and UV rays, and the inner layer can be made of food-grade material for the safe storage of water."
+    },
+    "features": {
+      "hi": [
+        "अलग-अलग storage capacities में उपलब्ध।",
+        "पानी के भंडारण के लिए उपयोगी।",
+        "UV-stabilized outer layer (model-dependent)।",
+        "घरों और commercial buildings के लिए उपयो"
+      ],
+      "en": [
+        "Available in different storage capacities.",
+        "Useful for storing water.",
+        "UV-stabilized outer layer (model-dependent).",
+        "For use in homes and commercial buildings"
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          },
+          "en": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          }
+        }
+      ],
+      "hi": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      },
+      "en": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "500Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "1000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "2000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "3000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "4,000 Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "5,000 Ltr",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "litre",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P078/030c23ff1d2f25e082de227c91f69a23.jpg",
+    "imageKey": "030c23ff1d2f25e082de227c91f69a23",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P077",
     "familyId": "F005",
     "brand": "Sintex",
