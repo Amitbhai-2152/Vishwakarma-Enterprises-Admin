@@ -1,5 +1,111 @@
 [
   {
+    "id": "P062",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "क्रॉसटी",
+      "en": "CrossTee"
+    },
+    "description": {
+      "hi": "SWR Cross Tee एक uPVC ड्रेनेज फिटिंग है, जिसका उपयोग चार दिशाओं में पाइपलाइन कनेक्शन बनाने के लिए किया जाता है। इसमें चार outlets होते हैं, जिनकी सहायता से दो lateral drainage pipelines को मुख्य पाइपलाइन से जोड़ा जा सकता है। इसका उपयोग Soil, Waste और Rainwater Drainage Systems में किया जाता है।",
+      "en": "The SWR Cross Tee is a uPVC drainage fitting used to make pipeline connections in four directions. It has four outlets, which can be used to connect two lateral drainage pipelines to the main pipeline. It is used in Soil, Waste, and Rainwater Drainage Systems."
+    },
+    "features": {
+      "hi": [
+        "Ring Fit और Pasted Type विकल्प।",
+        "मजबूत uPVC निर्माण।",
+        "चार दिशाओं में पाइप कनेक्शन की सुविधा।"
+      ],
+      "en": [
+        "Ring Fit and Pasted Type options.",
+        "Strong uPVC construction.",
+        "Pipe connection facility in four directions."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "6\"",
+        "mrp": 0
+      },
+      {
+        "name": "Size (Inches) Size (mm) 2½″ 75",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P062/21218d7256351ec3242de7c4512effdc.jpg",
+    "imageKey": "21218d7256351ec3242de7c4512effdc",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P061",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "साइफन रबर",
+      "en": "Siphon Rubber"
+    },
+    "description": {
+      "hi": "P-Trap Siphon Rubber Seal एक रबर सील है, जिसका उपयोग P-Trap और संबंधित पाइप या सैनिटरी कनेक्शन के बीच लगाया जाता है। यह जोड़ को leak-proof बनाने और पानी के रिसाव को रोकने में मदद करती है।",
+      "en": "P-Trap Siphon Rubber Seal is a rubber seal used between a P-Trap and the associated pipe or sanitary connection. It helps in making the joint leak-proof and preventing water leakage."
+    },
+    "features": {
+      "hi": [
+        "अलग-अलग P-Trap मॉडल के अनुसार उपलब्ध।",
+        "पानी के रिसाव को रोकने में मददगार।",
+        "P-Trap के जोड़ में सीलिंग के लिए उपयोगी।"
+      ],
+      "en": [
+        "Available according to different P-Trap models.",
+        "Helpful in preventing water leakage.",
+        "Useful for sealing P-Trap joints."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "4½″ × 4",
+        "mrp": 0
+      },
+      {
+        "name": "4″ × 4",
+        "mrp": 0
+      },
+      {
+        "name": "2½″ × 2½″",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P061/2943f3462b48d48c0b4ced9ebecfe145.jpg",
+    "imageKey": "2943f3462b48d48c0b4ced9ebecfe145",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P060",
     "brand": "Branded",
     "category": "plumbing",
