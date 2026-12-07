@@ -622,6 +622,39 @@ assert.throws(() => exhaustedNextId(), /No safe product ID is available/, "the I
 assert.ok(publishFunction.includes("body.baseSha"));
 assert.ok(adminJs.includes("baseSha:catalogueBaseSha"));
 assert.ok(adminJs.includes("catalogueFallback"));
+
+const duplicateHelperMatch = adminJs.match(/function prepareProductDuplicate\(source\)\{[\s\S]*?\n\}/);
+assert.ok(duplicateHelperMatch, "product duplication must use a dedicated copy-preparation helper");
+const prepareProductDuplicate = vm.runInNewContext("(" + duplicateHelperMatch[0] + ")", {
+  normalizeFamilyId,
+  nextFamilyId: () => "F101"
+});
+const duplicateSource = {
+  id: "P077", brand: "Sintex", familyId: "F005", featured: true,
+  name: { hi: "पानी की टंकी", en: "Water Tank" },
+  sizes: [{ name: "500 Ltr", mrp: 2500 }],
+  specifications: { rows: [], hi: {}, en: {} },
+  image: "https://example.test/tank.jpg", imageKey: "a".repeat(32)
+};
+const preparedDuplicate = prepareProductDuplicate(duplicateSource);
+assert.equal(preparedDuplicate.id, undefined, "a duplicate must not reuse the source Product ID");
+assert.equal(preparedDuplicate.brand, "", "the duplicate Brand field must be cleared for the new brand");
+assert.equal(preparedDuplicate.familyId, "F005", "an existing Family ID must be retained");
+assert.equal(preparedDuplicate.featured, false, "a duplicate must not silently join Popular Products");
+assert.equal(preparedDuplicate._veDuplicateSourceId, "P077", "the source record must be identified for safe Family ID handling");
+assert.equal(preparedDuplicate._veAutoFamilyId, "", "an existing Family ID must not be regenerated");
+assert.equal(preparedDuplicate.sizes[0].mrp, 2500, "size-wise MRP data must be copied");
+assert.equal(preparedDuplicate.image, duplicateSource.image, "the existing image must be reused as an editable starting point");
+preparedDuplicate.name.en = "Changed Copy";
+assert.equal(duplicateSource.name.en, "Water Tank", "editing a duplicate must not mutate the original object");
+const ungroupedDuplicate = prepareProductDuplicate({ ...duplicateSource, id: "P076", familyId: "" });
+assert.equal(ungroupedDuplicate.familyId, "F101", "a product without a Family ID must receive a fresh family when duplicated");
+assert.equal(ungroupedDuplicate._veAutoFamilyId, "F101", "the new family must be marked for atomic source-and-copy assignment on save");
+assert.ok(adminJs.includes('data-duplicate=') && adminJs.includes('prepareProductDuplicate(source)'), "product cards must expose a Duplicate action");
+assert.ok(adminJs.includes("window.veDuplicateSourceId") && adminJs.includes("window.veDuplicateAutoFamilyId"), "duplicate editor state must be isolated from normal Add/Edit sessions");
+assert.ok(variantsAdminJs.includes("sameFamilyProduct") && variantsAdminJs.includes("nextProducts=nextProducts.map"), "a new Family ID must be assigned to the source and duplicate together only on a successful draft save");
+assert.ok(productsHtml.includes('admin.js?v=7') && productsHtml.includes('admin.css?v=2'), "duplicate UI assets must use updated cache keys");
+
 assert.ok(adminJs.includes("function getEditorImage()"), "the editor must hold one product-specific image");
 assert.ok(adminJs.includes("function discardEditor()"), "Cancel must discard the current editor's uncommitted image selection");
 assert.ok(adminJs.includes("session!==editorSession") && adminJs.includes("productId!==editingId"), "asynchronous image selection must be isolated to its editor session");
