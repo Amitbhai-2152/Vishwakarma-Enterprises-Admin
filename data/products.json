@@ -1,5 +1,52 @@
 [
   {
+    "id": "P053",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "सीपीवीसी एंड प्लग",
+      "en": "CPVC End Plug"
+    },
+    "description": {
+      "hi": "CPVC End Plug एक threaded plumbing fitting है, जिसका उपयोग पाइपलाइन के खुले threaded connection को बंद करने के लिए किया जाता है। इसमें बाहरी चूड़ी (Male Thread) होती है, जिसे उपयुक्त Female Thread connection में कसकर लगाया जाता है।",
+      "en": "The CPVC End Plug is a threaded plumbing fitting used to close the open threaded connection of a pipeline. It has a Male Thread, which is tightly fitted into the appropriate Female Thread connection."
+    },
+    "features": {
+      "hi": [
+        "पाइपलाइन के threaded connection को बंद करने में उपयोगी।",
+        "बाहरी चूड़ी (Male Thread) वाला डिजाइन।",
+        "CPVC material से निर्मित।"
+      ],
+      "en": [
+        "Useful in closing threaded connections of pipelines.",
+        "Male thread design.",
+        "Made from CPVC material."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P053/b3da9bffca785b4c1e69cd9ee4329836.jpg",
+    "imageKey": "b3da9bffca785b4c1e69cd9ee4329836",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P052",
     "familyId": "F004",
     "brand": "Vectus",
