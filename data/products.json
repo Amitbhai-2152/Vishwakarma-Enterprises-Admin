@@ -1,11 +1,439 @@
 [
   {
+    "id": "P074",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "वायर मेष के साथ एसडब्ल्यूआर वेंट काउल",
+      "en": "SWR Vent Cowl with Wire Mesh"
+    },
+    "description": {
+      "hi": "SWR Vent Cowl with Wire Mesh एक drainage ventilation fitting है, जिसे SWR पाइपलाइन के ऊपरी खुले सिरे पर लगाया जाता है। इसमें लगे wire mesh से कीड़े-मकोड़े, पत्तियाँ और बाहरी कचरा पाइप में प्रवेश करने से रोकने में मदद मिलती है, जबकि हवा का आवागमन बना रहता है।",
+      "en": "SWR Vent Cowl with Wire Mesh is a drainage ventilation fitting, which is installed on the upper open end of the SWR pipeline. The wire mesh installed in it helps prevent insects, leaves and external debris from entering the pipe, while maintaining air circulation."
+    },
+    "features": {
+      "hi": [
+        "Integrated wire mesh protection।",
+        "कीड़े-मकोड़ों को पाइप में जाने से रोकने में मदद।",
+        "पत्तियों और बाहरी कचरे से सुरक्षा।"
+      ],
+      "en": [
+        "Integrated wire mesh protection.",
+        "Help prevent insects from entering pipes.",
+        "Protection from leaves and external debris."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2½\"",
+        "mrp": 0
+      },
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "6\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P074/32ddcb40082b2c231229bf409cdd7c34.jpg",
+    "imageKey": "32ddcb40082b2c231229bf409cdd7c34",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P073",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "जाली के बिना एसडब्ल्यूआर नहानी जाल",
+      "en": "SWR Nahani Trap Without Jali"
+    },
+    "description": {
+      "hi": "SWR Nahani Trap Without Jali एक plumbing drainage fitting है, जिसका उपयोग बाथरूम और फर्श से निकलने वाले गंदे पानी को मुख्य drainage pipeline तक पहुँचाने के लिए किया जाता है। इसमें ऊपर की ओर जाली नहीं होती। इसका trap design पानी का seal बनाए रखने में मदद करता है, जिससे sewer की दुर्गंध कमरे में वापस आने से रोकी जा सके।",
+      "en": "SWR Nahani Trap Without Jali is a plumbing drainage fitting, which is used to direct dirty water from bathrooms and floors to the main drainage pipeline. It does not have a mesh on top. Its trap design helps maintain a water seal, preventing sewer odors from returning into the room."
+    },
+    "features": {
+      "hi": [
+        "बिना जाली वाला डिजाइन।",
+        "बाथरूम और floor drainage में उपयोगी।",
+        "पानी के seal से दुर्गंध रोकने में मदद।"
+      ],
+      "en": [
+        "Non-mesh design.",
+        "Useful in bathroom and floor drainage.",
+        "Help prevent odor from water seal."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "4\"×2\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"×2½\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"×3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"×4\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P073/beb64c090b7955c31925a4670db049ba.jpg",
+    "imageKey": "beb64c090b7955c31925a4670db049ba",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P072",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "एसडब्ल्यूआर सॉकेट/एंड प्लग",
+      "en": "SWR Socket/End Plug"
+    },
+    "description": {
+      "hi": "SWR Socket Plug एक uPVC/PVC plumbing fitting है, जिसका उपयोग SWR पाइप या fitting के खुले socket end को बंद करने के लिए किया जाता है। यह पाइपलाइन के खुले सिरे को सील करके पानी या गंदगी के अनचाहे प्रवाह को रोकने में मदद करता है।",
+      "en": "The SWR Socket Plug is a uPVC/PVC plumbing fitting used to close the open socket end of an SWR pipe or fitting. It helps prevent unwanted flow of water or dirt by sealing the open end of the pipeline."
+    },
+    "features": {
+      "hi": [
+        "पाइप के खुले socket को बंद करता है।",
+        "मजबूत और टिकाऊ PVC निर्माण।",
+        "आसान installation।"
+      ],
+      "en": [
+        "Closes the open socket of the pipe.",
+        "Strong and durable PVC construction.",
+        "Easy installation."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "6\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P072/a84b806429c2e2bba0f23359c9bffd8c.jpg",
+    "imageKey": "a84b806429c2e2bba0f23359c9bffd8c",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P071",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "एसडब्ल्यूआर डबल वाई",
+      "en": "SWR Double Y"
+    },
+    "description": {
+      "hi": "SWR Double Y एक drainage pipe fitting है, जिसमें दो 45° angled branches होती हैं। इसका उपयोग दो अलग-अलग drainage pipelines को एक मुख्य पाइपलाइन से जोड़ने के लिए किया जाता है। यह Soil, Waste और Rainwater drainage systems में उपयोगी है।",
+      "en": "The SWR Double Y is a drainage pipe fitting with two 45° angled branches. It is used to connect two separate drainage pipelines to a main pipeline. It is useful in Soil, Waste, and Rainwater drainage systems."
+    },
+    "features": {
+      "hi": [
+        "दो 45° angled branches।",
+        "दो drainage lines को एक मुख्य लाइन से जोड़ता है।",
+        "मजबूत और टिकाऊ uPVC निर्माण।"
+      ],
+      "en": [
+        "Two 45° angled branches.",
+        "Connects two drainage lines to one main line.",
+        "Strong and durable uPVC construction."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2½\"",
+        "mrp": 0
+      },
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "6\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P071/bccc96cd2d69fd6244913a02cd5c1016.jpg",
+    "imageKey": "bccc96cd2d69fd6244913a02cd5c1016",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P070",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "एसडब्ल्यूआर दरवाज़ा मोड़ 87.5°",
+      "en": "SWR Door Bend 87.5°"
+    },
+    "description": {
+      "hi": "SWR Door Bend 87.5° एक विशेष drainage fitting है, जिसका उपयोग SWR पाइपलाइन की दिशा बदलने के लिए किया जाता है। इसमें एक removable cleaning door दिया जाता है, जिससे पाइपलाइन के अंदर जमा गंदगी और रुकावट को साफ करना आसान होता है।",
+      "en": "SWR Door Bend 87.5° is a special drainage fitting, which is used to change the direction of SWR pipeline. It is provided with a removable cleaning door, which makes it easy to clean the dirt and blockage accumulated inside the pipeline."
+    },
+    "features": {
+      "hi": [
+        "87.5° का bend angle।",
+        "Removable cleaning door।",
+        "पाइपलाइन की सफाई और inspection में सुविधा।"
+      ],
+      "en": [
+        "Bend angle of 87.5°.",
+        "Removable cleaning door.",
+        "Convenience in cleaning and inspection of pipelines."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2½\"",
+        "mrp": 0
+      },
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "6\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P070/6dfc12d0cfbf82407d78c13461e36930.jpg",
+    "imageKey": "6dfc12d0cfbf82407d78c13461e36930",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P069",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "एसडब्ल्यूआर डोर बेंड 87.5° - एलएचएस",
+      "en": "SWR Door Bend 87.5° – LHS"
+    },
+    "description": {
+      "hi": "SWR Door Bend Left Hand एक drainage pipe fitting है, जिसका उपयोग SWR पाइपलाइन में 87.5° पर दिशा बदलने के लिए किया जाता है। इसमें Left Hand Side पर एक cleaning access door दिया जाता है, जिसकी मदद से पाइपलाइन के अंदर जमा गंदगी को साफ और निरीक्षण किया जा सकता है।",
+      "en": "SWR Door Bend Left Hand is a drainage pipe fitting, used to change direction at 87.5° in a SWR pipeline. In this, a cleaning access door is provided on the left hand side, with the help of which the dirt accumulated inside the pipeline can be cleaned and inspected."
+    },
+    "features": {
+      "hi": [
+        "87.5° का bend angle।",
+        "Left Hand Side cleaning door।",
+        "पाइपलाइन की सफाई और inspection में सुविधा।"
+      ],
+      "en": [
+        "Bend angle of 87.5°.",
+        "Left Hand Side cleaning door.",
+        "Convenience in cleaning and inspection of pipelines."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "6\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P069/8ef4d4cc7d5b607d775d98983790d546.jpg",
+    "imageKey": "8ef4d4cc7d5b607d775d98983790d546",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P068",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "एसडब्ल्यूआर दरवाज़ा मोड़ 87.5° दाहिने हाथ",
+      "en": "SWR Door Bend 87.5° Right Hand"
+    },
+    "description": {
+      "hi": "SWR Door Bend Right Hand एक विशेष drainage fitting है, जिसका उपयोग SWR पाइपलाइन में दिशा बदलने और पाइप की सफाई एवं निरीक्षण के लिए access door उपलब्ध कराने में किया जाता है। इसमें cleaning door की दिशा Right Hand configuration में होती है।",
+      "en": "The SWR Door Bend Right Hand is a special drainage fitting used to change the direction in SWR pipelines and to provide an access door for cleaning and inspecting the pipes. In this, the direction of the cleaning door is in the Right Hand configuration."
+    },
+    "features": {
+      "hi": [
+        "87.5° का bend angle।",
+        "Right Hand cleaning access door।",
+        "पाइपलाइन की सफाई में सुविधा।"
+      ],
+      "en": [
+        "Bend angle of 87.5°.",
+        "Right hand cleaning access door.",
+        "Convenience in cleaning pipelines."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P068/8a7aad4ea9a4b913e8c41b2d6d53c22a.jpg",
+    "imageKey": "8a7aad4ea9a4b913e8c41b2d6d53c22a",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P067",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "एसडब्ल्यूआर शू बेंड 45°",
+      "en": "SWR Shoe Bend 45°"
+    },
+    "description": {
+      "hi": "SWR Shoe Bend 45° एक विशेष drainage fitting है, जिसका उपयोग vertical rainwater pipe के निचले सिरे पर पानी को बाहर की ओर 45° दिशा में निकालने के लिए किया जाता है। इसका आकार shoe जैसा होता है, इसलिए इसे Shoe Bend कहा जाता है।",
+      "en": "The SWR Shoe Bend 45° is a special drainage fitting used to direct water outward at a 45° angle from the lower end of a vertical rainwater pipe. It is shaped like a shoe, so it is called a Shoe Bend."
+    },
+    "features": {
+      "hi": [
+        "45° पर पानी की दिशा बदलता है।",
+        "Rainwater drainage के लिए उपयोगी।",
+        "Shoe-shaped outlet design।"
+      ],
+      "en": [
+        "Changes direction of water at 45°.",
+        "Useful for rainwater drainage.",
+        "Shoe-shaped outlet design."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2½\"",
+        "mrp": 0
+      },
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "6\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P067/9fa8cba1d7f617f68ab6082239391992.jpg",
+    "imageKey": "9fa8cba1d7f617f68ab6082239391992",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P066",
     "brand": "Branded",
     "category": "plumbing",
     "name": {
-      "hi": "गोल जाली",
-      "en": "Round Jali"
+      "hi": "SWR गोल जाली",
+      "en": "SWR Round Jali"
     },
     "description": {
       "hi": "SWR Round Jali एक गोल आकार की uPVC/PVC ड्रेनेज फिटिंग है, जिसे फर्श, बाथरूम, बालकनी और अन्य ड्रेनेज आउटलेट पर लगाया जाता है। इसमें बने छोटे छेद पानी को निकलने देते हैं और बाल, पत्तियाँ तथा बड़े कचरे के कणों को पाइपलाइन में जाने से रोकने में मदद करते हैं।",
@@ -63,8 +491,8 @@
     "brand": "Branded",
     "category": "plumbing",
     "name": {
-      "hi": "पाइप क्लिप",
-      "en": "Pipe Clip"
+      "hi": "एसडब्ल्यूआर पाइप क्लिप",
+      "en": "SWR Pipe Clip"
     },
     "description": {
       "hi": "SWR Pipe Clip एक uPVC पाइप सपोर्ट एक्सेसरी है, जिसका उपयोग SWR पाइप को दीवार या अन्य समतल सतह पर मजबूती से पकड़कर लगाने के लिए किया जाता है। इसमें स्क्रू लगाने के लिए mounting holes दिए जाते हैं, जिससे पाइपलाइन व्यवस्थित और सुरक्षित रहती है।",
@@ -122,8 +550,8 @@
     "brand": "Branded",
     "category": "plumbing",
     "name": {
-      "hi": "Reducing Tee",
-      "en": "Reducing Tee"
+      "hi": "SWR रिड्यूसिंग टी",
+      "en": "SWR Reducing Tee"
     },
     "description": {
       "hi": "SWR Reducing Tee एक uPVC ड्रेनेज फिटिंग है, जिसका उपयोग मुख्य पाइपलाइन में छोटे व्यास की शाखा जोड़ने के लिए किया जाता है। इसकी सहायता से बड़े आकार के मुख्य पाइप और छोटे आकार की ब्रांच पाइप के बीच T-shaped connection बनाया जाता है। इसका उपयोग Soil, Waste और Rainwater Drainage Systems में होता है।",
@@ -185,8 +613,8 @@
     "brand": "Branded",
     "category": "plumbing",
     "name": {
-      "hi": "कम करने",
-      "en": "Reducer"
+      "hi": "एसडब्ल्यूआर रिड्यूसर",
+      "en": "SWR Reducer"
     },
     "description": {
       "hi": "SWR Reducer एक uPVC ड्रेनेज फिटिंग है, जिसका उपयोग बड़े व्यास वाले SWR पाइप को छोटे व्यास वाले पाइप से जोड़ने के लिए किया जाता है। यह पाइपलाइन में अलग-अलग आकार के पाइपों के बीच सुरक्षित और उचित कनेक्शन बनाने में मदद करता है।",
@@ -244,8 +672,8 @@
     "brand": "Branded",
     "category": "plumbing",
     "name": {
-      "hi": "क्रॉसटी",
-      "en": "CrossTee"
+      "hi": "SWR क्रॉसटी",
+      "en": "SWR CrossTee"
     },
     "description": {
       "hi": "SWR Cross Tee एक uPVC ड्रेनेज फिटिंग है, जिसका उपयोग चार दिशाओं में पाइपलाइन कनेक्शन बनाने के लिए किया जाता है। इसमें चार outlets होते हैं, जिनकी सहायता से दो lateral drainage pipelines को मुख्य पाइपलाइन से जोड़ा जा सकता है। इसका उपयोग Soil, Waste और Rainwater Drainage Systems में किया जाता है।",
@@ -299,8 +727,8 @@
     "brand": "Branded",
     "category": "plumbing",
     "name": {
-      "hi": "साइफन रबर",
-      "en": "Siphon Rubber"
+      "hi": "एसडब्ल्यूआर साइफन रबर",
+      "en": "SWR Siphon Rubber"
     },
     "description": {
       "hi": "P-Trap Siphon Rubber Seal एक रबर सील है, जिसका उपयोग P-Trap और संबंधित पाइप या सैनिटरी कनेक्शन के बीच लगाया जाता है। यह जोड़ को leak-proof बनाने और पानी के रिसाव को रोकने में मदद करती है।",
