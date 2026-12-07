@@ -132,7 +132,18 @@
     delete product.galleryKeys;
     delete product.images;
     const previousProducts=products;
-    products=editingId?products.map(p=>p.id===editingId?product:p):[product,...products];
+    let nextProducts=editingId?products.map(p=>p.id===editingId?product:p):[product,...products];
+    const duplicateSourceId=String(window.veDuplicateSourceId||'');
+    const autoFamilyId=String(window.veDuplicateAutoFamilyId||'');
+    if(!editingId&&duplicateSourceId&&autoFamilyId&&familyId===autoFamilyId){
+      const source=products.find(p=>p.id===duplicateSourceId);
+      if(source){
+        const sameFamilyProduct=String(source.name?.en||'').trim().toLowerCase()===nameEn.trim().toLowerCase()&&String(source.category||'').trim()===input('category').value;
+        if(!sameFamilyProduct){toast('The duplicate no longer matches the original product. Change or clear its Family ID before saving.');input('familyId')?.focus();return}
+        nextProducts=nextProducts.map(item=>item.id===duplicateSourceId?{...item,familyId:autoFamilyId}:item);
+      }
+    }
+    products=nextProducts;
     if(!saveDraft()){
       products=previousProducts;
       return;
