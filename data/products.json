@@ -1,5 +1,123 @@
 [
   {
+    "id": "P066",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "गोल जाली",
+      "en": "Round Jali"
+    },
+    "description": {
+      "hi": "SWR Round Jali एक गोल आकार की uPVC/PVC ड्रेनेज फिटिंग है, जिसे फर्श, बाथरूम, बालकनी और अन्य ड्रेनेज आउटलेट पर लगाया जाता है। इसमें बने छोटे छेद पानी को निकलने देते हैं और बाल, पत्तियाँ तथा बड़े कचरे के कणों को पाइपलाइन में जाने से रोकने में मदद करते हैं।",
+      "en": "SWR Round Jali is a round shaped uPVC/PVC drainage fitting, which is installed on floors, bathrooms, balconies and other drainage outlets. Small holes allow water to drain and help prevent hair, leaves and large debris particles from entering the plumbing."
+    },
+    "features": {
+      "hi": [
+        "जंग से सुरक्षित।",
+        "बड़े कचरे और पत्तियों को रोकने में मददगार।",
+        "गोल आकार का perforated design।"
+      ],
+      "en": [
+        "Protected from rust.",
+        "Helpful in preventing large debris and leaves.",
+        "Round shaped perforated design."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P066/2f02d0daf3add1e4f618f4569084b784.jpg",
+    "imageKey": "2f02d0daf3add1e4f618f4569084b784",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P065",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "पाइप क्लिप",
+      "en": "Pipe Clip"
+    },
+    "description": {
+      "hi": "SWR Pipe Clip एक uPVC पाइप सपोर्ट एक्सेसरी है, जिसका उपयोग SWR पाइप को दीवार या अन्य समतल सतह पर मजबूती से पकड़कर लगाने के लिए किया जाता है। इसमें स्क्रू लगाने के लिए mounting holes दिए जाते हैं, जिससे पाइपलाइन व्यवस्थित और सुरक्षित रहती है।",
+      "en": "The SWR Pipe Clip is a uPVC pipe support accessory used to securely fasten SWR pipes to a wall or other flat surface. It has mounting holes for screws, which keep the pipeline organized and secure."
+    },
+    "features": {
+      "hi": [
+        "क्रू से आसानी से फिट किया जा सकता है।",
+        "मजबूत uPVC निर्माण।",
+        "SWR पाइप को दीवार पर पकड़कर रखने में उपयोगी।"
+      ],
+      "en": [
+        "Can be easily fitted with crew.",
+        "Strong uPVC construction.",
+        "Useful for holding SWR pipe to wall."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\"",
+        "mrp": 0
+      },
+      {
+        "name": "6\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P065/2519bb90b5265159aebdff97d6bdc781.jpg",
+    "imageKey": "2519bb90b5265159aebdff97d6bdc781",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P064",
     "brand": "Branded",
     "category": "plumbing",
@@ -48,6 +166,10 @@
       },
       {
         "name": "4″ × 2½″",
+        "mrp": 0
+      },
+      {
+        "name": "3\"-4\"",
         "mrp": 0
       }
     ],
