@@ -1,5 +1,60 @@
 [
   {
+    "id": "P075",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "एसडब्ल्यूआर दरवाजा रबर सील",
+      "en": "SWR Door Rubber Seal"
+    },
+    "description": {
+      "hi": "SWR Door Rubber Seal एक sealing accessory है, जिसे SWR Door Cap और संबंधित cleaning access fitting के बीच लगाया जाता है। यह दोनों सतहों के बीच airtight और watertight sealing बनाने में मदद करता है, जिससे drainage system से पानी या दुर्गंध का रिसाव कम होता है।",
+      "en": "The SWR Door Rubber Seal is a sealing accessory that is installed between the SWR Door Cap and the corresponding cleaning access fitting. It helps create an airtight and watertight seal between the two surfaces, reducing the leakage of water or odors from the drainage system."
+    },
+    "features": {
+      "hi": [
+        "Door Cap के लिए sealing gasket।",
+        "पानी के रिसाव को रोकने में मदद।",
+        "दुर्गंध बाहर आने से रोकने में सहायक।"
+      ],
+      "en": [
+        "Sealing gasket for Door Cap.",
+        "Help prevent water leakage.",
+        "Helpful in preventing foul odor from coming out."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2½\"",
+        "mrp": 0
+      },
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "6\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P075/ea868c903d5b9b8ff11d417b9b91b8b2.jpg",
+    "imageKey": "ea868c903d5b9b8ff11d417b9b91b8b2",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P074",
     "brand": "Branded",
     "category": "plumbing",
