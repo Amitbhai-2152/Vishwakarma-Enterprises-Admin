@@ -1,5 +1,227 @@
 [
   {
+    "id": "P060",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "एसडब्ल्यूआर सिंगल वाई",
+      "en": "SWR Single Y"
+    },
+    "description": {
+      "hi": "SWR Single Y एक uPVC ड्रेनेज फिटिंग है, जिसका उपयोग मुख्य SWR पाइपलाइन में लगभग 45° के कोण पर एक अतिरिक्त शाखा जोड़ने के लिए किया जाता है। इसका Y आकार पानी और अपशिष्ट के प्रवाह को सुचारू रूप से मुख्य पाइपलाइन में मिलाने में मदद करता है।",
+      "en": "The SWR Single Y is a uPVC drainage fitting used to add an extra branch to the main SWR pipeline at an angle of approximately 45°. Its Y-shape helps the flow of water and waste to smoothly merge into the main pipeline."
+    },
+    "features": {
+      "hi": [
+        "मजबूत uPVC निर्माण।",
+        "जंग और corrosion से सुरक्षित।",
+        "ड्रेनेज और वेस्ट-वॉटर सिस्टम के लिए उपयुक्त।",
+        "मुख्य पाइपलाइन में एक शाखा जोड़ने के लिए उपयोगी।"
+      ],
+      "en": [
+        "Strong uPVC construction.",
+        "Protected from rust and corrosion.",
+        "Suitable for drainage and waste-water systems.",
+        "Useful for adding a branch to the main pipeline."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2½\"",
+        "mrp": 0
+      },
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "6\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P060/17ce5049be733c5ecc0daada8042c16f.jpg",
+    "imageKey": "17ce5049be733c5ecc0daada8042c16f",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P059",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "एसडब्ल्यूआर पी-ट्रैप / पी-साइफन",
+      "en": "SWR P-Trap / P-Siphon"
+    },
+    "description": {
+      "hi": "SWR P-Trap एक uPVC ड्रेनेज फिटिंग है, जिसका उपयोग सैनिटरी फिटिंग और ड्रेनेज पाइपलाइन को जोड़ने के लिए किया जाता है। इसकी मुड़ी हुई P-आकार की बनावट में पानी जमा रहता है, जिससे Water Seal बनती है। यह सीवर की दुर्गंध और हानिकारक गैसों को ड्रेनेज पाइप से कमरे में वापस आने से रोकने में मदद करती है।",
+      "en": "The SWR P-Trap is a uPVC drainage fitting used to connect sanitary fittings and drainage pipelines. Water accumulates in its bent P-shaped structure, creating a Water Seal. It helps prevent sewer odors and harmful gases from returning to the room through the drainage pipe."
+    },
+    "features": {
+      "hi": [
+        "दुर्गंध रोकने के लिए Water Seal बनाता है।",
+        "जंग और corrosion से सुरक्षित।",
+        "SWR drainage system के लिए उपयोगी।"
+      ],
+      "en": [
+        "Creates a water seal to prevent odor.",
+        "Protected from rust and corrosion.",
+        "Useful for SWR drainage system."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "4\"×4\"",
+        "mrp": 0
+      },
+      {
+        "name": "5\"×4\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P059/f44deca493045dcde05dab873821ee20.jpg",
+    "imageKey": "f44deca493045dcde05dab873821ee20",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P058",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "एसडब्ल्यूआर पाइप रिड्यूसर",
+      "en": "SWR Pipe Reducer"
+    },
+    "description": {
+      "hi": "SWR Pipe Reducer एक uPVC ड्रेनेज फिटिंग है, जिसका उपयोग बड़े व्यास वाले SWR पाइप को छोटे व्यास वाले पाइप से जोड़ने के लिए किया जाता है। इसका उपयोग घरेलू और व्यावसायिक Soil, Waste और Rainwater drainage systems में किया जाता है।",
+      "en": "SWR Pipe Reducer is a uPVC drainage fitting, used to connect larger diameter SWR pipe to smaller diameter pipe. It is used in domestic and commercial soil, waste and rainwater drainage systems."
+    },
+    "features": {
+      "hi": [
+        "अलग-अलग व्यास के SWR पाइपों को जोड़ने में उपयोगी।",
+        "मजबूत uPVC निर्माण।",
+        "जंग और corrosion से सुरक्षित।"
+      ],
+      "en": [
+        "Useful in connecting SWR pipes of different diameters.",
+        "Strong uPVC construction.",
+        "Protected from rust and corrosion."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "4″ × 2½″",
+        "mrp": 0
+      },
+      {
+        "name": "6″ × 4″",
+        "mrp": 0
+      },
+      {
+        "name": "4″ × 3\"",
+        "mrp": 0
+      },
+      {
+        "name": "3″ × 2½″",
+        "mrp": 0
+      },
+      {
+        "name": "2½″ × 1½″",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P058/8b8cedd684e2a71a743e2fb857710ec4.jpg",
+    "imageKey": "8b8cedd684e2a71a743e2fb857710ec4",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P057",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "एसडब्ल्यूआर वेंट काउल/वेंट कैप",
+      "en": "SWR Vent Cowl / Vent Cap"
+    },
+    "description": {
+      "hi": "SWR Vent Cowl एक uPVC fitting है, जिसे SWR ventilation pipe के खुले ऊपरी सिरे पर लगाया जाता है। इसका उपयोग पाइपलाइन में हवा के आवागमन को बनाए रखते हुए बारिश के पानी, पत्तियों, पक्षियों और बाहरी कचरे को पाइप के अंदर जाने से रोकने के लिए किया जाता है।",
+      "en": "The SWR Vent Cowl is a uPVC fitting fitted to the open top end of the SWR ventilation pipe. It is used to prevent rain water, leaves, birds and external debris from getting inside the pipe while maintaining air circulation in the pipeline."
+    },
+    "features": {
+      "hi": [
+        "SWR वेंट पाइप के ऊपरी सिरे पर लगाया जाता है।",
+        "पाइपलाइन में हवा का आवागमन बनाए रखता है।",
+        "बारिश और बाहरी कचरे से सुरक्षा में मदद करता है।"
+      ],
+      "en": [
+        "SWR is installed at the upper end of the vent pipe.",
+        "Maintains air movement in the pipeline.",
+        "Helps protect against rain and external debris."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\"",
+        "mrp": 0
+      },
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "6\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P057/ac450cc92e41111f1c25faf8babd89c1.jpg",
+    "imageKey": "ac450cc92e41111f1c25faf8babd89c1",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P056",
     "brand": "Branded",
     "category": "plumbing",
