@@ -1,5 +1,165 @@
 [
   {
+    "id": "P077",
+    "familyId": "F006",
+    "brand": "Sintex",
+    "category": "plumbing",
+    "name": {
+      "hi": "डबल-वॉल / 2 लेयर निर्माण",
+      "en": "डबल-वॉल / 2 लेयर निर्माण"
+    },
+    "description": {
+      "hi": "Sintex 2 Layer Overhead Water Tank घरों और व्यावसायिक स्थानों में पानी के भंडारण के लिए बनाई गई डबल-वॉल प्लास्टिक टंकी है। इसकी रिब्ड बॉडी मजबूती प्रदान करती है। UV protection और अन्य विशेषताएँ मॉडल के अनुसार अलग-अलग हो सकती हैं।",
+      "en": "The Sintex 2-Layer Overhead Water Tank is a double-wall plastic tank designed for storing water in homes and commercial spaces. Its ribbed body provides strength. UV protection and other features may vary by model."
+    },
+    "features": {
+      "hi": [
+        "मॉडल के अनुसार UV protection",
+        "पानी के भंडारण के लिए उपयुक्त",
+        "मजबूत रिब्ड बॉडी"
+      ],
+      "en": [
+        "UV protection according to the model",
+        "Suitable for water storage",
+        "Sturdy ribbed body"
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "Material",
+            "value": "Plastic / Polymer"
+          },
+          "en": {
+            "label": "Material",
+            "value": "Plastic / Polymer"
+          }
+        }
+      ],
+      "hi": {
+        "Material": "Plastic / Polymer"
+      },
+      "en": {
+        "Material": "Plastic / Polymer"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "500Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "1,000 Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "2,000 Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "3000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "4,000 Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "5,000 Ltr",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "litre",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P077/6b8d6494e242cbc54bb7b2237b96a0db.jpg",
+    "imageKey": "6b8d6494e242cbc54bb7b2237b96a0db",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P076",
+    "familyId": "F005",
+    "brand": "Supreme",
+    "category": "plumbing",
+    "name": {
+      "hi": "2 लेयर वाला वॉटर स्टोरेज टैंक",
+      "en": "2 Layer Water Storage Tank"
+    },
+    "description": {
+      "hi": "2 Layer Water Tank एक प्लास्टिक की पानी स्टोर करने वाली टंकी है, जिसमें दो अलग-अलग परतों का निर्माण होता है। इसकी बाहरी परत धूप और UV किरणों से सुरक्षा प्रदान करने के लिए बनाई जाती है तथा अंदरूनी परत पानी के सुरक्षित भंडारण के लिए food-grade material से बनाई जा सकती है।",
+      "en": "The 2-Layer Water Tank is a plastic water storage tank constructed with two distinct layers. Its outer layer is designed to provide protection from sunlight and UV rays, and the inner layer can be made of food-grade material for the safe storage of water."
+    },
+    "features": {
+      "hi": [
+        "अलग-अलग storage capacities में उपलब्ध।",
+        "पानी के भंडारण के लिए उपयोगी।",
+        "UV-stabilized outer layer (model-dependent)।",
+        "घरों और commercial buildings के लिए उपयो"
+      ],
+      "en": [
+        "Available in different storage capacities.",
+        "Useful for storing water.",
+        "UV-stabilized outer layer (model-dependent).",
+        "For use in homes and commercial buildings"
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          },
+          "en": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          }
+        }
+      ],
+      "hi": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      },
+      "en": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "500Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "1000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "2000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "3000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "4,000 Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "5,000 Ltr",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "litre",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P076/f801a52b620a2a7f0be895bdbb9b1040.jpg",
+    "imageKey": "f801a52b620a2a7f0be895bdbb9b1040",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P075",
     "brand": "Branded",
     "category": "plumbing",
