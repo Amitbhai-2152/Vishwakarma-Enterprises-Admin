@@ -1,5 +1,176 @@
 [
   {
+    "id": "P056",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "एसडब्ल्यूआर टी/एसडब्ल्यूआर सिंगल टी",
+      "en": "SWR Tee / SWR Single Tee"
+    },
+    "description": {
+      "hi": "SWR Tee एक uPVC ड्रेनेज पाइप फिटिंग है, जिसका उपयोग मुख्य पाइपलाइन में एक अतिरिक्त शाखा जोड़ने के लिए किया जाता है। इसका आकार अंग्रेजी अक्षर 'T' जैसा होता है। इसका उपयोग Soil, Waste और Rainwater Drainage Systems में किया जाता है।",
+      "en": "The SWR Tee is a uPVC drainage pipe fitting used to add an additional branch to the main pipeline. It is shaped like the English letter 'T'. It is used in Soil, Waste, and Rainwater Drainage Systems."
+    },
+    "features": {
+      "hi": [
+        "मुख्य पाइपलाइन में शाखा जोड़ने के लिए उपयोगी।",
+        "जंग और corrosion से सुरक्षित।",
+        "ड्रेनेज और वेस्ट-वॉटर सिस्टम के लिए उपयुक्त।"
+      ],
+      "en": [
+        "Useful for adding a branch to the main pipeline.",
+        "Protected from rust and corrosion.",
+        "Suitable for drainage and waste-water systems."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2½\"",
+        "mrp": 0
+      },
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "6\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P056/1f9ee04e7b14b73330d18927f00370bb.jpg",
+    "imageKey": "1f9ee04e7b14b73330d18927f00370bb",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P055",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "एसडब्ल्यूआर कोहनी / एसडब्ल्यूआर मोड़",
+      "en": "SWR Elbow / SWR Bend"
+    },
+    "description": {
+      "hi": "SWR Elbow या SWR Bend एक uPVC पाइप फिटिंग है, जिसका उपयोग SWR पाइपलाइन की दिशा बदलने के लिए किया जाता है। इसका उपयोग Soil, Waste और Rainwater Drainage Systems में किया जाता है। यह Ring Fit और Self Fit जैसे joining विकल्पों में उपलब्ध होता है।",
+      "en": "The SWR Elbow or SWR Bend is a uPVC pipe fitting used to change the direction of the SWR pipeline. It is used in Soil, Waste, and Rainwater Drainage Systems. It is available in joining options such as Ring Fit and Self Fit."
+    },
+    "features": {
+      "hi": [
+        "पाइपलाइन की दिशा बदलने में उपयोगी।",
+        "मजबूत uPVC निर्माण।",
+        "जंग और corrosion से सुरक्षित।",
+        "ड्रेनेज और वेस्ट-वॉटर सिस्टम के लिए उपयोगी।"
+      ],
+      "en": [
+        "Useful in changing the direction of pipeline.",
+        "Strong uPVC construction.",
+        "Protected from rust and corrosion.",
+        "Useful for drainage and waste-water systems."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2½\"",
+        "mrp": 0
+      },
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "6\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P055/e9ef82fdb6663cc938df6eb99fb0dcc3.jpg",
+    "imageKey": "e9ef82fdb6663cc938df6eb99fb0dcc3",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P054",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "SWR सॉकेट / एसडब्ल्यूआर कपलर",
+      "en": "SWR Socket / SWR Coupler"
+    },
+    "description": {
+      "hi": "SWR Socket एक uPVC पाइप फिटिंग है, जिसका उपयोग दो SWR पाइपों को सीधा जोड़ने के लिए किया जाता है। यह पाइपलाइन में मजबूत और सुरक्षित कनेक्शन बनाने में मदद करता है। यह Ring Fit और Solvent Cement (Pasted) Type जैसे विकल्पों में उपलब्ध हो सकता है।",
+      "en": "The SWR Socket is a uPVC pipe fitting used to connect two SWR pipes directly. It helps to create strong and secure connections in the pipeline. It may be available in options such as Ring Fit and Solvent Cement (Pasted) Type."
+    },
+    "features": {
+      "hi": [
+        "दो SWR पाइपों को सीधा जोड़ने में उपयोगी।",
+        "Ring Fit और Pasted Type विकल्प।",
+        "ड्रेनेज और वेस्ट-वॉटर पाइपलाइन के लिए उपयोगी।"
+      ],
+      "en": [
+        "Useful for directly connecting two SWR pipes.",
+        "Ring Fit and Pasted Type options.",
+        "Useful for drainage and waste-water pipelines."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\"",
+        "mrp": 0
+      },
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "6\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P054/51936928814871298c77fc365081d058.jpg",
+    "imageKey": "51936928814871298c77fc365081d058",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P053",
     "brand": "Branded",
     "category": "plumbing",
