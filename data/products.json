@@ -1,9 +1,414 @@
 [
   {
+    "id": "P086",
+    "familyId": "F006",
+    "brand": "Nirmaan",
+    "category": "water",
+    "name": {
+      "hi": "3 परत ओवरहेड पानी की टंकी",
+      "en": "3 Layer Overhead Water Tank"
+    },
+    "description": {
+      "hi": "3 Layer Overhead Water Tank घरों, दुकानों, संस्थानों और व्यावसायिक स्थानों में पानी के भंडारण के लिए उपयोग की जाने वाली बहु-स्तरीय प्लास्टिक टंकी है। इसकी परतें UV protection, मजबूती और पानी के स्वच्छ भंडारण में सहायता करती हैं। इसकी वास्तविक विशेषताएँ चुने गए ब्रांड और मॉडल पर निर्भर करती हैं।",
+      "en": "The 3-Layer Overhead Water Tank is a multi-layered plastic tank used for storing water in homes, shops, institutions, and commercial spaces. Its layers help with UV protection, strength, and the hygienic storage of water. Its actual features depend on the brand and model chosen."
+    },
+    "features": {
+      "hi": [
+        "तीन-स्तरीय निर्माण",
+        "Overhead water storage के लिए उपयुक्त",
+        "विभिन्न ब्रांड और capacity विकल्प",
+        "मॉडल के अनुसार UV protection"
+      ],
+      "en": [
+        "three-tier construction",
+        "Suitable for overhead water storage",
+        "Various brands and capacity options",
+        "UV protection as per model"
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          },
+          "en": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          }
+        }
+      ],
+      "hi": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      },
+      "en": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "500Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "1000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "2000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "3000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "4,000 Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "5,000 Ltr",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "litre",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P086/5c7e5afddfa24cbc3f9dbbcfb41a48dc.jpg",
+    "imageKey": "5c7e5afddfa24cbc3f9dbbcfb41a48dc",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P085",
+    "familyId": "F006",
+    "brand": "Vectus",
+    "category": "water",
+    "name": {
+      "hi": "3 परत ओवरहेड पानी की टंकी",
+      "en": "3 Layer Overhead Water Tank"
+    },
+    "description": {
+      "hi": "3 Layer Overhead Water Tank घरों, दुकानों, संस्थानों और व्यावसायिक स्थानों में पानी के भंडारण के लिए उपयोग की जाने वाली बहु-स्तरीय प्लास्टिक टंकी है। इसकी परतें UV protection, मजबूती और पानी के स्वच्छ भंडारण में सहायता करती हैं। इसकी वास्तविक विशेषताएँ चुने गए ब्रांड और मॉडल पर निर्भर करती हैं।",
+      "en": "The 3-Layer Overhead Water Tank is a multi-layered plastic tank used for storing water in homes, shops, institutions, and commercial spaces. Its layers help with UV protection, strength, and the hygienic storage of water. Its actual features depend on the brand and model chosen."
+    },
+    "features": {
+      "hi": [
+        "तीन-स्तरीय निर्माण",
+        "Overhead water storage के लिए उपयुक्त",
+        "विभिन्न ब्रांड और capacity विकल्प",
+        "मॉडल के अनुसार UV protection"
+      ],
+      "en": [
+        "three-tier construction",
+        "Suitable for overhead water storage",
+        "Various brands and capacity options",
+        "UV protection as per model"
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          },
+          "en": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          }
+        }
+      ],
+      "hi": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      },
+      "en": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "500Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "1000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "2000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "3000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "4,000 Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "5,000 Ltr",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "litre",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P085/757eac8a625996c8afe637f44caa209c.jpg",
+    "imageKey": "757eac8a625996c8afe637f44caa209c",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P084",
+    "familyId": "F006",
+    "brand": "Apollo",
+    "category": "water",
+    "name": {
+      "hi": "3 परत ओवरहेड पानी की टंकी",
+      "en": "3 Layer Overhead Water Tank"
+    },
+    "description": {
+      "hi": "3 Layer Overhead Water Tank घरों, दुकानों, संस्थानों और व्यावसायिक स्थानों में पानी के भंडारण के लिए उपयोग की जाने वाली बहु-स्तरीय प्लास्टिक टंकी है। इसकी परतें UV protection, मजबूती और पानी के स्वच्छ भंडारण में सहायता करती हैं। इसकी वास्तविक विशेषताएँ चुने गए ब्रांड और मॉडल पर निर्भर करती हैं।",
+      "en": "The 3-Layer Overhead Water Tank is a multi-layered plastic tank used for storing water in homes, shops, institutions, and commercial spaces. Its layers help with UV protection, strength, and the hygienic storage of water. Its actual features depend on the brand and model chosen."
+    },
+    "features": {
+      "hi": [
+        "तीन-स्तरीय निर्माण",
+        "Overhead water storage के लिए उपयुक्त",
+        "विभिन्न ब्रांड और capacity विकल्प",
+        "मॉडल के अनुसार UV protection"
+      ],
+      "en": [
+        "three-tier construction",
+        "Suitable for overhead water storage",
+        "Various brands and capacity options",
+        "UV protection as per model"
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          },
+          "en": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          }
+        }
+      ],
+      "hi": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      },
+      "en": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "500Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "1000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "2000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "3000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "4,000 Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "5,000 Ltr",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "litre",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P084/f82c9407cba7f478717dcbf4edbbda7f.jpg",
+    "imageKey": "f82c9407cba7f478717dcbf4edbbda7f",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P083",
+    "familyId": "F006",
+    "brand": "Sintex",
+    "category": "water",
+    "name": {
+      "hi": "3 परत ओवरहेड पानी की टंकी",
+      "en": "3 Layer Overhead Water Tank"
+    },
+    "description": {
+      "hi": "3 Layer Overhead Water Tank घरों, दुकानों, संस्थानों और व्यावसायिक स्थानों में पानी के भंडारण के लिए उपयोग की जाने वाली बहु-स्तरीय प्लास्टिक टंकी है। इसकी परतें UV protection, मजबूती और पानी के स्वच्छ भंडारण में सहायता करती हैं। इसकी वास्तविक विशेषताएँ चुने गए ब्रांड और मॉडल पर निर्भर करती हैं।",
+      "en": "The 3-Layer Overhead Water Tank is a multi-layered plastic tank used for storing water in homes, shops, institutions, and commercial spaces. Its layers help with UV protection, strength, and the hygienic storage of water. Its actual features depend on the brand and model chosen."
+    },
+    "features": {
+      "hi": [
+        "तीन-स्तरीय निर्माण",
+        "Overhead water storage के लिए उपयुक्त",
+        "विभिन्न ब्रांड और capacity विकल्प",
+        "मॉडल के अनुसार UV protection"
+      ],
+      "en": [
+        "three-tier construction",
+        "Suitable for overhead water storage",
+        "Various brands and capacity options",
+        "UV protection as per model"
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          },
+          "en": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          }
+        }
+      ],
+      "hi": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      },
+      "en": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "500Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "1000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "2000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "3000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "4,000 Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "5,000 Ltr",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "litre",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P083/3c85060c147de71c27de737e0f6c2ea7.jpg",
+    "imageKey": "3c85060c147de71c27de737e0f6c2ea7",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P082",
+    "familyId": "F006",
+    "brand": "Supreme",
+    "category": "water",
+    "name": {
+      "hi": "3 परत ओवरहेड पानी की टंकी",
+      "en": "3 Layer Overhead Water Tank"
+    },
+    "description": {
+      "hi": "3 Layer Overhead Water Tank घरों, दुकानों, संस्थानों और व्यावसायिक स्थानों में पानी के भंडारण के लिए उपयोग की जाने वाली बहु-स्तरीय प्लास्टिक टंकी है। इसकी परतें UV protection, मजबूती और पानी के स्वच्छ भंडारण में सहायता करती हैं। इसकी वास्तविक विशेषताएँ चुने गए ब्रांड और मॉडल पर निर्भर करती हैं।",
+      "en": "The 3-Layer Overhead Water Tank is a multi-layered plastic tank used for storing water in homes, shops, institutions, and commercial spaces. Its layers help with UV protection, strength, and the hygienic storage of water. Its actual features depend on the brand and model chosen."
+    },
+    "features": {
+      "hi": [
+        "तीन-स्तरीय निर्माण",
+        "Overhead water storage के लिए उपयुक्त",
+        "विभिन्न ब्रांड और capacity विकल्प",
+        "मॉडल के अनुसार UV protection"
+      ],
+      "en": [
+        "three-tier construction",
+        "Suitable for overhead water storage",
+        "Various brands and capacity options",
+        "UV protection as per model"
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          },
+          "en": {
+            "label": "Material",
+            "value": "Polyethylene / HDPE (model-dependent)"
+          }
+        }
+      ],
+      "hi": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      },
+      "en": {
+        "Material": "Polyethylene / HDPE (model-dependent)"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "500Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "1000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "2000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "3000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "4,000 Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "5,000 Ltr",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "litre",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P082/9fbe08bff5b7594aab954e84c56ef46b.jpg",
+    "imageKey": "9fbe08bff5b7594aab954e84c56ef46b",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P081",
     "familyId": "F005",
     "brand": "Vectus",
-    "category": "plumbing",
+    "category": "water",
     "name": {
       "hi": "2 लेयर वाला वॉटर स्टोरेज टैंक",
       "en": "2 Layer Water Storage Tank"
@@ -84,7 +489,7 @@
     "id": "P080",
     "familyId": "F005",
     "brand": "Nirmaan",
-    "category": "plumbing",
+    "category": "water",
     "name": {
       "hi": "2 लेयर वाला वॉटर स्टोरेज टैंक",
       "en": "2 Layer Water Storage Tank"
@@ -165,7 +570,7 @@
     "id": "P079",
     "familyId": "F005",
     "brand": "Apollo",
-    "category": "plumbing",
+    "category": "water",
     "name": {
       "hi": "2 लेयर वाला वॉटर स्टोरेज टैंक",
       "en": "2 Layer Water Storage Tank"
@@ -246,7 +651,7 @@
     "id": "P078",
     "familyId": "F005",
     "brand": "Prince",
-    "category": "plumbing",
+    "category": "water",
     "name": {
       "hi": "2 लेयर वाला वॉटर स्टोरेज टैंक",
       "en": "2 Layer Water Storage Tank"
@@ -327,7 +732,7 @@
     "id": "P077",
     "familyId": "F005",
     "brand": "Sintex",
-    "category": "plumbing",
+    "category": "water",
     "name": {
       "hi": "2 परत जल भंडारण टैंक",
       "en": "2 Layer Water Storage Tank"
@@ -406,7 +811,7 @@
     "id": "P076",
     "familyId": "F005",
     "brand": "Supreme",
-    "category": "plumbing",
+    "category": "water",
     "name": {
       "hi": "2 लेयर वाला वॉटर स्टोरेज टैंक",
       "en": "2 Layer Water Storage Tank"
