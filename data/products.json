@@ -1,5 +1,123 @@
 [
   {
+    "id": "P064",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "Reducing Tee",
+      "en": "Reducing Tee"
+    },
+    "description": {
+      "hi": "SWR Reducing Tee एक uPVC ड्रेनेज फिटिंग है, जिसका उपयोग मुख्य पाइपलाइन में छोटे व्यास की शाखा जोड़ने के लिए किया जाता है। इसकी सहायता से बड़े आकार के मुख्य पाइप और छोटे आकार की ब्रांच पाइप के बीच T-shaped connection बनाया जाता है। इसका उपयोग Soil, Waste और Rainwater Drainage Systems में होता है।",
+      "en": "SWR Reducing Tee is a uPVC drainage fitting, used to connect small diameter branch to the main pipeline. With its help, a T-shaped connection is made between the larger size main pipe and the smaller size branch pipe. It is used in Soil, Waste and Rainwater Drainage Systems."
+    },
+    "features": {
+      "hi": [
+        "Ring Fit और Self Fit विकल्प।",
+        "मजबूत uPVC निर्माण।",
+        "बड़े पाइप में छोटे आकार की शाखा जोड़ने के लिए उपयोगी।"
+      ],
+      "en": [
+        "Ring Fit and Self Fit options.",
+        "Strong uPVC construction.",
+        "Useful for connecting small size branch to larger pipe."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "3″ × 2½″",
+        "mrp": 0
+      },
+      {
+        "name": "6″ × 2½″",
+        "mrp": 0
+      },
+      {
+        "name": "6″ × 4″",
+        "mrp": 0
+      },
+      {
+        "name": "4″ × 3″",
+        "mrp": 0
+      },
+      {
+        "name": "4″ × 2½″",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P064/3154288d0aaf09ba6229df485a5082cb.jpg",
+    "imageKey": "3154288d0aaf09ba6229df485a5082cb",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P063",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "कम करने",
+      "en": "Reducer"
+    },
+    "description": {
+      "hi": "SWR Reducer एक uPVC ड्रेनेज फिटिंग है, जिसका उपयोग बड़े व्यास वाले SWR पाइप को छोटे व्यास वाले पाइप से जोड़ने के लिए किया जाता है। यह पाइपलाइन में अलग-अलग आकार के पाइपों के बीच सुरक्षित और उचित कनेक्शन बनाने में मदद करता है।",
+      "en": "SWR Reducer is a uPVC drainage fitting, used to connect larger diameter SWR pipe to smaller diameter pipe. It helps in making safe and proper connections between different sized pipes in the pipeline."
+    },
+    "features": {
+      "hi": [
+        "ड्रेनेज पाइपलाइन के लिए उपयुक्त।",
+        "Ring Fit और Self Fit विकल्प।",
+        "बड़े और छोटे व्यास के पाइपों को जोड़ने में उपयोगी।"
+      ],
+      "en": [
+        "Suitable for drainage pipeline.",
+        "Ring Fit and Self Fit options.",
+        "Useful in connecting large and small diameter pipes."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2½″ × 1½″",
+        "mrp": 0
+      },
+      {
+        "name": "6″ × 4",
+        "mrp": 0
+      },
+      {
+        "name": "3″ × 2½″",
+        "mrp": 0
+      },
+      {
+        "name": "4″ × 3",
+        "mrp": 0
+      },
+      {
+        "name": "4″ × 2½″",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P063/7ed85b2e1d35e556bd9ba58dd365996f.jpg",
+    "imageKey": "7ed85b2e1d35e556bd9ba58dd365996f",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P062",
     "brand": "Branded",
     "category": "plumbing",
