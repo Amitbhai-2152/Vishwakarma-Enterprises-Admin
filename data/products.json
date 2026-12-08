@@ -482,9 +482,36 @@
       ]
     },
     "specifications": {
-      "rows": [],
-      "hi": {},
-      "en": {}
+      "rows": [
+        {
+          "hi": {
+            "label": "material",
+            "value": "plastic and metal"
+          },
+          "en": {
+            "label": "material",
+            "value": "plastic and metal"
+          }
+        },
+        {
+          "hi": {
+            "label": "Colour",
+            "value": "पहले उपलब्धता पूछें"
+          },
+          "en": {
+            "label": "Colour",
+            "value": "Confirm availability"
+          }
+        }
+      ],
+      "hi": {
+        "material": "plastic and metal",
+        "Colour": "पहले उपलब्धता पूछें"
+      },
+      "en": {
+        "material": "plastic and metal",
+        "Colour": "Confirm availability"
+      }
     },
     "availability": "confirm",
     "sizes": [
