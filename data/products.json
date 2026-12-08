@@ -4,8 +4,8 @@
     "brand": "Spader",
     "category": "plumbing",
     "name": {
-      "hi": "स्पाइडर बिब कॉक",
-      "en": "Spider Bib Cock"
+      "hi": "बिब कॉक शॉर्ट बॉडी",
+      "en": "Bib Cock Short Body"
     },
     "description": {
       "hi": "SPIDER PVC Bib Cock एक प्लास्टिक water tap है। इसका उपयोग घरों में बाथरूम, बालकनी और सामान्य पानी के outlet में किया जा सकता है। इसके model-wise size, colour और design की पुष्टि आवश्यक है।",
@@ -35,15 +35,16 @@
     "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P107/272080f1766f8f78a8436c66021f1a79.jpg",
     "imageKey": "272080f1766f8f78a8436c66021f1a79",
     "featured": false,
-    "status": "active"
+    "status": "active",
+    "familyId": "F009"
   },
   {
     "id": "P106",
     "brand": "Prince",
     "category": "plumbing",
     "name": {
-      "hi": "फ्लैंज वाला बिब कॉक",
-      "en": "Bib Cock with Flange"
+      "hi": "बिब कॉक शॉर्ट बॉडी",
+      "en": "Bib Cock Short Body"
     },
     "description": {
       "hi": "PRINCE Duratap Bib Cock एक PTMT material से बना wall-mounted नल है। इसका उपयोग बाथरूम, बालकनी और सामान्य पानी की सप्लाई के लिए किया जाता है। इसमें wall connection के पास flange दिया जाता है।",
@@ -73,15 +74,16 @@
     "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P106/b6d164adaca813ce9bff4d6f1d8164f7.jpg",
     "imageKey": "b6d164adaca813ce9bff4d6f1d8164f7",
     "featured": false,
-    "status": "active"
+    "status": "active",
+    "familyId": "F009"
   },
   {
     "id": "P105",
     "brand": "Luxmi",
     "category": "plumbing",
     "name": {
-      "hi": "नल",
-      "en": "Bib Tap"
+      "hi": "बिब कॉक शॉर्ट बॉडी",
+      "en": "Bib Cock Short Body"
     },
     "description": {
       "hi": "LUXMI Bib Tap एक wall-mounted plastic water tap है। इसका उपयोग बाथरूम, किचन, बालकनी और सामान्य घरेलू पानी की सप्लाई के लिए किया जाता है। यह compact design में उपलब्ध है।",
@@ -111,15 +113,16 @@
     "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P105/fc0846259fa0978f47221eb321a17fb3.jpg",
     "imageKey": "fc0846259fa0978f47221eb321a17fb3",
     "featured": false,
-    "status": "active"
+    "status": "active",
+    "familyId": "F009"
   },
   {
     "id": "P104",
     "brand": "Mosco",
     "category": "plumbing",
     "name": {
-      "hi": "मॉस्को बिब कॉक",
-      "en": "Moscow Bib Cock"
+      "hi": "बिब कॉक शॉर्ट बॉडी",
+      "en": "Bib Cock Short Body"
     },
     "description": {
       "hi": "Moscow Bib Cock एक सामान्य wall-mounted plastic water tap है। इसका उपयोग बाथरूम, किचन, बालकनी और घरेलू पानी की सप्लाई में किया जाता है। यह Short Body, Long Body और अन्य designs में उपलब्ध है।",
@@ -149,15 +152,16 @@
     "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P104/790df0452394b8fec09a337f759086e3.jpg",
     "imageKey": "790df0452394b8fec09a337f759086e3",
     "featured": false,
-    "status": "active"
+    "status": "active",
+    "familyId": "F009"
   },
   {
     "id": "P103",
     "brand": "Monica",
     "category": "plumbing",
     "name": {
-      "hi": "नल",
-      "en": "Bib Cock"
+      "hi": "बिब कॉक शॉर्ट बॉडी",
+      "en": "Bib Cock Short Body"
     },
     "description": {
       "hi": "MONICA Bib Cock एक wall-mounted पानी का नल है, जिसका उपयोग बाथरूम, किचन और सामान्य पानी की सप्लाई के लिए किया जाता है। यह Standard, Heavy, Long और अन्य designs में उपलब्ध है।",
@@ -187,15 +191,16 @@
     "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P103/8f8cca0da8894884ecef9abddb1406da.jpg",
     "imageKey": "8f8cca0da8894884ecef9abddb1406da",
     "featured": false,
-    "status": "active"
+    "status": "active",
+    "familyId": "F009"
   },
   {
     "id": "P102",
     "brand": "Polo",
     "category": "plumbing",
     "name": {
-      "hi": "पोलो शॉर्ट बॉडी बिब कॉक",
-      "en": "Polo Short Body Bib Cock"
+      "hi": "बिब कॉक शॉर्ट बॉडी",
+      "en": "Bib Cock Short Body"
     },
     "description": {
       "hi": "POLO Short Body Bib Cock एक प्लास्टिक का दीवार पर लगाया जाने वाला नल है। इसका उपयोग घरों में पानी की सामान्य सप्लाई के लिए किया जाता है। यह compact design और Half Turn operation के साथ उपलब्ध है।",
@@ -234,7 +239,8 @@
     "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P102/44228020730841f173e321c97f1a7cd5.jpg",
     "imageKey": "44228020730841f173e321c97f1a7cd5",
     "featured": false,
-    "status": "active"
+    "status": "active",
+    "familyId": "F009"
   },
   {
     "id": "P101",
@@ -272,7 +278,8 @@
     "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P101/f18e0b38aa0e37d0233cb296012bff12.jpg",
     "imageKey": "f18e0b38aa0e37d0233cb296012bff12",
     "featured": false,
-    "status": "active"
+    "status": "active",
+    "familyId": "F009"
   },
   {
     "id": "P100",
