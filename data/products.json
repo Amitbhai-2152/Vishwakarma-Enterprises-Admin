@@ -1,5 +1,164 @@
 [
   {
+    "id": "P099",
+    "brand": "Branded",
+    "category": "water",
+    "name": {
+      "hi": "वॉटर टैंक फ़्लोट वॉल्व",
+      "en": "Water Tank Float Valve"
+    },
+    "description": {
+      "hi": "Water Tank Float Valve का उपयोग पानी की टंकी में पानी का स्तर अपने आप नियंत्रित करने के लिए किया जाता है। इसमें float ball और lever mechanism होता है। टंकी में पानी भरने पर float ball ऊपर उठती है और valve को बंद कर देती है, जिससे अतिरिक्त पानी भरने और overflow होने की संभावना कम होती है।",
+      "en": "The Water Tank Float Valve is used to automatically control the water level in the water tank. It has a float ball and a lever mechanism. When the tank fills with water, the float ball rises and closes the valve, reducing the likelihood of overfilling and overflow."
+    },
+    "features": {
+      "hi": [
+        "Automatic water level control",
+        "टंकी को जरूरत के अनुसार भरने में सहायता",
+        "Brass और PTMT body options",
+        "Rod और Ball सहित variants"
+      ],
+      "en": [
+        "Automatic water level control",
+        "Assistance in filling the tank as needed",
+        "Brass and PTMT body options",
+        "Variants including Rod and Ball"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P099/29fdd2c190accec08a05920d078a93cd.jpg",
+    "imageKey": "29fdd2c190accec08a05920d078a93cd",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P098",
+    "brand": "Branded",
+    "category": "water",
+    "name": {
+      "hi": "वॉटर टैंक का ओवरफ़्लो पाइप",
+      "en": "Water Tank Overflow Pipe"
+    },
+    "description": {
+      "hi": "Water Tank Overflow Pipe पानी की टंकी में पानी का स्तर अधिक होने पर अतिरिक्त पानी को बाहर निकालने के लिए लगाया जाता है। यह टंकी के निर्धारित overflow outlet से जुड़ता है और अतिरिक्त पानी को सुरक्षित दिशा में ले जाने में सहायता करता है। कुछ मॉडल में insect mesh या screen भी होती है, जिससे कीड़े-मकोड़े पाइप के रास्ते टंकी में प्रवेश न कर सकें।",
+      "en": "The Water Tank Overflow Pipe is installed to drain excess water when the water level in the tank is too high. It connects to the designated overflow outlet of the tank and helps direct excess water to a safe location. Some models also have an insect mesh or screen to prevent insects from entering the tank through the pipe."
+    },
+    "features": {
+      "hi": [
+        "टंकी का अतिरिक्त पानी बाहर निकालने में उपयोगी",
+        "Straight और Bent designs",
+        "PVC / UPVC / HDPE material options"
+      ],
+      "en": [
+        "Useful for draining excess water from the tank",
+        "Straight and Bent designs",
+        "PVC / UPVC / HDPE material options"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P098/853f1c81f1eb2b2846506fc69a5310d7.jpg",
+    "imageKey": "853f1c81f1eb2b2846506fc69a5310d7",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P097",
+    "brand": "Branded",
+    "category": "water",
+    "name": {
+      "hi": "वॉटर टैंक का कवर / ढक्कन",
+      "en": "Water Tank Cover / Lid"
+    },
+    "description": {
+      "hi": "Water Tank Cover / Lid पानी की टंकी के ऊपरी खुले हिस्से को ढकने के लिए उपयोग किया जाता है। यह टंकी में धूल, पत्तियाँ, कीड़े-मकोड़े और बाहरी गंदगी जाने से रोकने में मदद करता है। यह अलग-अलग thread, interlock, kunda और hinge designs में उपलब्ध होता है।",
+      "en": "The Water Tank Cover / Lid is used to cover the upper open part of the water tank. It helps prevent dust, leaves, insects, and external dirt from entering the tank. It is available in different thread, interlock, latch and hinge designs."
+    },
+    "features": {
+      "hi": [
+        "मजबूत प्लास्टिक निर्माण",
+        "धूल और कीड़ों से सुरक्षा में मदद",
+        "Threaded और Hinge Type विकल्प"
+      ],
+      "en": [
+        "Sturdy plastic construction",
+        "Helps protect against dust and insects",
+        "Threaded and Hinge Type Options"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "16.5–19 inch (419–483 mm)",
+        "mrp": 0
+      },
+      {
+        "name": "16–17 inch (406–432 mm)",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P097/f816de8806b4166e341d94a37c2abd29.jpg",
+    "imageKey": "f816de8806b4166e341d94a37c2abd29",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P096",
     "familyId": "F008",
     "brand": "Apollo",
