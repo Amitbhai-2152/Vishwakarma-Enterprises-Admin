@@ -1,5 +1,81 @@
 [
   {
+    "id": "P105",
+    "brand": "Luxmi",
+    "category": "plumbing",
+    "name": {
+      "hi": "नल",
+      "en": "Bib Tap"
+    },
+    "description": {
+      "hi": "LUXMI Bib Tap एक wall-mounted plastic water tap है। इसका उपयोग बाथरूम, किचन, बालकनी और सामान्य घरेलू पानी की सप्लाई के लिए किया जाता है। यह compact design में उपलब्ध है।",
+      "en": "LUXMI Bib Tap is a wall-mounted plastic water tap. It is used for bathrooms, kitchens, balconies, and general household water supply. It is available in a compact design."
+    },
+    "features": {
+      "hi": [
+        "Junior Series में उपलब्ध",
+        "घरेलू उपयोग के लिए उपयुक्त",
+        "Compact design"
+      ],
+      "en": [
+        "Available in Junior Series",
+        "Suitable for domestic use",
+        "Compact design"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P105/fc0846259fa0978f47221eb321a17fb3.jpg",
+    "imageKey": "fc0846259fa0978f47221eb321a17fb3",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P104",
+    "brand": "Mosco",
+    "category": "plumbing",
+    "name": {
+      "hi": "मॉस्को बिब कॉक",
+      "en": "Moscow Bib Cock"
+    },
+    "description": {
+      "hi": "Moscow Bib Cock एक सामान्य wall-mounted plastic water tap है। इसका उपयोग बाथरूम, किचन, बालकनी और घरेलू पानी की सप्लाई में किया जाता है। यह Short Body, Long Body और अन्य designs में उपलब्ध है।",
+      "en": "The Moscow Bib Cock is a standard wall-mounted plastic water tap. It is used in bathrooms, kitchens, balconies, and for domestic water supply. It is available in Short Body, Long Body and other designs."
+    },
+    "features": {
+      "hi": [
+        "घरेलू उपयोग के लिए उपयुक्त",
+        "विभिन्न outlet styles में उपलब्ध",
+        "हल्का Plastic / PVC construction (model dependent)"
+      ],
+      "en": [
+        "Suitable for domestic use",
+        "Available in various outlet styles",
+        "Lightweight Plastic / PVC construction (model dependent)"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P104/790df0452394b8fec09a337f759086e3.jpg",
+    "imageKey": "790df0452394b8fec09a337f759086e3",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P103",
     "brand": "Monica",
     "category": "plumbing",
