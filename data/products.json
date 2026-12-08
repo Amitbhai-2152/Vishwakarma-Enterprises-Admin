@@ -1,5 +1,56 @@
 [
   {
+    "id": "P114",
+    "brand": "Apollo",
+    "category": "valves",
+    "name": {
+      "hi": "एरेटर वाला बिब कॉक",
+      "en": "Bib Cock with Aerator"
+    },
+    "description": {
+      "hi": "APL Apollo Bib Cock with Aerator एक दीवार पर लगाया जाने वाला नल है। इसके outlet पर विशेष Aerator लगा होता है, जो पानी के flow को व्यवस्थित करता है और पानी के छींटे कम करने में मदद करता है। इसका उपयोग बाथरूम और घरेलू पानी के outlet में किया जाता है।",
+      "en": "APL Apollo Bib Cock with Aerator is a wall mounted faucet. A special aerator is installed on its outlet, which organizes the flow of water and helps in reducing splashing of water. It is used in bathrooms and domestic water outlets."
+    },
+    "features": {
+      "hi": [
+        "व्यवस्थित water flow",
+        "पानी के छींटे कम करने में मदद",
+        "Outlet पर Aerator fitted"
+      ],
+      "en": [
+        "Regulated water flow",
+        "Help reduce water splash",
+        "Aerator fitted at outlet"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P114/be8cb25092b19b0a3e921b36f1ac5395.jpg",
+    "imageKey": "be8cb25092b19b0a3e921b36f1ac5395",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P113",
     "familyId": "F011",
     "brand": "Mosco",
