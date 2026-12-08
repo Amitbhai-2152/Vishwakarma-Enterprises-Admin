@@ -1,5 +1,161 @@
 [
   {
+    "id": "P117",
+    "familyId": "F012",
+    "brand": "Mosco",
+    "category": "valves",
+    "name": {
+      "hi": "2-वे बिब कॉक / 2-इन-1 बिब कॉक",
+      "en": "2-Way Bib Cock / 2-in-1 Bib Cock"
+    },
+    "description": {
+      "hi": "2-Way Bib Cock एक wall-mounted पानी का नल है, जिसमें दो अलग-अलग outlets दिए जाते हैं। इससे एक ही water supply connection से दो अलग-अलग outlets को पानी दिया जा सकता है। इसका उपयोग बाथरूम, health faucet और अन्य घरेलू plumbing applications में किया जाता है।",
+      "en": "2-Way Bib Cock is a wall-mounted water tap, which is provided with two separate outlets. With this, water can be supplied to two different outlets from the same water supply connection. It is used in bathroom, health faucet and other domestic plumbing applications."
+    },
+    "features": {
+      "hi": [
+        "एक inlet और दो outlets",
+        "2-in-1 water connection",
+        "Wall-mounted design"
+      ],
+      "en": [
+        "One inlet and two outlets",
+        "2-in-1 water connection",
+        "Wall-mounted design"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P117/ca590027706f287bc8c8b5c3a708a1ca.jpg",
+    "imageKey": "ca590027706f287bc8c8b5c3a708a1ca",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P116",
+    "familyId": "F012",
+    "brand": "Apollo",
+    "category": "valves",
+    "name": {
+      "hi": "2-वे बिब कॉक / 2-इन-1 बिब कॉक",
+      "en": "2-Way Bib Cock / 2-in-1 Bib Cock"
+    },
+    "description": {
+      "hi": "2-Way Bib Cock एक wall-mounted पानी का नल है, जिसमें दो अलग-अलग outlets दिए जाते हैं। इससे एक ही water supply connection से दो अलग-अलग outlets को पानी दिया जा सकता है। इसका उपयोग बाथरूम, health faucet और अन्य घरेलू plumbing applications में किया जाता है।",
+      "en": "2-Way Bib Cock is a wall-mounted water tap, which is provided with two separate outlets. With this, water can be supplied to two different outlets from the same water supply connection. It is used in bathroom, health faucet and other domestic plumbing applications."
+    },
+    "features": {
+      "hi": [
+        "एक inlet और दो outlets",
+        "2-in-1 water connection",
+        "Wall-mounted design"
+      ],
+      "en": [
+        "One inlet and two outlets",
+        "2-in-1 water connection",
+        "Wall-mounted design"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P116/6b9480a70df71a3a15c59a960fa5f718.jpg",
+    "imageKey": "6b9480a70df71a3a15c59a960fa5f718",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P115",
+    "familyId": "F012",
+    "brand": "Polo",
+    "category": "valves",
+    "name": {
+      "hi": "2-वे बिब कॉक / 2-इन-1 बिब कॉक",
+      "en": "2-Way Bib Cock / 2-in-1 Bib Cock"
+    },
+    "description": {
+      "hi": "2-Way Bib Cock एक wall-mounted पानी का नल है, जिसमें दो अलग-अलग outlets दिए जाते हैं। इससे एक ही water supply connection से दो अलग-अलग outlets को पानी दिया जा सकता है। इसका उपयोग बाथरूम, health faucet और अन्य घरेलू plumbing applications में किया जाता है।",
+      "en": "2-Way Bib Cock is a wall-mounted water tap, which is provided with two separate outlets. With this, water can be supplied to two different outlets from the same water supply connection. It is used in bathroom, health faucet and other domestic plumbing applications."
+    },
+    "features": {
+      "hi": [
+        "एक inlet और दो outlets",
+        "2-in-1 water connection",
+        "Wall-mounted design"
+      ],
+      "en": [
+        "One inlet and two outlets",
+        "2-in-1 water connection",
+        "Wall-mounted design"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P115/8e3349dfa2448622f37aff7a2cd6cc7c.jpg",
+    "imageKey": "8e3349dfa2448622f37aff7a2cd6cc7c",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P114",
     "brand": "Apollo",
     "category": "valves",
