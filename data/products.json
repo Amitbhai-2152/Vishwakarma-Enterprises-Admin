@@ -1,5 +1,43 @@
 [
   {
+    "id": "P101",
+    "brand": "Apollo",
+    "category": "plumbing",
+    "name": {
+      "hi": "बिब कॉक छोटा शरीर",
+      "en": "Bib Cock Short Body"
+    },
+    "description": {
+      "hi": "APL Apollo Bib Cock Short Body एक compact wall-mounted नल है। इसका उपयोग बाथरूम, बालकनी और अन्य पानी के outlet में किया जाता है। इसमें handle घुमाकर पानी के flow को नियंत्रित किया जाता है। TP026 Fusion listing में flange के साथ short-body design दिया गया है।",
+      "en": "The APL Apollo Bib Cock Short Body is a compact wall-mounted faucet. It is used in bathrooms, balconies, and other water outlets. The water flow is controlled by turning the handle. The TP026 Fusion listing features a short-body design with a flange."
+    },
+    "features": {
+      "hi": [
+        "Flange के साथ उपलब्ध model",
+        "घरों में सामान्य पानी के outlet के लिए उपयोगी",
+        "Compact short-body design"
+      ],
+      "en": [
+        "Available models with flange",
+        "Useful for general water outlet in homes",
+        "Compact short-body design"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P101/f18e0b38aa0e37d0233cb296012bff12.jpg",
+    "imageKey": "f18e0b38aa0e37d0233cb296012bff12",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P100",
     "brand": "Branded",
     "category": "water",
@@ -45,8 +83,8 @@
     ],
     "mrp": 0,
     "unit": "piece",
-    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P100/1a2d6b6b10114e75a0af1abed9677aa7.jpg",
-    "imageKey": "1a2d6b6b10114e75a0af1abed9677aa7",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P100/60eae1c0a84133c37d2c153ccdd199a4.jpg",
+    "imageKey": "60eae1c0a84133c37d2c153ccdd199a4",
     "featured": false,
     "status": "active"
   },
