@@ -1,5 +1,90 @@
 [
   {
+    "id": "P103",
+    "brand": "Monica",
+    "category": "plumbing",
+    "name": {
+      "hi": "नल",
+      "en": "Bib Cock"
+    },
+    "description": {
+      "hi": "MONICA Bib Cock एक wall-mounted पानी का नल है, जिसका उपयोग बाथरूम, किचन और सामान्य पानी की सप्लाई के लिए किया जाता है। यह Standard, Heavy, Long और अन्य designs में उपलब्ध है।",
+      "en": "The MONICA Bib Cock is a wall-mounted water faucet used in bathrooms, kitchens, and for general water supply. It is available in Standard, Heavy, Long and other designs."
+    },
+    "features": {
+      "hi": [
+        "कई collections और designs",
+        "घरेलू पानी की सप्लाई के लिए उपयोगी",
+        "अलग-अलग body designs"
+      ],
+      "en": [
+        "Multiple collections and designs",
+        "Useful for domestic water supply",
+        "Different body designs"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P103/8f8cca0da8894884ecef9abddb1406da.jpg",
+    "imageKey": "8f8cca0da8894884ecef9abddb1406da",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P102",
+    "brand": "Polo",
+    "category": "plumbing",
+    "name": {
+      "hi": "पोलो शॉर्ट बॉडी बिब कॉक",
+      "en": "Polo Short Body Bib Cock"
+    },
+    "description": {
+      "hi": "POLO Short Body Bib Cock एक प्लास्टिक का दीवार पर लगाया जाने वाला नल है। इसका उपयोग घरों में पानी की सामान्य सप्लाई के लिए किया जाता है। यह compact design और Half Turn operation के साथ उपलब्ध है।",
+      "en": "The POLO Short Body Bib Cock is a plastic wall-mounted faucet. It is used for the normal supply of water in homes. It is available with a compact design and Half Turn operation."
+    },
+    "features": {
+      "hi": [
+        "आसान Half Turn operation",
+        "White colour variant",
+        "हल्का और compact design"
+      ],
+      "en": [
+        "Easy Half Turn operation",
+        "White color variant",
+        "Lightweight and compact design"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "15 / 20 mm",
+        "mrp": 0
+      },
+      {
+        "name": "15 mm",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P102/44228020730841f173e321c97f1a7cd5.jpg",
+    "imageKey": "44228020730841f173e321c97f1a7cd5",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P101",
     "brand": "Apollo",
     "category": "plumbing",
