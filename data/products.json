@@ -1,5 +1,161 @@
 [
   {
+    "id": "P113",
+    "familyId": "F011",
+    "brand": "Mosco",
+    "category": "valves",
+    "name": {
+      "hi": "बिब कॉक लंबा शरीर",
+      "en": "Bib Cock with Flange"
+    },
+    "description": {
+      "hi": "Bib Cock with Flange एक दीवार पर लगाया जाने वाला पानी का नल है। इसमें flange लगा होता है, जो दीवार के connection को ढककर बेहतर finishing प्रदान करता है। इसका उपयोग बाथरूम, बालकनी, किचन और घरेलू पानी की सप्लाई के लिए किया जाता है।",
+      "en": "Bib Cock with Flange is a wall mounted water tap. It has a flange, which covers the wall connection and provides better finishing. It is used for bathroom, balcony, kitchen and domestic water supply."
+    },
+    "features": {
+      "hi": [
+        "Wall-mounted design",
+        "Flange included",
+        "साफ और बेहतर wall finishing"
+      ],
+      "en": [
+        "Wall-mounted design",
+        "Flange included",
+        "Clean and better wall finishing"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P113/45761cb2efe48f6e6382458d77d1f8d7.jpg",
+    "imageKey": "45761cb2efe48f6e6382458d77d1f8d7",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P112",
+    "familyId": "F011",
+    "brand": "Apollo",
+    "category": "valves",
+    "name": {
+      "hi": "बिब कॉक लंबा शरीर",
+      "en": "Bib Cock with Flange"
+    },
+    "description": {
+      "hi": "Bib Cock with Flange एक दीवार पर लगाया जाने वाला पानी का नल है। इसमें flange लगा होता है, जो दीवार के connection को ढककर बेहतर finishing प्रदान करता है। इसका उपयोग बाथरूम, बालकनी, किचन और घरेलू पानी की सप्लाई के लिए किया जाता है।",
+      "en": "Bib Cock with Flange is a wall mounted water tap. It has a flange, which covers the wall connection and provides better finishing. It is used for bathroom, balcony, kitchen and domestic water supply."
+    },
+    "features": {
+      "hi": [
+        "Wall-mounted design",
+        "Flange included",
+        "साफ और बेहतर wall finishing"
+      ],
+      "en": [
+        "Wall-mounted design",
+        "Flange included",
+        "Clean and better wall finishing"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P112/3b3fd8b6013e99dae8fed1e2cdddb4fd.jpg",
+    "imageKey": "3b3fd8b6013e99dae8fed1e2cdddb4fd",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P111",
+    "familyId": "F011",
+    "brand": "Polo",
+    "category": "valves",
+    "name": {
+      "hi": "बिब कॉक लंबा शरीर",
+      "en": "Bib Cock with Flange"
+    },
+    "description": {
+      "hi": "Bib Cock with Flange एक दीवार पर लगाया जाने वाला पानी का नल है। इसमें flange लगा होता है, जो दीवार के connection को ढककर बेहतर finishing प्रदान करता है। इसका उपयोग बाथरूम, बालकनी, किचन और घरेलू पानी की सप्लाई के लिए किया जाता है।",
+      "en": "Bib Cock with Flange is a wall mounted water tap. It has a flange, which covers the wall connection and provides better finishing. It is used for bathroom, balcony, kitchen and domestic water supply."
+    },
+    "features": {
+      "hi": [
+        "Wall-mounted design",
+        "Flange included",
+        "साफ और बेहतर wall finishing"
+      ],
+      "en": [
+        "Wall-mounted design",
+        "Flange included",
+        "Clean and better wall finishing"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P111/b6d29078984e14b9c17c723f59858734.jpg",
+    "imageKey": "b6d29078984e14b9c17c723f59858734",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P110",
     "brand": "Mosco",
     "category": "valves",
@@ -482,36 +638,9 @@
       ]
     },
     "specifications": {
-      "rows": [
-        {
-          "hi": {
-            "label": "material",
-            "value": "plastic and metal"
-          },
-          "en": {
-            "label": "material",
-            "value": "plastic and metal"
-          }
-        },
-        {
-          "hi": {
-            "label": "Colour",
-            "value": "पहले उपलब्धता पूछें"
-          },
-          "en": {
-            "label": "Colour",
-            "value": "Confirm availability"
-          }
-        }
-      ],
-      "hi": {
-        "material": "plastic and metal",
-        "Colour": "पहले उपलब्धता पूछें"
-      },
-      "en": {
-        "material": "plastic and metal",
-        "Colour": "Confirm availability"
-      }
+      "rows": [],
+      "hi": {},
+      "en": {}
     },
     "availability": "confirm",
     "sizes": [
