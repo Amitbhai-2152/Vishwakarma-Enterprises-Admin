@@ -1,5 +1,56 @@
 [
   {
+    "id": "P100",
+    "brand": "Branded",
+    "category": "water",
+    "name": {
+      "hi": "वॉटर टैंक क्लीनिंग ब्रश",
+      "en": "Water Tank Cleaning Brush"
+    },
+    "description": {
+      "hi": "Water Tank Cleaning Brush का उपयोग पानी की टंकी की अंदरूनी दीवारों, तली और कोनों पर जमा गंदगी, काई तथा तलछट को साफ करने के लिए किया जाता है। यह अलग-अलग आकार और हैंडल डिजाइन में उपलब्ध होता है। Telescopic brush और complete cleaning kit बड़ी पानी की टंकियों की सफाई को आसान बना सकते हैं।",
+      "en": "The Water Tank Cleaning Brush is used to clean the dirt, moss, and sediment accumulated on the inner walls, bottom, and corners of the water tank. It is available in different sizes and handle designs. Telescopic brushes and complete cleaning kits can make cleaning large water tanks easier."
+    },
+    "features": {
+      "hi": [
+        "टंकी की अंदरूनी सफाई के लिए उपयोगी",
+        "मजबूत bristles",
+        "Short और Long Handle विकल्प"
+      ],
+      "en": [
+        "Useful for cleaning the inside of the tank",
+        "Strong bristles",
+        "Short and Long Handle options"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "Hand Cleaning Brush",
+        "mrp": 0
+      },
+      {
+        "name": "Long Handle brush",
+        "mrp": 0
+      },
+      {
+        "name": "Telescopic tank Brush",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P100/1a2d6b6b10114e75a0af1abed9677aa7.jpg",
+    "imageKey": "1a2d6b6b10114e75a0af1abed9677aa7",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P099",
     "brand": "Branded",
     "category": "water",
