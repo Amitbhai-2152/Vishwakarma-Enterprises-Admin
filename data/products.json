@@ -2,7 +2,7 @@
   {
     "id": "P110",
     "brand": "Mosco",
-    "category": "plumbing",
+    "category": "valves",
     "name": {
       "hi": "बिब कॉक लंबा शरीर",
       "en": "Bib Cock Long Body"
@@ -43,7 +43,7 @@
   {
     "id": "P109",
     "brand": "Polo",
-    "category": "plumbing",
+    "category": "valves",
     "name": {
       "hi": "बिब कॉक लॉन्ग बॉडी",
       "en": "Bib Cock Long Body"
@@ -87,7 +87,7 @@
     "id": "P108",
     "familyId": "F010",
     "brand": "Apollo",
-    "category": "plumbing",
+    "category": "valves",
     "name": {
       "hi": "बिब कॉक लॉन्ग बॉडी",
       "en": "Bib Cock Long  Body"
@@ -114,7 +114,12 @@
       "en": {}
     },
     "availability": "confirm",
-    "sizes": [],
+    "sizes": [
+      {
+        "name": "15mm",
+        "mrp": 0
+      }
+    ],
     "mrp": 0,
     "unit": "piece",
     "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P108/643e6e70a9d54ec191459dc901cc6153.jpg",
