@@ -1,5 +1,213 @@
 [
   {
+    "id": "P121",
+    "familyId": "F013",
+    "brand": "Mosco",
+    "category": "valves",
+    "name": {
+      "hi": "पिलर कॉक / पिलर टैप",
+      "en": "Pillar Cock / Pillar Tap"
+    },
+    "description": {
+      "hi": "Pillar Cock एक basin-mounted नल है, जिसे Wash Basin या countertop पर लगाया जाता है। इसका उपयोग हाथ धोने, चेहरा साफ करने और सामान्य basin water supply के लिए किया जाता है। इसमें पानी का outlet सीधे basin की ओर होता है। यह Standard, Tall Body और Foam Flow जैसे variants में उपलब्ध है।",
+      "en": "Pillar Cock is a basin-mounted faucet, which is installed on the wash basin or countertop. It is used for washing hands, cleaning face and general basin water supply. In this the water outlet is directly towards the basin. It is available in variants like Standard, Tall Body and Foam Flow."
+    },
+    "features": {
+      "hi": [
+        "Wash Basin पर लगाने के लिए उपयुक्त",
+        "Deck-mounted installation",
+        "Compact और attractive design"
+      ],
+      "en": [
+        "Suitable for installation on Wash Basin",
+        "Deck-mounted installation",
+        "Compact and attractive design"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P121/8ffcd066fbac5ffed210e944d62ad4bc.jpg",
+    "imageKey": "8ffcd066fbac5ffed210e944d62ad4bc",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P120",
+    "familyId": "F013",
+    "brand": "Apollo",
+    "category": "valves",
+    "name": {
+      "hi": "पिलर कॉक / पिलर टैप",
+      "en": "Pillar Cock / Pillar Tap"
+    },
+    "description": {
+      "hi": "Pillar Cock एक basin-mounted नल है, जिसे Wash Basin या countertop पर लगाया जाता है। इसका उपयोग हाथ धोने, चेहरा साफ करने और सामान्य basin water supply के लिए किया जाता है। इसमें पानी का outlet सीधे basin की ओर होता है। यह Standard, Tall Body और Foam Flow जैसे variants में उपलब्ध है।",
+      "en": "Pillar Cock is a basin-mounted faucet, which is installed on the wash basin or countertop. It is used for washing hands, cleaning face and general basin water supply. In this the water outlet is directly towards the basin. It is available in variants like Standard, Tall Body and Foam Flow."
+    },
+    "features": {
+      "hi": [
+        "Wash Basin पर लगाने के लिए उपयुक्त",
+        "Deck-mounted installation",
+        "Compact और attractive design"
+      ],
+      "en": [
+        "Suitable for installation on Wash Basin",
+        "Deck-mounted installation",
+        "Compact and attractive design"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P120/583be02b171554d9a9c1e8dc946dd17b.jpg",
+    "imageKey": "583be02b171554d9a9c1e8dc946dd17b",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P119",
+    "familyId": "F013",
+    "brand": "Polo",
+    "category": "valves",
+    "name": {
+      "hi": "पिलर कॉक / पिलर टैप",
+      "en": "Pillar Cock / Pillar Tap"
+    },
+    "description": {
+      "hi": "Pillar Cock एक basin-mounted नल है, जिसे Wash Basin या countertop पर लगाया जाता है। इसका उपयोग हाथ धोने, चेहरा साफ करने और सामान्य basin water supply के लिए किया जाता है। इसमें पानी का outlet सीधे basin की ओर होता है। यह Standard, Tall Body और Foam Flow जैसे variants में उपलब्ध है।",
+      "en": "Pillar Cock is a basin-mounted faucet, which is installed on the wash basin or countertop. It is used for washing hands, cleaning face and general basin water supply. In this the water outlet is directly towards the basin. It is available in variants like Standard, Tall Body and Foam Flow."
+    },
+    "features": {
+      "hi": [
+        "Wash Basin पर लगाने के लिए उपयुक्त",
+        "Deck-mounted installation",
+        "Compact और attractive design"
+      ],
+      "en": [
+        "Suitable for installation on Wash Basin",
+        "Deck-mounted installation",
+        "Compact and attractive design"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P119/d9fcc7f52f22acfb526f0a5cd739feea.jpg",
+    "imageKey": "d9fcc7f52f22acfb526f0a5cd739feea",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P118",
+    "familyId": "F012",
+    "brand": "Flowzone",
+    "category": "valves",
+    "name": {
+      "hi": "2-वे बिब कॉक / 2-इन-1 बिब कॉक",
+      "en": "2-Way Bib Cock / 2-in-1 Bib Cock"
+    },
+    "description": {
+      "hi": "2-Way Bib Cock एक wall-mounted पानी का नल है, जिसमें दो अलग-अलग outlets दिए जाते हैं। इससे एक ही water supply connection से दो अलग-अलग outlets को पानी दिया जा सकता है। इसका उपयोग बाथरूम, health faucet और अन्य घरेलू plumbing applications में किया जाता है।",
+      "en": "2-Way Bib Cock is a wall-mounted water tap, which is provided with two separate outlets. With this, water can be supplied to two different outlets from the same water supply connection. It is used in bathroom, health faucet and other domestic plumbing applications."
+    },
+    "features": {
+      "hi": [
+        "एक inlet और दो outlets",
+        "2-in-1 water connection",
+        "Wall-mounted design"
+      ],
+      "en": [
+        "One inlet and two outlets",
+        "2-in-1 water connection",
+        "Wall-mounted design"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P118/ea63cbba1d63cee84cccaab8a962c3b7.jpg",
+    "imageKey": "ea63cbba1d63cee84cccaab8a962c3b7",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P117",
     "familyId": "F012",
     "brand": "Mosco",
