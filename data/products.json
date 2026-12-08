@@ -1,5 +1,161 @@
 [
   {
+    "id": "P124",
+    "familyId": "F014",
+    "brand": "Mosco",
+    "category": "valves",
+    "name": {
+      "hi": "प्लास्टिक स्वान नेक पिलर कॉक",
+      "en": "Plastic Swan Neck Pillar Cock"
+    },
+    "description": {
+      "hi": "Plastic Swan Neck Pillar Cock एक basin-mounted नल है, जिसकी spout घुमावदार होती है। इसका उपयोग Wash Basin और countertop basin में किया जाता है। इसकी ऊँची और curved design के कारण basin में हाथ धोना और पानी का उपयोग करना सुविधाजनक होता है।",
+      "en": "Plastic Swan Neck Pillar Cock is a basin-mounted faucet with a curved spout. It is used in wash basin and countertop basin. Due to its high and curved design, it is convenient to wash hands and use water in the basin."
+    },
+    "features": {
+      "hi": [
+        "आकर्षक Swan Neck design",
+        "Plastic / ABS / PTMT variants",
+        "Basin में सुविधाजनक water flow"
+      ],
+      "en": [
+        "Attractive Swan Neck design",
+        "Plastic / ABS / PTMT variants",
+        "Comfortable water flow in the basin"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P124/e094a5061f1dbf91ad1c3408f484033f.jpg",
+    "imageKey": "e094a5061f1dbf91ad1c3408f484033f",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P123",
+    "familyId": "F014",
+    "brand": "Apollo",
+    "category": "valves",
+    "name": {
+      "hi": "प्लास्टिक स्वान नेक पिलर कॉक",
+      "en": "Plastic Swan Neck Pillar Cock"
+    },
+    "description": {
+      "hi": "Plastic Swan Neck Pillar Cock एक basin-mounted नल है, जिसकी spout घुमावदार होती है। इसका उपयोग Wash Basin और countertop basin में किया जाता है। इसकी ऊँची और curved design के कारण basin में हाथ धोना और पानी का उपयोग करना सुविधाजनक होता है।",
+      "en": "Plastic Swan Neck Pillar Cock is a basin-mounted faucet with a curved spout. It is used in wash basin and countertop basin. Due to its high and curved design, it is convenient to wash hands and use water in the basin."
+    },
+    "features": {
+      "hi": [
+        "आकर्षक Swan Neck design",
+        "Plastic / ABS / PTMT variants",
+        "Basin में सुविधाजनक water flow"
+      ],
+      "en": [
+        "Attractive Swan Neck design",
+        "Plastic / ABS / PTMT variants",
+        "Comfortable water flow in the basin"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P123/cf0d67d3bb36b933274b429f44c1838b.jpg",
+    "imageKey": "cf0d67d3bb36b933274b429f44c1838b",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P122",
+    "familyId": "F014",
+    "brand": "Polo",
+    "category": "valves",
+    "name": {
+      "hi": "प्लास्टिक स्वान नेक पिलर कॉक",
+      "en": "Plastic Swan Neck Pillar Cock"
+    },
+    "description": {
+      "hi": "Plastic Swan Neck Pillar Cock एक basin-mounted नल है, जिसकी spout घुमावदार होती है। इसका उपयोग Wash Basin और countertop basin में किया जाता है। इसकी ऊँची और curved design के कारण basin में हाथ धोना और पानी का उपयोग करना सुविधाजनक होता है।",
+      "en": "Plastic Swan Neck Pillar Cock is a basin-mounted faucet with a curved spout. It is used in wash basin and countertop basin. Due to its high and curved design, it is convenient to wash hands and use water in the basin."
+    },
+    "features": {
+      "hi": [
+        "आकर्षक Swan Neck design",
+        "Plastic / ABS / PTMT variants",
+        "Basin में सुविधाजनक water flow"
+      ],
+      "en": [
+        "Attractive Swan Neck design",
+        "Plastic / ABS / PTMT variants",
+        "Comfortable water flow in the basin"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P122/5939291791b6b2fd4fc947189ca089c3.jpg",
+    "imageKey": "5939291791b6b2fd4fc947189ca089c3",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P121",
     "familyId": "F013",
     "brand": "Mosco",
