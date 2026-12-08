@@ -1,5 +1,329 @@
 [
   {
+    "id": "P096",
+    "familyId": "F008",
+    "brand": "Apollo",
+    "category": "water",
+    "name": {
+      "hi": "5 परत ओवरहेड पानी की टंकी",
+      "en": "5 Layer Overhead Water Tank"
+    },
+    "description": {
+      "hi": "5 Layer Overhead Water Tank घरों, दुकानों, संस्थानों और व्यावसायिक स्थानों में पानी के भंडारण के लिए उपयोग की जाने वाली insulated प्लास्टिक टंकी है। इसकी multi-layer construction और foam insulation गर्म मौसम में पानी के तापमान में बदलाव को कम करने में सहायता कर सकती है। इसकी वास्तविक insulation और hygiene सुविधाएँ ब्रांड और मॉडल पर निर्भर करती हैं।",
+      "en": "The 5-Layer Overhead Water Tank is an insulated plastic tank used for storing water in homes, shops, institutions, and commercial spaces. Its multi-layer construction and foam insulation can help reduce fluctuations in water temperature during hot weather. Its actual insulation and hygiene features depend on the brand and model."
+    },
+    "features": {
+      "hi": [
+        "पाँच-स्तरीय निर्माण",
+        "Foam insulation वाले मॉडल उपलब्ध",
+        "UV protection",
+        "तापमान में बदलाव कम करने में सहायता"
+      ],
+      "en": [
+        "Strong and durable body",
+        "four-tier construction",
+        "UV protection",
+        "Anti-bacterial inner layer as per model"
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "Material",
+            "value": "Polymer / Plastic"
+          },
+          "en": {
+            "label": "Material",
+            "value": "Polymer / Plastic"
+          }
+        }
+      ],
+      "hi": {
+        "Material": "Polymer / Plastic"
+      },
+      "en": {
+        "Material": "Polymer / Plastic"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "500Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "1000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "2000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "3000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "4,000 Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "5,000 Ltr",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "litre",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P096/d208c401d52a7b6f879767e107e9ce16.jpg",
+    "imageKey": "d208c401d52a7b6f879767e107e9ce16",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P095",
+    "familyId": "F008",
+    "brand": "Sintex",
+    "category": "water",
+    "name": {
+      "hi": "5 परत ओवरहेड पानी की टंकी",
+      "en": "5 Layer Overhead Water Tank"
+    },
+    "description": {
+      "hi": "5 Layer Overhead Water Tank घरों, दुकानों, संस्थानों और व्यावसायिक स्थानों में पानी के भंडारण के लिए उपयोग की जाने वाली insulated प्लास्टिक टंकी है। इसकी multi-layer construction और foam insulation गर्म मौसम में पानी के तापमान में बदलाव को कम करने में सहायता कर सकती है। इसकी वास्तविक insulation और hygiene सुविधाएँ ब्रांड और मॉडल पर निर्भर करती हैं।",
+      "en": "The 5-Layer Overhead Water Tank is an insulated plastic tank used for storing water in homes, shops, institutions, and commercial spaces. Its multi-layer construction and foam insulation can help reduce fluctuations in water temperature during hot weather. Its actual insulation and hygiene features depend on the brand and model."
+    },
+    "features": {
+      "hi": [
+        "पाँच-स्तरीय निर्माण",
+        "Foam insulation वाले मॉडल उपलब्ध",
+        "UV protection",
+        "तापमान में बदलाव कम करने में सहायता"
+      ],
+      "en": [
+        "Strong and durable body",
+        "four-tier construction",
+        "UV protection",
+        "Anti-bacterial inner layer as per model"
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "Material",
+            "value": "Polymer / Plastic"
+          },
+          "en": {
+            "label": "Material",
+            "value": "Polymer / Plastic"
+          }
+        }
+      ],
+      "hi": {
+        "Material": "Polymer / Plastic"
+      },
+      "en": {
+        "Material": "Polymer / Plastic"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "500Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "1000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "2000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "3000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "4,000 Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "5,000 Ltr",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "litre",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P095/4f98cbdb7adc328554602e6cd677015d.jpg",
+    "imageKey": "4f98cbdb7adc328554602e6cd677015d",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P094",
+    "familyId": "F008",
+    "brand": "Vectus",
+    "category": "water",
+    "name": {
+      "hi": "5 परत ओवरहेड पानी की टंकी",
+      "en": "5 Layer Overhead Water Tank"
+    },
+    "description": {
+      "hi": "5 Layer Overhead Water Tank घरों, दुकानों, संस्थानों और व्यावसायिक स्थानों में पानी के भंडारण के लिए उपयोग की जाने वाली insulated प्लास्टिक टंकी है। इसकी multi-layer construction और foam insulation गर्म मौसम में पानी के तापमान में बदलाव को कम करने में सहायता कर सकती है। इसकी वास्तविक insulation और hygiene सुविधाएँ ब्रांड और मॉडल पर निर्भर करती हैं।",
+      "en": "The 5-Layer Overhead Water Tank is an insulated plastic tank used for storing water in homes, shops, institutions, and commercial spaces. Its multi-layer construction and foam insulation can help reduce fluctuations in water temperature during hot weather. Its actual insulation and hygiene features depend on the brand and model."
+    },
+    "features": {
+      "hi": [
+        "पाँच-स्तरीय निर्माण",
+        "Foam insulation वाले मॉडल उपलब्ध",
+        "UV protection",
+        "तापमान में बदलाव कम करने में सहायता"
+      ],
+      "en": [
+        "Strong and durable body",
+        "four-tier construction",
+        "UV protection",
+        "Anti-bacterial inner layer as per model"
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "Material",
+            "value": "Polymer / Plastic"
+          },
+          "en": {
+            "label": "Material",
+            "value": "Polymer / Plastic"
+          }
+        }
+      ],
+      "hi": {
+        "Material": "Polymer / Plastic"
+      },
+      "en": {
+        "Material": "Polymer / Plastic"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "500Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "1000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "2000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "3000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "4,000 Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "5,000 Ltr",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "litre",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P094/9f4345baa1db91623bba9c13a361fea7.jpg",
+    "imageKey": "9f4345baa1db91623bba9c13a361fea7",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P093",
+    "familyId": "F008",
+    "brand": "Supreme",
+    "category": "water",
+    "name": {
+      "hi": "5 परत ओवरहेड पानी की टंकी",
+      "en": "5 Layer Overhead Water Tank"
+    },
+    "description": {
+      "hi": "5 Layer Overhead Water Tank घरों, दुकानों, संस्थानों और व्यावसायिक स्थानों में पानी के भंडारण के लिए उपयोग की जाने वाली insulated प्लास्टिक टंकी है। इसकी multi-layer construction और foam insulation गर्म मौसम में पानी के तापमान में बदलाव को कम करने में सहायता कर सकती है। इसकी वास्तविक insulation और hygiene सुविधाएँ ब्रांड और मॉडल पर निर्भर करती हैं।",
+      "en": "The 5-Layer Overhead Water Tank is an insulated plastic tank used for storing water in homes, shops, institutions, and commercial spaces. Its multi-layer construction and foam insulation can help reduce fluctuations in water temperature during hot weather. Its actual insulation and hygiene features depend on the brand and model."
+    },
+    "features": {
+      "hi": [
+        "पाँच-स्तरीय निर्माण",
+        "Foam insulation वाले मॉडल उपलब्ध",
+        "UV protection",
+        "तापमान में बदलाव कम करने में सहायता"
+      ],
+      "en": [
+        "Strong and durable body",
+        "four-tier construction",
+        "UV protection",
+        "Anti-bacterial inner layer as per model"
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "Material",
+            "value": "Polymer / Plastic"
+          },
+          "en": {
+            "label": "Material",
+            "value": "Polymer / Plastic"
+          }
+        }
+      ],
+      "hi": {
+        "Material": "Polymer / Plastic"
+      },
+      "en": {
+        "Material": "Polymer / Plastic"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "500Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "1000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "2000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "3000Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "4,000 Ltr",
+        "mrp": 0
+      },
+      {
+        "name": "5,000 Ltr",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "litre",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P093/3267353d70fd0b83633a07fbeac8f7df.jpg",
+    "imageKey": "3267353d70fd0b83633a07fbeac8f7df",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P092",
     "familyId": "F007",
     "brand": "Prince",
