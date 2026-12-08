@@ -1,5 +1,81 @@
 [
   {
+    "id": "P107",
+    "brand": "Spader",
+    "category": "plumbing",
+    "name": {
+      "hi": "स्पाइडर बिब कॉक",
+      "en": "Spider Bib Cock"
+    },
+    "description": {
+      "hi": "SPIDER PVC Bib Cock एक प्लास्टिक water tap है। इसका उपयोग घरों में बाथरूम, बालकनी और सामान्य पानी के outlet में किया जा सकता है। इसके model-wise size, colour और design की पुष्टि आवश्यक है।",
+      "en": "The SPIDER PVC Bib Cock is a plastic water tap. It can be used in bathrooms, balconies, and general water outlets in homes. It is necessary to confirm its model-wise size, color, and design."
+    },
+    "features": {
+      "hi": [
+        "घरेलू पानी के outlet के लिए",
+        "Model-wise specifications confirmation required",
+        "PVC body (listing-based)"
+      ],
+      "en": [
+        "For domestic water outlet",
+        "Model-wise specifications confirmation required",
+        "PVC body (listing-based)"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P107/272080f1766f8f78a8436c66021f1a79.jpg",
+    "imageKey": "272080f1766f8f78a8436c66021f1a79",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P106",
+    "brand": "Prince",
+    "category": "plumbing",
+    "name": {
+      "hi": "फ्लैंज वाला बिब कॉक",
+      "en": "Bib Cock with Flange"
+    },
+    "description": {
+      "hi": "PRINCE Duratap Bib Cock एक PTMT material से बना wall-mounted नल है। इसका उपयोग बाथरूम, बालकनी और सामान्य पानी की सप्लाई के लिए किया जाता है। इसमें wall connection के पास flange दिया जाता है।",
+      "en": "The PRINCE Duratap Bib Cock is a wall-mounted faucet made of PTMT material. It is used for bathrooms, balconies, and general water supply. It has a flange near the wall connection."
+    },
+    "features": {
+      "hi": [
+        "घरेलू उपयोग के लिए उपयुक्त",
+        "अलग-अलग colour और series में उपलब्ध",
+        "PTMT construction"
+      ],
+      "en": [
+        "Suitable for domestic use",
+        "Available in different colors and series",
+        "PTMT construction"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P106/b6d164adaca813ce9bff4d6f1d8164f7.jpg",
+    "imageKey": "b6d164adaca813ce9bff4d6f1d8164f7",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P105",
     "brand": "Luxmi",
     "category": "plumbing",
