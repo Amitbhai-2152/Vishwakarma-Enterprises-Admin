@@ -1,5 +1,125 @@
 [
   {
+    "id": "P129",
+    "familyId": "F016",
+    "brand": "SWICON",
+    "category": "valves",
+    "name": {
+      "hi": "पीतल की ball वाल्व",
+      "en": "Brass Ball Valve"
+    },
+    "description": {
+      "hi": "Swicon Brass Ball Valve एक मजबूत plumbing control valve है, जिसका उपयोग पानी की पाइपलाइन में पानी के प्रवाह को चालू या बंद करने के लिए किया जाता है। इसमें Red Lever Handle दिया गया है, जिसे 90° घुमाकर पानी की सप्लाई नियंत्रित की जा सकती है। इसके दोनों सिरों पर Female Threaded Connection दिया गया है।",
+      "en": "Swicon Brass Ball Valve is a robust plumbing control valve, which is used to turn on or off the flow of water in a water pipeline. It is provided with a Red Lever Handle, which can be rotated 90° to control the water supply. Female threaded connection is provided at both its ends."
+    },
+    "features": {
+      "hi": [
+        "पानी का प्रवाह चालू और बंद करने में उपयोगी।",
+        "आसान 90° Quarter Turn Operation।",
+        "Plumbing और water pipeline installations के लिए उपयुक्त।"
+      ],
+      "en": [
+        "Useful for turning water flow on and off.",
+        "Easy 90° Quarter Turn Operation.",
+        "Suitable for plumbing and water pipeline installations."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P129/77fca2724e7aa925707ce064b48117b9.jpg",
+    "imageKey": "77fca2724e7aa925707ce064b48117b9",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P128",
+    "familyId": "F016",
+    "brand": "Branded",
+    "category": "valves",
+    "name": {
+      "hi": "पीतल की गेंद वाल्व",
+      "en": "Brass Ball Valve"
+    },
+    "description": {
+      "hi": "Brass Ball Valve एक मजबूत plumbing control valve है, जिसका उपयोग पानी की पाइपलाइन में पानी के प्रवाह को चालू या बंद करने के लिए किया जाता है। इसमें Red Lever Handle दिया गया है, जिसे 90° घुमाकर पानी की सप्लाई नियंत्रित की जा सकती है। इसके दोनों सिरों पर Female Threaded Connection दिया गया है।",
+      "en": "Brass Ball Valve is a robust plumbing control valve, which is used to turn on or off the flow of water in a water pipeline. It is provided with a Red Lever Handle, which can be rotated 90° to control the water supply. Female threaded connection is provided at both its ends."
+    },
+    "features": {
+      "hi": [
+        "पानी का प्रवाह चालू और बंद करने में उपयोगी।",
+        "आसान 90° Quarter Turn Operation।",
+        "Plumbing और water pipeline installations के लिए उपयुक्त।"
+      ],
+      "en": [
+        "Useful for turning water flow on and off.",
+        "Easy 90° Quarter Turn Operation.",
+        "Suitable for plumbing and water pipeline installations."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P128/c19dc274d84476648e5da55a2e1efde0.jpg",
+    "imageKey": "c19dc274d84476648e5da55a2e1efde0",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P127",
     "familyId": "F015",
     "brand": "RADHE",
