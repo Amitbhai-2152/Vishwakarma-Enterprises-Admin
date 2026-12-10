@@ -1,5 +1,309 @@
 [
   {
+    "id": "P134",
+    "familyId": "F017",
+    "brand": "Ajanta",
+    "category": "valves",
+    "name": {
+      "hi": "Concealed स्टॉप वाल्व",
+      "en": "Concealed Stop Valve"
+    },
+    "description": {
+      "hi": "अजंता (Ajanta) का यह प्रीमियम क्रोम-प्लेटेड स्टॉप कॉक बाथरूम और किचन की पानी की पाइपलाइन में पानी के प्रवाह को आसानी से नियंत्रित करने या बंद करने के लिए डिज़ाइन किया गया है। यह चमकदार, जंग-रोधी और 5 साल की वारंटी के साथ आता है।",
+      "en": "This premium chrome-plated stop cock from Ajanta is designed to easily control or stop the flow of water in bathroom and kitchen water pipelines. It is shiny, rust-proof and comes with a 5-year warranty."
+    },
+    "features": {
+      "hi": [
+        "चमकदार क्रोम फिनिश: लंबे समय तक चलने वाली आकर्षक सिल्वर कोटिंग।",
+        "मजबूत और लीक-प्रूफ: रोज़मर्रा के इस्तेमाल के लिए टिकाऊ निर्माण।",
+        "आसान उपयोग: पानी के बहाव को नियंत्रित करने के लिए स्मूद हैंडल।",
+        "वारंटी: 5 साल की कंपनी वारंटी के साथ।"
+      ],
+      "en": [
+        "Shiny Chrome Finish: Long lasting attractive silver coating.",
+        "STURDY & LEAK-PROOF: Durable construction for everyday use.",
+        "Easy Use: Smooth handle to control water flow.",
+        "Warranty: With 5 years company warranty."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P134/7587447559350caa331272a689c8b42e.jpg",
+    "imageKey": "7587447559350caa331272a689c8b42e",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P133",
+    "familyId": "F017",
+    "brand": "Ciramics",
+    "category": "valves",
+    "name": {
+      "hi": "Concealed स्टॉप वाल्व",
+      "en": "Concealed Stop Valve"
+    },
+    "description": {
+      "hi": "Ciramics बाथ फॉसेट्स का यह प्रीमियम क्रोम-प्लेटेड स्टॉप कॉक बाथरूम और किचन की दीवार के अंदर की (Concealed) पाइपलाइन में पानी के प्रवाह को नियंत्रित करने के लिए एक टिकाऊ विकल्प है। इसकी चमकदार मिरर-क्रोम फिनिश और गोल वॉल फ्लेंज आपके बाथरूम को एक साफ-सुथरा और आधुनिक लुक देते हैं।",
+      "en": "This premium chrome-plated stop cock from Ceramics Bath Faucets is a durable option for controlling water flow in concealed plumbing in bathrooms and kitchens. Its shiny mirror-chrome finish and round wall flange give your bathroom a clean and modern look."
+    },
+    "features": {
+      "hi": [
+        "जंग-रोधी (Rust-resistant) कोटिंग जो लंबे समय तक नई जैसी चमक बनाए रखती है।",
+        "मजबूत और आरामदायक नॉब, जिससे पानी चालू या बंद करना बेहद आसान है।",
+        "दीवार के फिटिंग हिस्से को ढकने और प्रीमियम लुक देने के लिए रबर गैसकेट वाला गोल मेटल फ्लेंज।"
+      ],
+      "en": [
+        "Rust-resistant coating that maintains that new shine for a longer period of time.",
+        "Strong and comfortable knob, making it very easy to turn the water on or off.",
+        "Round metal flange with rubber gasket to cover the wall fitting part and give a premium look."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P133/091ac0c1f6ecfb42e17e7ef625c42e5a.jpg",
+    "imageKey": "091ac0c1f6ecfb42e17e7ef625c42e5a",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P132",
+    "familyId": "F017",
+    "brand": "SPADER",
+    "category": "valves",
+    "name": {
+      "hi": "Concealed स्टॉप वाल्व",
+      "en": "Concealed Stop Valve"
+    },
+    "description": {
+      "hi": "Spader Concealed Stop Valve एक plumbing fitting है, जिसे दीवार के अंदर पानी की पाइपलाइन में लगाया जाता है। इसका उपयोग पानी की सप्लाई को नियंत्रित या बंद करने के लिए किया जाता है। इसमें polymer body और chrome-finish operating handle दिया गया है।",
+      "en": "Spader Concealed Stop Valve is a plumbing fitting, which is installed in the water pipeline inside the wall. It is used to control or stop the water supply. It has a polymer body and chrome-finish operating handle."
+    },
+    "features": {
+      "hi": [
+        "UPVC / CPVC plumbing applications के लिए।",
+        "मजबूत सफेद polymer body।",
+        "Chrome Finish Operating Handle।",
+        "chrome-plated lever handles,"
+      ],
+      "en": [
+        "For UPVC/CPVC plumbing applications.",
+        "Strong white polymer body.",
+        "Chrome Finish Operating Handle.",
+        "chrome-plated lever handles,"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P132/2103442cb73625e819e5a9cb21a361f8.jpg",
+    "imageKey": "2103442cb73625e819e5a9cb21a361f8",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P131",
+    "familyId": "F017",
+    "brand": "KING",
+    "category": "valves",
+    "name": {
+      "hi": "Concealed स्टॉप वाल्व",
+      "en": "Concealed Stop Valve"
+    },
+    "description": {
+      "hi": "KING Concealed Stop Valve एक plumbing fitting है, जिसे दीवार के अंदर पानी की पाइपलाइन में लगाया जाता है। इसका उपयोग पानी की सप्लाई को नियंत्रित या बंद करने के लिए किया जाता है। इसमें polymer body और chrome-finish operating handle दिया गया है।",
+      "en": "KING Concealed Stop Valve is a plumbing fitting, which is installed in the water pipeline inside the wall. It is used to control or stop the water supply. It has a polymer body and chrome-finish operating handle."
+    },
+    "features": {
+      "hi": [
+        "UPVC / CPVC plumbing applications के लिए।",
+        "मजबूत सफेद polymer body।",
+        "Chrome Finish Operating Handle।"
+      ],
+      "en": [
+        "For UPVC/CPVC plumbing applications.",
+        "Strong white polymer body.",
+        "Chrome Finish Operating Handle."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P131/779ff7caee7201c7a2d88867956626ce.jpg",
+    "imageKey": "779ff7caee7201c7a2d88867956626ce",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P130",
+    "familyId": "F017",
+    "brand": "Branded",
+    "category": "valves",
+    "name": {
+      "hi": "Concealed स्टॉप वाल्व",
+      "en": "Concealed Stop Valve"
+    },
+    "description": {
+      "hi": "Concealed Stop Valve एक plumbing fitting है, जिसे दीवार के अंदर पानी की पाइपलाइन में लगाया जाता है। इसका उपयोग पानी की सप्लाई को नियंत्रित या बंद करने के लिए किया जाता है। इसमें polymer body और chrome-finish operating handle दिया गया है।",
+      "en": "Concealed Stop Valve is a plumbing fitting, which is installed in the water pipeline inside the wall. It is used to control or stop the water supply. It has a polymer body and chrome-finish operating handle."
+    },
+    "features": {
+      "hi": [
+        "UPVC / CPVC plumbing applications के लिए।",
+        "मजबूत सफेद polymer body।",
+        "Chrome Finish Operating Handle।"
+      ],
+      "en": [
+        "For UPVC/CPVC plumbing applications.",
+        "Strong white polymer body.",
+        "Chrome Finish Operating Handle."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P130/f16d8cda591d9313e5333f7c77e3adf4.jpg",
+    "imageKey": "f16d8cda591d9313e5333f7c77e3adf4",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P129",
     "familyId": "F016",
     "brand": "SWICON",
