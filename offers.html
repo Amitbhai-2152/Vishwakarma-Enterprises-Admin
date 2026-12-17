@@ -1,23 +1,91 @@
-<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Offers · Vishwakarma Enterprises</title>
-<style>
-*{box-sizing:border-box}html.ve-auth-pending body,[hidden]{display:none!important}body{margin:0;background:#f4f6fa;color:#172f4b;font:16px/1.55 system-ui,sans-serif}main,nav{width:min(1120px,94%);margin:auto}header{background:#112c48;color:white}nav,.bar,.buttons{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{padding:15px 0}nav strong{margin-right:auto}nav a,nav button{color:white;background:none;border:none;font-size:14px;text-decoration:none}h1{font-size:clamp(25px,4vw,34px);margin:0}h2{font-size:20px;margin:0 0 14px}.bar{justify-content:space-between;margin:24px 0 16px}button,input,select{font:inherit;border:1px solid #ccd7e3;border-radius:10px;padding:10px 14px;background:white;color:inherit;min-height:46px}button{cursor:pointer;font-weight:600}button:hover{filter:brightness(.94)}button:disabled{opacity:.48;cursor:default}button:active{transform:translateY(1px)}:focus-visible{outline:3px solid #e3a324;outline-offset:2px}.primary{background:#1558ab;color:white;border-color:transparent}.layout{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:start}section,dialog{background:white;border:1px solid #dce4ef;border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 4px 15px #152b4506}dialog{margin:auto;color:inherit;width:min(95%,520px)}dialog::backdrop{background:#0a193b80}label{display:block;font-weight:600;font-size:15px;min-width:0}input,select{width:100%;margin-top:5px;font-size:16px;min-width:0;font-weight:400}input[type=checkbox]{width:20px;min-height:20px;vertical-align:middle;accent-color:#13655a}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}form{display:grid;gap:16px}small,.hint{color:#51657e;font-size:14px}.note{background:#fff1cf;color:#734509;padding:12px;border-radius:10px;margin:12px 0}article{padding:16px 0;border-top:1px solid #e3eaf2;overflow-wrap:anywhere}article b{font-size:18px}article button{font-size:14px;padding:8px 12px}article .buttons{margin-top:12px;gap:7px}.tag{display:inline-block;background:#e5f5ee;color:#146445;padding:3px 10px;border-radius:30px;font-size:13px;margin-left:8px}.off{background:#edf1f7;color:#51637a}.danger,[role=alert]{color:#a33129}.total{background:#103e47;color:white;border-radius:14px;padding:16px;margin-top:16px;overflow-wrap:anywhere}.total strong{display:block;font-size:28px;color:#acf6d7}#status{font-size:15px}#review{white-space:pre-line;overflow-wrap:anywhere}fieldset{padding:0;margin:0;border:0;min-width:0}main{padding-bottom:40px}.layout>*{min-width:0}@media(max-width:820px){.layout{grid-template-columns:1fr}section{padding:16px}nav strong{width:100%}nav{gap:10px}nav button{padding:0}.buttons button{flex:auto}.dates{grid-template-columns:1fr}}@media(max-width:450px){.pair{grid-template-columns:1fr}input,select{max-width:100%}}@media(prefers-reduced-motion:no-preference){dialog[open],article{animation:show .18s ease-out}@keyframes show{from{opacity:0;transform:translateY(4px)}}}
-</style><script src="admin-auth.js?v=5"></script></head>
-<body><header><nav><strong>Vishwakarma Enterprises</strong><a href="index.html">Dashboard</a><a href="products.html">Products</a><a href="setup.html">GitHub Login</a><button id="logoutBtn">Logout</button></nav></header>
-<main><div class="bar"><h1>छूट और ऑफर कोड</h1><div class="buttons"><button id="reload">फिर लोड करें</button><button id="publish" class="primary" disabled>Publish offers</button></div></div>
-<div id="preview" class="note" hidden>Preview · यहाँ किए गए बदलाव ग्राहकों को नहीं दिखेंगे।</div>
-<p id="status" role="status">ऑफर लोड हो रहे हैं…</p><p role="alert" id="error"></p>
-<fieldset id="workspace" disabled><div class="layout"><section><h2 id="heading">नया ऑफर</h2>
-<form id="editor">
-<div class="pair"><label>छूट कैसे मिलेगी?<select id="mode"><option value="code">कोड डालने पर</option><option value="automatic">अपने आप</option></select></label>
-<label id="codeBox">ऑफर कोड<input id="code" placeholder="जैसे SAVE10" maxlength="24" autocomplete="off"></label></div>
-<div class="pair"><label>छूट का प्रकार<select id="kind"><option value="percent">प्रतिशत (%)</option><option value="fixed">तय रकम (₹)</option></select></label>
-<label><span id="unit">छूट (%)</span><input required inputmode="decimal" id="amount" placeholder="10"></label></div>
-<div class="pair"><label>न्यूनतम खरीद (₹)<input inputmode="decimal" id="minimum" value="0"></label><label>अधिकतम छूट (₹)<input inputmode="decimal" id="cap" placeholder="कोई सीमा नहीं"></label></div>
-<div class="pair dates"><label>शुरू (IST)<input type="datetime-local" id="start"></label><label>समाप्त (IST)<input type="datetime-local" id="end"></label></div>
-<small>समय खाली छोड़ने पर ऑफर तुरंत शुरू होगा और अपने आप बंद नहीं होगा। कोड सभी को दिख सकता है।</small>
-<label><input type="checkbox" id="active" checked> ऑफर चालू रखें</label>
-<div role="alert" id="issue"></div><div class="buttons"><button class="primary" id="save">ड्राफ्ट में जोड़ें</button><button type="button" id="cancel">फॉर्म साफ़ करें</button></div></form></section>
-<div><section><h2>बिल पर छूट जाँचें</h2><div class="pair"><label>सामान की कीमत (₹)<input id="subtotal" inputmode="decimal" value="2000"></label><label>कोड (वैकल्पिक)<input id="trial" placeholder="SAVE10" maxlength="24"></label></div>
-<div class="total" id="result" aria-live="polite"></div><p class="hint">ड्राफ्ट में सेव किए गए ऑफर पर गणना। एक बार में सबसे बड़ी लागू छूट मिलेगी। डिलीवरी अलग है।</p></section>
-<section><h2 id="count">ऑफर</h2><div id="list"></div></section></div></div></fieldset>
-<dialog id="confirm"><h2>Publish offers?</h2><p>ये बदलाव लाइव वेबसाइट पर लागू होंगे।</p><div id="review"></div><p class="buttons"><button id="back">वापस</button><button id="yes" class="primary">हाँ, Publish करें</button></p></dialog></main><script type="module" src="offers.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#132e4c">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Discounts &amp; Offers | Vishwakarma Enterprises</title>
+  <link rel="stylesheet" href="offers.css?v=20261217-2">
+  <script type="module" src="offers.js?v=20261217-2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="nav">
+      <a class="brand" href="index.html"><span class="brandmark" aria-hidden="true">VE</span><span>Vishwakarma Enterprises<small>Admin panel</small></span></a>
+      <nav aria-label="Admin navigation"><a href="index.html">Dashboard</a><a href="setup.html">GitHub connection</a><button class="nav-button" id="logoutBtn" type="button" disabled>Sign out</button></nav>
+    </div>
+  </header>
+  <main>
+    <div id="authState" class="loading-card" role="status">Verifying admin session…</div>
+    <div id="app" hidden>
+      <div class="page-heading">
+        <div><h1>Discounts &amp; Offers</h1><p>Manage promotions and check exactly what customers will pay.</p></div>
+        <div class="actions"><button type="button" id="reload" class="secondary" disabled>Reload live</button><button type="button" id="publish" class="primary" disabled>Review &amp; publish <span aria-hidden="true">→</span></button></div>
+      </div>
+      <div id="preview" class="banner preview" hidden><strong>Preview mode</strong><span>Try creating or editing offers here. Live publishing is disabled.</span></div>
+      <div id="notice" class="banner" role="status" aria-live="polite"><span class="status-dot"></span><span id="status">Loading live offers…</span></div>
+      <p id="error" class="error" role="alert" hidden></p>
+      <div class="metrics">
+        <div class="metric"><span>Active now</span><strong id="activeCount">—</strong><small>In your current draft</small></div>
+        <div class="metric"><span>Scheduled</span><strong id="scheduledCount">—</strong><small>Upcoming promotions</small></div>
+        <div class="metric"><span>Unpublished changes</span><strong id="changeCount">—</strong><small id="draftHint">Checking draft</small></div>
+      </div>
+      <fieldset id="workspace" disabled>
+        <legend class="sr-only">Offer management</legend>
+        <div class="layout">
+          <section class="panel" id="editorPanel">
+            <div class="panel-heading"><div><h2 id="heading">Create an offer</h2><p>Set the eligibility and discount amount.</p></div><span class="chip" id="editorState">New</span></div>
+            <form id="editor">
+              <label for="mode">How customers receive the offer</label>
+              <select id="mode"><option value="code">Enter a coupon code</option><option value="automatic">Automatically at checkout</option></select>
+              <div id="codeBox"><label for="code">Coupon code</label><input id="code" placeholder="WELCOME10" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false"><small>Letters, digits and hyphens. Codes are publicly discoverable.</small></div>
+              <div class="pair">
+                <div><label for="kind">Discount type</label><select id="kind"><option value="percent">Percentage (%)</option><option value="fixed">Fixed amount (₹)</option></select></div>
+                <div><label for="amount" id="unit">Discount (%)</label><input id="amount" inputmode="decimal" placeholder="10" required maxlength="14"></div>
+              </div>
+              <div class="pair">
+                <div><label for="minimum">Minimum purchase (₹)</label><input id="minimum" inputmode="decimal" value="0" required maxlength="14"><small>Item subtotal before discount.</small></div>
+                <div><label for="cap">Maximum discount (₹)</label><input id="cap" inputmode="decimal" placeholder="No cap" maxlength="14"><small>Leave blank for no cap.</small></div>
+              </div>
+              <div class="schedule">
+                <h3>Schedule <span class="chip muted">IST</span></h3>
+                <div class="pair dates"><div><label for="start">Starts</label><input type="datetime-local" id="start"></div><div><label for="end">Ends</label><input type="datetime-local" id="end"></div></div>
+                <small>Blank start means immediate availability. Blank end means no expiration.</small>
+              </div>
+              <label class="toggle-row" for="active"><span><strong>Enable offer</strong><small>Eligible customers can use it after publishing.</small></span><input type="checkbox" id="active" checked><span class="switch" aria-hidden="true"></span></label>
+              <p id="issue" class="error" role="alert" hidden></p>
+              <div class="actions form-actions"><button type="submit" class="primary" id="save">Add to draft</button><button type="button" id="cancel" class="secondary">Clear form</button></div>
+            </form>
+          </section>
+          <section class="panel calculator">
+            <div class="panel-heading"><div><h2>Price simulator</h2><p>Test an order against your saved draft rules.</p></div></div>
+            <div class="pair"><div><label for="subtotal">Item subtotal (₹)</label><input id="subtotal" inputmode="decimal" value="2000" maxlength="14"></div><div><label for="trial">Coupon code (optional)</label><input id="trial" placeholder="WELCOME10" maxlength="24" autocomplete="off" spellcheck="false"></div></div>
+            <div class="receipt" aria-live="polite">
+              <div class="receipt-row"><span>Item subtotal</span><strong id="simSubtotal">₹2,000</strong></div>
+              <div class="receipt-row saving"><span>Discount</span><strong id="simDiscount">-₹0</strong></div>
+              <div class="receipt-total"><span>Total after discount</span><strong id="simNet">₹2,000</strong></div>
+              <div class="receipt-detail" id="simMessage">No offers applied.</div>
+            </div>
+            <div class="hint-box"><strong>One discount per order</strong><p>The best eligible automatic offer competes with the coupon entered by the customer. Delivery fees remain separate. Unknown or outdated product prices must be verified at checkout.</p></div>
+          </section>
+        </div>
+        <section class="panel list-panel">
+          <div class="panel-heading list-heading"><div><h2>Saved offers <span id="count" class="muted-count">0</span></h2><p>Review and manage your draft before publishing.</p></div><div class="filters"><input type="search" id="search" aria-label="Find offer" placeholder="Search code or ID" maxlength="32"><select id="filter" aria-label="Filter offer status"><option value="all">All statuses</option><option value="Active">Active</option><option value="Scheduled">Scheduled</option><option value="Expired">Expired</option><option value="Disabled">Disabled</option></select></div></div>
+          <div id="list"></div>
+        </section>
+      </fieldset>
+      <div class="footer-actions"><button id="backup" type="button" class="secondary" disabled>Download offer draft</button><button id="staleBackup" type="button" class="secondary" hidden>Download previous draft</button><p>Drafts stay on this device. Publishing updates the storefront and the estimate register uses the same rules.</p></div>
+    </div>
+  </main>
+  <dialog id="confirm" aria-labelledby="reviewTitle">
+    <div class="dialog-heading"><h2 id="reviewTitle">Review publication</h2><p id="reviewSummary"></p></div>
+    <div id="review" class="review-list"></div>
+    <p id="risk" class="banner preview" hidden></p>
+    <label class="confirm-check"><input type="checkbox" id="ack"> I have verified the discount amounts and eligibility.</label>
+    <div class="actions form-actions"><button id="back" type="button" class="secondary">Cancel</button><button id="yes" type="button" class="primary" disabled>Publish live offers</button></div>
+  </dialog>
+</body>
+</html>
