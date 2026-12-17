@@ -1,3 +1,4 @@
+import {validateOffers} from "../../offer-model.mjs";
 import {
   jsonResponse,
   makeGithubCookie,
@@ -453,7 +454,13 @@ export default async request => {
   try { body = await request.json(); } catch {
     return jsonResponse({ ok: false, error: "Invalid request body." }, 400);
   }
-  if (body?.action !== "publish-all") return jsonResponse({ ok: false, error: "Unknown publishing action." }, 400);
+  if (body?.action === "publish-offers") {
+    if (requestHostname !== "leafy-panda-558fad.netlify.app" || (process.env.CONTEXT && process.env.CONTEXT !== "production")) {
+      return jsonResponse({ok:false,error:"Use the production admin to publish offers."},403);
+    }
+    if (!/^[a-f0-9]{40}$/.test(body.baseSha || "") || typeof body.baseSha !== "string" || body.confirm !== true)
+      return jsonResponse({ok:false,error:"Review your changes before publishing."},400);
+  } else if (body?.action !== "publish-all") return jsonResponse({ ok: false, error: "Unknown publishing action." }, 400);
   const serializedBytes = new TextEncoder().encode(JSON.stringify(body)).length;
   if (serializedBytes > MAX_REQUEST_BYTES) {
     return jsonResponse({ ok: false, error: "Publish request is too large. Publish fewer images at a time." }, 413);
@@ -481,6 +488,17 @@ export default async request => {
   const sessionHeaders = refreshed.cookie ? { "Set-Cookie": refreshed.cookie } : {};
 
   try {
+    if (body.action === "publish-offers") {
+      const offers = validateOffers(body.document);
+      const path = "/repos/Amitbhai-2152/Vishwakarma-Enterprises/contents/data/offers.json";
+      const current = await githubJson(session,path+"?ref=main",{method:"GET"});
+      if(current.sha !== body.baseSha) return jsonResponse({ok:false,error:"Offers changed. Reload the latest version before publishing."},409,sessionHeaders);
+      const content = base64Utf8(JSON.stringify({schemaVersion:1,offers},null,2)+"\n");
+      const saved = await githubJson(session,path,{method:"PUT",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({branch:"main",message:"Update storefront offers",sha:body.baseSha,content})});
+      if(!saved.content?.sha) throw Error("Could not verify the update. Reload before retrying.");
+      return jsonResponse({ok:true,sha:saved.content.sha},200,sessionHeaders);
+    }
     const products = body.products;
     validateProducts(products);
 
