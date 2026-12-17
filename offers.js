@@ -1,136 +1,254 @@
 import {validateOffers,evaluateOffers,normalizeCode} from './offer-model.mjs';
-const $=id=>document.getElementById(id), val=id=>$(id).value.trim();
+const $=id=>document.getElementById(id);
 const live=location.origin==='https://leafy-panda-558fad.netlify.app';
-const key='ve-offer-draft-v1';
+const DRAFT_KEY='ve-offer-draft-v1';
+const FILE='https://api.github.com/repos/Amitbhai-2152/Vishwakarma-Enterprises/contents/data/offers.json?ref=main';
+const shaOk=v=>typeof v==='string'&&/^[a-f0-9]{40}$/.test(v);
 const doc=offers=>({schemaVersion:1,offers});
-const amount=n=>'₹'+(n/100).toLocaleString('en-IN',{maximumFractionDigits:2});
-const local=s=>s?new Date(Date.parse(s)+19800000).toISOString().slice(0,16):'';
-const utc=id=>val(id)?new Date(val(id)+'+05:30').toISOString():null;
-let rules=[],base=[],sha='',editing='',changed=false,busy=false;
-$('preview').hidden=live;
-function number(id){
-  const s=val(id);
-  if(!/^\d{1,10}(\.\d{1,2})?$/.test(s))throw Error('सही रकम भरें। दशमलव के बाद दो अंक तक लिखें।');
-  return Math.round(Number(s)*100);
+const money=n=>'₹'+(n/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+const when=s=>s?new Date(Date.parse(s)+19800000).toISOString().slice(0,16):'';
+const val=id=>$(id).value.trim();
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+let base=[],rules=[],sha='',previousDraft=null,editing='',formDirty=false,busy=false,reloadRequired=false,persistFailed=false;
+let authorized=false;
+const status=(message)=>{$('status').textContent=message};
+const error=message=>{$('error').hidden=!message;$('error').textContent=message||''};
+const issue=message=>{$('issue').hidden=!message;$('issue').textContent=message||''};
+function node(tag,text='',cls=''){const el=document.createElement(tag);el.textContent=text;el.className=cls;return el}
+function rupees(id){
+  const raw=val(id);
+  if(!/^\d{1,10}(?:\.\d{1,2})?$/.test(raw))throw Error('Enter a valid number with up to two decimal places.');
+  return Math.round(Number(raw)*100);
 }
-function status(o){
-  if(!o.active)return 'बंद';
-  if(o.endAt&&Date.parse(o.endAt)<=Date.now())return 'समाप्त';
-  if(o.startAt&&Date.parse(o.startAt)>Date.now())return 'आने वाला';
-  return 'चालू';
+function timeValue(id,original){
+  const value=val(id);
+  if(!value)return null;
+  if(original&&when(original)===value)return original;
+  const date=new Date(value+'+05:30');
+  if(!Number.isFinite(date.valueOf()))throw Error('Enter a valid date and time.');
+  return date.toISOString();
 }
-const name=o=>o.code||'ऑटो · '+o.id;
-const info=o=>[o.kind==='fixed'?amount(o.value):o.value/100+'%', 'न्यूनतम '+amount(o.minSubtotalPaise),
-  o.maxDiscountPaise?'अधिकतम '+amount(o.maxDiscountPaise):'',
-  ...[o.startAt,o.endAt].map((s,i)=>s?(i?'तक ':'से ')+local(s).replace('T',' ')+' IST':'')].filter(Boolean).join(' · ');
-function elem(tag,txt,cls=''){const e=document.createElement(tag);e.textContent=txt;e.className=cls;return e}
-function calculate(){
-  const out=$('result');
-  try{
-    const subtotalPaise=number('subtotal');
-    const r=evaluateOffers(rules,val('trial'),{subtotalPaise},true);
-    const reasons={invalid:'कोड नहीं मिला',expired:'कोड बंद या समाप्त है',early:'कोड शुरू नहीं हुआ',minimum:'न्यूनतम खरीद पूरी नहीं हुई','better-auto':'ऑटो छूट अधिक है',unavailable:'रकम जाँचें','no-saving':'कोई बचत नहीं'};
-    out.textContent='';out.append(elem('div','छूट '+amount(r.discountPaise)+(r.selected?' · '+name(r.selected):'')),elem('strong',amount(r.netPaise)),elem('div',reasons[r.status]||'छूट के बाद कुल'));
-  }catch(e){out.textContent=e.message}
+function state(o,now=Date.now()){
+  if(!o.active)return 'Disabled';
+  if(o.endAt&&Date.parse(o.endAt)<=now)return 'Expired';
+  if(o.startAt&&Date.parse(o.startAt)>now)return 'Scheduled';
+  return 'Active';
+}
+const name=o=>o.mode==='automatic'?'Automatic offer':o.code;
+const value=o=>o.kind==='percent'?(o.value/100)+'%':money(o.value);
+const summary=o=>value(o)+' off · Minimum '+money(o.minSubtotalPaise)+(o.maxDiscountPaise!==null?' · Cap '+money(o.maxDiscountPaise):' · No cap');
+const schedule=o=>(o.startAt?when(o.startAt).replace('T',' '):'Immediately')+' → '+(o.endAt?when(o.endAt).replace('T',' '):'No expiry')+(o.startAt||o.endAt?' (IST)':'');
+function delta(){
+  const before=new Map(base.map(o=>[o.id,o]));
+  const after=new Map(rules.map(o=>[o.id,o]));
+  const changes=[];
+  for(const o of rules){const old=before.get(o.id);if(!old||!same(old,o))changes.push({kind:old?'Updated':'Added',o,old})}
+  for(const o of base)if(!after.has(o.id))changes.push({kind:'Removed',o});
+  return changes;
+}
+async function http(url,options={},timeout=18000){
+  const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),timeout);
+  try{return await fetch(url,{...options,signal:controller.signal,cache:'no-store',redirect:'error'});}
+  finally{clearTimeout(timer)}
 }
 function sync(){
+  const changes=delta().length;
   $('codeBox').hidden=val('mode')==='automatic';
-  $('unit').textContent=val('kind')==='percent'?'छूट (%)':'छूट (₹)';
-  $('publish').disabled=!live||busy||changed||!sha||JSON.stringify(base)===JSON.stringify(rules);
+  $('code').required=val('mode')==='code';
+  $('unit').textContent=val('kind')==='percent'?'Discount (%)':'Discount (₹)';
+  $('publish').disabled=!live||busy||formDirty||reloadRequired||!sha||!changes;
+  $('workspace').disabled=busy||!sha||reloadRequired;
+  $('reload').disabled=busy;
+  $('backup').disabled=!authorized||(!sha&&!rules.length);
+  $('staleBackup').hidden=!previousDraft;
+  $('activeCount').textContent=sha?rules.filter(o=>state(o)==='Active').length:'—';
+  $('scheduledCount').textContent=sha?rules.filter(o=>state(o)==='Scheduled').length:'—';
+  $('changeCount').textContent=sha?changes:'—';
+  $('draftHint').textContent=reloadRequired?'Reload required':formDirty?'Unsaved form changes':!sha?'Waiting for live data':changes?(persistFailed?'Draft in this tab only':'Local draft saved'):'Matches published offers';
 }
-function clear(){
-  editing='';changed=false;$('editor').reset();$('issue').textContent='';
-  $('heading').textContent='नया ऑफर';$('save').textContent='ड्राफ्ट में जोड़ें';sync();
+function calc(animate=false){
+  const receipt=document.querySelector('.receipt');
+  try{
+    const subtotalPaise=rupees('subtotal');
+    const result=evaluateOffers(rules,val('trial'),{subtotalPaise},true);
+    $('simSubtotal').textContent=money(subtotalPaise);
+    $('simDiscount').textContent='-'+money(result.discountPaise);
+    $('simNet').textContent=money(result.netPaise);
+    const reason={invalid:'Coupon not found.',expired:'Coupon is inactive or expired.',early:'Coupon is not active yet.',minimum:'Minimum purchase not met.','better-auto':'A better automatic discount was applied.',unavailable:'Enter a valid positive subtotal.','no-saving':'Coupon provides no additional saving.'};
+    $('simMessage').textContent=(result.selected?name(result.selected)+' applied. ':'')+(reason[result.status]||(!result.selected?'No eligible discount.':''));
+    if(animate){receipt.classList.remove('flash');void receipt.offsetWidth;receipt.classList.add('flash');}
+  }catch(e){$('simSubtotal').textContent='—';$('simDiscount').textContent='—';$('simNet').textContent='—';$('simMessage').textContent=e.message}
 }
+function clearForm(){
+  editing='';formDirty=false;$('editor').reset();issue('');
+  $('heading').textContent='Create an offer';$('editorState').textContent='New';$('save').textContent='Add to draft';$('cancel').textContent='Clear form';sync();
+}
+function canLeaveForm(){return !formDirty||confirm('Discard the unsaved changes in this form?')}
 function edit(o){
-  if(changed&&!confirm('फॉर्म में किए बदलाव छोड़ें?'))return;
-  clear();editing=o.id;
-  for(const [k,v] of Object.entries({mode:o.mode,code:o.code||'',kind:o.kind,amount:o.value/100,minimum:o.minSubtotalPaise/100,cap:o.maxDiscountPaise?o.maxDiscountPaise/100:'',start:local(o.startAt),end:local(o.endAt)}))$(k).value=v;
-  $('active').checked=o.active;$('heading').textContent='ऑफर बदलें';$('save').textContent='ड्राफ्ट सेव करें';sync();$('mode').focus();
+  if(!canLeaveForm())return;
+  clearForm();editing=o.id;
+  for(const [k,v] of Object.entries({mode:o.mode,code:o.code||'',kind:o.kind,amount:o.value/100,minimum:o.minSubtotalPaise/100,cap:o.maxDiscountPaise===null?'':o.maxDiscountPaise/100,start:when(o.startAt),end:when(o.endAt)}))$(k).value=v;
+  $('active').checked=o.active;$('heading').textContent='Edit offer';$('editorState').textContent='Editing';$('save').textContent='Save to draft';$('cancel').textContent='Cancel edit';sync();
+  $('editorPanel').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('mode').focus({preventScroll:true});
 }
-function render(){
-  $('count').textContent='ऑफर ('+rules.length+')';
+function persist(){
+  try{localStorage.setItem(DRAFT_KEY,JSON.stringify({sha,document:doc(rules)}));persistFailed=false;}
+  catch{persistFailed=true;}
+}
+function change(next){
+  if(busy||reloadRequired||!sha)return;
+  rules=validateOffers(doc(next));persist();
+  status(persistFailed?'Draft saved in this tab only. Download a backup before leaving.':live?'Draft saved on this device. Review and publish when ready.':'Preview draft saved. No live changes.');
+  render(true);
+}
+function render(animate=false){
+  $('count').textContent=rules.length;
+  const search=val('search').toUpperCase(), filter=val('filter');
+  const matches=rules.filter(o=>(filter==='all'||state(o)===filter)&&(!search||(name(o)+' '+o.id).toUpperCase().includes(search)));
   $('list').textContent='';
-  if(!rules.length)$('list').append(elem('p','अभी कोई ऑफर नहीं है।','hint'));
-  for(const o of rules){
-    const box=elem('article',''), buttons=elem('div','','buttons');
-    box.append(elem('b',name(o)),elem('span',status(o),'tag '+(status(o)==='चालू'?'':'off')),elem('p',info(o),'hint'),buttons);
-    const add=(text,fn,cls)=>{const b=elem('button',text,cls);b.onclick=fn;buttons.append(b)};
-    add('बदलें',()=>edit(o));
-    add(o.active?'बंद करें':'चालू करें',()=>{if(editing===o.id||changed)return alert('पहले फॉर्म सेव या साफ़ करें।');save(rules.map(x=>x===o?{...o,active:!o.active}:x))});
-    add('हटाएँ',()=>{if(editing===o.id||changed)return alert('पहले फॉर्म सेव या साफ़ करें।');if(confirm(name(o)+' हटाएँ?'))save(rules.filter(x=>x!==o))},'danger');
-    $('list').append(box);
+  if(!matches.length){
+    const empty=node('div','','empty');empty.append(node('strong',rules.length?'No matching offers':'No offers yet'),node('span',rules.length?'Adjust your search or status filter.':'Create your first coupon or automatic discount above.'));$('list').append(empty);
   }
-  calculate();sync();
+  for(const o of matches){
+    const card=node('article','','offer-row'),identity=node('div'), discount=node('div'), timing=node('div'),actions=node('div','','actions');
+    identity.append(node('div',name(o),'offer-title'),node('small',o.mode==='automatic'?o.id:'Coupon code'),node('span',state(o),'offer-state '+state(o).toLowerCase()));
+    discount.append(node('div',value(o)+' off','offer-value'),node('small','Min. '+money(o.minSubtotalPaise)+(o.maxDiscountPaise!==null?' · Cap '+money(o.maxDiscountPaise):' · No cap')));
+    timing.append(node('small',schedule(o)));
+    const add=(label,fn,cls='small-button')=>{const button=node('button',label,cls);button.type='button';button.addEventListener('click',fn);actions.append(button)};
+    const ready=()=>{if(formDirty||editing){issue('Save or cancel the open form before changing another offer.');$('editorPanel').scrollIntoView({block:'start'});return false}return true};
+    add('Edit',()=>edit(o));
+    add(o.active?'Disable':'Enable',()=>{if(ready())change(rules.map(x=>x.id===o.id?{...o,active:!o.active}:x))});
+    add('Delete',()=>{if(ready()&&confirm('Remove '+name(o)+' from the draft?'))change(rules.filter(x=>x.id!==o.id))},'danger-button');
+    card.append(identity,discount,timing,actions);$('list').append(card);
+  }
+  calc(animate);sync();
 }
-function save(next){
-  rules=validateOffers(doc(next));
-  try{localStorage.setItem(key,JSON.stringify({sha,document:doc(rules)}));$('status').textContent='ड्राफ्ट इस डिवाइस पर सेव है। लाइव बदलाव के लिए Publish करें।'}
-  catch{$('status').textContent='ड्राफ्ट केवल इस टैब में है।'}
-  render();
+function nextId(){
+  for(let i=0;i<12;i++){
+    const bytes=crypto.getRandomValues(new Uint8Array(8));
+    const id='VE-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+    if(!rules.some(o=>o.id===id))return id;
+  }
+  throw Error('Could not generate a unique ID. Try again.');
 }
-$('editor').oninput=()=>{changed=true;sync()};
-$('editor').onsubmit=e=>{
-  e.preventDefault();
+$('editor').addEventListener('input',()=>{formDirty=true;issue('');sync()});
+$('editor').addEventListener('change',()=>{formDirty=true;sync()});
+$('editor').addEventListener('submit',event=>{
+  event.preventDefault();
+  if(busy||reloadRequired||!sha)return;
   try{
     const mode=val('mode'),code=mode==='code'?normalizeCode(val('code')):null;
-    if(mode==='code'&&!code)throw Error('कोड में 1–24 अक्षर (A–Z), अंक या बीच में हाइफ़न रखें।');
-    if(code&&rules.some(o=>o.id!==editing&&o.code===code))throw Error('यह कोड पहले से मौजूद है।');
-    const kind=val('kind'),value=number('amount');
-    if(!value||kind==='percent'&&value>10000)throw Error('छूट शून्य से अधिक और प्रतिशत 100 तक रखें।');
-    const startAt=utc('start'),endAt=utc('end');
-    if(startAt&&endAt&&startAt>=endAt)throw Error('समाप्ति का समय शुरुआत के बाद रखें।');
-    const item={id:editing||'VE-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8,'0').toUpperCase(),mode,code,kind,value,active:$('active').checked,
-      minSubtotalPaise:number('minimum'),maxDiscountPaise:val('cap')?number('cap'):null,startAt,endAt};
-    if(item.maxDiscountPaise===0)throw Error('अधिकतम छूट शून्य से अधिक रखें या खाली छोड़ें।');
-    save(editing?rules.map(o=>o.id===editing?item:o):[...rules,item]);
-    $('trial').value=code||'';clear();calculate();
-    $('status').scrollIntoView({block:'nearest'});
-  }catch(err){$('issue').textContent=err.message}
-};
-$('cancel').onclick=clear;
-$('subtotal').oninput=$('trial').oninput=calculate;
-function lock(flag){busy=flag;$('workspace').disabled=busy||!sha;$('reload').disabled=busy;sync()}
+    if(mode==='code'&&!code)throw Error('Use 1–24 letters, digits or hyphens, starting with a letter or digit.');
+    if(code&&rules.some(o=>o.id!==editing&&o.code===code))throw Error('This coupon code already exists.');
+    const kind=val('kind'),v=rupees('amount');
+    if(v<=0||(kind==='percent'&&v>10000))throw Error('Discount must be positive. Percentage discounts cannot exceed 100%.');
+    const old=rules.find(o=>o.id===editing);
+    const startAt=timeValue('start',old?.startAt),endAt=timeValue('end',old?.endAt);
+    if(startAt&&endAt&&startAt>=endAt)throw Error('End time must be after the start time.');
+    const cap=val('cap')?rupees('cap'):null;
+    if(cap===0)throw Error('Enter a positive discount cap or leave it blank.');
+    const item={id:old?old.id:nextId(),mode,code,kind,value:v,active:$('active').checked,minSubtotalPaise:rupees('minimum'),maxDiscountPaise:cap,startAt,endAt};
+    const next=old?rules.map(o=>o.id===old.id?item:o):[...rules,item];
+    if(next.length>200)throw Error('A maximum of 200 offers is supported.');
+    $('trial').value=code||'';change(next);clearForm();calc(true);$('save').focus();
+  }catch(e){issue(e.message)}
+});
+$('cancel').onclick=()=>{if(canLeaveForm())clearForm()};
+$('subtotal').oninput=$('trial').oninput=()=>calc(false);
+$('search').oninput=()=>render();$('filter').onchange=()=>render();
+function lock(flag){busy=flag;sync()}
 async function load(discard=false){
-  if(discard&&!confirm('स्थानीय ड्राफ्ट छोड़कर लाइव ऑफर लोड करें?'))return;
-  lock(true);$('error').textContent='';
+  if(discard&&(formDirty||delta().length)&&!confirm('Reload published offers and discard this local draft? Download it first if you want to keep a copy.'))return;
+  lock(true);error('');status('Loading published offers…');
   try{
-    const res=await fetch('https://api.github.com/repos/Amitbhai-2152/Vishwakarma-Enterprises/contents/data/offers.json?ref=main',{cache:'no-store'});
-    if(!res.ok)throw Error();
+    const res=await http(FILE,{credentials:'omit',headers:{Accept:'application/vnd.github+json'}});
+    if(!res.ok)throw Error('Could not load the live offer file. Check the connection and try again.');
     const file=await res.json();
-    const next=validateOffers(JSON.parse(atob(file.content)));
-    if(!/^[0-9a-f]{40}$/.test(file.sha))throw Error();
-    base=next;sha=file.sha;rules=base;clear();
-    $('status').textContent='लाइव ऑफर लोड हो गए।';
+    if(!shaOk(file.sha)||file.path!=='data/offers.json'||file.type!=='file'||file.encoding!=='base64'||typeof file.content!=='string')throw Error('Unexpected response from GitHub.');
+    const bytes=Uint8Array.from(atob(file.content),ch=>ch.charCodeAt(0));
+    const next=validateOffers(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)));
+    let draft=null;previousDraft=null;
     try{
-      if(discard)localStorage.removeItem(key);
-      const draft=JSON.parse(localStorage.getItem(key));
-      if(draft?.sha===sha){rules=validateOffers(draft.document);$('status').textContent='इस डिवाइस का ड्राफ्ट लोड हो गया।'}
-      else if(draft)$('status').textContent='लाइव ऑफर बदल गए हैं। पुराना ड्राफ्ट लागू नहीं हुआ।';
-    }catch{$('error').textContent='स्थानीय ड्राफ्ट नहीं पढ़ पाए।'}
+      if(discard)localStorage.removeItem(DRAFT_KEY);
+      else {
+        const stored=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');
+        if(stored&&shaOk(stored.sha)){
+          const clean=validateOffers(stored.document);
+          if(stored.sha===file.sha)draft=clean;else previousDraft=doc(clean);
+        }
+      }
+    }catch{error('The local draft could not be recovered. Published offers are still available.')}
+    base=next;sha=file.sha;rules=draft||base;reloadRequired=false;persistFailed=false;clearForm();
+    status(previousDraft?'A previous draft is based on outdated live offers. Download it separately if needed.':draft?'Saved local draft restored.':live?'Published offers loaded.':'Published offers loaded. This preview cannot publish.');
     render();
-  }catch{$('error').textContent='लाइव ऑफर लोड नहीं हुए। कनेक्शन जाँचकर फिर लोड करें।';$('status').textContent=''}
+  }catch(e){reloadRequired=true;error(e.name==='AbortError'?'Request timed out. Try reloading.':e.message||'Could not load offers.');status('Live offers could not be verified. Editing and publishing are paused.')}
   finally{lock(false)}
 }
 $('reload').onclick=()=>load(true);
+function download(documentData,prefix){
+  const blob=new Blob([JSON.stringify(documentData,null,2)+'\n'],{type:'application/json'});
+  const href=URL.createObjectURL(blob),link=node('a');
+  link.href=href;link.download=prefix+'-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);
+}
+$('backup').onclick=()=>download(doc(rules),'VE-offer-draft');
+$('staleBackup').onclick=()=>{if(previousDraft)download(previousDraft,'VE-previous-offer-draft')};
 $('publish').onclick=()=>{
-  $('review').textContent=rules.map(o=>name(o)+' · '+status(o)+'\n'+info(o)).join('\n\n')||'सभी ऑफर हट जाएँगे।';
-  const removed=base.filter(o=>!rules.some(r=>r.id===o.id));
-  if(removed.length)$('review').textContent+='\n\nहटेंगे · '+removed.map(name).join(', ');
-  $('confirm').showModal();
+  if($('publish').disabled)return;
+  const changes=delta();
+  $('reviewSummary').textContent=changes.length+' change'+(changes.length===1?'':'s')+' will update the public storefront.';
+  $('review').textContent='';
+  for(const {kind,o,old} of changes){
+    const box=node('div','','review-item');box.append(node('strong',kind+' · '+name(o)),node('small',summary(o)+' · '+state(o)),node('small',schedule(o)));
+    if(old)box.append(node('small','Previously: '+summary(old)+' · '+state(old)+' · '+schedule(old)));
+    $('review').append(box);
+  }
+  const veryLarge=rules.some(o=>o.active&&o.kind==='percent'&&o.value>=5000);
+  $('risk').hidden=!veryLarge&&rules.length!==0;
+  $('risk').textContent=veryLarge?'A draft offer provides a discount of 50% or more. Verify your margins and caps.':'Publishing will remove all available offers.';
+  $('ack').checked=false;$('yes').disabled=true;$('confirm').showModal();
 };
+$('ack').onchange=()=>{$('yes').disabled=!$('ack').checked||$('publish').disabled};
 $('back').onclick=()=>$('confirm').close();
 $('yes').onclick=async()=>{
-  if($('publish').disabled)return;
-  $('confirm').close();lock(true);$('error').textContent='';$('status').textContent='Publish हो रहा है…';
+  if($('publish').disabled||!$('ack').checked||busy)return;
+  $('confirm').close();lock(true);error('');status('Publishing confirmed changes…');
   try{
-    const res=await fetch('/api/admin-publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'publish-offers',confirm:true,baseSha:sha,document:doc(rules)})});
+    const res=await http('/api/admin-offers-publish',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm:true,baseSha:sha,document:doc(rules)})},45000);
     const data=await res.json();
-    if(!res.ok||!data.ok||!/^[a-f0-9]{40}$/.test(data.sha))throw Error(data.error||'Publish failed');
-    base=rules;sha=data.sha;
-    $('status').textContent='ऑफर Publish हो गए। वेबसाइट पर दिखने में कुछ समय लग सकता है।';
-    try{localStorage.removeItem(key)}catch{}
-  }catch(e){$('status').textContent='';$('error').textContent='Publish की पुष्टि नहीं हुई। '+e.message}
-  finally{lock(false)}
+    if(!res.ok||data.ok!==true||!shaOk(data.sha)){
+      if(res.status===409||res.status>=500)reloadRequired=true;
+      if(res.status===401 && data.code==='ADMIN_AUTH_REQUIRED')error('Admin session expired. Sign in again before continuing.');
+      throw Error(typeof data.error==='string'?data.error:'Publishing was not confirmed.');
+    }
+    base=rules;sha=data.sha;persistFailed=false;
+    try{localStorage.removeItem(DRAFT_KEY)}catch{}
+    status(data.unchanged?'Published offers already match this draft.':'Offers published. Storefront caches may take a short time to refresh.');
+    render(true);
+  }catch(e){
+    if(e.name==='AbortError'||e instanceof TypeError||e instanceof SyntaxError)reloadRequired=true;
+    error(e.name==='AbortError'?'Publishing timed out. Reload live offers before trying again.':e.message||'Publishing could not be confirmed.');
+    status(reloadRequired?'Publishing status needs verification. Your draft remains available to download.':'Draft retained. Resolve the error before publishing.');
+  }finally{lock(false)}
 };
-load();
+window.addEventListener('beforeunload',event=>{if(formDirty||(persistFailed&&delta().length)||busy){event.preventDefault();event.returnValue=''}});
+window.addEventListener('storage',event=>{if(event.key===DRAFT_KEY && authorized && !busy)status('Another tab updated the local draft. Publishing still checks the live version. Reload if needed.')});
+$('logoutBtn').onclick=async()=>{
+  if(busy||!canLeaveForm())return;
+  $('logoutBtn').disabled=true;
+  try{
+    const res=await http('/api/admin-auth',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'logout'})});
+    if(!res.ok)throw Error();
+    formDirty=false;location.replace('admin-login.html');
+  }catch{$('logoutBtn').disabled=false;error('Could not sign out. Try again.')}
+};
+async function start(){
+  $('preview').hidden=live;
+  try{
+    const response=await http('/api/admin-auth',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'verify'})});
+    const result=await response.json();
+    if(!response.ok||result.ok!==true){location.replace('admin-login.html?return=offers.html');return}
+    authorized=true;$('app').hidden=false;$('authState').hidden=true;$('logoutBtn').disabled=false;await load();
+  }catch{$('authState').textContent='Admin access could not be verified. Reload or return to the sign-in page.';}
+}
+start();
