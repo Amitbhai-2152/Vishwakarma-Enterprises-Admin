@@ -2,7 +2,7 @@
   "use strict";
   const route = location.pathname.split("/").filter(Boolean).pop() || "index.html";
   const page = route.includes(".") ? route : `${route}.html`;
-  const protectedPages = new Set(["index.html", "products.html", "setup.html"]);
+  const protectedPages = new Set(["index.html", "products.html", "setup.html", "offers.html"]);
   if (!protectedPages.has(page)) return;
 
   ["ve-admin-password-token", "ve-github-auth", "ve-github-token"].forEach(key => localStorage.removeItem(key));
