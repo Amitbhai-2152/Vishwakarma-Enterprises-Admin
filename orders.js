@@ -1,3 +1,4 @@
+import {captureRows,animateRows as motionRows,animateMetric,animateDetail,animateReview,animateSuccess} from './orders-motion.js?v=7f';
 const SITE='https://leafy-panda-558fad.netlify.app',live=location.origin===SITE;
 const test=location.origin==='https://deploy-preview-12--leafy-panda-558fad.netlify.app'&&new URLSearchParams(location.search).get('sample')!=='1';
 const demo=!live&&!test;
@@ -17,7 +18,7 @@ const compact=()=>matchMedia('(max-width: 860px)').matches;
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function notify(message){
  clearTimeout(noticeTimer);$('noticeText').textContent=message||'';$('notice').hidden=!message;
- if(message){$('notice').classList.remove('arrived');void $('notice').offsetWidth;$('notice').classList.add('arrived');noticeTimer=setTimeout(()=>{$('notice').hidden=true},5000)}
+ if(message){$('notice').classList.remove('arrived');void $('notice').offsetWidth;$('notice').classList.add('arrived');animateSuccess($('notice'));noticeTimer=setTimeout(()=>{$('notice').hidden=true},5000)}
 }
 $('dismissNotice').onclick=()=>notify('');
 function enterDetail(){
@@ -89,24 +90,24 @@ function setBusy(v){
 }
 function metric(name,value,kind,group=[]){
  const b=el('button','','metric');b.type='button';b.dataset.metric=kind;b.setAttribute('aria-pressed',String(filter()===kind));if(filter()===kind)b.classList.add('selected');
- const number=el('strong',String(value));b.append(el('span',name),number);if(lastCounts[kind]!==undefined&&lastCounts[kind]!==value)number.classList.add('count-changed');lastCounts[kind]=value;
+ const number=el('strong',String(value));b.append(el('span',name),number);if(lastCounts[kind]!==undefined&&lastCounts[kind]!==value)number.classList.add('count-changed');animateMetric(b,number,lastCounts[kind],value,name);lastCounts[kind]=value;
  b.onclick=()=>{if(busy)return;$('statusFilter').value=kind;page=1;loadList()};return b;
 }
 function renderMetrics(){
  const n=k=>counts[k]??0;replace($('metrics'),metric('All requests',Object.keys(labels).reduce((a,k)=>a+n(k),0),'ALL'),metric('Awaiting confirmation',n('UNCONFIRMED'),'UNCONFIRMED'),metric('Confirmed',n('CONFIRMED'),'CONFIRMED'),metric('Completed',n('COMPLETED'),'COMPLETED'));
 }
 function renderList({animateRows=false,resetScroll=false}={}){
- const list=$('list'),priorScroll=resetScroll?0:list.scrollTop;replace(list);$('resultCount').textContent=total+' '+(total===1?'request':'requests')+((filter()!=='ALL'||activeQuery)?' matching filters':'');$('pageLabel').textContent='Page '+page+' of '+Math.max(1,Math.ceil(total/pageSize));
+ const list=$('list'),positions=captureRows(list),priorScroll=resetScroll?0:list.scrollTop;replace(list);$('resultCount').textContent=total+' '+(total===1?'request':'requests')+((filter()!=='ALL'||activeQuery)?' matching filters':'');$('pageLabel').textContent='Page '+page+' of '+Math.max(1,Math.ceil(total/pageSize));
  if(!listRows.length){const e=el('div','','empty');e.append(el('h3','No matching requests'),el('p','Try another status or search term.'));list.append(e);return}
  const nextStatuses=new Map();
  for(const r of listRows){
-  const b=el('button','','order-row');b.type='button';if(animateRows)b.classList.add('row-enter');b.setAttribute('aria-current',String(selected?.id===r.id));b.setAttribute('aria-label','View '+r.id+' for '+r.buyer);
+  const b=el('button','','order-row');b.type='button';b.dataset.motionId=r.id;if(animateRows)b.classList.add('row-enter');b.setAttribute('aria-current',String(selected?.id===r.id));b.setAttribute('aria-label','View '+r.id+' for '+r.buyer);
   const a=el('div',r.id+' · '+r.buyer,'row-head'),chip=badge(r.status),sub=el('span',date(r.created)+' · '+(r.method==='pickup'?'Store pickup':'Home delivery')+' · '+r.mobileMasked,'row-meta');
   const amt=el('span','','row-amount');amt.append(el('strong',r.totalPaise!==null?money(r.totalPaise):r.missing?'Price pending':money(r.estimatePaise)),el('small',r.totalPaise!==null?'Confirmed':'Estimate'));
   if(lastStatuses.has(r.id)&&lastStatuses.get(r.id)!==r.status){chip.classList.add('chip-changed');b.classList.add('row-updated')}
   nextStatuses.set(r.id,r.status);b.append(a,chip,sub,amt);b.onclick=()=>loadDetail(r,true);list.append(b);
  }
- lastStatuses=nextStatuses;list.scrollTop=priorScroll;
+ lastStatuses=nextStatuses;list.scrollTop=priorScroll;motionRows(list,positions,animateRows);
 }
 function emptyDetail(){selected=null;leaveDetail(false);const e=el('div','','empty');e.append(el('div','VE','empty-symbol'),el('h2','Select an order'),el('p','See customer details, items and fulfilment actions here.'));replace($('details'),e)}
 async function loadList({reopen=false}={}){
@@ -149,7 +150,7 @@ function renderDetail(o,{updated=false}={}){
  if(o.offer)quote.append(el('p','Applied offer: '+o.offer,'muted'));quote.append(totals,el('p',(o.missing?o.missing+' item price(s) pending. ':'')+(o.method==='delivery'?'Delivery fee was pending in the original estimate.':'Store pickup has no delivery fee.'),'total-caption'));
  if(o.totalPaise!==null){const confirmed=section(body,'Confirmed order amount'),g=el('div','','totals');g.append(totalLine('Confirmed items after discount',money(o.itemsPaise)),totalLine('Delivery fee',money(o.deliveryPaise)),totalLine('Final amount',money(o.totalPaise),true));confirmed.append(g,el('p','This total is recorded separately; the original estimate is unchanged.','total-caption'))}
  const history=section(body,'Activity history'),timeline=el('div','','timeline');
- for(const event of [...o.history,{status:'UNCONFIRMED',at:o.created,note:'Estimate request registered.'}]){const t=el('div','','event');t.dataset.status=event.status;t.append(el('strong',label(event.status)),el('small',date(event.at)));if(event.note)t.append(el('p',event.note));timeline.append(t)}history.append(timeline);replace($('details'),body);
+ for(const event of [...o.history,{status:'UNCONFIRMED',at:o.created,note:'Estimate request registered.'}]){const t=el('div','','event');t.dataset.status=event.status;t.append(el('strong',label(event.status)),el('small',date(event.at)));if(event.note)t.append(el('p',event.note));timeline.append(t)}history.append(timeline);replace($('details'),body);animateDetail(body,updated);
 }
 async function loadDetail(row,scroll=false){
  if(busy)return;if(scroll)enterDetail();setBusy(true);show('error','');loadingDetail();
@@ -162,7 +163,7 @@ function previewTotal(){const items=parseMoney($('itemAmount').value),delivery=p
 function openReview(state){
  if(!selected||busy||!selected.allowed.includes(state))return;desired=state;reviewTrigger=document.activeElement;$('reviewForm').reset();show('dialogError','');$('reviewTitle').textContent=actions[state];$('reviewInfo').textContent=selected.id+' · '+selected.buyer+' → '+label(state);$('amountFields').hidden=state!=='CONFIRMED';$('noteLabel').textContent=state==='CANCELLED'?'Cancellation reason (required)':'Internal note (optional)';$('noteCount').textContent='0 / 240';
  if(state==='CONFIRMED'){$('itemAmount').value=selected.missing||selected.estimatePaise===null?'':(selected.estimatePaise/100).toFixed(2);$('deliveryAmount').value=selected.method==='pickup'?'0.00':'';$('deliveryAmount').disabled=selected.method==='pickup';previewTotal()}
- $('saveReview').textContent=state==='CANCELLED'?'Cancel order':'Confirm update';$('saveReview').className=state==='CANCELLED'?'danger':'primary';$('review').showModal();document.body.classList.add('review-open');
+ $('saveReview').textContent=state==='CANCELLED'?'Cancel order':'Confirm update';$('saveReview').className=state==='CANCELLED'?'danger':'primary';$('review').showModal();document.body.classList.add('review-open');animateReview($('review'));
 }
 $('reviewForm').addEventListener('submit',async e=>{
  e.preventDefault();if(busy||!selected)return;show('dialogError','');
