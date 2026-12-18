@@ -76,7 +76,7 @@ console.log(tests+' assertions passed: private register, immutable estimates, st
 // TEST integration is bound to exactly PR #12 and the already verified TEST bridge.
 const preview='https://deploy-preview-12--leafy-panda-558fad.netlify.app';
 const previewEndpoint='https://script.google.com/macros/s/AKfycbzPoQSJDzkrcrDnpO90JtMvnkXqSm_SfaiSk7nYtqlt2HYllYfF1L2kxe-PutTGfz5xxg/exec';
-const pEnv={CONTEXT:'deploy-preview',ORDERS_REGISTER_URL:env.ORDERS_REGISTER_URL,ORDERS_API_KEY:'b'.repeat(64)};
+const pEnv={CONTEXT:'deploy-preview'};
 let previewCalls=0;
 const testHandler=createOrdersHandler({env:pEnv,requestFetch:async(u,o)=>{
  previewCalls++;eq(u,previewEndpoint,'preview can contact only fixed TEST endpoint');
@@ -88,15 +88,30 @@ const testHandler=createOrdersHandler({env:pEnv,requestFetch:async(u,o)=>{
 const preq=(origin=preview,requestOrigin=origin,auth=cookie,action=list)=>testHandler(new Request(origin+'/api/admin-orders',{method:'POST',headers:{origin:requestOrigin,'sec-fetch-site':'same-origin','content-type':'application/json',cookie:auth},body:JSON.stringify(action)}));
 eq((await preq()).status,503,'no preview key: fail closed; never use prod key');
 pEnv.ORDERS_TEST_API_KEY=key;
+pEnv.ORDERS_REGISTER_URL=env.ORDERS_REGISTER_URL;pEnv.ORDERS_API_KEY='b'.repeat(64);
+eq((await preq()).status,503,'mixed deployment credentials rejected');
+delete pEnv.ORDERS_REGISTER_URL;delete pEnv.ORDERS_API_KEY;
 eq((await preq(preview,preview,'')).status,401,'preview requires admin session');
 eq((await preq(preview,'https://evil.invalid')).status,403,'preview denies cross-origin');
 eq((await preq('https://deploy-preview-13--leafy-panda-558fad.netlify.app')).status,403,'other previews denied');
 eq((await preq(site)).status,403,'deploy preview context cannot use production hostname');
 pEnv.CONTEXT='production';
 eq((await preq()).status,403,'production context cannot use preview host');
-pEnv.ORDERS_REGISTER_URL=previewEndpoint;
+eq((await preq(site)).status,503,'production cannot use TEST secret');
+delete pEnv.ORDERS_TEST_API_KEY;
+pEnv.ORDERS_REGISTER_URL=previewEndpoint;pEnv.ORDERS_API_KEY=key;
 eq((await preq(site)).status,503,'production cannot use TEST endpoint');
+delete pEnv.ORDERS_REGISTER_URL;delete pEnv.ORDERS_API_KEY;pEnv.ORDERS_TEST_API_KEY=key;
 eq(previewCalls,0,'rejected preview requests never contact Google');
 pEnv.CONTEXT='deploy-preview';
 const previewResult=await preq();eq(previewResult.status,200,'authenticated TEST list via fixed endpoint');eq((await previewResult.json()).count.COMPLETED,1,'TEST authenticated results');
-console.log(tests+' total assertions passed including isolation of TEST preview.');
+// Real Netlify Functions runtime need not expose build-time CONTEXT.
+delete pEnv.CONTEXT;
+eq((await preq()).status,200,'TEST succeeds without build-time CONTEXT');
+eq((await preq(site)).status,503,'TEST secret cannot service production even without CONTEXT');
+eq((await preq('https://deploy-preview-99--leafy-panda-558fad.netlify.app')).status,403,'other preview rejected without CONTEXT');
+eq((await preq(preview,preview,'')).status,401,'authentication still required without CONTEXT');
+delete env.CONTEXT;env.ORDERS_REGISTER_URL='https://script.google.com/macros/s/'+('A'.repeat(40))+'/exec';
+eq((await req()).status,200,'production succeeds without build-time CONTEXT');
+env.ORDERS_TEST_API_KEY=key;eq((await req()).status,503,'production mixed secrets rejected without CONTEXT');
+console.log(tests+' total assertions passed including actual runtime and isolation.');
