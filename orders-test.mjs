@@ -72,3 +72,31 @@ ctx.Utilities.getUuid=()=> '12345678-1234-1234-1234-123456789abc';
 let bridgeReply;ctx.UrlFetchApp={fetch:(u,o)=>{if(o.method==='post'){bridgeReply=call(JSON.parse(o.payload));return {getResponseCode:()=>302,getAllHeaders:()=>({Location:'https://script.googleusercontent.com/macros/echo?fake=1'})}}return {getResponseCode:()=>200,getContentText:()=>JSON.stringify(bridgeReply)}}};
 ctx.verifyOrdersBridge();eq(bridgeReply.orders.length,0,'diagnostic returns no customer rows');eq(JSON.stringify(register.data),original,'diagnostic is read only');
 console.log(tests+' assertions passed: private register, immutable estimates, status transitions, HMAC and authenticated relay.');
+
+// TEST integration is bound to exactly PR #12 and the already verified TEST bridge.
+const preview='https://deploy-preview-12--leafy-panda-558fad.netlify.app';
+const previewEndpoint='https://script.google.com/macros/s/AKfycbzPoQSJDzkrcrDnpO90JtMvnkXqSm_SfaiSk7nYtqlt2HYllYfF1L2kxe-PutTGfz5xxg/exec';
+const pEnv={CONTEXT:'deploy-preview',ORDERS_REGISTER_URL:env.ORDERS_REGISTER_URL,ORDERS_API_KEY:'b'.repeat(64)};
+let previewCalls=0;
+const testHandler=createOrdersHandler({env:pEnv,requestFetch:async(u,o)=>{
+ previewCalls++;eq(u,previewEndpoint,'preview can contact only fixed TEST endpoint');
+ ok(o.method==='POST','preview POST');
+ const envelope=JSON.parse(o.body);
+ eq(envelope.signature,createHmac('sha256',key).update(envelope.issuedAt+'\n'+envelope.nonce+'\n'+envelope.payload).digest('hex'),'preview uses dedicated test key');
+ return Response.json(call(envelope));
+}});
+const preq=(origin=preview,requestOrigin=origin,auth=cookie,action=list)=>testHandler(new Request(origin+'/api/admin-orders',{method:'POST',headers:{origin:requestOrigin,'sec-fetch-site':'same-origin','content-type':'application/json',cookie:auth},body:JSON.stringify(action)}));
+eq((await preq()).status,503,'no preview key: fail closed; never use prod key');
+pEnv.ORDERS_TEST_API_KEY=key;
+eq((await preq(preview,preview,'')).status,401,'preview requires admin session');
+eq((await preq(preview,'https://evil.invalid')).status,403,'preview denies cross-origin');
+eq((await preq('https://deploy-preview-13--leafy-panda-558fad.netlify.app')).status,403,'other previews denied');
+eq((await preq(site)).status,403,'deploy preview context cannot use production hostname');
+pEnv.CONTEXT='production';
+eq((await preq()).status,403,'production context cannot use preview host');
+pEnv.ORDERS_REGISTER_URL=previewEndpoint;
+eq((await preq(site)).status,503,'production cannot use TEST endpoint');
+eq(previewCalls,0,'rejected preview requests never contact Google');
+pEnv.CONTEXT='deploy-preview';
+const previewResult=await preq();eq(previewResult.status,200,'authenticated TEST list via fixed endpoint');eq((await previewResult.json()).count.COMPLETED,1,'TEST authenticated results');
+console.log(tests+' total assertions passed including isolation of TEST preview.');
