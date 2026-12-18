@@ -148,3 +148,22 @@ function doPost(event){
     return output({ok:false,version:1,nonce,code:codes.includes(err?.code)?err.code:'UNAVAILABLE'});
   }
 }
+
+// Owner-only editor diagnostic. Read-only signed request, no customer rows logged.
+// Set ORDERS_BRIDGE_TEST_URL to this project's deployed /exec URL before Run.
+function verifyOrdersBridge(){
+  const url=prop('ORDERS_BRIDGE_TEST_URL');
+  if(!configured()||!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{30,200}\/exec$/.test(url))throw Error('Set the correct Orders bridge URL and script properties.');
+  const env={version:1,issuedAt:Date.now(),nonce:Utilities.getUuid().replace(/-/g,'').toLowerCase(),payload:JSON.stringify({action:'list',page:1,status:'ALL',query:'__VE_BRIDGE_CHECK_NO_MATCH__'})};
+  env.signature=Utilities.computeHmacSha256Signature(signedMessage(env),prop('ORDERS_API_KEY'),Utilities.Charset.UTF_8).map(b=>((b+256)%256).toString(16).padStart(2,'0')).join('');
+  let response=UrlFetchApp.fetch(url,{method:'post',contentType:'application/json',payload:JSON.stringify(env),followRedirects:false,muteHttpExceptions:true});
+  if([301,302,303].includes(response.getResponseCode())){
+    const headers=response.getAllHeaders(),location=String(headers.Location||headers.location||'');
+    if(!/^https:\/\/script\.googleusercontent\.com\//.test(location))throw Error('Unexpected response redirect.');
+    response=UrlFetchApp.fetch(location,{method:'get',followRedirects:false,muteHttpExceptions:true});
+  }
+  if(response.getResponseCode()!==200)throw Error('Private bridge could not be reached.');
+  let data;try{data=JSON.parse(response.getContentText());}catch{throw Error('Private bridge did not return JSON.');}
+  if(data.ok!==true||data.version!==1||data.nonce!==env.nonce||!Array.isArray(data.orders)||data.orders.length!==0)throw Error('Bridge verification failed. Check the deployment and properties.');
+  console.log('PASS: Signed read-only bridge request confirmed. No customer rows or values logged; no status changes made.');
+}
