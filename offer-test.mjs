@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import {validateOffers,evaluateOffers} from './offer-model.mjs';
+import {validateOfferDisplay,publicCouponRules} from './offer-visibility.mjs';
 import {createOfferHandler,validatePublish} from './netlify/functions/admin-offers-publish.mjs';
 import {makeAdminCookie,makeGithubCookie} from './netlify/functions/lib/session.mjs';
 
 const site='https://leafy-panda-558fad.netlify.app',endpoint=site+'/api/admin-offers-publish';
 const path='data/offers.json',file='https://api.github.com/repos/Amitbhai-2152/Vishwakarma-Enterprises/contents/'+path;
-const a={id:'SAVE',active:true,mode:'code',code:'SAVE',kind:'percent',value:1000,minSubtotalPaise:10000,maxDiscountPaise:12500,startAt:'2026-12-01T00:00:00.000Z',endAt:'2027-01-01T00:00:00.000Z'};
-const auto={...a,id:'AUTO',mode:'automatic',code:null,kind:'fixed',value:15000,maxDiscountPaise:null,startAt:null,endAt:null};
+const a={id:'SAVE',active:true,mode:'code',code:'SAVE',kind:'percent',value:1000,minSubtotalPaise:10000,maxDiscountPaise:12500,startAt:'2026-12-01T00:00:00.000Z',endAt:'2027-01-01T00:00:00.000Z',visibility:'public'};
+const auto={...a,id:'AUTO',mode:'automatic',code:null,kind:'fixed',value:15000,maxDiscountPaise:null,startAt:null,endAt:null,visibility:'unlisted'};
 const doc={schemaVersion:1,offers:[a]};
 const sha='a'.repeat(40),next='b'.repeat(40),commit='c'.repeat(40);
 let count=0;
@@ -30,6 +31,14 @@ for(const invalid of [[a,a],[{...a,value:10001}],[{...a,value:0}],[{...a,maxDisc
 assert.throws(()=>validatePublish({baseSha:sha,confirm:true,document:{...doc,offers:[{...a,secret:'x'}]}}));count++;
 assert.throws(()=>validatePublish({baseSha:sha,confirm:true,document:doc,repository:'another'}));count++;
 equal(validatePublish({baseSha:sha,confirm:true,document:doc}),doc,'valid document');
+const {visibility:omitted,...legacy}=a;
+equal(validatePublish({baseSha:sha,confirm:true,document:{schemaVersion:1,offers:[legacy]}}).offers[0].visibility,'unlisted','old data stays unlisted');
+equal(publicCouponRules(validateOfferDisplay(doc,validateOffers),Date.parse(a.startAt)).length,1,'public scheduled code');
+equal(publicCouponRules(validateOfferDisplay({schemaVersion:1,offers:[{...a,visibility:'unlisted'}]},validateOffers),Date.parse(a.startAt)).length,0,'not listed');
+equal(publicCouponRules(validateOfferDisplay(doc,validateOffers),Date.parse(a.endAt)).length,0,'expired not listed');
+for(const offer of [{...a,visibility:'secret'},{...a,visibility:'<img>'},{...auto,visibility:'public'}]){
+  assert.throws(()=>validatePublish({baseSha:sha,confirm:true,document:{schemaVersion:1,offers:[offer]}}));count++;
+}
 
 process.env.ADMIN_PASSWORD='test-only-password';
 process.env.GITHUB_CLIENT_SECRET='test-only-client-secret';
