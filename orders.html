@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#102e4b">
+<title>Orders · Vishwakarma Enterprises</title>
+<link rel="stylesheet" href="orders.css?v=4">
+<script defer src="vendor/gsap-3.13.0.min.js"></script>
+<script type="module" src="orders.js?v=4"></script>
+</head>
+<body>
+<header class="top"><div class="top-inner"><a href="index.html" class="brand"><span class="brandmark">VE</span><span><strong>Vishwakarma Enterprises</strong><small>Admin workspace</small></span></a><nav><a href="index.html">Dashboard</a><a href="offers.html">Offers</a><button id="logout" type="button" hidden>Sign out</button></nav></div></header>
+<main class="shell">
+ <div class="hero"><div><p class="eyebrow">ORDER MANAGEMENT</p><h1>Orders</h1><p class="lead">Review estimate requests, confirm totals and track fulfilment.</p></div><button type="button" class="secondary" id="refresh" disabled><span class="refresh-icon" aria-hidden="true">↻</span> Refresh orders</button></div>
+ <div class="banner" id="previewBanner" hidden><strong>Preview · sample orders only</strong><span>Try the complete workflow. Changes reset when you reload; no real customer data or Google Sheets writes.</span></div>
+ <div class="banner error" id="error" role="alert" hidden></div>
+ <div class="notice-toast" id="notice" hidden><span class="toast-check" aria-hidden="true">✓</span><span id="noticeText" role="status" aria-live="polite"></span><button id="dismissNotice" type="button" aria-label="Dismiss notification">×</button></div>
+ <div id="loading" class="loading initial-loading" role="status"><span class="spinner"></span><span>Opening orders…</span></div>
+ <section id="workspace" hidden>
+ <div id="metrics" class="metrics" aria-label="Order status totals"></div>
+ <div class="work-grid">
+  <section class="panel inbox" id="inboxPanel" aria-labelledby="inbox-title">
+   <div class="panel-head"><div><h2 id="inbox-title">Order requests</h2><p id="resultCount" class="muted" aria-live="polite">Loading…</p></div><span class="live-dot" id="sourceLabel">Loading</span></div>
+   <form id="searchForm" class="search"><label class="sr" for="search">Search orders</label><input id="search" type="search" maxlength="80" autocomplete="off" placeholder="Name, mobile or estimate no."><button class="secondary" type="submit">Search</button></form>
+   <div class="filter"><label for="statusFilter">Status</label><select id="statusFilter"><option value="ALL">All orders</option><option value="UNCONFIRMED">Awaiting confirmation</option><option value="CONFIRMED">Confirmed</option><option value="READY">Ready for pickup</option><option value="OUT_FOR_DELIVERY">Out for delivery</option><option value="COMPLETED">Completed</option><option value="CANCELLED">Cancelled</option></select></div>
+   <div id="list" class="order-list" aria-busy="false"></div>
+   <div class="pagination"><button class="secondary" id="prev" type="button" disabled>Previous</button><span id="pageLabel">Page 1</span><button class="secondary" id="next" type="button" disabled>Next</button></div>
+  </section>
+  <section class="panel detail" id="detailPanel" aria-label="Order details">
+    <div id="details" aria-busy="false"><div class="empty"><div class="empty-symbol" aria-hidden="true">VE</div><h2>Select an order</h2><p>See customer details, items and fulfilment actions here.</p></div></div>
+  </section>
+ </div>
+ </section>
+ <footer>Vishwakarma Enterprises · Estimate requests are not paid receipts or confirmed sales.</footer>
+</main>
+<dialog id="review" aria-labelledby="reviewTitle">
+ <form id="reviewForm" class="dialog-content">
+  <div class="dialog-head"><div><p class="eyebrow">REVIEW STATUS</p><h2 id="reviewTitle">Update order</h2></div><button type="button" id="closeReview" class="icon-button" aria-label="Close">×</button></div>
+  <p id="reviewInfo" class="muted"></p>
+  <div id="amountFields" hidden>
+   <label for="itemAmount">Confirmed item total after discount (₹)</label><input id="itemAmount" inputmode="decimal" maxlength="13" autocomplete="off" placeholder="0.00">
+   <label for="deliveryAmount">Delivery fee (₹)</label><input id="deliveryAmount" inputmode="decimal" maxlength="13" autocomplete="off" placeholder="0.00">
+   <div class="total-preview"><span>Confirmed order total</span><strong id="totalPreview" aria-live="polite">—</strong></div>
+   <label class="check-line"><input type="checkbox" id="ack"> <span>I verified availability, item prices and the delivery fee with the buyer.</span></label>
+  </div>
+  <label for="internalNote" id="noteLabel">Internal note (optional)</label><textarea id="internalNote" rows="3" maxlength="240" autocomplete="off" placeholder="Add a short note for the shop"></textarea><small id="noteCount" class="muted">0 / 240</small>
+  <div id="dialogError" class="inline-error" role="alert" hidden></div>
+  <div class="dialog-actions"><button class="secondary" type="button" id="cancelReview">Back</button><button class="primary" type="submit" id="saveReview">Confirm update</button></div>
+ </form>
+</dialog>
+</body></html>
