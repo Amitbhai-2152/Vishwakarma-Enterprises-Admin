@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#132e4c">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Discounts &amp; Offers | Vishwakarma Enterprises</title>
-  <link rel="stylesheet" href="offers.css?v=20261217-3">
-  <script type="module" src="offers.js?v=20261217-2"></script>
+  <link rel="stylesheet" href="offers.css?v=20261217-4">
+  <script type="module" src="offers.js?v=20261217-4"></script>
 </head>
 <body>
   <header class="topbar">
@@ -31,6 +31,7 @@
       <div class="metrics">
         <div class="metric"><span>Active now</span><strong id="activeCount">—</strong><small>In your current draft</small></div>
         <div class="metric"><span>Scheduled</span><strong id="scheduledCount">—</strong><small>Upcoming promotions</small></div>
+        <div class="metric"><span>Public codes</span><strong id="publicCount">—</strong><small>Currently listed in checkout</small></div>
         <div class="metric"><span>Unpublished changes</span><strong id="changeCount">—</strong><small id="draftHint">Checking draft</small></div>
       </div>
       <fieldset id="workspace" disabled>
@@ -41,7 +42,8 @@
             <form id="editor">
               <label for="mode">How customers receive the offer</label>
               <select id="mode"><option value="code">Enter a coupon code</option><option value="automatic">Automatically at checkout</option></select>
-              <div id="codeBox"><label for="code">Coupon code</label><input id="code" placeholder="WELCOME10" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false"><small>Letters, digits and hyphens. Codes are publicly discoverable.</small></div>
+              <div id="codeBox"><label for="code">Coupon code</label><input id="code" placeholder="WELCOME10" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false"><small>Letters, digits and hyphens.</small></div>
+              <div id="visibilityBox"><label for="visibility">Code visibility</label><select id="visibility"><option value="unlisted">Unlisted — enter code manually</option><option value="public">Public — show in checkout</option></select><small id="visibilityHelp">Unlisted codes are not displayed in checkout, but can be discovered in the public configuration. They are not secret or single-use.</small></div>
               <div class="pair">
                 <div><label for="kind">Discount type</label><select id="kind"><option value="percent">Percentage (%)</option><option value="fixed">Fixed amount (₹)</option></select></div>
                 <div><label for="amount" id="unit">Discount (%)</label><input id="amount" inputmode="decimal" placeholder="10" required maxlength="14"></div>
@@ -73,7 +75,7 @@
           </section>
         </div>
         <section class="panel list-panel">
-          <div class="panel-heading list-heading"><div><h2>Saved offers <span id="count" class="muted-count">0</span></h2><p>Review and manage your draft before publishing.</p></div><div class="filters"><input type="search" id="search" aria-label="Find offer" placeholder="Search code or ID" maxlength="32"><select id="filter" aria-label="Filter offer status"><option value="all">All statuses</option><option value="Active">Active</option><option value="Scheduled">Scheduled</option><option value="Expired">Expired</option><option value="Disabled">Disabled</option></select></div></div>
+          <div class="panel-heading list-heading"><div><h2>Saved offers <span id="count" class="muted-count">0</span></h2><p>Review and manage your draft before publishing.</p></div><div class="filters"><input type="search" id="search" aria-label="Find offer" placeholder="Search code or ID" maxlength="32"><select id="filter" aria-label="Filter offer status"><option value="all">All statuses</option><option value="Active">Active</option><option value="Scheduled">Scheduled</option><option value="Expired">Expired</option><option value="Disabled">Disabled</option></select><select id="visibilityFilter" aria-label="Filter code visibility"><option value="all">All visibility</option><option value="public">Public codes</option><option value="unlisted">Unlisted codes</option><option value="automatic">Automatic offers</option></select></div></div>
           <div id="list"></div>
         </section>
       </fieldset>
