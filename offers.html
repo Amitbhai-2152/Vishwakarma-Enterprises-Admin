@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#132e4c">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Discounts &amp; Offers | Vishwakarma Enterprises</title>
+  <link rel="stylesheet" href="offers.css?v=20261217-4">
+  <script type="module" src="offers.js?v=20261217-4"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="nav">
+      <a class="brand" href="index.html"><span class="brandmark" aria-hidden="true">VE</span><span>Vishwakarma Enterprises<small>Admin panel</small></span></a>
+      <nav aria-label="Admin navigation"><a href="index.html">Dashboard</a><a href="setup.html">GitHub connection</a><button class="nav-button" id="logoutBtn" type="button" disabled>Sign out</button></nav>
+    </div>
+  </header>
+  <main>
+    <div id="authState" class="loading-card" role="status">Verifying admin session…</div>
+    <div id="app" hidden>
+      <div class="page-heading">
+        <div><h1>Discounts &amp; Offers</h1><p>Manage promotions and check exactly what customers will pay.</p></div>
+        <div class="actions"><button type="button" id="reload" class="secondary" disabled>Reload live</button><button type="button" id="publish" class="primary" disabled>Review &amp; publish <span aria-hidden="true">→</span></button></div>
+      </div>
+      <div id="preview" class="banner preview" hidden><strong>Preview mode</strong><span>Try creating or editing offers here. Live publishing is disabled.</span></div>
+      <div id="notice" class="banner" role="status" aria-live="polite"><span class="status-dot"></span><span id="status">Loading live offers…</span></div>
+      <p id="error" class="error" role="alert" hidden></p>
+      <div class="metrics">
+        <div class="metric"><span>Active now</span><strong id="activeCount">—</strong><small>In your current draft</small></div>
+        <div class="metric"><span>Scheduled</span><strong id="scheduledCount">—</strong><small>Upcoming promotions</small></div>
+        <div class="metric"><span>Public codes</span><strong id="publicCount">—</strong><small>Currently listed in checkout</small></div>
+        <div class="metric"><span>Unpublished changes</span><strong id="changeCount">—</strong><small id="draftHint">Checking draft</small></div>
+      </div>
+      <fieldset id="workspace" disabled>
+        <legend class="sr-only">Offer management</legend>
+        <div class="layout">
+          <section class="panel" id="editorPanel">
+            <div class="panel-heading"><div><h2 id="heading">Create an offer</h2><p>Set the eligibility and discount amount.</p></div><span class="chip" id="editorState">New</span></div>
+            <form id="editor">
+              <label for="mode">How customers receive the offer</label>
+              <select id="mode"><option value="code">Enter a coupon code</option><option value="automatic">Automatically at checkout</option></select>
+              <div id="codeBox"><label for="code">Coupon code</label><input id="code" placeholder="WELCOME10" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false"><small>Letters, digits and hyphens.</small></div>
+              <div id="visibilityBox"><label for="visibility">Code visibility</label><select id="visibility"><option value="unlisted">Unlisted — enter code manually</option><option value="public">Public — show in checkout</option></select><small id="visibilityHelp">Unlisted codes are not displayed in checkout, but can be discovered in the public configuration. They are not secret or single-use.</small></div>
+              <div class="pair">
+                <div><label for="kind">Discount type</label><select id="kind"><option value="percent">Percentage (%)</option><option value="fixed">Fixed amount (₹)</option></select></div>
+                <div><label for="amount" id="unit">Discount (%)</label><input id="amount" inputmode="decimal" placeholder="10" required maxlength="14"></div>
+              </div>
+              <div class="pair">
+                <div><label for="minimum">Minimum purchase (₹)</label><input id="minimum" inputmode="decimal" value="0" required maxlength="14"><small>Item subtotal before discount.</small></div>
+                <div><label for="cap">Maximum discount (₹)</label><input id="cap" inputmode="decimal" placeholder="No cap" maxlength="14"><small>Leave blank for no cap.</small></div>
+              </div>
+              <div class="schedule">
+                <h3>Schedule <span class="chip muted">IST</span></h3>
+                <div class="pair dates"><div><label for="start">Starts</label><input type="datetime-local" id="start"></div><div><label for="end">Ends</label><input type="datetime-local" id="end"></div></div>
+                <small>Blank start means immediate availability. Blank end means no expiration.</small>
+              </div>
+              <label class="toggle-row" for="active"><span><strong>Enable offer</strong><small>Eligible customers can use it after publishing.</small></span><input type="checkbox" id="active" checked><span class="switch" aria-hidden="true"></span></label>
+              <p id="issue" class="error" role="alert" hidden></p>
+              <div class="actions form-actions"><button type="submit" class="primary" id="save">Add to draft</button><button type="button" id="cancel" class="secondary">Clear form</button></div>
+            </form>
+          </section>
+          <section class="panel calculator">
+            <div class="panel-heading"><div><h2>Price simulator</h2><p>Test an order against your saved draft rules.</p></div></div>
+            <div class="pair"><div><label for="subtotal">Item subtotal (₹)</label><input id="subtotal" inputmode="decimal" value="2000" maxlength="14"></div><div><label for="trial">Coupon code (optional)</label><input id="trial" placeholder="WELCOME10" maxlength="24" autocomplete="off" spellcheck="false"></div></div>
+            <div class="receipt" aria-live="polite">
+              <div class="receipt-row"><span>Item subtotal</span><strong id="simSubtotal">₹2,000</strong></div>
+              <div class="receipt-row saving"><span>Discount</span><strong id="simDiscount">-₹0</strong></div>
+              <div class="receipt-total"><span>Total after discount</span><strong id="simNet">₹2,000</strong></div>
+              <div class="receipt-detail" id="simMessage">No offers applied.</div>
+            </div>
+            <div class="hint-box"><strong>One discount per order</strong><p>The best eligible automatic offer competes with the coupon entered by the customer. Delivery fees remain separate. Unknown or outdated product prices must be verified at checkout.</p></div>
+          </section>
+        </div>
+        <section class="panel list-panel">
+          <div class="panel-heading list-heading"><div><h2>Saved offers <span id="count" class="muted-count">0</span></h2><p>Review and manage your draft before publishing.</p></div><div class="filters"><input type="search" id="search" aria-label="Find offer" placeholder="Search code or ID" maxlength="32"><select id="filter" aria-label="Filter offer status"><option value="all">All statuses</option><option value="Active">Active</option><option value="Scheduled">Scheduled</option><option value="Expired">Expired</option><option value="Disabled">Disabled</option></select><select id="visibilityFilter" aria-label="Filter code visibility"><option value="all">All visibility</option><option value="public">Public codes</option><option value="unlisted">Unlisted codes</option><option value="automatic">Automatic offers</option></select></div></div>
+          <div id="list"></div>
+        </section>
+      </fieldset>
+      <div class="footer-actions"><button id="backup" type="button" class="secondary" disabled>Download offer draft</button><button id="staleBackup" type="button" class="secondary" hidden>Download previous draft</button><p>Drafts stay on this device. Publishing updates the storefront and the estimate register uses the same rules.</p></div>
+    </div>
+  </main>
+  <dialog id="confirm" aria-labelledby="reviewTitle">
+    <div class="dialog-heading"><h2 id="reviewTitle">Review publication</h2><p id="reviewSummary"></p></div>
+    <div id="review" class="review-list"></div>
+    <p id="risk" class="banner preview" hidden></p>
+    <label class="confirm-check"><input type="checkbox" id="ack"> I have verified the discount amounts and eligibility.</label>
+    <div class="actions form-actions"><button id="back" type="button" class="secondary">Cancel</button><button id="yes" type="button" class="primary" disabled>Publish live offers</button></div>
+  </dialog>
+</body>
+</html>
