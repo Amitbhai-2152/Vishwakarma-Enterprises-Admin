@@ -66,4 +66,9 @@ eq((await req({...list,secret:'x'})).status,400,'unexpected keys');eq(calls,0,'n
 const result=await req();eq(result.status,200,'valid signed relay');eq((await result.json()).count.COMPLETED,1,'verified relay list');eq(result.headers.get('cache-control'),'no-store','no cache');
 scenario='redirect';eq((await req()).status,502,'external redirect denied');scenario='nonce';eq((await req()).status,502,'wrong response nonce denied');scenario='normal';
 env.ORDERS_REGISTER_URL='https://evil.invalid';eq((await req()).status,503,'arbitrary endpoint rejected');
+// Verify the owner's diagnostic can complete without returning/logging customer data.
+props.ORDERS_BRIDGE_TEST_URL='https://script.google.com/macros/s/'+('X'.repeat(40))+'/exec';
+ctx.Utilities.getUuid=()=> '12345678-1234-1234-1234-123456789abc';
+let bridgeReply;ctx.UrlFetchApp={fetch:(u,o)=>{if(o.method==='post'){bridgeReply=call(JSON.parse(o.payload));return {getResponseCode:()=>302,getAllHeaders:()=>({Location:'https://script.googleusercontent.com/macros/echo?fake=1'})}}return {getResponseCode:()=>200,getContentText:()=>JSON.stringify(bridgeReply)}}};
+ctx.verifyOrdersBridge();eq(bridgeReply.orders.length,0,'diagnostic returns no customer rows');eq(JSON.stringify(register.data),original,'diagnostic is read only');
 console.log(tests+' assertions passed: private register, immutable estimates, status transitions, HMAC and authenticated relay.');
