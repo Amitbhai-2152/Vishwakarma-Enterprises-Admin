@@ -3,6 +3,7 @@ import {
   validAdminSession, clearGithubCookie, REPO_OWNER
 } from "./lib/session.mjs";
 import {validateOffers} from "../../offer-model.mjs";
+import {validateOfferDisplay} from "../../offer-visibility.mjs";
 
 export const config = {
   path: "/api/admin-offers-publish",
@@ -48,9 +49,9 @@ export function validatePublish(body) {
     throw new Error("Review and confirm the draft before publishing.");
   if(!expectedKeys(body.document,["schemaVersion","offers"]) ||
     !Array.isArray(body.document.offers) || body.document.offers.length>200 ||
-    !body.document.offers.every(o=>expectedKeys(o,OFFER_KEYS)))
+    !body.document.offers.every(o=>expectedKeys(o,OFFER_KEYS)||expectedKeys(o,[...OFFER_KEYS,"visibility"])))
     throw new Error("Invalid offer document.");
-  const offers = validateOffers(body.document);
+  const offers = validateOfferDisplay(body.document,validateOffers);
   return {schemaVersion:1,offers};
 }
 function toBase64(text) {
