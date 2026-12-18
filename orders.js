@@ -1,4 +1,6 @@
-const SITE='https://leafy-panda-558fad.netlify.app',live=location.origin===SITE,demo=!live;
+const SITE='https://leafy-panda-558fad.netlify.app',live=location.origin===SITE;
+const test=location.origin==='https://deploy-preview-12--leafy-panda-558fad.netlify.app'&&new URLSearchParams(location.search).get('sample')!=='1';
+const demo=!live&&!test;
 const $=id=>document.getElementById(id);
 const labels={UNCONFIRMED:'Awaiting confirmation',CONFIRMED:'Confirmed',READY:'Ready for pickup',OUT_FOR_DELIVERY:'Out for delivery',COMPLETED:'Completed',CANCELLED:'Cancelled'};
 const actions={CONFIRMED:'Confirm order',READY:'Mark ready for pickup',OUT_FOR_DELIVERY:'Mark out for delivery',COMPLETED:'Mark completed',CANCELLED:'Cancel order'};
@@ -139,7 +141,7 @@ function renderDetail(o,{updated=false}={}){
  const customer=section(body,'Customer & delivery'),g=el('div','','customer-grid');g.append(info('Buyer',o.buyer),info('Mobile',o.mobile),info('Fulfilment',o.method==='pickup'?'Store pickup':'Home delivery'));
  if(o.method==='delivery')g.append(info('Delivery address',o.address,true));if(o.instructions)g.append(info('Customer instructions',o.instructions,true));customer.append(g);
  const mobile=String(o.mobile||'').replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'');
- if(!demo&&/^[6-9]\d{9}$/.test(mobile)){const a=el('a','Contact on WhatsApp','contact');a.href='https://wa.me/91'+mobile;a.target='_blank';a.rel='noopener noreferrer';customer.append(a)}
+ if(live&&/^[6-9]\d{9}$/.test(mobile)){const a=el('a','Contact on WhatsApp','contact');a.href='https://wa.me/91'+mobile;a.target='_blank';a.rel='noopener noreferrer';customer.append(a)}
  const items=section(body,'Estimate items · '+o.items.length);
  for(const it of o.items){const row=el('div','','item'),main=el('div');main.append(el('strong',it.name),el('small',[it.brand,it.size,it.quantity+' '+it.unit].filter(Boolean).join(' · ')));row.append(main,el('span',money(it.amountPaise),'number'));items.append(row)}
  const quote=section(body,'Original estimate'),totals=el('div','','totals');
@@ -173,7 +175,7 @@ $('reviewForm').addEventListener('submit',async e=>{
   if(!$('ack').checked){show('dialogError','Confirm you verified the prices, availability and delivery fee.');return}
  }
  const p={action:'update',id:selected.id,reference:selected.reference,revision:selected.revision,status:desired,itemsPaise,deliveryPaise,note};setBusy(true);$('saveReview').disabled=true;$('closeReview').disabled=true;$('cancelReview').disabled=true;$('saveReview').textContent='Saving…';$('saveReview').classList.add('saving');
- try{const d=await api(p);selected=d.order;$('review').close();renderDetail(selected,{updated:true});notify(selected.id+' · '+label(selected.status)+(demo?' (sample)':''));detailFocus();setBusy(false);await loadList({reopen:true});}
+ try{const d=await api(p);selected=d.order;$('review').close();renderDetail(selected,{updated:true});notify(selected.id+' · '+label(selected.status)+(demo?' (sample)':test?' (TEST)':''));detailFocus();setBusy(false);await loadList({reopen:true});}
  catch(ex){$('review').close();emptyDetail();show('error',(ex.message||'Update could not be confirmed.')+' Reload the order before trying again.');}
  finally{$('saveReview').classList.remove('saving');$('saveReview').disabled=false;$('closeReview').disabled=false;$('cancelReview').disabled=false;setBusy(false)}
 });
@@ -189,7 +191,8 @@ $('logout').onclick=async()=>{if(busy)return;try{const r=await fetch('/api/admin
   else{
    const r=await fetch('/api/admin-auth',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'verify'}),cache:'no-store'});
    const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok){location.replace('admin-login.html?return=orders.html');return}
-   $('logout').hidden=false;$('sourceLabel').textContent='Private register';
+   $('logout').hidden=false;$('sourceLabel').textContent=test?'TEST register':'Private register';
+   if(test){$('previewBanner').hidden=false;$('previewBanner').querySelector('strong').textContent='TEST · Google Sheets';$('previewBanner').querySelector('span').textContent='Fictional orders only. Status updates save to the TEST register, not production.';}
   }
   authorized=true;await loadList();
  }catch(e){$('loading').hidden=true;show('error','Could not verify access. Refresh the page to retry.')}
