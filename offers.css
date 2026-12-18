@@ -20,3 +20,6 @@ dialog{color:var(--ink);border:1px solid var(--line);border-radius:18px;width:mi
 
 .brand{gap:0}.brandmark{margin-right:11px}.nav nav{gap:0}.nav nav a{margin-right:16px}.banner:not(.preview){display:grid;grid-template-columns:9px minmax(0,1fr);gap:9px}.banner.preview>strong{margin-right:5px}.schedule h3 .chip{margin-left:7px}
 @media(max-width:440px){.nav nav a{margin-right:9px}.page-heading #publish span{display:none}}
+
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.metric:nth-child(4){animation-delay:100ms}.visibility-label{display:inline-block;border-radius:7px;padding:3px 8px;background:#eaf2fd;color:#28558a;font-weight:650;font-size:12px;margin:5px 5px 0 0}.visibility-label.unlisted{background:#edf1f6;color:#50657b}#visibilityHelp{line-height:1.5}
+@media(max-width:800px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric:last-child{grid-column:auto}}
