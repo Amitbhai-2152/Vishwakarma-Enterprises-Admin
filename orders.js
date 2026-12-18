@@ -127,7 +127,7 @@ function progressRail(o){
  steps.forEach(([status,name],i)=>{const complete=i<current||o.status==='COMPLETED';const li=el('li','','progress-step'+(complete?' done':'')+(i===current?' current':''));if(i===current)li.setAttribute('aria-current','step');const dot=el('span',complete?'✓':String(i+1),'step-dot');dot.setAttribute('aria-hidden','true');li.append(dot,el('span',name,'step-label'));rail.append(li)});return rail;
 }
 function renderDetail(o,{updated=false}={}){
- const body=el('div','','detail-body'+(updated?' updated-detail':''));
+ const body=el('div','','detail-body'+(updated?' updated-detail':''));body.dataset.status=o.status;
  const tools=el('div','','detail-toolbar'),back=el('button','← Back to requests','secondary mobile-back');back.type='button';back.onclick=()=>leaveDetail();
  const refresh=el('button','↻ Refresh','secondary detail-refresh');refresh.type='button';refresh.onclick=()=>$('refresh').click();tools.append(back,refresh);body.append(tools);
  const head=el('div','','detail-head'),title=el('div');const heading=el('h2',o.id);heading.tabIndex=-1;title.append(heading,el('p','Ref. '+o.reference+' · '+date(o.created)));const state=badge(o.status);if(updated)state.classList.add('chip-changed');head.append(title,state);body.append(head);
@@ -149,7 +149,7 @@ function renderDetail(o,{updated=false}={}){
  if(o.offer)quote.append(el('p','Applied offer: '+o.offer,'muted'));quote.append(totals,el('p',(o.missing?o.missing+' item price(s) pending. ':'')+(o.method==='delivery'?'Delivery fee was pending in the original estimate.':'Store pickup has no delivery fee.'),'total-caption'));
  if(o.totalPaise!==null){const confirmed=section(body,'Confirmed order amount'),g=el('div','','totals');g.append(totalLine('Confirmed items after discount',money(o.itemsPaise)),totalLine('Delivery fee',money(o.deliveryPaise)),totalLine('Final amount',money(o.totalPaise),true));confirmed.append(g,el('p','This total is recorded separately; the original estimate is unchanged.','total-caption'))}
  const history=section(body,'Activity history'),timeline=el('div','','timeline');
- for(const event of [...o.history,{status:'UNCONFIRMED',at:o.created,note:'Estimate request registered.'}]){const t=el('div','','event');t.append(el('strong',label(event.status)),el('small',date(event.at)));if(event.note)t.append(el('p',event.note));timeline.append(t)}history.append(timeline);replace($('details'),body);
+ for(const event of [...o.history,{status:'UNCONFIRMED',at:o.created,note:'Estimate request registered.'}]){const t=el('div','','event');t.dataset.status=event.status;t.append(el('strong',label(event.status)),el('small',date(event.at)));if(event.note)t.append(el('p',event.note));timeline.append(t)}history.append(timeline);replace($('details'),body);
 }
 async function loadDetail(row,scroll=false){
  if(busy)return;if(scroll)enterDetail();setBusy(true);show('error','');loadingDetail();
