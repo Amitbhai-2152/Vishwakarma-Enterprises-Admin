@@ -29,13 +29,19 @@ export function createOrdersHandler({env=process.env,requestFetch=fetch,clock=Da
  return async request=>{
   if(request.method!=='POST')return fail('METHOD',405,'Method not allowed.');
   const origin=new URL(request.url).origin;
-  const production=origin===SITE&&env.CONTEXT==='production';
-  const test=origin===TEST_SITE&&env.CONTEXT==='deploy-preview';
+  // Netlify CONTEXT is a build-time variable, not a guaranteed Function runtime variable.
+  // At runtime isolate the exact request host and mutually exclusive context-scoped credentials.
+  const context=env.CONTEXT;
+  const contextMatches=expected=>context===undefined||context===''||context===expected;
+  const production=origin===SITE&&contextMatches('production');
+  const test=origin===TEST_SITE&&contextMatches('deploy-preview');
   if(!production&&!test)return fail('PREVIEW',403,'Order access is restricted to the approved site and context.');
   if(!sameOrigin(request)||!['','same-origin'].includes(request.headers.get('sec-fetch-site')||''))return fail('ORIGIN',403,'Request origin is not allowed.');
   if(!await validAdminSession(request))return fail('AUTH',401,'Sign in again to manage orders.');
   if(request.headers.get('content-type')?.split(';')[0].trim()!=='application/json'||request.headers.has('content-encoding'))return fail('TYPE',415,'Invalid request format.');
   let p;try{p=validateAction(await readJSON(request.body,9000));}catch{return fail('BAD_REQUEST',400,'Invalid order request.');}
+  // Never permit credentials from both environments in one deployment.
+  if(test&&(env.ORDERS_REGISTER_URL||env.ORDERS_API_KEY)||production&&env.ORDERS_TEST_API_KEY)return fail('UNCONFIGURED',503,'Order credentials must be scoped separately to Production and Deploy Previews.');
   const endpoint=test?TEST_ENDPOINT:env.ORDERS_REGISTER_URL,key=test?env.ORDERS_TEST_API_KEY:env.ORDERS_API_KEY;
   if(production&&endpoint===TEST_ENDPOINT)return fail('UNCONFIGURED',503,messages.UNCONFIGURED[1]);
   if(test&&(typeof key!=='string'||!/^[a-f0-9]{64}$/.test(key)))return fail('UNCONFIGURED',503,'TEST register not configured. Set ORDERS_TEST_API_KEY for Deploy Previews.');
