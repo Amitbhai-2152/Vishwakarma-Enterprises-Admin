@@ -182,3 +182,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 @keyframes ve-admin-step{0%{opacity:.6;transform:scale(.82)}55%{opacity:1;transform:scale(1.06)}100%{transform:none}}
 @media(max-width:700px){.chip{font-size:11px;max-width:126px}.metric strong{font-size:29px}.metric span{font-size:12px}.metric{min-height:100px}.order-row{min-height:96px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* GSAP-only choreography; retain prior CSS transitions when script is unavailable. */
+.gsap-ready .count-changed,.gsap-ready .row-enter,.gsap-ready .detail-body,.gsap-ready .progress-step.current .step-dot,.gsap-ready .updated-detail .chip,.gsap-ready .updated-detail .event:first-child,.gsap-ready #review[open],.gsap-ready .notice-toast.arrived,.gsap-ready .notice-toast.arrived .toast-check{animation:none}
+.gsap-ready .order-row{will-change:auto}
+@media(prefers-reduced-motion:reduce){.gsap-ready *,.gsap-ready *::before,.gsap-ready *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
