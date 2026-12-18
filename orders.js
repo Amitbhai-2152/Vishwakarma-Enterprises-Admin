@@ -87,7 +87,7 @@ function info(name,value,full=false){const a=el('div','','info'+(full?' full':''
 function section(parent,title){const s=el('section','','section');s.append(el('h3',title));parent.append(s);return s}
 function totalLine(name,value,main=false){const a=el('div','','total-line'+(main?' main':''));a.append(el('span',name),el('strong',value));return a}
 function renderDetail(o){
- const body=el('div','','detail-body');const head=el('div','','detail-head'),title=el('div');title.append(el('h2',o.id),el('p','Ref. '+o.reference+' · '+date(o.created)));head.append(title,badge(o.status));body.append(head);
+ const body=el('div','','detail-body');const back=el('button','← Back to requests','secondary mobile-back');back.type='button';back.onclick=()=>{const row=Array.from(document.querySelectorAll('.order-row')).find(b=>b.getAttribute('aria-current')==='true');(row||$('inbox-title')).scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(row)row.focus({preventScroll:true})};body.append(back);const head=el('div','','detail-head'),title=el('div');title.append(el('h2',o.id),el('p','Ref. '+o.reference+' · '+date(o.created)));head.append(title,badge(o.status));body.append(head);
  const flow=section(body,'Fulfilment');flow.append(el('p',o.status==='UNCONFIRMED'?'This is a registered estimate request, not a confirmed sale. Check the WhatsApp message and stock before confirming.':o.status==='COMPLETED'?'Order marked completed. This is not a payment receipt.':o.status==='CANCELLED'?'Order marked cancelled. The original request remains in the register.':'Update the order when its fulfilment status actually changes.','muted'));
  const buttons=el('div','','flow-buttons');
  for(const state of o.allowed){
@@ -122,7 +122,7 @@ function openReview(state){
 }
 $('reviewForm').addEventListener('submit',async e=>{
  e.preventDefault();if(busy||!selected)return;show('dialogError','');
- const note=$('internalNote').value.trim();if(desired==='CANCELLED'&&!note){show('dialogError','Enter a cancellation reason.');$('internalNote').focus();return}
+ const note=$('internalNote').value.replace(/[\r\n]+/g,' ').trim();if(desired==='CANCELLED'&&!note){show('dialogError','Enter a cancellation reason.');$('internalNote').focus();return}
  if(/[\x00-\x1f\x7f]/.test(note)){show('dialogError','Use a single-line note.');return}
  let itemsPaise=null,deliveryPaise=null;
  if(desired==='CONFIRMED'){
