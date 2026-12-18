@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import fs from 'node:fs';
+import {createHmac} from 'node:crypto';
+import {createOrdersHandler} from './netlify/functions/admin-orders.mjs';
+import {makeAdminCookie} from './netlify/functions/lib/session.mjs';
+const headers=['Private estimate no.','Sequence','Public reference','Registered at (IST)','Draft created (IST)','Buyer name','Mobile','Fulfilment','Delivery address','Instructions','Items MRP (INR)','Missing prices','Discount (INR)','Net items (INR)','Delivery fee (INR)','Final amount (INR)','Applied offer','Status','Items JSON','Request key hash','Payload hash'];
+const row=(n,method)=>['VE-'+String(n).padStart(6,'0'),n,'VE-ABCDEFG'+n,new Date('2026-12-18T00:00:00Z'),new Date('2026-12-18T00:00:00Z'),'Test Buyer '+n,'900000000'+n,method,method==='delivery'?'Test village':'','',1000,0,100,900,method==='pickup'?0:'Pending confirmation',method==='pickup'?900:'Pending confirmation','SAVE','UNCONFIRMED',JSON.stringify([{name:'Pipe',brand:'Sample',size:'20 mm',unit:'piece',quantity:2,amountPaise:100000}]),'hash','hash'];
+function fakeSheet(data){
+ const o={data,getLastRow:()=>data.length,getMaxRows:()=>1000,insertRowsAfter:()=>{},setFrozenRows:()=>{},setColumnWidths:()=>{},setColumnWidth:()=>{},getRange(r,c,n=1,w=1){
+  const a={getValues:()=>Array.from({length:n},(_,i)=>Array.from({length:w},(_,j)=>data[r+i-1]?.[c+j-1]??'')),getValue:()=>data[r-1]?.[c-1]??'',setValues:(v)=>{for(let i=0;i<n;i++){data[r+i-1]??=[];for(let j=0;j<w;j++)data[r+i-1][c+j-1]=v[i][j]}return a},setBackground:()=>a,setFontColor:()=>a,setFontWeight:()=>a,setNumberFormat:()=>a};return a;
+ }};return o;
+}
+const key='a'.repeat(64),register=fakeSheet([headers,row(1,'pickup'),row(2,'delivery')]),original=JSON.stringify(register.data),activity=fakeSheet([]),props={ORDERS_SHEET_ID:'test-abcdefghijklmnopqrstuvw',ORDERS_API_KEY:key},used=new Set();
+let opens=0,locks=0;
+const ctx=vm.createContext({Date,console,SpreadsheetApp:{openById:()=>{opens++;return {getSheetByName:n=>n==='Estimate Register'?register:n==='Order Activity'?activity:null,insertSheet:()=>activity}},flush:()=>{}},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]})},LockService:{getScriptLock:()=>({tryLock:()=>{locks++;return true},releaseLock:()=>{locks--}})},CacheService:{getScriptCache:()=>({get:k=>used.has(k)?'1':null,put:k=>used.add(k)})},Utilities:{Charset:{UTF_8:'utf8'},computeHmacSha256Signature:(v,k)=>Array.from(createHmac('sha256',k).update(v).digest())},ContentService:{MimeType:{JSON:'json'},createTextOutput:s=>({setMimeType:()=>s})}});
+vm.runInContext(fs.readFileSync('apps-script/Orders.gs','utf8'),ctx);
+let tests=0;
+const eq=(a,b,m)=>{assert.deepEqual(a,b,m);tests++},ok=(a,m)=>{assert.ok(a,m);tests++};
+const call=(body)=>JSON.parse(ctx.doPost({postData:{contents:JSON.stringify(body)}}));
+let counter=0;
+function envelope(p,overrides={}){const issuedAt=Date.now(),nonce=(++counter).toString(16).padStart(32,'0'),payload=JSON.stringify(p);return {version:1,issuedAt,nonce,payload,signature:createHmac('sha256',key).update(issuedAt+'\n'+nonce+'\n'+payload).digest('hex'),...overrides}}
+const list={action:'list',page:1,status:'ALL',query:''},detail={action:'detail',id:'VE-000001',reference:'VE-ABCDEFG1'},other={action:'detail',id:'VE-000002',reference:'VE-ABCDEFG2'};
+eq(JSON.parse(ctx.doGet()),{ok:true,service:'orders-bridge',version:1},'public health only');
+eq(call(list).code,'DENIED','unsigned request');eq(opens,0,'unsigned cannot read sheet');
+eq(call(envelope(list,{signature:'0'.repeat(64)})).code,'DENIED','wrong signature');
+eq(call(envelope(list,{issuedAt:Date.now()-200000})).code,'DENIED','expired signature');
+eq(call(envelope(list,{payload:JSON.stringify(detail)})).code,'DENIED','tampered action');
+ctx.setupOrders();ctx.setupOrders();eq(activity.data.length,1,'idempotent setup');eq(JSON.stringify(register.data),original,'setup leaves original unchanged');
+let d=call(envelope(list));eq(d.total,2,'list total');eq(d.count.UNCONFIRMED,2,'initial requests');ok(!('mobile'in d.orders[0])&&!('address'in d.orders[0])&&!('items'in d.orders[0]),'masked list');
+eq(call(envelope({...list,query:'Buyer 2'})).total,1,'search');eq(call(envelope({...list,status:'COMPLETED'})).total,0,'filter');
+let a=call(envelope(detail));eq(a.order.mobile,'9000000001','private detail');eq(a.order.status,'UNCONFIRMED','initial state');eq(a.order.allowed,['CONFIRMED','CANCELLED'],'allowed');
+eq(call(envelope({...detail,reference:'VE-ABCDEFG2'})).code,'NOT_FOUND','wrong reference');
+const change=(detail,revision,status,itemsPaise=null,deliveryPaise=null,note='')=>({...detail,action:'update',revision,status,itemsPaise,deliveryPaise,note});
+eq(call(envelope(change(detail,0,'COMPLETED'))).code,'INVALID_TRANSITION','skip rejected');
+eq(call(envelope(change(detail,0,'CONFIRMED',90000,1000))).code,'INVALID_AMOUNT','pickup fee rejected');
+eq(call(envelope(change(detail,0,'CONFIRMED',null,0))).code,'INVALID_AMOUNT','pending amount rejected');
+eq(call(envelope(change(detail,0,'CANCELLED'))).code,'NOTE_REQUIRED','cancel reason required');
+const signed=envelope(change(detail,0,'CONFIRMED',90000,0,'=SUM(1+1)'));
+a=call(signed);eq(a.order.status,'CONFIRMED','confirmed');eq(a.order.totalPaise,90000,'confirmed amount');eq(a.order.estimatePaise,90000,'original estimate unchanged');eq(activity.data[1][8],"'=SUM(1+1)",'formula-safe note');
+eq(call(signed).code,'REPLAY','signed replay denied');
+eq(call(envelope(change(detail,0,'CONFIRMED',90000,0))).code,'STALE','stale CAS');
+eq(call(envelope(change(detail,1,'OUT_FOR_DELIVERY'))).code,'INVALID_TRANSITION','pickup cannot dispatch');
+eq(call(envelope(change(detail,1,'READY',90000,0))).code,'INVALID_AMOUNT','cannot change totals after confirmation');
+a=call(envelope(change(detail,1,'READY')));eq(a.order.status,'READY','pickup ready');
+a=call(envelope(change(detail,2,'COMPLETED')));eq(a.order.status,'COMPLETED','completed');
+eq(call(envelope(change(detail,3,'CANCELLED',null,null,'late'))).code,'INVALID_TRANSITION','terminal status');
+a=call(envelope(change(other,0,'CONFIRMED',85000,5000)));eq(a.order.totalPaise,90000,'delivery explicit total');
+a=call(envelope(change(other,1,'OUT_FOR_DELIVERY')));eq(a.order.status,'OUT_FOR_DELIVERY','dispatch');
+a=call(envelope(change(other,2,'CANCELLED',null,null,'Buyer cancelled')));eq(a.order.status,'CANCELLED','cancelled');eq(a.order.totalPaise,90000,'confirmed historical amount preserved');
+eq(call(envelope(list)).count.CANCELLED,1,'status persisted');eq(JSON.stringify(register.data),original,'order changes never write original register');eq(locks,0,'all locks released');
+
+// Real signed admin cookie + real HMAC relay into mocked Google endpoint.
+process.env.ADMIN_PASSWORD='only-test-password';process.env.GITHUB_CLIENT_SECRET='test-only';
+const site='https://leafy-panda-558fad.netlify.app',url=site+'/api/admin-orders',env={CONTEXT:'production',ORDERS_REGISTER_URL:'https://script.google.com/macros/s/'+('A'.repeat(40))+'/exec',ORDERS_API_KEY:key};
+const cookie=(await makeAdminCookie(new Request(url),process.env.ADMIN_PASSWORD)).split(';')[0];
+let calls=0,scenario='normal',pending;
+const handler=createOrdersHandler({env,requestFetch:async(u,o)=>{
+ calls++;if(o.method==='POST'){eq(u,env.ORDERS_REGISTER_URL,'fixed endpoint');eq(o.redirect,'manual','manual redirect');pending=call(JSON.parse(o.body));if(scenario==='redirect')return new Response(null,{status:302,headers:{location:'https://evil.invalid/result'}});return new Response(null,{status:302,headers:{location:'https://script.googleusercontent.com/macros/echo?user_content_key=fake'}})}
+ eq(o.method,'GET','redirect GET not signed POST');eq(new URL(u).hostname,'script.googleusercontent.com','allowed redirect host');if(scenario==='nonce')pending.nonce='wrong';return Response.json(pending);
+}});
+const req=(p=list,opts={})=>handler(new Request(opts.url||url,{method:'POST',headers:{origin:site,'sec-fetch-site':'same-origin','content-type':'application/json',cookie,...opts.headers},body:JSON.stringify(p)}));
+eq((await req(list,{headers:{cookie:''}})).status,401,'admin authentication');eq((await req(list,{headers:{origin:'https://evil.invalid'}})).status,403,'origin guard');eq((await req(list,{url:'https://deploy-preview-12--leafy-panda-558fad.netlify.app/api/admin-orders'})).status,403,'preview guard');
+env.CONTEXT='deploy-preview';eq((await req()).status,403,'preview context blocked');env.CONTEXT='production';
+eq((await req({...list,secret:'x'})).status,400,'unexpected keys');eq(calls,0,'no upstream on rejects');
+const result=await req();eq(result.status,200,'valid signed relay');eq((await result.json()).count.COMPLETED,1,'verified relay list');eq(result.headers.get('cache-control'),'no-store','no cache');
+scenario='redirect';eq((await req()).status,502,'external redirect denied');scenario='nonce';eq((await req()).status,502,'wrong response nonce denied');scenario='normal';
+env.ORDERS_REGISTER_URL='https://evil.invalid';eq((await req()).status,503,'arbitrary endpoint rejected');
+console.log(tests+' assertions passed: private register, immutable estimates, status transitions, HMAC and authenticated relay.');
