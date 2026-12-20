@@ -1,5 +1,332 @@
 [
   {
+    "id": "P155",
+    "familyId": "F020",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "जीआई थ्रेडेड पाइप सॉकेट",
+      "en": "GI Threaded pipe socket"
+    },
+    "description": {
+      "hi": "Threaded Pipe Socket एक सीधा पाइप कनेक्टर है, जिसका उपयोग दो बाहरी चूड़ी (Male Thread) वाले पाइपों को आपस में जोड़ने के लिए किया जाता है। इसमें दोनों तरफ अंदरूनी चूड़ी (Female Thread) होती है।",
+      "en": "A Threaded Pipe Socket is a straight pipe connector used to connect two pipes with external threads (Male Threads). It has internal threads (Female Threads) on both sides."
+    },
+    "features": {
+      "hi": [
+        "दोनों तरफ Female Thread।",
+        "दो पाइपों को सीधा जोड़ने में उपयोगी।",
+        "मजबूत Metal Construction।"
+      ],
+      "en": [
+        "Female Thread on both sides.",
+        "Useful for connecting two pipes directly.",
+        "Sturdy Metal Construction."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2\" × 3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\" × 8\"",
+        "mrp": 0
+      },
+      {
+        "name": "5\" × 11\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P155/3ee7e3b309a143c10662ea237962d76e.jpg",
+    "imageKey": "3ee7e3b309a143c10662ea237962d76e",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P154",
+    "familyId": "F020",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "जीआई थ्रेडेड पाइप सॉकेट",
+      "en": "GI Threaded pipe socket"
+    },
+    "description": {
+      "hi": "Threaded Pipe Socket एक सीधा पाइप कनेक्टर है, जिसका उपयोग दो बाहरी चूड़ी (Male Thread) वाले पाइपों को आपस में जोड़ने के लिए किया जाता है। इसमें दोनों तरफ अंदरूनी चूड़ी (Female Thread) होती है।",
+      "en": "A Threaded Pipe Socket is a straight pipe connector used to connect two pipes with external threads (Male Threads). It has internal threads (Female Threads) on both sides."
+    },
+    "features": {
+      "hi": [
+        "दोनों तरफ Female Thread।",
+        "दो पाइपों को सीधा जोड़ने में उपयोगी।",
+        "मजबूत Metal Construction।"
+      ],
+      "en": [
+        "Female Thread on both sides.",
+        "Useful for connecting two pipes directly.",
+        "Sturdy Metal Construction."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\" ×3\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\" × 3\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\" × 3\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\" × 3\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P154/421d62833c992ea065e7b574be5d5e48.jpg",
+    "imageKey": "421d62833c992ea065e7b574be5d5e48",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P153",
+    "familyId": "F020",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "जीआई थ्रेडेड पाइप सॉकेट",
+      "en": "GI Threaded pipe socket"
+    },
+    "description": {
+      "hi": "Threaded Pipe Socket एक सीधा पाइप कनेक्टर है, जिसका उपयोग दो बाहरी चूड़ी (Male Thread) वाले पाइपों को आपस में जोड़ने के लिए किया जाता है। इसमें दोनों तरफ अंदरूनी चूड़ी (Female Thread) होती है।",
+      "en": "A Threaded Pipe Socket is a straight pipe connector used to connect two pipes with external threads (Male Threads). It has internal threads (Female Threads) on both sides."
+    },
+    "features": {
+      "hi": [
+        "दोनों तरफ Female Thread।",
+        "दो पाइपों को सीधा जोड़ने में उपयोगी।",
+        "मजबूत Metal Construction।"
+      ],
+      "en": [
+        "Female Thread on both sides.",
+        "Useful for connecting two pipes directly.",
+        "Sturdy Metal Construction."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\" ×6\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\" × 6\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\" × 6\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\" × 6\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P153/d6c7c7ff709a50d21db3ff2d093ac30f.jpg",
+    "imageKey": "d6c7c7ff709a50d21db3ff2d093ac30f",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P152",
+    "familyId": "F020",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "जीआई थ्रेडेड पाइप सॉकेट",
+      "en": "GI Threaded pipe socket"
+    },
+    "description": {
+      "hi": "Threaded Pipe Socket एक सीधा पाइप कनेक्टर है, जिसका उपयोग दो बाहरी चूड़ी (Male Thread) वाले पाइपों को आपस में जोड़ने के लिए किया जाता है। इसमें दोनों तरफ अंदरूनी चूड़ी (Female Thread) होती है।",
+      "en": "A Threaded Pipe Socket is a straight pipe connector used to connect two pipes with external threads (Male Threads). It has internal threads (Female Threads) on both sides."
+    },
+    "features": {
+      "hi": [
+        "दोनों तरफ Female Thread।",
+        "दो पाइपों को सीधा जोड़ने में उपयोगी।",
+        "मजबूत Metal Construction।"
+      ],
+      "en": [
+        "Female Thread on both sides.",
+        "Useful for connecting two pipes directly.",
+        "Sturdy Metal Construction."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\" ×3\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\" × 3\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\" × 3\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\" × 3\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P152/83d30e031112347a33db376cde65f9a4.jpg",
+    "imageKey": "83d30e031112347a33db376cde65f9a4",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P151",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "जीआई थ्रेडेड पाइप सॉकेट",
+      "en": "GI Threaded pipe socket"
+    },
+    "description": {
+      "hi": "Threaded Pipe Socket एक सीधा पाइप कनेक्टर है, जिसका उपयोग दो बाहरी चूड़ी (Male Thread) वाले पाइपों को आपस में जोड़ने के लिए किया जाता है। इसमें दोनों तरफ अंदरूनी चूड़ी (Female Thread) होती है।",
+      "en": "A Threaded Pipe Socket is a straight pipe connector used to connect two pipes with external threads (Male Threads). It has internal threads (Female Threads) on both sides."
+    },
+    "features": {
+      "hi": [
+        "दोनों तरफ Female Thread।",
+        "दो पाइपों को सीधा जोड़ने में उपयोगी।",
+        "मजबूत Metal Construction।"
+      ],
+      "en": [
+        "Female Thread on both sides.",
+        "Useful for connecting two pipes directly.",
+        "Sturdy Metal Construction."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\" ×5\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\" × 5\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\" × 5\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\" × 5\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P151/9e4700d49a94030ae0c90f1fc01a5995.jpg",
+    "imageKey": "9e4700d49a94030ae0c90f1fc01a5995",
+    "featured": false,
+    "status": "active",
+    "familyId": "F020"
+  },
+  {
+    "id": "P150",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "मेल थ्रेडेड होज़ निपल्स",
+      "en": "Male Threaded Hose Nipple"
+    },
+    "description": {
+      "hi": "Male Threaded Hose Nipple एक प्लास्टिक कनेक्टर है, जिसका उपयोग PVC Suction Hose, Garden Pipe या अन्य उपयुक्त Flexible Hose को Female Threaded पाइप, पंप या फिटिंग से जोड़ने के लिए किया जाता है।",
+      "en": "The Male Threaded Hose Nipple is a plastic connector used to connect a PVC Suction Hose, Garden Pipe, or other suitable Flexible Hose to a Female Threaded pipe, pump, or fitting."
+    },
+    "features": {
+      "hi": [
+        "एक तरफ बाहरी Male Thread।",
+        "मजबूत प्लास्टिक बॉडी।",
+        "दूसरी तरफ Ribbed Hose Connection।"
+      ],
+      "en": [
+        "External Male Thread on one side.",
+        "Sturdy plastic body.",
+        "Ribbed Hose Connection on the other side."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P150/60735c6dde82e9dd9ee79ed00a1ea7c6.jpg",
+    "imageKey": "60735c6dde82e9dd9ee79ed00a1ea7c6",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P149",
     "brand": "YRC",
     "category": "valves",
