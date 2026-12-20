@@ -1,5 +1,180 @@
 [
   {
+    "id": "P162",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "जीआई पाइप यूनियन",
+      "en": "GI PIPE UNION"
+    },
+    "description": {
+      "hi": "GI Pipe Union एक तीन भागों से बना थ्रेडेड पाइप फिटिंग है, जिसका उपयोग दो GI पाइपों को इस प्रकार जोड़ने के लिए किया जाता है कि जरूरत पड़ने पर कनेक्शन को आसानी से खोला और दोबारा जोड़ा जा सके। इसमें दो threaded ends और एक बीच का central union nut होता है। इसका उपयोग पंप, वाल्व और पाइपलाइन की मरम्मत एवं रखरखाव में किया जाता है।",
+      "en": "A GI Pipe Union is a threaded pipe fitting consisting of three parts, which is used to connect two GI pipes in such a way that the connection can be easily disconnected and reconnected when needed. It has two threaded ends and a central union nut in the middle. It is used in the repair and maintenance of pumps, valves, and pipelines."
+    },
+    "features": {
+      "hi": [
+        "मजबूत Galvanized Iron निर्माण।",
+        "तीन भागों वाला डिजाइन।",
+        "बीच में खोलने और कसने वाला Union Nut।"
+      ],
+      "en": [
+        "Sturdy Galvanized Iron construction.",
+        "Three-part design.",
+        "Union Nut that opens and tightens in the middle."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\"",
+        "mrp": 0
+      },
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P162/e1ace7b00d1e8d2799d04edf22adc9b6.jpg",
+    "imageKey": "e1ace7b00d1e8d2799d04edf22adc9b6",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P161",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "90° GI एल्बो",
+      "en": "90° GI Elbow"
+    },
+    "description": {
+      "hi": "90° GI Elbow एक मजबूत galvanized iron pipe fitting है, जिसका उपयोग पाइपलाइन की दिशा को 90 डिग्री पर बदलने के लिए किया जाता है। इसका उपयोग पानी की सप्लाई, प्लंबिंग, कृषि सिंचाई और अन्य उपयुक्त पाइपलाइन सिस्टम में किया जाता है।",
+      "en": "The 90° GI Elbow is a sturdy galvanized iron pipe fitting used to change the direction of a pipeline by 90 degrees. It is used in water supply, plumbing, agricultural irrigation, and other suitable pipeline systems."
+    },
+    "features": {
+      "hi": [
+        "मजबूत GI निर्माण।",
+        "90° दिशा परिवर्तन।",
+        "जंग से बचाव के लिए Galvanized Coating।"
+      ],
+      "en": [
+        "Strong GI erection.",
+        "90° change of direction.",
+        "Galvanized Coating for corrosion protection."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\"",
+        "mrp": 0
+      },
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P161/6b5b2fc3704ff6b83b4e3f669b38b247.jpg",
+    "imageKey": "6b5b2fc3704ff6b83b4e3f669b38b247",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P160",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "जीआई ओवल टू-बोल्ट थ्रेडेड पाइप फ़्लैंज",
+      "en": "GI Oval Two-Bolt Threaded Pipe Flange"
+    },
+    "description": {
+      "hi": "जी.आई. ओवल टू-बोल्ट पाइप फ्लेंज एक थ्रेडेड माउंटिंग फिटिंग है। इसके बीच में Female Thread होता है और अंडाकार बेस में दो बोल्ट होल होते हैं। इसका उपयोग थ्रेडेड पाइप को दीवार, फर्श या अन्य समतल सतह पर मजबूती से लगाने के लिए किया जाता है।",
+      "en": "The G.I. Oval Two-Bolt Pipe Flange is a threaded mounting fitting. It has a Female Thread in the middle and two bolt holes in the oval base. It is used to securely mount threaded pipes to walls, floors, or other flat surfaces."
+    },
+    "features": {
+      "hi": [
+        "अंडाकार आकार का मजबूत बेस।",
+        "दो बोल्ट लगाने के लिए छेद।",
+        "बीच में Female Thread।",
+        "पाइप को सतह पर माउंट करने में उपयोगी।"
+      ],
+      "en": [
+        "Sturdy base with an oval shape.",
+        "Holes for inserting two bolts.",
+        "Female Thread in the middle.",
+        "Useful for mounting the pipe on the surface."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P160/0436e5d2f198b7b907c9445c37d4dd4b.jpg",
+    "imageKey": "0436e5d2f198b7b907c9445c37d4dd4b",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P159",
     "brand": "Branded",
     "category": "plumbing",
