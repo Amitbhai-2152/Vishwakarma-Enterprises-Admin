@@ -1,5 +1,235 @@
 [
   {
+    "id": "P159",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "मेल थ्रेडेड पाइप एडाप्टर",
+      "en": "Male Threaded Pipe Adapter"
+    },
+    "description": {
+      "hi": "मेल थ्रेडेड पाइप एडाप्टर का उपयोग Plain Socket वाले पाइप को Male Threaded कनेक्शन से जोड़ने के लिए किया जाता है। इसका उपयोग पानी की पाइपलाइन और अन्य उपयुक्त प्लंबिंग कनेक्शनों में किया जाता है।",
+      "en": "The Male Threaded Pipe Adapter is used to connect a pipe with a Plain Socket to a Male Threaded connection. It is used in water pipelines and other suitable plumbing connections."
+    },
+    "features": {
+      "hi": [
+        "एक तरफ बाहरी Male Thread।",
+        "दूसरी तरफ Plain Socket।",
+        "अलग-अलग प्रकार के पाइप कनेक्शन जोड़ने में उपयोगी।"
+      ],
+      "en": [
+        "External Male Thread on one side.",
+        "Plain Socket on the other side.",
+        "Useful for connecting different types of pipe connections."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P159/d2222b207ea3b8f6bb473ee011a88f22.jpg",
+    "imageKey": "d2222b207ea3b8f6bb473ee011a88f22",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P158",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "जीआई मेल फीमेल बुश",
+      "en": "GI Male Female Bush"
+    },
+    "description": {
+      "hi": "जी.आई. मेल-फीमेल बुश एक थ्रेडेड पाइप फिटिंग है, जिसका उपयोग बड़े साइज के Female Threaded कनेक्शन को छोटे साइज के पाइप या फिटिंग से जोड़ने के लिए किया जाता है। इसमें बाहरी Male Thread और अंदरूनी Female Thread होता है। यह पानी की सप्लाई और अन्य उपयुक्त पाइपलाइन कनेक्शन में उपयोगी है।",
+      "en": "The G.I. Male-Female Bush is a threaded pipe fitting used to connect a larger-sized Female Threaded connection to a smaller-sized pipe or fitting. It has an external Male Thread and an internal Female Thread. It is useful in water supply and other suitable pipeline connections."
+    },
+    "features": {
+      "hi": [
+        "मजबूत GI / Malleable Iron निर्माण।",
+        "Male × Female threaded connection।"
+      ],
+      "en": [
+        "Sturdy GI / Malleable Iron construction.",
+        "Male × Female threaded connection."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P158/435543946e9fd52845bd34d32b5820fb.jpg",
+    "imageKey": "435543946e9fd52845bd34d32b5820fb",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P157",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "ब्रास मेल होज़ टेल कनेक्टर",
+      "en": "Brass Male Hose Tail Connector"
+    },
+    "description": {
+      "hi": "यह पीतल का कनेक्टर Male Thread वाले पाइप या फिटिंग को लचीली होज़ से जोड़ने के लिए उपयोग किया जाता है। इसके रिब्ड सिरे पर होज़ चढ़ाई जाती है और उपयुक्त क्लैंप से कसकर सुरक्षित किया जाता है।",
+      "en": "This brass connector is used to connect pipes or fittings with Male Threads to flexible hoses. The hose is fitted onto its ribbed end and securely fastened with a suitable clamp."
+    },
+    "features": {
+      "hi": [
+        "पीतल की बॉडी।",
+        "दूसरी तरफ रिब्ड होज़ कनेक्शन।",
+        "एक तरफ Male Thread।"
+      ],
+      "en": [
+        "Brass body.",
+        "Ribbed hose connection on the other side.",
+        "Male Thread on one side."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P157/cf0b88a3de22e990f99c8ac79e9d2007.jpg",
+    "imageKey": "cf0b88a3de22e990f99c8ac79e9d2007",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P156",
+    "brand": "Branded",
+    "category": "plumbing",
+    "name": {
+      "hi": "जीआई रिड्यूसिंग सॉकेट",
+      "en": "GI reducing socket"
+    },
+    "description": {
+      "hi": "GI Reducing Socket एक Threaded Metal Pipe Fitting है, जिसका उपयोग अलग-अलग diameter के दो Male Threaded पाइपों को सीधी लाइन में जोड़ने के लिए किया जाता है। इसमें एक तरफ बड़ा और दूसरी तरफ छोटा Female Thread दिया जाता है।",
+      "en": "A GI Reducing Socket is a Threaded Metal Pipe Fitting used to connect two Male Threaded pipes of different diameters in a straight line. It has a larger Female Thread on one side and a smaller one on the other."
+    },
+    "features": {
+      "hi": [
+        "एक तरफ बड़ा और दूसरी तरफ छोटा Female Thread।",
+        "Galvanized Iron Construction।",
+        "Zinc Coated Finish।"
+      ],
+      "en": [
+        "Female Thread, larger on one side and smaller on the other.",
+        "Galvanized Iron Construction.",
+        "Zinc Coated Finish."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2\" × 1\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\" × 1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2½\" × 2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3\" × 2\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\" × 3\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P156/9af2bece700ae5316de81acf235692b6.jpg",
+    "imageKey": "9af2bece700ae5316de81acf235692b6",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P152",
     "brand": "Branded",
     "category": "plumbing",
