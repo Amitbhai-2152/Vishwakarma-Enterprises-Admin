@@ -1,5 +1,111 @@
 [
   {
+    "id": "P147",
+    "brand": "Branded",
+    "category": "valves",
+    "name": {
+      "hi": "प्लास्टिक गार्डन शावर नोज़ल",
+      "en": "Plastic Garden Shower Nozzle"
+    },
+    "description": {
+      "hi": "प्लास्टिक गार्डन शॉवर नोजल का उपयोग पाइप के माध्यम से पानी को शॉवर के रूप में फैलाकर पौधों, गमलों और बगीचे में पानी देने के लिए किया जाता है। इसका चौड़ा आउटलेट पानी को फैलाने में मदद करता है तथा ऊपर दिया गया कनेक्टर होज़ पाइप से जोड़ने के लिए होता है।",
+      "en": "The plastic garden shower nozzle is used to water plants, pots, and gardens by spreading water through the pipe in the form of a shower. Its wide outlet helps to spread the water, and the connector at the top is for connecting to the hose pipe."
+    },
+    "features": {
+      "hi": [
+        "Shower Pattern में पानी का छिड़काव।",
+        "पौधों और गमलों में पानी देने के लिए उपयोगी।",
+        "आसानी से लगाने और इस्तेमाल करने योग्य।"
+      ],
+      "en": [
+        "Spraying water in the Shower Pattern.",
+        "Useful for watering plants and pots.",
+        "Easy to install and use."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1¼\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P147/5a3c2daa679063b9e3a5df7bca1f9f73.jpg",
+    "imageKey": "5a3c2daa679063b9e3a5df7bca1f9f73",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P146",
+    "brand": "Branded",
+    "category": "valves",
+    "name": {
+      "hi": "प्लास्टिक होज़ कनेक्टर",
+      "en": "Plastic Hose Connector"
+    },
+    "description": {
+      "hi": "प्लास्टिक होज़ कनेक्टर एक उपयोगी पाइप फिटिंग है, जिसका उपयोग दो होज़ पाइप या Rain Pipes को आपस में सीधा जोड़ने के लिए किया जाता है। इसके दोनों सिरों पर Ribbed Design दिया गया है, जो पाइप को मजबूती से पकड़ने में मदद करता है। इसका उपयोग सिंचाई, पानी की सप्लाई और पाइपलाइन एक्सटेंशन में किया जाता है।",
+      "en": "The Plastic Hose Connector is a useful pipe fitting used to directly connect two hose pipes or Rain Pipes to each other. It has a Ribbed Design at both ends, which helps to hold the pipe firmly. It is used for irrigation, water supply, and pipeline extensions."
+    },
+    "features": {
+      "hi": [
+        "मजबूत Ribbed Grip Design।",
+        "दोनों तरफ Hose Connection।",
+        "दो पाइपों को सीधा जोड़ने में उपयोगी।"
+      ],
+      "en": [
+        "Strong Ribbed Grip Design.",
+        "Hose Connection on both sides.",
+        "Useful for connecting two pipes straight."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1¼\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P146/cfa163de1f71ba5839f3e2b88b02644c.jpg",
+    "imageKey": "cfa163de1f71ba5839f3e2b88b02644c",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P145",
     "brand": "Branded",
     "category": "valves",
