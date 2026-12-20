@@ -1,11 +1,331 @@
 [
   {
+    "id": "P143",
+    "familyId": "F019",
+    "brand": "Vectus",
+    "category": "valves",
+    "name": {
+      "hi": "CPVC बॉल वाल्व",
+      "en": "CPVC Ball Valve"
+    },
+    "description": {
+      "hi": "CPVC बॉल वाल्व एक मजबूत प्लंबिंग फिटिंग है, जिसका उपयोग CPVC पाइपलाइन में पानी के प्रवाह को नियंत्रित करने के लिए किया जाता है। इसमें अंदर एक गोलाकार Ball होती है, जिसे Handle को 90° घुमाकर पानी की सप्लाई चालू या बंद किया जा सकता है। इसका उपयोग गर्म और ठंडे पानी की पाइपलाइन में किया जाता है।",
+      "en": "The CPVC ball valve is a robust plumbing fitting used to control the flow of water in CPVC pipelines. It has a spherical ball inside, which can be used to turn the water supply on or off by turning the handle 90°. It is used in hot and cold water pipelines."
+    },
+    "features": {
+      "hi": [
+        "Corrosion और Rust Resistant।",
+        "Hot और Cold Water Applications के लिए।",
+        "CPVC Material से निर्मित।",
+        "आसान 90° Handle Operation।"
+      ],
+      "en": [
+        "Corrosion and Rust Resistant.",
+        "For Hot and Cold Water Applications.",
+        "Made of CPVC Material.",
+        "Easy 90° Handle Operation."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P143/3d6f8cb546393b34c8af820495817372.jpg",
+    "imageKey": "3d6f8cb546393b34c8af820495817372",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P142",
+    "familyId": "F019",
+    "brand": "Apollo",
+    "category": "valves",
+    "name": {
+      "hi": "CPVC बॉल वाल्व",
+      "en": "CPVC Ball Valve"
+    },
+    "description": {
+      "hi": "CPVC बॉल वाल्व एक मजबूत प्लंबिंग फिटिंग है, जिसका उपयोग CPVC पाइपलाइन में पानी के प्रवाह को नियंत्रित करने के लिए किया जाता है। इसमें अंदर एक गोलाकार Ball होती है, जिसे Handle को 90° घुमाकर पानी की सप्लाई चालू या बंद किया जा सकता है। इसका उपयोग गर्म और ठंडे पानी की पाइपलाइन में किया जाता है।",
+      "en": "The CPVC ball valve is a robust plumbing fitting used to control the flow of water in CPVC pipelines. It has a spherical ball inside, which can be used to turn the water supply on or off by turning the handle 90°. It is used in hot and cold water pipelines."
+    },
+    "features": {
+      "hi": [
+        "Corrosion और Rust Resistant।",
+        "Hot और Cold Water Applications के लिए।",
+        "CPVC Material से निर्मित।",
+        "आसान 90° Handle Operation।"
+      ],
+      "en": [
+        "Corrosion and Rust Resistant.",
+        "For Hot and Cold Water Applications.",
+        "Made of CPVC Material.",
+        "Easy 90° Handle Operation."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P142/c51e5481720082fc651185a5217ad8a9.jpg",
+    "imageKey": "c51e5481720082fc651185a5217ad8a9",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P141",
+    "familyId": "F019",
+    "brand": "Aroflex",
+    "category": "valves",
+    "name": {
+      "hi": "CPVC बॉल वाल्व",
+      "en": "CPVC Ball Valve"
+    },
+    "description": {
+      "hi": "CPVC बॉल वाल्व एक मजबूत प्लंबिंग फिटिंग है, जिसका उपयोग CPVC पाइपलाइन में पानी के प्रवाह को नियंत्रित करने के लिए किया जाता है। इसमें अंदर एक गोलाकार Ball होती है, जिसे Handle को 90° घुमाकर पानी की सप्लाई चालू या बंद किया जा सकता है। इसका उपयोग गर्म और ठंडे पानी की पाइपलाइन में किया जाता है।",
+      "en": "The CPVC ball valve is a robust plumbing fitting used to control the flow of water in CPVC pipelines. It has a spherical ball inside, which can be used to turn the water supply on or off by turning the handle 90°. It is used in hot and cold water pipelines."
+    },
+    "features": {
+      "hi": [
+        "Corrosion और Rust Resistant।",
+        "Hot और Cold Water Applications के लिए।",
+        "CPVC Material से निर्मित।",
+        "आसान 90° Handle Operation।"
+      ],
+      "en": [
+        "Corrosion and Rust Resistant.",
+        "For Hot and Cold Water Applications.",
+        "Made of CPVC Material.",
+        "Easy 90° Handle Operation."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P141/62c55fd9bd716490fa0de830d3126fd2.jpg",
+    "imageKey": "62c55fd9bd716490fa0de830d3126fd2",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P140",
+    "familyId": "F019",
+    "brand": "Prince",
+    "category": "valves",
+    "name": {
+      "hi": "CPVC बॉल वाल्व",
+      "en": "CPVC Ball Valve"
+    },
+    "description": {
+      "hi": "CPVC बॉल वाल्व एक मजबूत प्लंबिंग फिटिंग है, जिसका उपयोग CPVC पाइपलाइन में पानी के प्रवाह को नियंत्रित करने के लिए किया जाता है। इसमें अंदर एक गोलाकार Ball होती है, जिसे Handle को 90° घुमाकर पानी की सप्लाई चालू या बंद किया जा सकता है। इसका उपयोग गर्म और ठंडे पानी की पाइपलाइन में किया जाता है।",
+      "en": "The CPVC ball valve is a robust plumbing fitting used to control the flow of water in CPVC pipelines. It has a spherical ball inside, which can be used to turn the water supply on or off by turning the handle 90°. It is used in hot and cold water pipelines."
+    },
+    "features": {
+      "hi": [
+        "Corrosion और Rust Resistant।",
+        "Hot और Cold Water Applications के लिए।",
+        "CPVC Material से निर्मित।",
+        "आसान 90° Handle Operation।"
+      ],
+      "en": [
+        "Corrosion and Rust Resistant.",
+        "For Hot and Cold Water Applications.",
+        "Made of CPVC Material.",
+        "Easy 90° Handle Operation."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P140/99f9e6e7f8869bd453af75a2e3433389.jpg",
+    "imageKey": "99f9e6e7f8869bd453af75a2e3433389",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P139",
+    "familyId": "F018",
+    "brand": "Ajay Power",
+    "category": "valves",
+    "name": {
+      "hi": "UPVC एंगल वॉल्व",
+      "en": "UPVC Angle Valve"
+    },
+    "description": {
+      "hi": "स्टॉप वाल्व एक plumbing fitting है, जिसका उपयोग पानी की पाइपलाइन में पानी के प्रवाह को नियंत्रित करने या पूरी तरह बंद करने के लिए किया जाता है। इसका उपयोग घरों, बाथरूम, किचन और अन्य water supply installations में किया जाता है।",
+      "en": "A stop valve is a plumbing fitting used to control or completely shut off the flow of water in a water pipeline. It is used in homes, bathrooms, kitchens, and other water supply installations."
+    },
+    "features": {
+      "hi": [
+        "Wall Mounted Installation।",
+        "90° Water Flow Direction।",
+        "पानी की सप्लाई को अलग से बंद करने की सुविधा।"
+      ],
+      "en": [
+        "Wall-Mounted Installation.",
+        "90° Water Flow Direction.",
+        "Facility to shut off the water supply separately."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P139/ab49959dab2a3f451d6fb8fe1a039120.jpg",
+    "imageKey": "ab49959dab2a3f451d6fb8fe1a039120",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P138",
+    "familyId": "F018",
+    "brand": "Polo",
+    "category": "valves",
+    "name": {
+      "hi": "UPVC एंगल वॉल्व",
+      "en": "UPVC Angle Valve"
+    },
+    "description": {
+      "hi": "स्टॉप वाल्व एक plumbing fitting है, जिसका उपयोग पानी की पाइपलाइन में पानी के प्रवाह को नियंत्रित करने या पूरी तरह बंद करने के लिए किया जाता है। इसका उपयोग घरों, बाथरूम, किचन और अन्य water supply installations में किया जाता है।",
+      "en": "A stop valve is a plumbing fitting used to control or completely shut off the flow of water in a water pipeline. It is used in homes, bathrooms, kitchens, and other water supply installations."
+    },
+    "features": {
+      "hi": [
+        "Wall Mounted Installation।",
+        "90° Water Flow Direction।",
+        "पानी की सप्लाई को अलग से बंद करने की सुविधा।"
+      ],
+      "en": [
+        "Wall-Mounted Installation.",
+        "90° Water Flow Direction.",
+        "Facility to shut off the water supply separately."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P138/720ee9c167f7e5ea3f83a6c35f978bd9.jpg",
+    "imageKey": "720ee9c167f7e5ea3f83a6c35f978bd9",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P137",
     "brand": "Shine",
     "category": "valves",
     "name": {
       "hi": "स्टॉप वाल्व",
-      "en": "Stop Valve"
+      "en": "UPVC Stop Valve"
     },
     "description": {
       "hi": "स्टॉप वाल्व एक plumbing fitting है, जिसका उपयोग पानी की पाइपलाइन में पानी के प्रवाह को नियंत्रित करने या पूरी तरह बंद करने के लिए किया जाता है। इसका उपयोग घरों, बाथरूम, किचन और अन्य water supply installations में किया जाता है।",
