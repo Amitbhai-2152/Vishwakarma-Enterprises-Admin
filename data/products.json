@@ -1,5 +1,188 @@
 [
   {
+    "id": "P137",
+    "brand": "Shine",
+    "category": "valves",
+    "name": {
+      "hi": "स्टॉप वाल्व",
+      "en": "Stop Valve"
+    },
+    "description": {
+      "hi": "स्टॉप वाल्व एक plumbing fitting है, जिसका उपयोग पानी की पाइपलाइन में पानी के प्रवाह को नियंत्रित करने या पूरी तरह बंद करने के लिए किया जाता है। इसका उपयोग घरों, बाथरूम, किचन और अन्य water supply installations में किया जाता है।",
+      "en": "A stop valve is a plumbing fitting used to control or completely shut off the flow of water in a water pipeline. It is used in homes, bathrooms, kitchens, and other water supply installations."
+    },
+    "features": {
+      "hi": [
+        "पानी की सप्लाई को चालू और बंद करने में उपयोगी।",
+        "आसान Handle Operation।",
+        "Brass और Metal variants में उपलब्ध।"
+      ],
+      "en": [
+        "Useful for turning the water supply on and off.",
+        "Easy Handle Operation.",
+        "Available in Brass and Metal variants."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P137/6187e807cbd56f8aac5411e93a6b0d6e.jpg",
+    "imageKey": "6187e807cbd56f8aac5411e93a6b0d6e",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P136",
+    "familyId": "F015",
+    "brand": "Waterlock",
+    "category": "valves",
+    "name": {
+      "hi": "बॉल वाल्व",
+      "en": "Ball Valve"
+    },
+    "description": {
+      "hi": "बॉल वाल्व एक प्रकार का पानी नियंत्रित करने वाला वाल्व है, जिसका उपयोग पाइपलाइन में पानी के प्रवाह को चालू या बंद करने के लिए किया जाता है। इसमें अंदर एक छेद वाली गोलाकार Ball होती है, जो Handle को 90° घुमाने पर पानी के प्रवाह को नियंत्रित करती है।",
+      "en": "A ball valve is a type of water control valve used to turn the flow of water in a pipeline on or off. It has a spherical ball with a hole inside, which controls the flow of water when the handle is turned 90°."
+    },
+    "features": {
+      "hi": [
+        "90° Quarter Turn Operation",
+        "पानी का प्रवाह चालू और बंद करने में उपयोगी।",
+        "आसान Handle Operation।",
+        "PVC BALL VALVE"
+      ],
+      "en": [
+        "90° Quarter-Turn Operation",
+        "Useful for turning the water flow on and off.",
+        "Easy Handle Operation.",
+        "PVC BALL VALVE"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P136/b31690ebdfa11e50a05bf9a71b693dfc.jpg",
+    "imageKey": "b31690ebdfa11e50a05bf9a71b693dfc",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P135",
+    "familyId": "F015",
+    "brand": "Krish",
+    "category": "valves",
+    "name": {
+      "hi": "बॉल वाल्व",
+      "en": "Ball Valve"
+    },
+    "description": {
+      "hi": "बॉल वाल्व एक प्रकार का पानी नियंत्रित करने वाला वाल्व है, जिसका उपयोग पाइपलाइन में पानी के प्रवाह को चालू या बंद करने के लिए किया जाता है। इसमें अंदर एक छेद वाली गोलाकार Ball होती है, जो Handle को 90° घुमाने पर पानी के प्रवाह को नियंत्रित करती है।",
+      "en": "A ball valve is a type of water control valve used to turn the flow of water in a pipeline on or off. It has a spherical ball with a hole inside, which controls the flow of water when the handle is turned 90°."
+    },
+    "features": {
+      "hi": [
+        "90° Quarter Turn Operation",
+        "पानी का प्रवाह चालू और बंद करने में उपयोगी।",
+        "आसान Handle Operation।",
+        "PVC BALL VALVE"
+      ],
+      "en": [
+        "90° Quarter-Turn Operation",
+        "Useful for turning the water flow on and off.",
+        "Easy Handle Operation.",
+        "PVC BALL VALVE"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P135/8138e2884eb524f55c31f1fca5101efa.jpg",
+    "imageKey": "8138e2884eb524f55c31f1fca5101efa",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P134",
     "familyId": "F017",
     "brand": "Ajanta",
