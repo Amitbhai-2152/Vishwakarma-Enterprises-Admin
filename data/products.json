@@ -1,5 +1,99 @@
 [
   {
+    "id": "P149",
+    "brand": "YRC",
+    "category": "valves",
+    "name": {
+      "hi": "स्वान नेक सिंक कॉक",
+      "en": "Swan Neck Sink Cock"
+    },
+    "description": {
+      "hi": "YRC Swan Neck Sink Cock एक प्लास्टिक का घुमावदार नल है, जिसका उपयोग सिंक में पानी की सप्लाई के लिए किया जाता है। इसका Swan Neck Design पानी के आउटलेट को सिंक के अंदर सुविधाजनक स्थान तक पहुँचाने में मदद करता है। इसका उपयोग Kitchen Sink और Utility Sink में किया जा सकता है।",
+      "en": "The YRC Swan Neck Sink Cock is a plastic, curved faucet used to supply water to the sink. Its Swan Neck Design helps to direct the water outlet to a convenient location inside the sink. It can be used in Kitchen Sinks and Utility Sinks."
+    },
+    "features": {
+      "hi": [
+        "आकर्षक Swan Neck Design।",
+        "White Plastic Body।",
+        "सिंक में पानी की सप्लाई के लिए उपयोगी।"
+      ],
+      "en": [
+        "Attractive Swan Neck Design.",
+        "White Plastic Body.",
+        "Useful for supplying water to the sink."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P149/d3ed8a0413e3af92608e06d08d6e1a9a.jpg",
+    "imageKey": "d3ed8a0413e3af92608e06d08d6e1a9a",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P148",
+    "brand": "Mosco",
+    "category": "valves",
+    "name": {
+      "hi": "प्लास्टिक गार्डन शावर नोज़ल",
+      "en": "Sink Cock with Flange"
+    },
+    "description": {
+      "hi": "MOSCO Sink Cock with Flange एक प्लास्टिक नल है, जिसका उपयोग सिंक में पानी की सप्लाई के लिए किया जाता है। इसमें घुमावदार spout दिया गया है, जिससे सिंक में बर्तन धोने और पानी इस्तेमाल करने में सुविधा होती है। इसके साथ flange दिया जाता है, जो installation में उपयोग होता है।",
+      "en": "The MOSCO Sink Cock with Flange is a plastic faucet used to supply water to the sink. It has a curved spout, which makes it easy to wash dishes and use water in the sink. It comes with a flange, which is used for installation."
+    },
+    "features": {
+      "hi": [
+        "MOSCO ब्रांड का Sink Cock।",
+        "आकर्षक सफेद रंग।",
+        "घुमावदार Curved Neck Design।"
+      ],
+      "en": [
+        "Sink Cock of MOSCO brand.",
+        "Attractive white color.",
+        "Curved Neck Design."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P148/c069e84b4a6631e8e009c727daf02db6.jpg",
+    "imageKey": "c069e84b4a6631e8e009c727daf02db6",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P147",
     "brand": "Branded",
     "category": "valves",
