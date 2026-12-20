@@ -1,5 +1,115 @@
 [
   {
+    "id": "P145",
+    "brand": "Branded",
+    "category": "valves",
+    "name": {
+      "hi": "थ्री-वे बॉल वॉल्व",
+      "en": "Three way Ball Valve"
+    },
+    "description": {
+      "hi": "थ्री वे बॉल वाल्व एक विशेष प्रकार का plumbing control valve है, जिसमें तीन connection ports दिए जाते हैं। इसका उपयोग पाइपलाइन में पानी के प्रवाह की दिशा बदलने, दो अलग-अलग सप्लाई लाइनों में से एक का चयन करने या आवश्यकता के अनुसार पानी के प्रवाह को वितरित करने के लिए किया जाता है।",
+      "en": "Three way ball valve is a special type of plumbing control valve, in which three connection ports are provided. It is used to change the direction of water flow in a pipeline, select one of two different supply lines, or distribute the water flow as per requirement."
+    },
+    "features": {
+      "hi": [
+        "तीन पाइप कनेक्शन (3 Ports)।",
+        "पानी की दिशा बदलने में उपयोगी।",
+        "Lever Handle Operation – model dependent।"
+      ],
+      "en": [
+        "Three Pipe Connection (3 Ports).",
+        "Useful in changing the direction of water.",
+        "Lever Handle Operation – model dependent."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1½\"",
+        "mrp": 0
+      },
+      {
+        "name": "2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P145/e785864456242f7b6846b1e4cc7d0973.jpg",
+    "imageKey": "e785864456242f7b6846b1e4cc7d0973",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P144",
+    "brand": "Swis'X",
+    "category": "valves",
+    "name": {
+      "hi": "क्रोम प्लेटेड बॉल वॉल्व",
+      "en": "Chrome plated Ball Valve"
+    },
+    "description": {
+      "hi": "SWISX LITCHI Angle Valve एक आकर्षक Chrome Finish plumbing fitting है। इसका उपयोग पानी की पाइपलाइन में पानी के प्रवाह को नियंत्रित या बंद करने के लिए किया जाता है। इसमें Knurled Round Handle दिया गया है, जिससे वाल्व को हाथ से घुमाकर संचालित किया जा सकता है।",
+      "en": "The SWISX LITCHI Angle Valve is an attractive Chrome Finish plumbing fitting. It is used to control or shut off the flow of water in water pipelines. It is equipped with a Knurled Round Handle, allowing the valve to be operated by turning it by hand."
+    },
+    "features": {
+      "hi": [
+        "आकर्षक Chrome Finish।",
+        "Knurled Round Operating Handle।",
+        "90° Angle Connection।"
+      ],
+      "en": [
+        "Attractive Chrome Finish.",
+        "Knurled Round Operating Handle.",
+        "90° Angle Connection."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      },
+      {
+        "name": "3/4\"",
+        "mrp": 0
+      },
+      {
+        "name": "1\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P144/9fad108e178a579042732e526915b257.jpg",
+    "imageKey": "9fad108e178a579042732e526915b257",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P143",
     "familyId": "F019",
     "brand": "Vectus",
