@@ -1,5 +1,111 @@
 [
   {
+    "id": "P164",
+    "brand": "Watertec",
+    "category": "plumbing",
+    "name": {
+      "hi": "PVC की दीवार पर लगाई जाने वाली ओवरहेड शावर",
+      "en": "PVC wall-mounted overhead shower"
+    },
+    "description": {
+      "hi": "PVC Wall-Mounted Overhead Shower एक बाथरूम फिटिंग है, जिसे दीवार पर लगे शॉवर आर्म के साथ लगाया जाता है। यह ऊपर से पानी की बौछार प्रदान करता है। यह हल्का, जंग-रोधी और सामान्य बाथरूम उपयोग के लिए उपयुक्त होता है।",
+      "en": "A PVC Wall-Mounted Overhead Shower is a bathroom fitting that is installed with a shower arm mounted on the wall. It provides a shower of water from above. It is lightweight, rust-resistant, and suitable for normal bathroom use."
+    },
+    "features": {
+      "hi": [
+        "हल्का PVC निर्माण।",
+        "दीवार पर लगाने योग्य डिजाइन।",
+        "गोल, चौकोर और अन्य आकारों में उपलब्ध।"
+      ],
+      "en": [
+        "Lightweight PVC construction.",
+        "Wall-mountable design.",
+        "Available in round, square, and other shapes."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "5\"",
+        "mrp": 0
+      },
+      {
+        "name": "6\"",
+        "mrp": 0
+      },
+      {
+        "name": "7\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P164/c061248fa0fe54115c2f900928188a71.jpg",
+    "imageKey": "c061248fa0fe54115c2f900928188a71",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P163",
+    "brand": "7 Square",
+    "category": "valves",
+    "name": {
+      "hi": "स्वान नेक सिंक कॉक",
+      "en": "Swan Neck Sink Cock"
+    },
+    "description": {
+      "hi": "Swan Neck Sink Cock एक प्लास्टिक का घुमावदार नल है, जिसका उपयोग सिंक में पानी की सप्लाई के लिए किया जाता है। इसका Swan Neck Design पानी के आउटलेट को सिंक के अंदर सुविधाजनक स्थान तक पहुँचाने में मदद करता है। इसका उपयोग Kitchen Sink और Utility Sink में किया जा सकता है।",
+      "en": "The Swan Neck Sink Cock is a plastic, curved faucet used to supply water to the sink. Its Swan Neck Design helps to direct the water outlet to a convenient location inside the sink. It can be used in Kitchen Sinks and Utility Sinks."
+    },
+    "features": {
+      "hi": [
+        "आकर्षक Swan Neck Design।",
+        "White Plastic Body।",
+        "सिंक में पानी की सप्लाई के लिए उपयोगी।"
+      ],
+      "en": [
+        "Attractive Swan Neck Design.",
+        "White Plastic Body.",
+        "Useful for supplying water to the sink."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1\"",
+        "mrp": 0
+      },
+      {
+        "name": "1/2\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P163/f677243a770ef2c26b72a8340414baaf.jpg",
+    "imageKey": "f677243a770ef2c26b72a8340414baaf",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P162",
     "brand": "Branded",
     "category": "plumbing",
