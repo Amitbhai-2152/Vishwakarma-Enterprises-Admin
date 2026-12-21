@@ -2,11 +2,16 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
-## Unreleased — 2026-12-21 — Phase 12A.1: Delivery Manager draft
-- **Scope:** Separate admin delivery-area configuration editor, validated integer-paise quote simulator, local save and backup/import, Control Centre link, page-specific CSP. Starts empty and disabled; no actual village or fee assumed.
-- **Verification:** Node delivery-model tests, JavaScript syntax, DOM references, TOML parse and single navigation link checked locally. Live preview/manual UI checks pending; no live delivery calculation in this phase.
-- **Compatibility:** No existing control-setting schema, product editor, public checkout, Google Sheets, credentials, Apps Script or publishing routes changed. Local draft only.
-- **Rollback:** Revert this UI/documentation PR; no external migration. See [Phase 12A.1 notes](PHASE-12A1.md).
+## Unreleased — 2026-12-21 — Phase 12A.3A: Inactive delivery configuration publishing
+- **Scope:** Delivery Manager draft (previous PR #19) plus authenticated inactive configuration save/load, recent GitHub versions and draft restore, existing TEST/PRODUCTION credentials and fixed branch routing. No product editor or catalogue edits.
+- **Safety:** Public configuration contains village rules only. Server rejects enabled pricing, unknown fields, stale base SHA, unauthorized requests and wrong deployment contexts. TEST writes only to the public TEST branch. No automatic live prices, spreadsheet schema or Apps Script changes.
+- **Verification:** Delivery quote model and mocked publishing security tests passed in both admin variants; JavaScript syntax and TOML parsed locally. Actual authenticated TEST deployment pending.
+- **Rollback:** Revert admin UI/API PR; preserve any inactive configuration and Git history. Related public configuration PR to be reviewed. See [Phase 12A.3A](PHASE-12A3A.md).
+
+## Unreleased — 2026-12-21 — Pickup address (Phase 12A.2 follow-up)
+- **Scope:** Orders detail shows a nonempty pickup address under Customer address (optional); delivery label unchanged. No changes to product editor, authentication, publishing, Google Sheets, or bridge configuration.
+- **Verification:** Syntax and display-condition tests passed locally; authenticated dedicated TEST check pending. Companion public PR #21 (Amitbhai-2152/Vishwakarma-Enterprises).
+- **Rollback:** Revert this admin UI change only; saved order records are untouched.
 
 ## Unreleased — 2026-12-21 — Phase 11C: System Health Centre
 - **Scope:** Extend the admin Environment Manager and existing read-only diagnostic API from four to eight checks. Add status cards, clear fault guidance, partial retry, tab-scoped IST success timestamps and a request cooldown. Customer destinations and environment navigation are preserved.
