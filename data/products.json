@@ -1,5 +1,103 @@
 [
   {
+    "id": "P170",
+    "brand": "Parryware",
+    "category": "bathroom",
+    "name": {
+      "hi": "पैर्रीवेयर सिरेमिक वॉश बेसिन",
+      "en": "Wash Basin"
+    },
+    "description": {
+      "hi": "पैर्रीवेयर सिरेमिक वॉश बेसिन, बाथरूम और वॉश एरिया के लिए। विभिन्न डिज़ाइन, आकार और माउंटिंग विकल्पों में उपलब्ध।",
+      "en": "Parryware ceramic wash basins for bathrooms and wash areas. Available in various designs, sizes, and mounting options."
+    },
+    "features": {
+      "hi": [
+        "रंग: सफ़ेद / अल्ट्रा सफ़ेद (मॉडल के आधार पर)",
+        "सामग्री: सिरेमिक (मॉडल की पुष्टि ज़रूरी है)"
+      ],
+      "en": [
+        "Colour: White / Ultra White (model dependent)",
+        "Material: Ceramic (model confirmation required)"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "420 × 420 × 155 mm",
+        "mrp": 0
+      },
+      {
+        "name": "550 × 400 × 185 mm",
+        "mrp": 0
+      },
+      {
+        "name": "510 × 420 × 180 mm",
+        "mrp": 0
+      },
+      {
+        "name": "510 × 410 × 180 mm",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P170/cbac42c8f3bdd96ce39fe2d437dab8d6.jpg",
+    "imageKey": "cbac42c8f3bdd96ce39fe2d437dab8d6",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P169",
+    "brand": "Hindware",
+    "category": "bathroom",
+    "name": {
+      "hi": "स्लीक एसेन्स",
+      "en": "Sleek Essence"
+    },
+    "description": {
+      "hi": "Hindware Sleek Essence एक PVC फ्लश टैंक है, जिसे उपयुक्त Western Toilet के साथ लगाया जाता है। यह Single Flush और Dual Flush विकल्पों में उपलब्ध है।",
+      "en": "Hindware Sleek Essence is a PVC flush tank that is installed with a suitable Western Toilet. It is available in Single Flush and Dual Flush options."
+    },
+    "features": {
+      "hi": [
+        "Hindware Western Toilet Combo – Floor Mounted EWC + Sleek Essence Cistern।",
+        "Hindware Sleek Essence Cistern – केवल फ्लश टैंक।"
+      ],
+      "en": [
+        "Hindware Western Toilet Combo – Floor Mounted EWC + Sleek Essence Cistern।",
+        "Hindware Sleek Essence Cistern – केवल फ्लश टैंक।"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "473 × 150 × 344 mm",
+        "mrp": 0
+      },
+      {
+        "name": "473 × 150 × 342 mm",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P169/b39a4d1f3de7356ccfbe72e47568614f.jpg",
+    "imageKey": "b39a4d1f3de7356ccfbe72e47568614f",
+    "featured": true,
+    "status": "active"
+  },
+  {
     "id": "P168",
     "brand": "",
     "category": "bathroom",
