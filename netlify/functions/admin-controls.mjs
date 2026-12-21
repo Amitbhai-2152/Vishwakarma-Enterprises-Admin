@@ -23,11 +23,13 @@ function checkedFile(f){
  if(bytes.length!==f.size||createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')!==f.sha)throw Error();
  return {sha:f.sha,document:normalizePublic(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),true)};
 }
-export function createHandler({env=process.env,fetcher=fetch,verify=validAdminSession,github=readGithubSession}={}){return async req=>{
+export function createHandler({env=process.env,fetcher=fetch,verify=validAdminSession,github=readGithubSession}={}){return async (req,context)=>{
  if(req.method!=='POST')return fail(405,'METHOD','Use POST.');
  const origin=new URL(req.url).origin;
- const prod=origin===SITE&&env.CONTEXT==='production';
- const test=origin===TEST&&env.CONTEXT==='deploy-preview';
+ // Use Netlify's server-provided deployment metadata, not a build-time environment variable.
+ const deployContext=context?.deploy?.context;
+ const prod=origin===SITE&&deployContext==='production';
+ const test=origin===TEST&&deployContext==='deploy-preview';
  if(!prod&&!test)return fail(403,'CONTEXT','This deployment is not approved for settings access.');
  if(!sameOrigin(req)||!['','same-origin'].includes(req.headers.get('sec-fetch-site')||''))return fail(403,'ORIGIN','Request origin not allowed.');
  if(!await verify(req))return fail(401,'AUTH','Sign in to the admin panel again.');
