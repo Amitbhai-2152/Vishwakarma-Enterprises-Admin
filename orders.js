@@ -140,7 +140,7 @@ function renderDetail(o,{updated=false}={}){
  }
  if(buttons.children.length)flow.append(buttons);
  const customer=section(body,'Customer & delivery'),g=el('div','','customer-grid');g.append(info('Buyer',o.buyer),info('Mobile',o.mobile),info('Fulfilment',o.method==='pickup'?'Store pickup':'Home delivery'));
- if(o.method==='delivery')g.append(info('Delivery address',o.address,true));if(o.instructions)g.append(info('Customer instructions',o.instructions,true));customer.append(g);
+ if(o.method==='delivery')g.append(info('Delivery address',o.address,true));else if(o.address)g.append(info('Customer address (optional)',o.address,true));if(o.instructions)g.append(info('Customer instructions',o.instructions,true));customer.append(g);
  const mobile=String(o.mobile||'').replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'');
  if(live&&/^[6-9]\d{9}$/.test(mobile)){const a=el('a','Contact on WhatsApp','contact');a.href='https://wa.me/91'+mobile;a.target='_blank';a.rel='noopener noreferrer';customer.append(a)}
  const items=section(body,'Estimate items · '+o.items.length);
