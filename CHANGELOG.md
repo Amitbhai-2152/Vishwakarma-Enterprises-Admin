@@ -2,6 +2,12 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-21 — Phase 12A.1: Delivery Manager draft
+- **Scope:** Separate admin delivery-area configuration editor, validated integer-paise quote simulator, local save and backup/import, Control Centre link, page-specific CSP. Starts empty and disabled; no actual village or fee assumed.
+- **Verification:** Node delivery-model tests, JavaScript syntax, DOM references, TOML parse and single navigation link checked locally. Live preview/manual UI checks pending; no live delivery calculation in this phase.
+- **Compatibility:** No existing control-setting schema, product editor, public checkout, Google Sheets, credentials, Apps Script or publishing routes changed. Local draft only.
+- **Rollback:** Revert this UI/documentation PR; no external migration. See [Phase 12A.1 notes](PHASE-12A1.md).
+
 ## Unreleased — 2026-12-21 — Phase 11C: System Health Centre
 - **Scope:** Extend the admin Environment Manager and existing read-only diagnostic API from four to eight checks. Add status cards, clear fault guidance, partial retry, tab-scoped IST success timestamps and a request cooldown. Customer destinations and environment navigation are preserved.
 - **Reason:** Identify failing connections without touching customer records or switching between several services.
