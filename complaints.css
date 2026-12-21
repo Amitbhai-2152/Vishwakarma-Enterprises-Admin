@@ -31,3 +31,9 @@ input:focus,textarea:focus,select:focus{background:white;box-shadow:0 0 0 4px #3
 @keyframes rise-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:480px){.panel{padding:16px}.metrics section{padding:12px 10px 12px 14px}.contact-card{padding:13px}.contact-action{width:100%}.step-area button{width:100%;margin:4px 0!important}.filters input{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* GSAP takes over entrance transitions, not button focus or form behavior. */
+.complaint-gsap .heading,.complaint-gsap .banner,.complaint-gsap .metrics section,
+.complaint-gsap .panel,.complaint-gsap .record,.complaint-gsap .detail-in,
+.complaint-gsap .contact-card,.complaint-gsap .step-area,.complaint-gsap #draft,
+.complaint-gsap #message:not(:empty){animation:none}

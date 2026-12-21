@@ -36,3 +36,10 @@ input:focus,textarea:focus{background:#fff;border-color:#4384a8;box-shadow:0 0 0
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:400px){.card{padding:17px}.hero{padding:20px}.follow{padding:12px;gap:8px}.success{padding-top:24px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* GSAP owns entrance transforms only when loaded and motion is allowed.
+   Original CSS animations remain available if the script fails. */
+.complaint-gsap .hero,.complaint-gsap .hero-icon,.complaint-gsap #formCard,
+.complaint-gsap #form>label,.complaint-gsap #success,.complaint-gsap .check,
+.complaint-gsap .check span,.complaint-gsap .success h2,.complaint-gsap .receipt-box,
+.complaint-gsap .follow{animation:none}
