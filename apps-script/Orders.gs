@@ -1,5 +1,6 @@
 // Vishwakarma Enterprises — private order management bridge (standalone project).
 // This project NEVER writes to Estimate Register or touches its sequence properties.
+const ORDERS_TEST_NAME='Vishwakarma Enterprises – Estimate Register (TEST)';
 const ORDERS_REGISTER='Estimate Register', ORDERS_HISTORY='Order Activity';
 const ORDER_HEADERS=['Private estimate no.','Sequence','Public reference','Registered at (IST)','Draft created (IST)','Buyer name','Mobile','Fulfilment','Delivery address','Instructions','Items MRP (INR)','Missing prices','Discount (INR)','Net items (INR)','Delivery fee (INR)','Final amount (INR)','Applied offer','Status','Items JSON','Request key hash','Payload hash'];
 const ACTIVITY_HEADERS=['Private estimate no.','Public reference','Revision','Changed at (IST)','Status','Confirmed items (paise)','Delivery fee (paise)','Final amount (paise)','Internal note'];
@@ -9,11 +10,11 @@ function fail(code){const e=new Error(code);e.code=code;throw e;}
 function prop(name){return PropertiesService.getScriptProperties().getProperty(name)||'';}
 function configured(){return /^[a-f0-9]{64}$/.test(prop('ORDERS_API_KEY'))&&/^[A-Za-z0-9_-]{20,150}$/.test(prop('ORDERS_SHEET_ID'));}
 function matchesHeader(sheet,headers){return sheet&&sheet.getLastRow()>=1&&JSON.stringify(sheet.getRange(1,1,1,headers.length).getValues()[0])===JSON.stringify(headers);}
-function openOrders(){if(!configured())fail('UNCONFIGURED');const ss=SpreadsheetApp.openById(prop('ORDERS_SHEET_ID'));const register=ss.getSheetByName(ORDERS_REGISTER),activity=ss.getSheetByName(ORDERS_HISTORY);if(!matchesHeader(register,ORDER_HEADERS)||!matchesHeader(activity,ACTIVITY_HEADERS))fail('SCHEMA');return {register,activity};}
+function openOrders(){if(!configured())fail('UNCONFIGURED');const ss=SpreadsheetApp.openById(prop('ORDERS_SHEET_ID'));if(ss.getId()!==prop('ORDERS_SHEET_ID')||ss.getName()!==ORDERS_TEST_NAME)fail('UNCONFIGURED');const register=ss.getSheetByName(ORDERS_REGISTER),activity=ss.getSheetByName(ORDERS_HISTORY);if(!matchesHeader(register,ORDER_HEADERS)||!matchesHeader(activity,ACTIVITY_HEADERS))fail('SCHEMA');return {register,activity};}
 // Run manually from script editor once. Existing Estimate Register is read only.
 function setupOrders(){
   if(!configured())throw Error('Set ORDERS_SHEET_ID and ORDERS_API_KEY in Script Properties first.');
-  const ss=SpreadsheetApp.openById(prop('ORDERS_SHEET_ID'));
+  const ss=SpreadsheetApp.openById(prop('ORDERS_SHEET_ID'));if(ss.getId()!==prop('ORDERS_SHEET_ID')||ss.getName()!==ORDERS_TEST_NAME)fail('UNCONFIGURED');
   if(!matchesHeader(ss.getSheetByName(ORDERS_REGISTER),ORDER_HEADERS))throw Error('Estimate Register headers do not match. Stop; do not change them.');
   const lock=LockService.getScriptLock();if(!lock.tryLock(10000))throw Error('Retry setup.');
   try{
@@ -82,9 +83,15 @@ function allowedNext(status,method){
   return [];
 }
 function currentState(history){return history.length?history[history.length-1]:{revision:0,status:'UNCONFIRMED',at:null,itemsPaise:null,deliveryPaise:null,totalPaise:null};}
+// Original customer quote (columns N/O/P). Never replace the confirmed activity amounts.
+function originalQuote(r){
+  const net=rupeesToPaise(r[13]),fee=rupeesToPaise(r[14]),total=rupeesToPaise(r[15]);
+  const complete=integer(r[11],0,0)&&net!==null&&fee!==null&&total!==null&&net+fee===total&&(r[7]!=='pickup'||fee===0);
+  return {estimatedDeliveryPaise:r[7]==='pickup'?0:complete?fee:null,estimatedTotalPaise:complete?total:null};
+}
 function summary(source,history){
   const r=source.row,s=currentState(history),mobile=cleanCell(r[6],24);
-  return {id:r[0],reference:r[2],created:toISO(r[3]),buyer:cleanCell(r[5],72),mobileMasked:mobile?'•••• '+mobile.slice(-4):'—',method:r[7],missing:Number(r[11])||0,estimatePaise:rupeesToPaise(r[13]),status:s.status,revision:s.revision,totalPaise:s.totalPaise};
+  return {id:r[0],reference:r[2],created:toISO(r[3]),buyer:cleanCell(r[5],72),mobileMasked:mobile?'•••• '+mobile.slice(-4):'—',method:r[7],missing:Number(r[11])||0,estimatePaise:rupeesToPaise(r[13]),...originalQuote(r),status:s.status,revision:s.revision,totalPaise:s.totalPaise};
 }
 function detail(source,history,register){
   const r=source.row,s=currentState(history);let items;

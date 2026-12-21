@@ -2,6 +2,12 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-22 — Phase 12A.3C: Admin original delivery quote
+- Orders list and detail distinguish saved estimated delivery and total from net items and independently confirmed amounts; confirmation pre-fills valid fees but still requires owner verification. Missing/manual or inconsistent delivery amounts remain pending. Existing headers, signatures, activity state machine and sequence unchanged.
+- Both Orders bridge variants and UI model passed 11 mocked quote cases each, including legacy responses, numeric zero, malformed data, immutable estimates and separate confirmed amounts; public catalogue regression suite passed. TEST bridge additionally verifies exact TEST spreadsheet title. No product editor, production rates, or publishing changes.
+- External deployment: existing TEST Orders bridge and TEST estimate register need owner deployment and actual registration validation. No new variables or columns. Production settings remain disabled. See [Phase 12A.3C](PHASE-12A3C.md); companion public PR #22.
+- Rollback: keep pricing disabled; restore existing bridge version or revert reviewed UI, preserve all rows and sequence; never remove v3 retry support after v3 registration.
+ 
 ## Unreleased — 2026-12-21 — Delivery configuration validation alignment (12A.3B)
 - Reject ambiguous village aliases across both languages for the same PIN, matching the new authoritative customer/server pricing model. Existing inactive-only publisher unchanged. Model and mocked publishing tests passed. No product editor, live rates or register changes here. Revert model change only if necessary; do not publish ambiguous names.
  
