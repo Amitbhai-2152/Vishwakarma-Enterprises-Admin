@@ -2,6 +2,13 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-21 — Phase 11C: System Health Centre
+- **Scope:** Extend the admin Environment Manager and existing read-only diagnostic API from four to eight checks. Add status cards, clear fault guidance, partial retry, tab-scoped IST success timestamps and a request cooldown. Customer destinations and environment navigation are preserved.
+- **Reason:** Identify failing connections without touching customer records or switching between several services.
+- **Verification:** Four local Node test suites passed (new diagnostic and simulated UI tests, existing environment and complaint integration tests). Actual authenticated deployment checks and physical mobile/desktop rendering remain pending. Tracking checks the page only; catalogue check is basic format validation, GitHub read access does not prove writes.
+- **Compatibility:** No new secret, schema, deployment setting, external dependency or public website change. No product editor/catalogue changes.
+- **Rollback:** Revert the review PR or dedicated TEST-only change; no external recovery needed. See [Phase 11C notes](PHASE-11C.md).
+
 ## Unreleased — 2026-12-21 — Change-record standard
 - **Scope:** Documentation only. Add this changelog, repository change-management instructions and the pull-request template.
 - **Reason:** Keep a durable record of the purpose, implementation, checks and recovery of each change, even across future sessions.

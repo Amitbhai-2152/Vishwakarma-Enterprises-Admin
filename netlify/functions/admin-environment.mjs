@@ -4,12 +4,13 @@ import orders from './admin-orders.mjs';
 import restrictions from './admin-restrictions.mjs';
 import complaints from './admin-complaints.mjs';
 import controls from './admin-controls.mjs';
+import {createProbes,publicServices} from './lib/health-probes.mjs';
 const SITE='https://leafy-panda-558fad.netlify.app';
 const list={action:'list',query:'',status:'ALL',page:1};
 const services=Object.freeze({orders:[orders,list],restrictions:[restrictions,list],complaints:[complaints,list],settings:[controls,{action:'load'}]});
 export const config={path:'/api/admin-environment',method:['POST'],rateLimit:{windowLimit:20,windowSize:60,aggregateBy:['ip','domain']}};
 const reply=(status,body)=>jsonResponse(body,status,{'Cache-Control':'no-store'});
-export function createHandler({env=process.env,verify=validAdminSession,handlers=services}={}){
+export function createHandler({env=process.env,verify=validAdminSession,handlers=services,probe=createProbes({env})}={}){
  return async (req,context)=>{
   if(req.method!=='POST')return reply(405,{ok:false});
   const origin=new URL(req.url).origin;
@@ -24,7 +25,13 @@ export function createHandler({env=process.env,verify=validAdminSession,handlers
   if(!reader)return reply(400,{ok:false});
   try{const decoder=new TextDecoder();while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>128){await reader.cancel();return reply(400,{ok:false})}raw+=decoder.decode(value,{stream:true})}raw+=decoder.decode()}catch{return reply(400,{ok:false})}finally{reader.releaseLock()}
   let p;try{p=JSON.parse(raw)}catch{return reply(400,{ok:false})}
-  if(!p||Object.keys(p).length!==1||typeof p.service!=='string'||!Object.hasOwn(services,p.service))return reply(400,{ok:false});
+  if(!p||Object.keys(p).length!==1||typeof p.service!=='string'||(!Object.hasOwn(services,p.service)&&!publicServices.includes(p.service)))return reply(400,{ok:false});
+  const mode=prod?'PRODUCTION':'TEST';
+  if(publicServices.includes(p.service)){
+   let code='UNAVAILABLE';
+   try{const value=await probe(p.service,req,mode);if(['CONNECTED','CONFIGURATION','GITHUB_AUTH','SCHEMA','RATE_LIMIT','UNAVAILABLE'].includes(value))code=value}catch{}
+   return reply(200,{ok:code==='CONNECTED',mode,code});
+  }
   const [handler,body]=handlers[p.service];
   const headers=new Headers({'Content-Type':'application/json',Origin:origin,'Sec-Fetch-Site':'same-origin'});
   if(req.headers.has('cookie'))headers.set('cookie',req.headers.get('cookie'));
@@ -33,7 +40,7 @@ export function createHandler({env=process.env,verify=validAdminSession,handlers
    const data=await result.json();
    // Intentionally never return any customer rows, settings or upstream diagnostics.
    const connected=result.ok&&data?.ok===true&&(p.service!=='settings'||data.mode===(prod?'PRODUCTION':'TEST'));
-   const code=connected?'CONNECTED':data?.code==='GITHUB_AUTH'?'GITHUB_AUTH':result.status===401?'AUTH':['UNCONFIGURED','DISABLED'].includes(data?.code)?'CONFIGURATION':data?.code==='SCHEMA'?'SCHEMA':result.status===403?'RESTRICTED':'UNAVAILABLE';
+   const code=connected?'CONNECTED':data?.code==='GITHUB_AUTH'?'GITHUB_AUTH':result.status===401?'AUTH':['UNCONFIGURED','DISABLED'].includes(data?.code)?'CONFIGURATION':data?.code==='SCHEMA'?'SCHEMA':data?.code==='DENIED'?'DENIED':data?.code==='BUSY'?'BUSY':data?.code==='CAPACITY'?'CAPACITY':result.status===403?'RESTRICTED':'UNAVAILABLE';
    return reply(200,{ok:connected,mode:prod?'PRODUCTION':'TEST',code});
   }catch{return reply(200,{ok:false,mode:prod?'PRODUCTION':'TEST',code:'UNAVAILABLE'})}
  };
