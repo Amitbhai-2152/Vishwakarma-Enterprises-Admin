@@ -1,8 +1,105 @@
 [
   {
+    "id": "P166",
+    "brand": "Mosco",
+    "category": "bathroom",
+    "name": {
+      "hi": "मॉस्को PVC सादा वेस्ट पाइप",
+      "en": "Mosco PVC Plain Waste Pipe"
+    },
+    "description": {
+      "hi": "स्को वेस्ट ड्रेन पाइप का उपयोग वॉश बेसिन और सिंक से निकलने वाले गंदे पानी को ड्रेनेज लाइन तक पहुँचाने के लिए किया जाता है। इसका Plain और Flexible दोनों प्रकार उपलब्ध हैं।",
+      "en": "The Sko Waste Drain Pipe is used to convey wastewater from washbasins and sinks to the drainage line. It is available in both Plain and Flexible variants."
+    },
+    "features": {
+      "hi": [],
+      "en": []
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P166/1ee2c17af058cb1089e8e58c531ab4fc.jpg",
+    "imageKey": "1ee2c17af058cb1089e8e58c531ab4fc",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P165",
+    "brand": "Branded",
+    "category": "bathroom",
+    "name": {
+      "hi": "PTMT कनेक्शन पाइप",
+      "en": "PTMT Connection Pipe"
+    },
+    "description": {
+      "hi": "PTMT Connection Pipe एक flexible water connection pipe है, जिसका उपयोग पानी की सप्लाई लाइन को नल, वॉश बेसिन, फ्लश टैंक, गीजर और अन्य बाथरूम फिटिंग से जोड़ने के लिए किया जाता है। इसके दोनों सिरों पर threaded connectors या nuts होते हैं, जिससे इसे आसानी से फिट किया जा सकता है।",
+      "en": "The PTMT Connection Pipe is a flexible water connection pipe used to connect the water supply line to faucets, wash basins, flush tanks, geysers, and other bathroom fittings. It has threaded connectors or nuts at both ends, making it easy to fit."
+    },
+    "features": {
+      "hi": [
+        "Flexible और आसानी से फिट होने वाला।",
+        "PTMT कनेक्शन फिटिंग।",
+        "गर्म और ठंडे पानी के उपयोग के लिए उपयुक्त, मॉडल की सीमा के अनुसार।"
+      ],
+      "en": [
+        "Flexible and easy to fit.",
+        "PTMT connection fittings.",
+        "Suitable for use with hot and cold water, depending on the model range."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "12″",
+        "mrp": 0
+      },
+      {
+        "name": "18″",
+        "mrp": 0
+      },
+      {
+        "name": "24″",
+        "mrp": 0
+      },
+      {
+        "name": "30″",
+        "mrp": 0
+      },
+      {
+        "name": "36″",
+        "mrp": 0
+      },
+      {
+        "name": "48″",
+        "mrp": 0
+      },
+      {
+        "name": "60″",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P165/744b92d89a3abf2da67a00bbf6cdcc0e.jpg",
+    "imageKey": "744b92d89a3abf2da67a00bbf6cdcc0e",
+    "featured": true,
+    "status": "active"
+  },
+  {
     "id": "P164",
     "brand": "Watertec",
-    "category": "plumbing",
+    "category": "bathroom",
     "name": {
       "hi": "PVC की दीवार पर लगाई जाने वाली ओवरहेड शावर",
       "en": "PVC wall-mounted overhead shower"
