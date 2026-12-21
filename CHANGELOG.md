@@ -2,6 +2,11 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-21 — Pickup address (Phase 12A.2 follow-up)
+- **Scope:** Orders detail shows a nonempty pickup address under Customer address (optional); delivery label unchanged. No changes to product editor, authentication, publishing, Google Sheets, or bridge configuration.
+- **Verification:** Syntax and display-condition tests passed locally; authenticated dedicated TEST check pending. Companion public PR #21 (Amitbhai-2152/Vishwakarma-Enterprises).
+- **Rollback:** Revert this admin UI change only; saved order records are untouched.
+
 ## Unreleased — 2026-12-21 — Phase 11C: System Health Centre
 - **Scope:** Extend the admin Environment Manager and existing read-only diagnostic API from four to eight checks. Add status cards, clear fault guidance, partial retry, tab-scoped IST success timestamps and a request cooldown. Customer destinations and environment navigation are preserved.
 - **Reason:** Identify failing connections without touching customer records or switching between several services.
