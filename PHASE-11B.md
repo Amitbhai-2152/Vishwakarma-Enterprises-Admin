@@ -1,0 +1,9 @@
+# Phase 11B — Customer destinations and TEST complaint bridge
+
+The Environment Manager now links to the corresponding customer website, checkout, tracking, complaint form and register-name searches in Google Drive. Drive links are searches, not claimed verified private spreadsheet URLs; select the correct sheet title. Existing authenticated service health checks remain unchanged.
+
+The TEST customer origin is exactly https://vishwakarma-enterprises-test.netlify.app; its corresponding admin origin is https://ve-test-workspace--leafy-panda-558fad.netlify.app . The dedicated public complaint bridge reuses the existing branch-scoped TEST credentials and opt-in `VE_TEST_WORKSPACE_ENABLED=true`. It allows only that exact TEST customer origin when the Netlify runtime identifies the approved branch deployment and no production register credentials exist. TEST submissions must carry explicit TEST markers. No credentials exposed to browser, no public list, no production pointer changes or new environment variable required. Existing production and approved preview paths preserved.
+
+Owner: enable the separate TEST customer Netlify project from public branch `ve-test-customer`; exact site name `vishwakarma-enterprises-test`. Do not reconfigure your current admin project or your production public site. Review the new admin PR, test the dedicated TEST branch first, then merge manually after verifying a fictional order, tracking, complaint and environment destinations. Existing TEST keys and private Sheets remain in place. Do not merge the TEST-only public branch into main. The admin PR can be merged when approved.
+
+No changes to the product editor or catalogue files. No new Apps Scripts or spreadsheet setup planned. If any live TEST connection does not respond, diagnose its existing deployment; never point it at production.
