@@ -1,5 +1,92 @@
 [
   {
+    "id": "P172",
+    "brand": "PARRYWARE",
+    "category": "bathroom",
+    "name": {
+      "hi": "पैरीवेयर सिंगल फ्लश पॉलिमर सिस्टर्न",
+      "en": "Parryware Single Flush Polymer Cistern"
+    },
+    "description": {
+      "hi": "पैर्रीवेयर सिंगल फ्लश पॉलिमर सिस्टर्न, वेस्टर्न एवं इंडियन टॉयलेट में फ्लशिंग के लिए उपयोग किया जाता है। विभिन्न मॉडल और क्षमता में उपलब्ध।",
+      "en": "The Parryware Single Flush Polymer Cistern is used for flushing in Western and Indian toilets. Available in various models and capacities."
+    },
+    "features": {
+      "hi": [
+        "सिंगल फ्लश ऑपरेशन",
+        "आसान इंस्टॉलेशन",
+        "मजबूत पॉलिमर बॉडी"
+      ],
+      "en": [
+        "single flush operation",
+        "easy installation",
+        "Strong polymer body"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "444 × 295 × 143 mm",
+        "mrp": 0
+      },
+      {
+        "name": "440 × 330 × 145 mm",
+        "mrp": 0
+      },
+      {
+        "name": "480 × 340 × 148 mm",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P172/94af185a38090924e5d6e30584c121e8.jpg",
+    "imageKey": "94af185a38090924e5d6e30584c121e8",
+    "featured": true,
+    "status": "active"
+  },
+  {
+    "id": "P171",
+    "brand": "Arete",
+    "category": "bathroom",
+    "name": {
+      "hi": "अरेटे वेस्टर्न टॉयलेट",
+      "en": "Arete Western Toilet"
+    },
+    "description": {
+      "hi": ": पैर्रीवेयर अरेटे डिज़ाइन का वेस्टर्न टॉयलेट, बाथरूम के लिए आधुनिक और आकर्षक सैनिटरीवेयर उत्पाद।",
+      "en": ": Western toilet from Parryware Arete Design, a modern and attractive sanitaryware product for bathrooms."
+    },
+    "features": {
+      "hi": [
+        "माउंटिंग: पुष्टि आवश्यक है",
+        "सामग्री: विट्रीस चाइना सिरेमिक (मॉडल की पुष्टि आवश्यक)"
+      ],
+      "en": [
+        "Mounting: Confirmation required",
+        "Material: Vitreous China Ceramic (model confirmation required)"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P171/4fbb0fd9ebddef9587a0e4c67d622e14.jpg",
+    "imageKey": "4fbb0fd9ebddef9587a0e4c67d622e14",
+    "featured": true,
+    "status": "active"
+  },
+  {
     "id": "P170",
     "brand": "Parryware",
     "category": "bathroom",
