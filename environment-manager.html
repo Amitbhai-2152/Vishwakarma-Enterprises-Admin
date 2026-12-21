@@ -3,17 +3,26 @@
 <body>
 <header><div class="shell mast"><a class="brand" href="control-center.html"><span class="logo">VE</span><span>Vishwakarma Enterprises<small>Website Control Center</small></span></a><a class="back" href="control-center.html">← Controls</a></div></header>
 <main class="shell">
-<section class="heading"><div class="eyebrow">ADMIN WORKSPACE</div><h1>Environment Manager</h1><p>Test changes safely. Manage live business records separately.</p></section>
+<section class="heading"><div class="eyebrow">ADMIN WORKSPACE</div><h1>Environment &amp; System Health</h1><p>Manage your workspaces and check that the services your business relies on are responding.</p></section>
 <section class="panel" id="workspace">
  <div class="panel-head"><div><span class="kicker">CURRENT DEPLOYMENT</span><h2 id="current">Preview</h2></div><span class="pill" id="currentBadge">Preview only</span></div>
  <div class="segment" role="group" aria-label="Choose workspace"><button type="button" id="chooseTest" aria-pressed="true"><span class="indicator test"></span> TEST <small>Practice safely</small></button><button type="button" id="chooseProd" aria-pressed="false"><span class="indicator prod"></span> PRODUCTION <small>Real business</small></button></div>
  <div id="modePanel" class="mode test"><div class="mode-icon" aria-hidden="true">✦</div><div><h3 id="modeTitle">Test workspace</h3><p id="modeText">Use fictional orders and practice changes. Your live customers are not affected.</p><span id="target" class="target"></span></div><button id="open" class="primary" type="button">Open TEST workspace <span aria-hidden="true">↗</span></button></div>
  <p id="disclaimer" class="note">Switching workspaces never reroutes public orders, complaints or tracking.</p>
 </section>
+<section class="connections health" aria-labelledby="health-heading">
+<div class="section-head"><div><h2 id="health-heading">System Health Centre</h2><p id="checkDescription">Read-only checks are available in the approved workspace.</p></div><button type="button" class="primary health-run" id="check" disabled>Check all services</button></div>
+<div class="health-overview" id="healthOverview" data-tone="idle">
+ <div class="health-main"><div class="health-emblem" aria-hidden="true"><span>♥</span></div><div><span class="health-eyebrow" id="healthMode">TEST WORKSPACE</span><h3 id="healthTitle">Ready to check</h3><p id="summary" role="status">No connections checked.</p></div></div>
+ <div class="health-counts"><div><strong id="goodCount">—</strong><small>Confirmed</small></div><div><strong id="issueCount">—</strong><small>Needs attention</small></div><div><strong id="pendingCount">8</strong><small>Not checked</small></div></div>
+ <progress id="healthProgress" max="8" value="0" aria-label="Checks completed"></progress>
+</div>
+<div class="health-tools"><p id="healthHint">Runs only when you request it. No records are created or edited.</p><button type="button" class="secondary" id="retry" hidden>Retry issues</button></div>
+<div class="service-grid" id="services"></div><a class="sign-in" id="signIn" href="admin-login.html" hidden>Sign in to this workspace</a>
+<p class="note">Tracking checks only the customer page; order lookups, WhatsApp delivery and publishing are not tested here. A green result confirms the specific check, not the entire service.</p>
+</section>
 <section class="connections" aria-labelledby="destination-heading"><div class="section-head"><div><h2 id="destination-heading">Customer &amp; register destinations</h2><p id="destinationDescription">Open the destinations for the selected workspace.</p></div></div>
 <div class="destination-panel" id="destinations"></div><p class="status" id="destinationNote">Google Drive shortcuts search by register name; verify the spreadsheet title before editing.</p></section>
-<section class="connections"><div class="section-head"><div><h2>Connections</h2><p id="checkDescription">Checks are read-only and run only within an approved workspace.</p></div><button type="button" class="secondary" id="check" disabled>Check connections</button></div>
-<div class="service-grid" id="services"></div><p class="status" role="status" id="summary">No connections checked.</p><a class="sign-in" id="signIn" href="admin-login.html" hidden>Sign in to this workspace</a></section>
 <section class="footnote"><strong>Separate by design</strong><p>Order tracking follows the environment of each order. This manager does not move existing records or alter invoice numbers, catalogue products or the public website.</p></section>
 </main>
 <dialog id="confirm"><div class="dialog-body"><span class="indicator prod"></span><h2>Open production?</h2><p>You are entering the real business workspace. Any actions you take there may affect live customers and records.</p><div class="dialog-actions"><button class="secondary" id="cancel" type="button">Cancel</button><button class="primary prod-button" id="confirmOpen" type="button">Open production</button></div></div></dialog>
