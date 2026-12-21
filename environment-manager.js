@@ -1,6 +1,19 @@
 const PROD='https://leafy-panda-558fad.netlify.app',TEST='https://ve-test-workspace--leafy-panda-558fad.netlify.app';
 const here=location.origin===PROD?'PRODUCTION':location.origin===TEST?'TEST':'PREVIEW';
 const $=id=>document.getElementById(id);
+const customerRoots={TEST:'https://vishwakarma-enterprises-test.netlify.app/',PRODUCTION:'https://amitbhai-2152.github.io/Vishwakarma-Enterprises/'};
+const destinationRows=[['Customer website','Browse catalogue and products',''],['Checkout & estimates','Review and register orders','cart.html'],['Order tracking','Customer order status','track.html'],['Complaint form','Customer complaint submission','complaint.html']];
+function driveSearch(name){return 'https://drive.google.com/drive/search?q='+encodeURIComponent('title:"'+name+'"');}
+function renderDestinations(){
+ const root=$('destinations'),test=selected==='TEST',url=customerRoots[selected];root.replaceChildren();
+ const links=destinationRows.map(([title,desc,path])=>[title,desc,new URL(path,url).href]);
+ const suffix=test?' (TEST)':'';
+ links.push(['Estimate register','Find the private sheet in Google Drive',driveSearch('Vishwakarma Enterprises – Estimate Register'+suffix)],['Complaint register','Find the private sheet in Google Drive',driveSearch('Vishwakarma Enterprises – Customer Complaints'+suffix)]);
+ for(const [title,desc,href] of links){const a=document.createElement('a');a.className='destination-link';a.href=href;a.target='_blank';a.rel='noopener noreferrer';const copy=document.createElement('span'),name=document.createElement('strong'),sub=document.createElement('small');name.textContent=title;sub.textContent=desc;copy.append(name,sub);const mark=document.createElement('span');mark.className='destination-arrow';mark.textContent='↗';a.append(copy,mark);root.append(a)}
+ root.dataset.mode=selected;
+ $('destinationDescription').textContent=test?'TEST destinations · Use fictional information only.':'PRODUCTION destinations · Real business records.';
+}
+
 const services=[['orders','Orders & estimates','Google Sheets order register','orders.html','▤'],['complaints','Complaints','Private complaint register','complaints.html','◉'],['restrictions','Customer restrictions','Customer restriction register','restriction-manager.html','◇'],['settings','Website settings','GitHub control configuration','control-center.html','⚙']];
 let selected=here==='PRODUCTION'?'PRODUCTION':'TEST',busy=false;
 $('current').textContent=here==='PREVIEW'?'Review preview':here==='TEST'?'TEST workspace':'Production workspace';
@@ -23,6 +36,7 @@ function navigate(path='environment-manager.html'){
 }
 function render(){
  const test=selected==='TEST',active=selected===here;
+ renderDestinations();
  $('signIn').hidden=true;
  $('chooseTest').setAttribute('aria-pressed',String(test));$('chooseProd').setAttribute('aria-pressed',String(!test));
  $('modePanel').className='mode '+(test?'test':'prod');$('modeTitle').textContent=test?'Test workspace':'Production workspace';
@@ -54,3 +68,4 @@ $('check').onclick=async()=>{
  $('signIn').hidden=!auth;$('check').textContent='Check again';busy=false;$('check').disabled=false;$('chooseTest').disabled=false;$('chooseProd').disabled=false;
 };
 render();
+

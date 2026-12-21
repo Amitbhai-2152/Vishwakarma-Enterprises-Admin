@@ -10,9 +10,12 @@
  <div id="modePanel" class="mode test"><div class="mode-icon" aria-hidden="true">✦</div><div><h3 id="modeTitle">Test workspace</h3><p id="modeText">Use fictional orders and practice changes. Your live customers are not affected.</p><span id="target" class="target"></span></div><button id="open" class="primary" type="button">Open TEST workspace <span aria-hidden="true">↗</span></button></div>
  <p id="disclaimer" class="note">Switching workspaces never reroutes public orders, complaints or tracking.</p>
 </section>
+<section class="connections" aria-labelledby="destination-heading"><div class="section-head"><div><h2 id="destination-heading">Customer &amp; register destinations</h2><p id="destinationDescription">Open the destinations for the selected workspace.</p></div></div>
+<div class="destination-panel" id="destinations"></div><p class="status" id="destinationNote">Google Drive shortcuts search by register name; verify the spreadsheet title before editing.</p></section>
 <section class="connections"><div class="section-head"><div><h2>Connections</h2><p id="checkDescription">Checks are read-only and run only within an approved workspace.</p></div><button type="button" class="secondary" id="check" disabled>Check connections</button></div>
 <div class="service-grid" id="services"></div><p class="status" role="status" id="summary">No connections checked.</p><a class="sign-in" id="signIn" href="admin-login.html" hidden>Sign in to this workspace</a></section>
 <section class="footnote"><strong>Separate by design</strong><p>Order tracking follows the environment of each order. This manager does not move existing records or alter invoice numbers, catalogue products or the public website.</p></section>
 </main>
 <dialog id="confirm"><div class="dialog-body"><span class="indicator prod"></span><h2>Open production?</h2><p>You are entering the real business workspace. Any actions you take there may affect live customers and records.</p><div class="dialog-actions"><button class="secondary" id="cancel" type="button">Cancel</button><button class="primary prod-button" id="confirmOpen" type="button">Open production</button></div></div></dialog>
 </body></html>
+
