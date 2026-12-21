@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-21 — Delivery configuration validation alignment (12A.3B)
+- Reject ambiguous village aliases across both languages for the same PIN, matching the new authoritative customer/server pricing model. Existing inactive-only publisher unchanged. Model and mocked publishing tests passed. No product editor, live rates or register changes here. Revert model change only if necessary; do not publish ambiguous names.
+ 
 ## Unreleased — 2026-12-21 — Phase 12A.3A: Inactive delivery configuration publishing
 - **Scope:** Delivery Manager draft (previous PR #19) plus authenticated inactive configuration save/load, recent GitHub versions and draft restore, existing TEST/PRODUCTION credentials and fixed branch routing. No product editor or catalogue edits.
 - **Safety:** Public configuration contains village rules only. Server rejects enabled pricing, unknown fields, stale base SHA, unauthorized requests and wrong deployment contexts. TEST writes only to the public TEST branch. No automatic live prices, spreadsheet schema or Apps Script changes.
