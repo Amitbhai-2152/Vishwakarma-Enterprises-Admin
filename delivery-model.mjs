@@ -16,12 +16,12 @@ export function parseRupees(v){
 }
 export function validateDraft(d){
  if(!exact(d,['schemaVersion','enabled','unknownVillage','freeDeliveryEnabled','freeDeliveryMinPaise','villages'])||d.schemaVersion!==1||!bool(d.enabled)||!['request','block'].includes(d.unknownVillage)||!bool(d.freeDeliveryEnabled)||!(d.freeDeliveryMinPaise===null||amount(d.freeDeliveryMinPaise)&&d.freeDeliveryMinPaise>0)||d.freeDeliveryEnabled&&d.freeDeliveryMinPaise===null||!Array.isArray(d.villages)||d.villages.length>MAX_VILLAGES)fail('Invalid delivery settings. Free delivery requires a positive threshold.');
- const ids=new Set(),en=new Set(),hi=new Set();
+ const ids=new Set(),aliases=new Set();
  const villages=d.villages.map(v=>{
   if(!exact(v,['id','nameEn','nameHi','pin','available','pricing','feePaise','minPaise'])||!identifier(v.id)||!name(v.nameEn)||!name(v.nameHi)||!pin(v.pin)||!bool(v.available)||!['fixed','manual'].includes(v.pricing)||!(v.pricing==='fixed'?amount(v.feePaise):v.feePaise===null)||!amount(v.minPaise))fail('Each village needs two names, a valid six-digit PIN and valid pricing and minimum.');
-  const ek=v.nameEn.normalize('NFKC').toLowerCase().replace(/\s+/g,' ')+'|'+v.pin,hk=v.nameHi.normalize('NFKC').replace(/\s+/g,' ')+'|'+v.pin;
-  if(ids.has(v.id)||en.has(ek)||hi.has(hk))fail('Duplicate village or PIN/name combination.');
-  ids.add(v.id);en.add(ek);hi.add(hk);
+  const ek=v.nameEn.normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim()+'|'+v.pin,hk=v.nameHi.normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim()+'|'+v.pin;
+  if(ids.has(v.id)||aliases.has(ek)||aliases.has(hk))fail('Duplicate village or PIN/name combination.');
+  ids.add(v.id);aliases.add(ek);aliases.add(hk);
   return {id:v.id,nameEn:v.nameEn,nameHi:v.nameHi,pin:v.pin,available:v.available,pricing:v.pricing,feePaise:v.feePaise,minPaise:v.minPaise};
  });
  return {schemaVersion:1,enabled:d.enabled,unknownVillage:d.unknownVillage,freeDeliveryEnabled:d.freeDeliveryEnabled,freeDeliveryMinPaise:d.freeDeliveryMinPaise,villages};

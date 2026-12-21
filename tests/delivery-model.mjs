@@ -30,3 +30,8 @@ assert.equal(q({...free,villages:[{...v,pricing:'manual',feePaise:null}]}).code,
 for(const bad of [{...d,schemaVersion:2},{...d,extra:1},{...d,freeDeliveryEnabled:true},{...d,freeDeliveryEnabled:true,freeDeliveryMinPaise:0},{...d,villages:[v,{...v,id:other}]},{...d,villages:[v,{...v,id:other,nameEn:'  sample village'}]},{...d,villages:[{...v,pin:'012345'}]},{...d,villages:[{...v,feePaise:-1}]},{...d,villages:[{...v,feePaise:1.5}]},{...d,villages:[{...v,nameEn:'<script>'}]},{...d,villages:[{...v,pricing:'manual',feePaise:100}]},{...d,villages:[{...v,minPaise:100000001}]},{...d,villages:Array(201).fill(v)}])assert.throws(()=>validateDraft(bad));
 const separate={...d,villages:[v,{...v,id:other,pin:'600002'}]};assert.equal(validateDraft(separate).villages.length,2);
 console.log('PASS: strict schema, exact paise conversion, unique village/PIN, invalid data rejection, pickup, minimum, availability, fixed/free/manual charges and unknown PIN handling.');
+
+const aliasA={id:'v-'+'a'.repeat(32),nameEn:'Fictional village',nameHi:'काल्पनिक गाँव',pin:'123456',available:true,pricing:'fixed',feePaise:5000,minPaise:0};
+const aliasB={...aliasA,id:'v-'+'b'.repeat(32),nameEn:aliasA.nameHi,nameHi:'Other alias'};
+assert.throws(()=>validateDraft({...defaults(),villages:[aliasA,aliasB]}));
+console.log('PASS: cross-language alias ambiguity rejected.');
