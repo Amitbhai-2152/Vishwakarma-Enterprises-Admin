@@ -1,5 +1,102 @@
 [
   {
+    "id": "P168",
+    "brand": "",
+    "category": "bathroom",
+    "name": {
+      "hi": "पैरीवेयर टॉयलेट सीट कवर",
+      "en": "Parryware Toilet Seat Cover"
+    },
+    "description": {
+      "hi": "फ्लोर माउंटेड वेस्टर्न टॉयलेट एक सिरेमिक सैनिटरीवेयर उत्पाद है, जिसे बाथरूम के फर्श पर स्थापित किया जाता है। इसमें बैठने के लिए सीट और ढक्कन लगाया जाता है। यह S-Trap और P-Trap जैसे अलग-अलग आउटलेट विकल्पों में उपलब्ध होता है।",
+      "en": "A floor-mounted Western toilet is a ceramic sanitaryware product that is installed on the bathroom floor. It is fitted with a seat and a lid for sitting. It is available in different outlet options such as S-Trap and P-Trap."
+    },
+    "features": {
+      "hi": [
+        "Back-to-Wall Floor Mounted Western Toilet",
+        "One Piece Floor Mounted Western Toilet",
+        "Floor Mounted Western Toilet – S-Trap"
+      ],
+      "en": [
+        "Back-to-Wall Floor-Mounted Western Toilet",
+        "One-Piece Floor-Mounted Western Toilet",
+        "Floor-Mounted Western Toilet – S-Trap"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "515 × 360 × 405 mm",
+        "mrp": 0
+      },
+      {
+        "name": "530 × 380 × 400 mm",
+        "mrp": 0
+      },
+      {
+        "name": "550 × 380 × 400 mm",
+        "mrp": 0
+      },
+      {
+        "name": "575 × 465 × 395 mm",
+        "mrp": 0
+      },
+      {
+        "name": "600 × 340 × 390 mm",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P168/9e927cd6422fa8dae41cbea290fe0475.jpg",
+    "imageKey": "9e927cd6422fa8dae41cbea290fe0475",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P167",
+    "brand": "Parryware",
+    "category": "bathroom",
+    "name": {
+      "hi": "पैरीवेयर टॉयलेट सीट कवर",
+      "en": "Parryware Toilet Seat Cover"
+    },
+    "description": {
+      "hi": "Parryware Toilet Seat Cover एक उच्च गुणवत्ता वाला टॉयलेट सीट एवं ढक्कन है, जिसे Western Commode पर लगाया जाता है। यह उपयोग में आरामदायक होता है और मॉडल के अनुसार Regular तथा Soft Close विकल्पों में उपलब्ध होता है।",
+      "en": "The Parryware Toilet Seat Cover is a high-quality toilet seat and lid that is installed on a Western Commode. It is comfortable to use and is available in Regular and Soft Close options depending on the model."
+    },
+    "features": {
+      "hi": [
+        "अलग-अलग WC मॉडल के अनुसार फिटिंग।",
+        "White और अन्य उपलब्ध रंग।",
+        "Regular और Soft Close विकल्प।"
+      ],
+      "en": [
+        "Fitting according to different WC models.",
+        "White and other colors available.",
+        "Regular and Soft Close options."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P167/55f3c3af4d6654c5798b42ca6f3f6d4a.jpg",
+    "imageKey": "55f3c3af4d6654c5798b42ca6f3f6d4a",
+    "featured": true,
+    "status": "active"
+  },
+  {
     "id": "P166",
     "brand": "Mosco",
     "category": "bathroom",
