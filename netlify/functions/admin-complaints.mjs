@@ -1,3 +1,4 @@
+import {approvedTestWorkspace} from './lib/test-workspace.mjs';
 import {createHmac,randomBytes} from 'node:crypto';
 import {jsonResponse,sameOrigin,validAdminSession} from './lib/session.mjs';
 const SITE='https://leafy-panda-558fad.netlify.app';
@@ -9,9 +10,9 @@ async function read(stream,limit){if(!stream)throw Error('missing');const r=stre
 const errors={UNCONFIGURED:[503,'Complaint register is not configured.'],SCHEMA:[503,'Complaint register format requires attention.'],CAPACITY:[503,'Complaint register is full.'],CONFLICT:[409,'Request already exists with different details. Refresh before retrying.'],STALE:[409,'Complaint changed. Refresh and try again.'],TRANSITION:[409,'Status action is not available. Refresh.'],NOT_FOUND:[404,'Complaint not found.'],BAD_REQUEST:[400,'Check complaint details.'],BUSY:[503,'Register busy. Retry shortly.'],REPLAY:[409,'Request already processed. Refresh.'],DENIED:[503,'Private register authorization failed.'],UNAVAILABLE:[502,'Register did not confirm the request. Refresh before retrying.']};
 const reply=(o,s=200)=>jsonResponse(o,s,{'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});
 const fail=(code,s,msg)=>reply({ok:false,code,error:msg},s);
-export function createHandler({env=process.env,fetcher=fetch,verify=validAdminSession,clock=Date.now}={}){return async req=>{
+export function createHandler({env=process.env,fetcher=fetch,verify=validAdminSession,clock=Date.now}={}){return async (req,runtime)=>{
  if(req.method!=='POST')return fail('METHOD',405,'Method not allowed.');
- const origin=new URL(req.url).origin,context=env.CONTEXT,prod=origin===SITE&&(!context||context==='production'),test=origin===env.COMPLAINTS_TEST_ORIGIN&&/^https:\/\/deploy-preview-\d+--leafy-panda-558fad\.netlify\.app$/.test(origin)&&(!context||context==='deploy-preview');
+ const origin=new URL(req.url).origin,context=env.CONTEXT,prod=origin===SITE&&(!context||context==='production'),test=origin===env.COMPLAINTS_TEST_ORIGIN&&/^https:\/\/deploy-preview-\d+--leafy-panda-558fad\.netlify\.app$/.test(origin)&&(!context||context==='deploy-preview')||approvedTestWorkspace(origin,runtime,env);
  if(!prod&&!test)return fail('CONTEXT',403,'Complaint access restricted to approved admin site.');
  if(!sameOrigin(req)||!['','same-origin'].includes(req.headers.get('sec-fetch-site')||''))return fail('ORIGIN',403,'Request origin not allowed.');
  if(!await verify(req))return fail('AUTH',401,'Sign in again.');
@@ -24,3 +25,4 @@ export function createHandler({env=process.env,fetcher=fetch,verify=validAdminSe
  try{const signal=AbortSignal.timeout(22000);let r=await fetcher(url,{method:'POST',redirect:'manual',signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({mode,issuedAt,nonce,payload,signature})});if([301,302,303].includes(r.status)){const u=new URL(r.headers.get('location')||'');if(u.protocol!=='https:'||u.hostname!=='script.googleusercontent.com'||u.port||u.username||u.password)throw Error();r=await fetcher(u.href,{method:'GET',redirect:'error',signal,headers:{Accept:'application/json'}})}if(!r.ok)throw Error();const d=await read(r.body,250000);if(d?.ok===false&&d.code==='DENIED')return fail('DENIED',...errors.DENIED);if(d?.nonce!==nonce||d.mode!==mode)throw Error();if(d.ok!==true){const k=Object.hasOwn(errors,d.code)?d.code:'UNAVAILABLE';return fail(k,...errors[k])}if(p.action==='list'){if(!Array.isArray(d.records)||d.records.length>25||!['total','open','overdue','unsent'].every(k=>Number.isInteger(d[k])&&d[k]>=0&&d[k]<=5000))throw Error();return reply({ok:true,records:d.records,total:d.total,open:d.open,overdue:d.overdue,unsent:d.unsent})}if(!d.record||!/^VE-C\d{5,8}$/.test(d.record.id)||p.id&&d.record.id!==p.id)throw Error();return reply({ok:true,record:d.record})}catch{return fail('UNAVAILABLE',...errors.UNAVAILABLE)}
 }}
 export default createHandler();
+

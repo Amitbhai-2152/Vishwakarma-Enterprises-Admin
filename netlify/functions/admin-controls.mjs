@@ -1,3 +1,4 @@
+import {approvedTestWorkspace} from './lib/test-workspace.mjs';
 import {jsonResponse, validAdminSession, readGithubSession, sameOrigin, REPO_OWNER} from './lib/session.mjs';
 import {normalizePublic,exact,validSha} from '../../control-publish-model.mjs';
 import {createHash} from 'node:crypto';
@@ -29,7 +30,7 @@ export function createHandler({env=process.env,fetcher=fetch,verify=validAdminSe
  // Use Netlify's server-provided deployment metadata, not a build-time environment variable.
  const deployContext=context?.deploy?.context;
  const prod=origin===SITE&&deployContext==='production';
- const test=origin===TEST&&deployContext==='deploy-preview';
+ const test=origin===TEST&&deployContext==='deploy-preview'||approvedTestWorkspace(origin,context,env);
  if(!prod&&!test)return fail(403,'CONTEXT','This deployment is not approved for settings access.');
  if(!sameOrigin(req)||!['','same-origin'].includes(req.headers.get('sec-fetch-site')||''))return fail(403,'ORIGIN','Request origin not allowed.');
  if(!await verify(req))return fail(401,'AUTH','Sign in to the admin panel again.');
@@ -79,3 +80,4 @@ export function createHandler({env=process.env,fetcher=fetch,verify=validAdminSe
  }
 };}
 export default createHandler();
+

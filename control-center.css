@@ -8,3 +8,6 @@
 .workspace[inert]{opacity:.65;pointer-events:none}
 .history-row .button{white-space:normal}
 @media(max-width:480px){.history-row{flex-wrap:wrap}.history-row .button{width:100%}}
+
+
+.workspace-links{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}.workspace-links a:first-child{color:#146c73;font-weight:750}@media(max-width:540px){.workspace-links{gap:5px;flex-direction:column;align-items:flex-end}.workspace-links a{font-size:12px}}

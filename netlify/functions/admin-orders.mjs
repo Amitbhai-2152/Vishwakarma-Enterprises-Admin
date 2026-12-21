@@ -1,3 +1,4 @@
+import {approvedTestWorkspace} from './lib/test-workspace.mjs';
 import {createHmac,randomBytes} from 'node:crypto';
 import {jsonResponse,sameOrigin,validAdminSession} from './lib/session.mjs';
 const SITE='https://leafy-panda-558fad.netlify.app';
@@ -26,7 +27,7 @@ const messages={UNCONFIGURED:[503,'The private order register is not configured.
 const reply=(b,status=200)=>jsonResponse(b,status,{'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});
 const fail=(code,status,message)=>reply({ok:false,code,error:message},status);
 export function createOrdersHandler({env=process.env,requestFetch=fetch,clock=Date.now}={}){
- return async request=>{
+ return async (request,runtime)=>{
   if(request.method!=='POST')return fail('METHOD',405,'Method not allowed.');
   const origin=new URL(request.url).origin;
   // Netlify CONTEXT is a build-time variable, not a guaranteed Function runtime variable.
@@ -34,7 +35,7 @@ export function createOrdersHandler({env=process.env,requestFetch=fetch,clock=Da
   const context=env.CONTEXT;
   const contextMatches=expected=>context===undefined||context===''||context===expected;
   const production=origin===SITE&&contextMatches('production');
-  const test=origin===TEST_SITE&&contextMatches('deploy-preview');
+  const test=origin===TEST_SITE&&contextMatches('deploy-preview')||approvedTestWorkspace(origin,runtime,env);
   if(!production&&!test)return fail('PREVIEW',403,'Order access is restricted to the approved site and context.');
   if(!sameOrigin(request)||!['','same-origin'].includes(request.headers.get('sec-fetch-site')||''))return fail('ORIGIN',403,'Request origin is not allowed.');
   if(!await validAdminSession(request))return fail('AUTH',401,'Sign in again to manage orders.');
@@ -72,3 +73,4 @@ export function createOrdersHandler({env=process.env,requestFetch=fetch,clock=Da
  };
 }
 export default createOrdersHandler();
+
