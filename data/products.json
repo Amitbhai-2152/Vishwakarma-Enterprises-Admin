@@ -47,7 +47,7 @@
     "unit": "piece",
     "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P172/94af185a38090924e5d6e30584c121e8.jpg",
     "imageKey": "94af185a38090924e5d6e30584c121e8",
-    "featured": true,
+    "featured": false,
     "status": "active"
   },
   {
@@ -83,7 +83,7 @@
     "unit": "piece",
     "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P171/4fbb0fd9ebddef9587a0e4c67d622e14.jpg",
     "imageKey": "4fbb0fd9ebddef9587a0e4c67d622e14",
-    "featured": true,
+    "featured": false,
     "status": "active"
   },
   {
@@ -181,7 +181,7 @@
     "unit": "piece",
     "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P169/b39a4d1f3de7356ccfbe72e47568614f.jpg",
     "imageKey": "b39a4d1f3de7356ccfbe72e47568614f",
-    "featured": true,
+    "featured": false,
     "status": "active"
   },
   {
