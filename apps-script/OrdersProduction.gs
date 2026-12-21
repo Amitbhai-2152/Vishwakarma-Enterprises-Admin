@@ -86,9 +86,15 @@ function allowedNext(status,method){
   return [];
 }
 function currentState(history){return history.length?history[history.length-1]:{revision:0,status:'UNCONFIRMED',at:null,itemsPaise:null,deliveryPaise:null,totalPaise:null};}
+// Original customer quote (columns N/O/P). Never replace the confirmed activity amounts.
+function originalQuote(r){
+  const net=rupeesToPaise(r[13]),fee=rupeesToPaise(r[14]),total=rupeesToPaise(r[15]);
+  const complete=integer(r[11],0,0)&&net!==null&&fee!==null&&total!==null&&net+fee===total&&(r[7]!=='pickup'||fee===0);
+  return {estimatedDeliveryPaise:r[7]==='pickup'?0:complete?fee:null,estimatedTotalPaise:complete?total:null};
+}
 function summary(source,history){
   const r=source.row,s=currentState(history),mobile=cleanCell(r[6],24);
-  return {id:r[0],reference:r[2],created:toISO(r[3]),buyer:cleanCell(r[5],72),mobileMasked:mobile?'•••• '+mobile.slice(-4):'—',method:r[7],missing:Number(r[11])||0,estimatePaise:rupeesToPaise(r[13]),status:s.status,revision:s.revision,totalPaise:s.totalPaise};
+  return {id:r[0],reference:r[2],created:toISO(r[3]),buyer:cleanCell(r[5],72),mobileMasked:mobile?'•••• '+mobile.slice(-4):'—',method:r[7],missing:Number(r[11])||0,estimatePaise:rupeesToPaise(r[13]),...originalQuote(r),status:s.status,revision:s.revision,totalPaise:s.totalPaise};
 }
 function detail(source,history,register){
   const r=source.row,s=currentState(history);let items;
