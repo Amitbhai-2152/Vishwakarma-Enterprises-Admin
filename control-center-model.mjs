@@ -1,5 +1,5 @@
 // UI preview model only. Nothing in this module contacts a server.
-export const DEFAULTS=Object.freeze({mrpMode:'disable',orders:true,delivery:true,pickup:true,offers:true,install:true,tracking:true,announcement:false,announcementText:'',maxQuantity:100,minDelivery:0,restrictions:[]});
+export const DEFAULTS=Object.freeze({mrpMode:'inquire',orders:true,delivery:true,pickup:true,offers:true,install:true,tracking:true,announcement:false,announcementText:'',maxQuantity:9999,minDelivery:0,restrictions:[]});
 export const LABELS={mrpMode:'Unpriced variants',orders:'Online orders',delivery:'Home delivery',pickup:'Shop pickup',offers:'Public offers',install:'App installation',tracking:'Order tracking',announcement:'Store announcement',announcementText:'Announcement text',maxQuantity:'Maximum quantity',minDelivery:'Minimum delivery order',restrictions:'Sample restrictions'};
 export const MODES={inquire:'Allow price inquiries',disable:'Disable ordering',hide:'Hide unpriced variants'};
 export const REASONS={spam:'Repeated spam',fake:'Repeated fake orders',cancel:'Repeated cancellations',other:'Other misuse'};
@@ -9,9 +9,9 @@ const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).
 export function validate(s){
  if(!exact(s,fields))return 'Invalid settings format.';
  if(!Object.hasOwn(MODES,s.mrpMode)||!bools.every(k=>typeof s[k]==='boolean'))return 'Invalid availability or feature setting.';
- if(!Number.isInteger(s.maxQuantity)||s.maxQuantity<1||s.maxQuantity>10000)return 'Maximum quantity must be a whole number from 1 to 10,000.';
+ if(!Number.isInteger(s.maxQuantity)||s.maxQuantity<1||s.maxQuantity>9999)return 'Maximum quantity must be a whole number from 1 to 9,999.';
  if(!Number.isInteger(s.minDelivery)||s.minDelivery<0||s.minDelivery>1000000)return 'Minimum delivery order must be a whole rupee amount from ₹0 to ₹10,00,000.';
- if(typeof s.announcementText!=='string'||s.announcementText.length>180||/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(s.announcementText))return 'Announcement text is invalid.';
+ if(typeof s.announcementText!=='string'||s.announcementText.length>180||/[\x00-\x1f\x7f]/.test(s.announcementText))return 'Announcement text is invalid.';
  if(s.announcement&&!s.announcementText.trim())return 'Enter an announcement or turn the announcement off.';
  if(s.orders&&!s.delivery&&!s.pickup)return 'Enable at least one fulfilment option, or pause online orders.';
  if(!Array.isArray(s.restrictions)||s.restrictions.length>3||new Set(s.restrictions.map(x=>x?.sample)).size!==s.restrictions.length)return 'Invalid sample restrictions.';

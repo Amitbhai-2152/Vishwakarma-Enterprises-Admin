@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {fresh,newState,validate,changes,restrict,unrestrict,activeRestriction,availability,applyDraft,restore,decode} from '../control-center-model.mjs';
 let s=newState();assert.equal(validate(s.draft),'');assert.deepEqual(changes(s.applied,s.draft),[]);
-assert.equal(availability(s.draft,null),'pending');s.draft.mrpMode='hide';assert.equal(availability(s.draft,null),'hidden');assert.equal(availability(s.draft,30),'available');s.draft.mrpMode='inquire';assert.equal(availability(s.draft,null),'inquiry');s.draft.orders=false;assert.equal(availability(s.draft,30),'paused');
+assert.equal(availability(s.draft,null),'inquiry');s.draft.mrpMode='disable';assert.equal(availability(s.draft,null),'pending');s.draft.mrpMode='hide';assert.equal(availability(s.draft,null),'hidden');assert.equal(availability(s.draft,30),'available');s.draft.mrpMode='inquire';assert.equal(availability(s.draft,null),'inquiry');s.draft.orders=false;assert.equal(availability(s.draft,30),'paused');
 s.draft.orders=true;s.draft.delivery=false;s.draft.pickup=false;assert.match(validate(s.draft),/fulfilment/);assert.throws(()=>applyDraft(s));s.draft.pickup=true;
 s.draft.announcement=true;assert.match(validate(s.draft),/announcement/);s.draft.announcementText='दुकान रविवार को बंद है।';assert.equal(validate(s.draft),'');
 s.draft.maxQuantity=0;assert.match(validate(s.draft),/quantity/);s.draft.maxQuantity=100;s.draft.minDelivery=1.5;assert.match(validate(s.draft),/whole rupee/);s.draft.minDelivery=250;

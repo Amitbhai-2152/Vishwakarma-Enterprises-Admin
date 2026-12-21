@@ -1,9 +1,9 @@
 import {DEFAULTS,LABELS,MODES,REASONS,fresh,newState,decode,validate,changes,restrict,unrestrict,activeRestriction,availability,applyDraft,restore} from './control-center-model.mjs';
-const $=id=>document.getElementById(id),copy=x=>structuredClone(x),key='ve-control-center-demo-v1';
+const $=id=>document.getElementById(id),copy=x=>structuredClone(x),key='ve-control-center-demo-v2';
 let state=newState(),storage=true,toastTimer;
 try{state=decode(localStorage.getItem(key));}catch{storage=false}
-const orderSwitches=[['orders','Accept online orders','Pause new order requests without disabling tracking or complaints.'],['delivery','Home delivery','Offer delivery to the customer’s address.'],['pickup','Shop pickup','Let customers collect orders directly at the shop.']];
-const experienceSwitches=[['offers','Show public offers','Show public offers only; individual private codes remain private.'],['install','Show app installation','Display the optional app install prompt.'],['tracking','Show order tracking','Control visibility of the tracking entry point; existing tracking access remains available.'],['announcement','Store announcement','Display a short notice, such as a holiday or closure.']];
+const orderSwitches=[['orders','Accept online orders','Pause new order requests; browsing, estimates, tracking and complaints remain available.'],['delivery','Home delivery','Offer delivery to the customer’s address.'],['pickup','Shop pickup','Let customers collect orders directly at the shop.']];
+const experienceSwitches=[['offers','Show public offers','Show public offer cards; manual codes and eligible automatic discounts still work.'],['install','Show app installation','Display the optional app install prompt.'],['tracking','Show order tracking','Control visibility of the tracking entry point; existing tracking access remains available.'],['announcement','Store announcement','Display a short notice, such as a holiday or closure.']];
 const fmt=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'});
 const currency=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0});
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
