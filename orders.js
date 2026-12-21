@@ -1,6 +1,6 @@
 import {captureRows,animateRows as motionRows,animateMetric,animateDetail,animateReview,animateSuccess} from './orders-motion.js?v=7f';
 const SITE='https://leafy-panda-558fad.netlify.app',live=location.origin===SITE;
-const test=location.origin==='https://deploy-preview-12--leafy-panda-558fad.netlify.app'&&new URLSearchParams(location.search).get('sample')!=='1';
+const test=location.origin==='https://ve-test-workspace--leafy-panda-558fad.netlify.app'||location.origin==='https://deploy-preview-12--leafy-panda-558fad.netlify.app'&&new URLSearchParams(location.search).get('sample')!=='1';
 const demo=!live&&!test;
 const $=id=>document.getElementById(id);
 const labels={UNCONFIRMED:'Awaiting confirmation',CONFIRMED:'Confirmed',READY:'Ready for pickup',OUT_FOR_DELIVERY:'Out for delivery',COMPLETED:'Completed',CANCELLED:'Cancelled'};
@@ -198,3 +198,4 @@ $('logout').onclick=async()=>{if(busy)return;try{const r=await fetch('/api/admin
   authorized=true;await loadList();
  }catch(e){$('loading').hidden=true;show('error','Could not verify access. Refresh the page to retry.')}
 })();
+

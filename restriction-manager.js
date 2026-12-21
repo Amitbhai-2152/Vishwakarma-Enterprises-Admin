@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),reasons={spam:'Repeated spam',fake:'Repeated fake orders',cancel:'Repeated misleading cancellations',other:'Other misuse'},durationText={'1':'24 hours','7':'7 days','30':'30 days',permanent:'Until removed'};
-const host=location.hostname,live=location.protocol==='https:'&&(host==='leafy-panda-558fad.netlify.app'||/^deploy-preview-\d+--leafy-panda-558fad\.netlify\.app$/.test(host));
+const host=location.hostname,live=location.protocol==='https:'&&(host==='leafy-panda-558fad.netlify.app'||host==='ve-test-workspace--leafy-panda-558fad.netlify.app'||/^deploy-preview-\d+--leafy-panda-558fad\.netlify\.app$/.test(host));
 const mode=host==='leafy-panda-558fad.netlify.app'?'PRODUCTION':'TEST';
 let sampleRecords=[],page=1,total=0,query='',filter='ALL',busy=false,ready=false,displayed=[],pendingAction=null,toastTimer;
 const fmt=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'});
@@ -61,3 +61,4 @@ $('addForm').onsubmit=e=>{e.preventDefault();const mobile=live?$('mobile').value
 $('filterForm').onsubmit=e=>{e.preventDefault();const q=$('query').value.trim();if(!/^\d{0,10}$/.test(q)){toast('Search using digits only.',true);return;}query=q;filter=$('filter').value;page=1;load();};
 $('refresh').onclick=load;$('prev').onclick=()=>{if(page>1){page--;load();}};$('next').onclick=()=>{if(page*25<total){page++;load();}};
 $('privateInput').hidden=!live;$('sampleInput').hidden=live;$('context').textContent=live?mode+' · PRIVATE ADMIN':'SAMPLE-ONLY INTERACTIVE PREVIEW';$('mobile').required=live;load();motion(document.querySelectorAll('.hero,.notice,.stats article,.panel'));
+

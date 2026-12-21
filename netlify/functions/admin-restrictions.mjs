@@ -1,3 +1,4 @@
+import {approvedTestWorkspace} from './lib/test-workspace.mjs';
 import {createHmac,randomBytes} from 'node:crypto';
 import {jsonResponse,sameOrigin,validAdminSession} from './lib/session.mjs';
 const SITE='https://leafy-panda-558fad.netlify.app';
@@ -13,9 +14,9 @@ async function read(stream,limit){if(!stream)throw Error();const r=stream.getRea
 const errors={UNCONFIGURED:[503,'Restriction register is not configured.'],SCHEMA:[503,'Restriction register needs attention.'],CAPACITY:[503,'Restriction register is full.'],ALREADY_RESTRICTED:[409,'This number already has an active restriction.'],STALE:[409,'Restriction changed or expired. Refresh and try again.'],REPLAY:[409,'Request already processed. Refresh.'],BAD_REQUEST:[400,'Check the details.'],RETRY:[503,'Register busy. Try again.'],DENIED:[503,'Private register authorization failed.'],UNAVAILABLE:[502,'Register did not confirm the change. Refresh before retrying.']};
 const response=(data,status=200)=>jsonResponse(data,status,{'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});
 const fail=(code,status,message)=>response({ok:false,code,error:message},status);
-export function createHandler({env=process.env,fetcher=fetch,verify=validAdminSession,clock=Date.now}={}){return async req=>{
+export function createHandler({env=process.env,fetcher=fetch,verify=validAdminSession,clock=Date.now}={}){return async (req,runtime)=>{
   if(req.method!=='POST')return fail('METHOD',405,'Method not allowed.');
-  const origin=new URL(req.url).origin,context=env.CONTEXT,prod=origin===SITE&&(!context||context==='production'),test=origin===env.RESTRICTIONS_TEST_ORIGIN&&/^https:\/\/deploy-preview-\d+--leafy-panda-558fad\.netlify\.app$/.test(origin)&&(!context||context==='deploy-preview');
+  const origin=new URL(req.url).origin,context=env.CONTEXT,prod=origin===SITE&&(!context||context==='production'),test=origin===env.RESTRICTIONS_TEST_ORIGIN&&/^https:\/\/deploy-preview-\d+--leafy-panda-558fad\.netlify\.app$/.test(origin)&&(!context||context==='deploy-preview')||approvedTestWorkspace(origin,runtime,env);
   if(!prod&&!test)return fail('CONTEXT',403,'Restriction access is restricted to the approved admin site.');
   if(!sameOrigin(req)||!['','same-origin'].includes(req.headers.get('sec-fetch-site')||''))return fail('ORIGIN',403,'Request origin not allowed.');
   if(!await verify(req))return fail('AUTH',401,'Sign in again.');
@@ -41,3 +42,4 @@ export function createHandler({env=process.env,fetcher=fetch,verify=validAdminSe
   }catch{return fail('UNAVAILABLE',...errors.UNAVAILABLE);}
 };}
 export default createHandler();
+
