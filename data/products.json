@@ -1911,26 +1911,26 @@
     "sizes": [
       {
         "name": "1/2\"",
-        "mrp": 0
+        "mrp": 1000
       },
       {
         "name": "3/4\"",
-        "mrp": 0
+        "mrp": 1050
       },
       {
         "name": "1\"",
-        "mrp": 0
+        "mrp": 1100
       },
       {
         "name": "1½\"",
-        "mrp": 0
+        "mrp": 1500
       },
       {
         "name": "2\"",
-        "mrp": 0
+        "mrp": 2500
       }
     ],
-    "mrp": 0,
+    "mrp": 1000,
     "unit": "piece",
     "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P134/7587447559350caa331272a689c8b42e.jpg",
     "imageKey": "7587447559350caa331272a689c8b42e",
