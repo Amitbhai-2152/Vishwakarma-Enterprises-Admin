@@ -1,12 +1,12 @@
 import {approvedTestWorkspace} from './lib/test-workspace.mjs';
 import {createHmac,randomBytes} from 'node:crypto';
 export const config={path:'/api/public-complaints',method:['POST','OPTIONS'],rateLimit:{windowLimit:12,windowSize:60,aggregateBy:['ip','domain']}};
-const SITE='https://leafy-panda-558fad.netlify.app',PUBLIC='https://amitbhai-2152.github.io',TEST_CUSTOMER='https://vishwakarma-enterprises-test.netlify.app';
+const SITE='https://leafy-panda-558fad.netlify.app',PUBLIC=new Set(['https://amitbhai-2152.github.io','https://vishwakarma-enterprises.navodaya2152.workers.dev']),TEST_CUSTOMER='https://vishwakarma-enterprises-test.netlify.app';
 const txt=(v,n,req=false)=>typeof v==='string'&&v===v.trim()&&v.length<=n&&(!req||!!v)&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v);
 export function good(p){return p&&typeof p==='object'&&!Array.isArray(p)&&Object.keys(p).length===6&&['key','name','mobile','order','issue','website'].every(k=>Object.hasOwn(p,k))&&typeof p.key==='string'&&/^[a-zA-Z0-9-]{16,80}$/.test(p.key)&&txt(p.name,100,true)&&typeof p.mobile==='string'&&/^[6-9]\d{9}$/.test(p.mobile)&&txt(p.order,80)&&txt(p.issue,1500,true)&&p.website===''}
 async function read(s,limit){if(!s)throw Error();const r=s.getReader(),d=new TextDecoder('utf-8',{fatal:true});let n=0,t='';try{while(true){const x=await r.read();if(x.done)break;n+=x.value.byteLength;if(n>limit){await r.cancel();throw Error()}t+=d.decode(x.value,{stream:true})}return JSON.parse(t+d.decode())}finally{r.releaseLock()}}
 export function createPublicHandler({env=process.env,fetcher=fetch,clock=Date.now}={}){return async (req,runtime)=>{
- const origin=req.headers.get('origin'),host=new URL(req.url).origin,ctx=env.CONTEXT,prod=host===SITE&&(!ctx||ctx==='production')&&origin===PUBLIC,test=host===env.COMPLAINTS_TEST_ORIGIN&&/^https:\/\/deploy-preview-\d+--leafy-panda-558fad\.netlify\.app$/.test(host)&&(!ctx||ctx==='deploy-preview')&&origin===host;
+ const origin=req.headers.get('origin'),host=new URL(req.url).origin,ctx=env.CONTEXT,prod=host===SITE&&(!ctx||ctx==='production')&&PUBLIC.has(origin),test=host===env.COMPLAINTS_TEST_ORIGIN&&/^https:\/\/deploy-preview-\d+--leafy-panda-558fad\.netlify\.app$/.test(host)&&(!ctx||ctx==='deploy-preview')&&origin===host;
  const dedicated=origin===TEST_CUSTOMER&&approvedTestWorkspace(host,runtime,env),allowedTest=test||dedicated;
  const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Vary':'Origin',...(prod||allowedTest?{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'}:{})};
  const response=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
