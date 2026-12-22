@@ -1,0 +1,9 @@
+# Phase 12A.3A — Inactive delivery configuration
+This consolidates the earlier standalone draft PR #19 with an authenticated repository settings panel. Automatic delivery pricing intentionally remains OFF. There are no invented real villages or prices. The draft simulator supports the existing global optional free-delivery threshold, calculated after discounts. Per-village free-delivery overrides and server-side checkout enforcement require a later reviewed stage. Unlisted villages default to request / shop confirmation until owner chooses otherwise.
+
+The endpoint /api/admin-delivery-settings permits POST only, same-origin authenticated sessions, authorized production GitHub session or dedicated TEST workspace credential, exact data validation, file hash checks, compare-and-swap writes, explicit confirmation and recent version review. Its target is only data/delivery-settings.json: main in production, ve-test-customer for TEST. The backend rejects enabled=true independently of the UI. All settings stored here are public business configuration—never customer data. The existing public checkout and register have no dependency on this file yet. No new environment variables or Apps Script change.
+
+## Test
+Open dedicated TEST admin Delivery Manager. Connect/refresh, add a fictional village, simulate fixed/manual/free quotes, save inactive settings, refresh, verify committed settings, and load a previous version into draft. Delete the fictional village and save the inactive empty configuration. Verify production configuration untouched. Local mocked tests cover publisher auth, routing, stale writes, schema, history, rollback, and activation rejection. Actual TEST deployment is pending.
+
+Production configuration file must be merged first before using production publishing; never merge the public dedicated test branch. This change does not activate customer delivery pricing.

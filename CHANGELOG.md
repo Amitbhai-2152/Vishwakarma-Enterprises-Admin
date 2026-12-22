@@ -2,6 +2,32 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-22 — Phase 12A.3E: saved settings auto-load
+- Owner-reported TEST deactivation appeared to lose settings; verified GitHub preserved the full village, PIN, fixed fee and free threshold with pricing OFF. Automatically read the authenticated environment's settings on open/refresh; clean repository views update, unsaved edits, invalid input, open dialogs and separately saved local drafts stay intact. Show a difference notice. Confirmed writes update the unchanged submitted view; no automatic publishing. Preserve legacy local drafts and version the browser cache.
+- Runtime acceptance: real TEST customer fixed and threshold-free quotes registered correctly, incorrect PIN blocked, both tracking links generated automatically; live tracking verified for free delivery. Owner confirmed TEST Sheet and admin charges/totals. Deactivation verified by read-only GitHub configuration. No production records or product editor touched.
+- Verification: draft synchronization regression tests, mocked DOM clean startup/activate/deactivate, delayed fetch edit preservation, saved local draft preservation and JS syntax check; refreshed live UI pending. No backend, schema, variables or customer-site changes. Roll back the UI if required, preserving disabled TEST settings and records. PR #19; companion public PR #22.
+
+## Unreleased — 2026-12-22 — Phase 12A.3E: Explicit TEST delivery activation
+- Delivery Manager now distinguishes verified repository state from the local simulator and requires separate confirmation for TEST activation/update or disabling. Disable preserves the saved rates and existing order records. No automatic production activation; the server rejects active writes in production, previews, and wrong contexts. The existing authenticated fixed-path GitHub publisher and compare-and-swap guard remain.
+- Earlier external TEST Orders and Estimate deployments were owner-reported completed; owner confirmed new pending-price order appeared in TEST Sheets and admin. Live customer tracking showed confirmation and completion with separately confirmed items and delivery totals; automatic tracking retry recovery verified before timeout fix. Actual numeric fixed/free registration and fresh automatic tracking still pending.
+- Verification: both branch variants passed mocked publisher and delivery-model regression suites and JS syntax check. Live browser responsive/activation verification pending; local browser executable unavailable. No new variables, script migrations, product edits, or rate changes. Public PR #22 contains inactive production configuration, admin PR #19 contains this reviewed integration. See [Phase 12A.3E](PHASE-12A3E.md).
+- Recovery: disable TEST pricing before reverting the manager; preserve existing rows and v3 retry support. If a GitHub response is unconfirmed, reload and verify before retrying. Production remains unchanged.
+
+## Unreleased — 2026-12-22 — Phase 12A.3C: Admin original delivery quote
+- Orders list and detail distinguish saved estimated delivery and total from net items and independently confirmed amounts; confirmation pre-fills valid fees but still requires owner verification. Missing/manual or inconsistent delivery amounts remain pending. Existing headers, signatures, activity state machine and sequence unchanged.
+- Both Orders bridge variants and UI model passed 11 mocked quote cases each, including legacy responses, numeric zero, malformed data, immutable estimates and separate confirmed amounts; public catalogue regression suite passed. TEST bridge additionally verifies exact TEST spreadsheet title. No product editor, production rates, or publishing changes.
+- External deployment: existing TEST Orders bridge and TEST estimate register need owner deployment and actual registration validation. No new variables or columns. Production settings remain disabled. See [Phase 12A.3C](PHASE-12A3C.md); companion public PR #22.
+- Rollback: keep pricing disabled; restore existing bridge version or revert reviewed UI, preserve all rows and sequence; never remove v3 retry support after v3 registration.
+ 
+## Unreleased — 2026-12-21 — Delivery configuration validation alignment (12A.3B)
+- Reject ambiguous village aliases across both languages for the same PIN, matching the new authoritative customer/server pricing model. Existing inactive-only publisher unchanged. Model and mocked publishing tests passed. No product editor, live rates or register changes here. Revert model change only if necessary; do not publish ambiguous names.
+ 
+## Unreleased — 2026-12-21 — Phase 12A.3A: Inactive delivery configuration publishing
+- **Scope:** Delivery Manager draft (previous PR #19) plus authenticated inactive configuration save/load, recent GitHub versions and draft restore, existing TEST/PRODUCTION credentials and fixed branch routing. No product editor or catalogue edits.
+- **Safety:** Public configuration contains village rules only. Server rejects enabled pricing, unknown fields, stale base SHA, unauthorized requests and wrong deployment contexts. TEST writes only to the public TEST branch. No automatic live prices, spreadsheet schema or Apps Script changes.
+- **Verification:** Delivery quote model and mocked publishing security tests passed in both admin variants; JavaScript syntax and TOML parsed locally. Actual authenticated TEST deployment pending.
+- **Rollback:** Revert admin UI/API PR; preserve any inactive configuration and Git history. Related public configuration PR to be reviewed. See [Phase 12A.3A](PHASE-12A3A.md).
+
 ## Unreleased — 2026-12-21 — Pickup address (Phase 12A.2 follow-up)
 - **Scope:** Orders detail shows a nonempty pickup address under Customer address (optional); delivery label unchanged. No changes to product editor, authentication, publishing, Google Sheets, or bridge configuration.
 - **Verification:** Syntax and display-condition tests passed locally; authenticated dedicated TEST check pending. Companion public PR #21 (Amitbhai-2152/Vishwakarma-Enterprises).
