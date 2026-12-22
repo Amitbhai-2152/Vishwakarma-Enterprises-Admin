@@ -50,3 +50,36 @@ jobs:
               tomllib.load(file)
           print("JSON and TOML validation passed.")
           PY
+
+  full-regression:
+    name: Full regression suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository (read-only)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run all offline regression tests
+        shell: bash
+        run: |
+          shopt -s nullglob
+          tests=(tests/*.mjs *-test.mjs)
+          if (( ${#tests[@]} == 0 )); then
+            echo "No regression tests found."
+            exit 1
+          fi
+          failed=0
+          for file in "${tests[@]}"; do
+            echo "::group::$file"
+            if ! node "$file"; then
+              echo "::error file=$file::Regression test failed"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$failed"
