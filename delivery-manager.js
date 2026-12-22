@@ -114,21 +114,47 @@ let initial=defaults();
 try{const raw=localStorage.getItem(key);if(raw!==null){initial=validateDraft(JSON.parse(raw));baseline=JSON.stringify(initial)}}catch{toast('Saved draft could not be read. No saved data was modified.')}
 writeForm(initial);render();
 
-// The simulator's enable control never activates public prices in this phase.
+// Draft simulator is separate from explicit TEST activation.
 let savedRemote=null,syncBusy=false;
 const syncButtons=['syncLoad','syncRestore','syncPublish','syncSnapshot'];
-function setSync(state){$('syncState').textContent=state;for(const id of syncButtons)$(id).disabled=syncBusy||(id!=='syncLoad'&&!savedRemote)||(id==='syncSnapshot'&&!$('syncHistory').value);$('syncHistory').disabled=syncBusy||!savedRemote;}
+function setSync(state){
+ $('syncState').textContent=state;
+ const active=savedRemote?.document.enabled===true;
+ $('pricingBadge').textContent=!savedRemote?'Not verified':active?'TEST pricing ON':env+' pricing OFF';
+ $('pricingBadge').dataset.active=String(active);
+ $('activationTitle').textContent=env==='TEST'?'TEST delivery pricing': 'Production activation locked';
+ $('activationNotice').textContent=env==='TEST'?'Use fictional rates only. Publishing active rules requires a separate confirmation; disabling keeps your saved villages and fees.':'Configure and save inactive rules. Production pricing cannot be activated in this release.';
+ $('activationPanel').hidden=env!=='TEST';
+ for(const id of syncButtons)$(id).disabled=syncBusy||(id!=='syncLoad'&&!savedRemote)||(id==='syncSnapshot'&&!$('syncHistory').value)||(id==='syncPublish'&&active);
+ $('syncHistory').disabled=syncBusy||!savedRemote;
+ $('syncActivate').disabled=syncBusy||!savedRemote||env!=='TEST';
+ $('syncActivate').textContent=active?'Update active TEST rates':'Activate TEST pricing';
+ $('syncDeactivate').disabled=syncBusy||!active||env!=='TEST';
+}
 async function api(body){
  const r=await fetch('/api/admin-delivery-settings',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||'Settings request failed.');
- if(data.mode!==env||!/^[a-f0-9]{40}$/.test(data.sha)||validateDraft(data.document).enabled)throw Error('Unexpected environment or active configuration.');
+ if(data.mode!==env||!/^[a-f0-9]{40}$/.test(data.sha)||(validateDraft(data.document).enabled&&env!=='TEST'))throw Error('Unexpected environment or active configuration.');
  return data;
 }
 function historyOptions(rows){$('syncHistory').replaceChildren(new Option('Select a version',''));for(const row of rows||[])if(/^[a-f0-9]{40}$/.test(row.commit))$('syncHistory').append(new Option(row.label+' · '+new Date(row.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}),row.commit));}
-async function syncTask(action){if(syncBusy)return;syncBusy=true;setSync('Checking '+env+' settings…');try{await action();}catch(e){setSync(e.message||'Could not confirm settings.');}finally{syncBusy=false;setSync($('syncState').textContent)}}
-$('syncLoad').onclick=()=>syncTask(async()=>{savedRemote=null;historyOptions([]);const r=await api({action:'load'});savedRemote=r;historyOptions(r.history);setSync(env+' · Inactive settings loaded')});
+async function syncTask(action){if(syncBusy)return;syncBusy=true;setSync('Checking '+env+' settings…');try{await action();}catch(e){savedRemote=null;historyOptions([]);setSync((e.message||'Could not confirm settings.')+' Refresh to verify.');}finally{syncBusy=false;setSync($('syncState').textContent)}}
+$('syncLoad').onclick=()=>syncTask(async()=>{savedRemote=null;historyOptions([]);const r=await api({action:'load'});savedRemote=r;historyOptions(r.history);setSync(env+' · '+(r.document.enabled?'Active pricing loaded':'Inactive settings loaded'))});
 $('syncRestore').onclick=()=>{if(!savedRemote)return;confirmChange('Load saved copy?','This replaces the current draft in memory. Export or save your draft first if needed.',()=>{writeForm(savedRemote.document);render();toast('Repository copy loaded into draft only.')},'Load copy')};
 $('syncHistory').onchange=()=>setSync($('syncState').textContent);
-$('syncSnapshot').onclick=()=>syncTask(async()=>{const r=await api({action:'snapshot',commit:$('syncHistory').value});confirmChange('Review this version?','The historical copy will replace the draft; the repository remains unchanged.',()=>{writeForm(r.document);render();toast('Historical version loaded into draft.')},'Review copy');setSync('Version verified · still inactive')});
-$('syncPublish').onclick=()=>{if(!savedRemote||syncBusy)return;let document;try{document=validateDraft({...readDraft(),enabled:false})}catch(e){toast(e.message);return}const baseSha=savedRemote.sha;confirmChange('Save inactive '+env+' settings?','Your village list and rates will be saved in GitHub, with automatic delivery pricing explicitly OFF. No customer rate changes.',()=>syncTask(async()=>{const r=await api({action:'publish',baseSha,document,confirm:true});savedRemote=r;setSync('Inactive '+env+' configuration saved. Refresh for latest history.');toast('Saved in GitHub · pricing remains off.') }),'Save inactive settings')};
+$('syncSnapshot').onclick=()=>syncTask(async()=>{const r=await api({action:'snapshot',commit:$('syncHistory').value});confirmChange('Review this version?','The historical copy will replace the draft; the repository remains unchanged.',()=>{writeForm(r.document);render();toast('Historical version loaded into draft.')},'Review copy');setSync('Version verified · published settings unchanged')});
+$('syncPublish').onclick=()=>{if(!savedRemote||syncBusy||savedRemote.document.enabled)return;let document;try{document=validateDraft({...readDraft(),enabled:false})}catch(e){toast(e.message);return}const baseSha=savedRemote.sha;confirmChange('Save inactive '+env+' settings?','Your village list and rates will be saved in GitHub, with automatic delivery pricing explicitly OFF. No customer rate changes.',()=>syncTask(async()=>{const r=await api({action:'publish',baseSha,document,confirm:true});savedRemote=r;setSync('Inactive '+env+' configuration saved. Refresh for latest history.');toast('Saved in GitHub · pricing remains off.') }),'Save inactive settings')};
+$('syncActivate').onclick=()=>{
+ if(env!=='TEST'||!savedRemote||syncBusy)return;
+ let document;try{document=validateDraft({...readDraft(),enabled:true});if(!document.villages.some(v=>v.available))throw Error('Add at least one available TEST village.')}catch(e){toast(e.message);return}
+ const baseSha=savedRemote.sha;
+ const title=savedRemote.document.enabled?'Update active TEST rates?':'Activate TEST delivery pricing?';
+ confirmChange(title,'These draft rates will apply to new fictional TEST orders only. Check the village/PIN, charge, minimum and free delivery rules before confirming. Production is unchanged.',()=>syncTask(async()=>{const r=await api({action:'activate',baseSha,document,confirm:true});savedRemote=r;historyOptions([]);setSync('TEST · Active pricing saved. Refresh for latest history.');toast('TEST pricing enabled in repository. Allow deployment to finish.') }),'Publish active TEST rates');
+};
+$('syncDeactivate').onclick=()=>{
+ if(env!=='TEST'||!savedRemote?.document.enabled||syncBusy)return;
+ const baseSha=savedRemote.sha;
+ confirmChange('Disable TEST delivery pricing?','Automatic TEST charges will turn OFF. The published villages and rates are preserved. Unsaved draft changes and existing orders are not changed.',()=>syncTask(async()=>{const r=await api({action:'deactivate',baseSha,confirm:true});savedRemote=r;historyOptions([]);setSync('TEST · Pricing disabled. Refresh for latest history.');toast('TEST pricing disabled in repository. Allow deployment to finish.') }),'Disable TEST pricing');
+};
+setSync('Not connected');
 if(env==='PREVIEW'){ $('syncLoad').disabled=true;$('syncState').textContent='Connect in the dedicated TEST workspace or production admin only.'; }

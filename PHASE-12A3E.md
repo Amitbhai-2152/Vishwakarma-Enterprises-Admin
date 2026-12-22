@@ -1,0 +1,12 @@
+# Phase 12A.3E — Explicit TEST delivery activation
+
+The existing manager retains local drafts, simulation, safe inactive publishing, recent versions and exact environment routing. TEST-only active publishing is separate from draft simulation. A verified repository copy, positive confirmation, valid configuration with at least one available village, correct authentication/context and current SHA are required. Disable changes only the persisted enabled flag; prior rates, order rows and sequence are preserved. Production activation remains locked even for authenticated owners. No new environment properties or Apps Script changes.
+
+## Live TEST acceptance (owner)
+1. Wait for the dedicated TEST admin branch deploy; open [Delivery Manager](https://ve-test-workspace--leafy-panda-558fad.netlify.app/delivery-manager.html). Connect / refresh and load saved copy. Confirm TEST pricing OFF. Use fictional details only.
+2. Add Fictional TEST village / काल्पनिक गाँव, PIN 123456, fee ₹50, minimum ₹0, available fixed; set global free threshold ₹2,000 after discounts. Enable simulation and verify quotes. Set unlisted villages to request or block according to the specific test. Select Activate TEST pricing, review and confirm; refresh and verify the repository status. Wait for customer TEST Netlify deployment and source propagation; the ON badge verifies repository state only, not deployment readiness.
+3. Use actual priced P134 variants on the [TEST customer site](https://vishwakarma-enterprises-test.netlify.app/). No real WhatsApp messages or customer details. Fixed/free quote and wrong PIN checks; verify Google Sheets existing O/P cells, original admin estimate, editable confirmation and fresh tracking. Check discounts/global minimum if applicable.
+4. Disable TEST pricing, refresh to verify OFF and wait for deployment. Preserve the test order records; optional cleanup of fictional configuration with inactive save after testing. Do not merge TEST branches.
+5. After owner acceptance, public PR #22 and admin PR #19 may be reviewed for inactive release. Production activation is outside this change; requires separate approval and reviewed bridge/config deployment.
+
+If a change fails or conflicts, refresh instead of retrying blindly. If rolling back code, disable TEST pricing using this version first; older publisher cannot read active configs. A Git revert alone does not undo a previously published setting or deployment. Preserve v3 retry logic after v3 registrations.
