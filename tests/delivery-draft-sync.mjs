@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {shouldLoadSavedCopy as load,shouldAdoptWrite as write} from '../delivery-draft-sync.mjs';
+const initial={current:'empty',baseline:'empty',source:'default',remote:'saved'};
+assert.equal(load(initial),true);
+assert.equal(load({...initial,current:'unsaved edit'}),false);
+assert.equal(load({...initial,current:null}),false);
+assert.equal(load({...initial,busy:true}),false);
+assert.equal(load({...initial,source:'local'}),false);
+assert.equal(load({...initial,source:'local',current:'saved'}),true);
+assert.equal(load({...initial,source:'repository',current:'old',baseline:'old'}),true);
+assert.equal(load({...initial,source:'repository',current:'new draft',baseline:'old'}),false);
+assert.equal(write({current:'submitted',submitted:'submitted'}),true);
+assert.equal(write({current:'edited during write',submitted:'submitted'}),false);
+assert.equal(write({current:'submitted',submitted:'submitted',busy:true}),false);
+assert.equal(write({current:null,submitted:null}),false);
+console.log('PASS: automatic first load, clean refresh, local recovery, unsaved changes, dialogs, invalid draft and concurrent edit protection');
