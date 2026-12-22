@@ -33,14 +33,31 @@ assert.equal((await send(pub,{origin:'https://deploy-preview-99--leafy-panda-558
 assert.equal((await send(pub,{h:createHandler({env,verify:async()=>false,fetcher})})).status,401);
 assert.equal((await send(pub,{h:createHandler({env:{...env,CONTROLS_PRODUCTION_ENABLED:'true'},verify:async()=>true,fetcher})})).status,403);
 assert.equal((await send(pub)).ok,true);assert.equal(JSON.parse(calls.at(-1).opts.body).branch,branch);
+ const enable={action:'activate',baseSha:current.sha,document:{...doc,enabled:true},confirm:true};
+ for(const p of [{...enable,confirm:false},{...enable,document:{...doc,enabled:false}},{...enable,document:{...PUBLIC_DEFAULTS,enabled:true}},{...enable,branch:'main'}]){const n=calls.length;assert.equal((await send(p)).status,400);assert.equal(calls.length,n);}
+ assert.equal((await send(enable,{requestOrigin:'https://evil.invalid'})).status,403);
+ assert.equal((await send(enable)).document.enabled,true);
+ assert.equal(JSON.parse(calls.at(-1).opts.body).branch,branch);
+ assert.equal((await send({action:'load'})).document.enabled,true);
+ assert.equal((await send({...pub,baseSha:current.sha})).status,409);
+ assert.equal((await send(enable)).status,409);
+ const activeUpdate={...enable,baseSha:current.sha,document:{...enable.document,freeDeliveryEnabled:true,freeDeliveryMinPaise:200000}};
+ assert.equal((await send(activeUpdate)).document.freeDeliveryMinPaise,200000);
+ const disable={action:'deactivate',baseSha:current.sha,confirm:true};
+ assert.equal((await send({...disable,document:doc})).status,400);
+ const off=await send(disable);assert.deepEqual(off.document,{...activeUpdate.document,enabled:false});
+ assert.equal((await send(disable)).status,409);
+ assert.equal((await send({action:'load'})).document.enabled,false);
 assert.equal((await send(pub)).status,409);
-const count=calls.length;assert.equal((await send({...pub,baseSha:current.sha})).unchanged,true);assert.equal(calls.length,count+1);
+const count=calls.length;assert.equal((await send({...pub,baseSha:current.sha,document:off.document})).unchanged,true);assert.equal(calls.length,count+1);
 const snap=await send({action:'snapshot',commit:old});assert.deepEqual(snap.document,PUBLIC_DEFAULTS);
 assert.equal((await send({action:'snapshot',commit:'c'.repeat(40)})).status,400);
 const restore={...pub,baseSha:current.sha,document:snap.document};forceStatus=409;assert.equal((await send(restore)).status,409);forceStatus=0;
 assert.equal((await send(restore)).ok,true);
 const prod=createHandler({env:{CONTROLS_PRODUCTION_ENABLED:'true'},verify:async()=>true,github:async()=>({login:'Amitbhai-2152',accessToken:'fake-test-token'}),fetcher});
 assert.equal((await send({action:'load'},{h:prod,origin:prodOrigin})).mode,'PRODUCTION');
+ for(const p of [enable,disable,{...pub,document:{...doc,enabled:true}}]){const n=calls.length;assert.equal((await send(p,{h:prod,origin:prodOrigin})).status,400);assert.equal(calls.length,n);}
+ 
 assert.equal((await send({...pub,baseSha:current.sha},{h:prod,origin:prodOrigin})).ok,true);assert.equal(JSON.parse(calls.at(-1).opts.body).branch,'main');
 assert.equal((await send({action:'load'},{h:createHandler({env:{},verify:async()=>true,fetcher}),origin:prodOrigin})).status,503);
 wrongHash=true;assert.equal((await send({...restore,baseSha:current.sha},{h:prod,origin:prodOrigin})).status,502);
@@ -48,4 +65,4 @@ wrongHash=true;assert.equal((await send({...restore,baseSha:current.sha},{h:prod
 assert.equal((await send(pub,{h:createHandler({env:{...env,VE_TEST_WORKSPACE_ENABLED:'false'},verify:async()=>true,fetcher})})).status,403);
 assert.equal((await send(pub,{h:createHandler({env:{...env,ORDERS_PROD_API_KEY:'blocked'},verify:async()=>true,fetcher})})).status,403);
 assert.throws(()=>validateDraft({...doc,clientMobile:'0000'}));
-console.log('PASS: inactive-only settings, same-origin authentication, exact TEST and production branch routing, no private fields, optimistic SHA, history, rollback, no-op, conflict and unconfirmed write handling.');
+console.log('PASS: explicit TEST activation/update/deactivation, production activation rejection, same-origin authentication, exact TEST and production branch routing, no private fields, optimistic SHA, history, rollback, no-op, conflict and unconfirmed write handling.');

@@ -3,7 +3,7 @@ import {jsonResponse, validAdminSession, readGithubSession, sameOrigin, REPO_OWN
 import {validateDraft} from '../../delivery-model.mjs';
 const exact=(v,keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
 const validSha=x=>typeof x==='string'&&/^[a-f0-9]{40}$/.test(x);
-function normalizePublic(v){const doc=validateDraft(v);if(doc.enabled)throw Error('Delivery activation is not supported in this release.');return doc;}
+function normalizePublic(v,allowActive=false){const doc=validateDraft(v);if(doc.enabled&&!allowActive)throw Error('Production activation is locked.');return doc;}
 import {createHash} from 'node:crypto';
 const SITE='https://leafy-panda-558fad.netlify.app';
 const ROOT='https://api.github.com/repos/Amitbhai-2152/Vishwakarma-Enterprises';
@@ -15,17 +15,19 @@ async function bounded(stream,limit){
  if(!stream)throw Error();const r=stream.getReader(),d=new TextDecoder('utf-8',{fatal:true});let n=0,s='';
  try{while(true){const v=await r.read();if(v.done)break;n+=v.value.byteLength;if(n>limit){await r.cancel();throw Error();}s+=d.decode(v.value,{stream:true});}return JSON.parse(s+d.decode());}finally{r.releaseLock();}
 }
-function validateRequest(p){
+function validateRequest(p,test){
  if(exact(p,['action'])&&p.action==='load')return p;
  if(exact(p,['action','commit'])&&p.action==='snapshot'&&validSha(p.commit))return p;
  if(exact(p,['action','baseSha','document','confirm'])&&p.action==='publish'&&p.confirm===true&&validSha(p.baseSha))return {...p,document:normalizePublic(p.document)};
+ if(test&&exact(p,['action','baseSha','document','confirm'])&&p.action==='activate'&&p.confirm===true&&validSha(p.baseSha)){const document=normalizePublic(p.document,true);if(!document.enabled||!document.villages.some(v=>v.available))throw Error();return {...p,document};}
+ if(test&&exact(p,['action','baseSha','confirm'])&&p.action==='deactivate'&&p.confirm===true&&validSha(p.baseSha))return p;
  throw Error();
 }
-function checkedFile(f){
+function checkedFile(f,test){
  if(f?.path!==PATH||f.type!=='file'||!validSha(f.sha)||f.encoding!=='base64'||!Number.isInteger(f.size)||f.size<1||f.size>200000||typeof f.content!=='string'||f.content.length>300000)throw Error();
  const bytes=Buffer.from(f.content.replace(/\s/g,''),'base64');
  if(bytes.length!==f.size||createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')!==f.sha)throw Error();
- return {sha:f.sha,document:normalizePublic(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),true)};
+ return {sha:f.sha,document:normalizePublic(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),test)};
 }
 export function createHandler({env=process.env,fetcher=fetch,verify=validAdminSession,github=readGithubSession}={}){return async (req,context)=>{
  if(req.method!=='POST')return fail(405,'METHOD','Use POST.');
@@ -38,7 +40,7 @@ export function createHandler({env=process.env,fetcher=fetch,verify=validAdminSe
  if(!sameOrigin(req)||!['','same-origin'].includes(req.headers.get('sec-fetch-site')||''))return fail(403,'ORIGIN','Request origin not allowed.');
  if(!await verify(req))return fail(401,'AUTH','Sign in to the admin panel again.');
  if(req.headers.get('content-type')?.split(';')[0].trim()!=='application/json'||req.headers.has('content-encoding'))return fail(415,'TYPE','Send JSON.');
- let p;try{p=validateRequest(await bounded(req.body,200000));}catch{return fail(400,'INVALID','Invalid or unconfirmed settings request.');}
+ let p;try{p=validateRequest(await bounded(req.body,200000),test);}catch{return fail(400,'INVALID','Invalid or unconfirmed settings request.');}
  const mode=prod?'PRODUCTION':'TEST',branch=prod?'main':'ve-test-customer';
  let token;
  if(prod){
@@ -56,7 +58,7 @@ export function createHandler({env=process.env,fetcher=fetch,verify=validAdminSe
    if(!r.ok){const e=Error();e.status=r.status;throw e;}
    return bounded(r.body,500000);
  }
- const read=async ref=>checkedFile(await api(FILE+'?ref='+encodeURIComponent(ref)));
+ const read=async ref=>checkedFile(await api(FILE+'?ref='+encodeURIComponent(ref)),test);
  async function history(){
    const data=await api(ROOT+'/commits?'+new URLSearchParams({sha:branch,path:PATH,per_page:'10'}));
    if(!Array.isArray(data)||data.length>10||data.some(c=>!validSha(c?.sha)||!Number.isFinite(Date.parse(c?.commit?.committer?.date))))throw Error();
@@ -70,12 +72,14 @@ export function createHandler({env=process.env,fetcher=fetch,verify=validAdminSe
    const current=await read(branch);
    if(p.action==='load')return respond({ok:true,mode,...current,history:await history()});
    if(current.sha!==p.baseSha)return fail(409,'STALE','Settings changed elsewhere. Reload and review before publishing.');
-   if(JSON.stringify(current.document)===JSON.stringify(p.document))return respond({ok:true,mode,...current,unchanged:true});
-   const raw=JSON.stringify(p.document,null,2)+'\n',content=Buffer.from(raw).toString('base64');
-   const saved=await api(FILE,{branch,sha:current.sha,content,message:'Save inactive delivery settings ('+mode+')'});
+   if(p.action==='publish'&&current.document.enabled)return fail(409,'ACTIVE','Disable TEST pricing first or use the explicit active update action.');
+   const document=p.action==='deactivate'?{...current.document,enabled:false}:p.document;
+   if(JSON.stringify(current.document)===JSON.stringify(document))return respond({ok:true,mode,...current,unchanged:true});
+   const raw=JSON.stringify(document,null,2)+'\n',content=Buffer.from(raw).toString('base64');
+   const saved=await api(FILE,{branch,sha:current.sha,content,message:(p.action==='activate'?'Activate/update TEST delivery pricing':p.action==='deactivate'?'Deactivate TEST delivery pricing':'Save inactive delivery settings ('+mode+')')});
    const expected=createHash('sha1').update('blob '+Buffer.byteLength(raw)+'\0').update(raw).digest('hex');
    if(saved.content?.path!==PATH||saved.content.sha!==expected||!validSha(saved.commit?.sha))throw Error();
-   return respond({ok:true,mode,sha:expected,commit:saved.commit.sha,document:p.document});
+   return respond({ok:true,mode,sha:expected,commit:saved.commit.sha,document});
  }catch(e){
    if(e.status===409||e.status===422)return fail(409,'STALE','GitHub rejected or conflicted with the update. Reload before retrying.');
    if(e.status===401||e.status===403)return fail(403,'GITHUB_AUTH','GitHub did not authorize settings access. Check the connection.');
