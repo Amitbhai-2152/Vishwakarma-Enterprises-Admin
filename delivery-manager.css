@@ -3,3 +3,5 @@
 .sync-panel #syncState{padding:10px 12px;border-radius:9px;background:#edf6f4;color:#125f55;overflow-wrap:anywhere;font-weight:600}.sync-panel .actions{flex-wrap:wrap}.sync-panel .field{margin-top:12px}.sync-panel button:disabled{opacity:.5;cursor:not-allowed}
 
 .activation-panel{margin:18px 0;padding:15px;border:1px solid #b9d8d9;border-radius:14px;background:#f0f9f8;animation:enter .28s both}.activation-panel[hidden]{display:none}.activation-panel p{margin:4px 0 12px}.draft-badge[data-active="true"]{background:#d9f4e5;border-color:#9edbb8;color:#18633d}.stop-pricing{color:#a42d32;border-color:#e8b8b9!important}.activation-panel .actions{flex-wrap:wrap}.activation-panel button{min-height:44px}.draft-badge{transition:color .18s,background .18s,border-color .18s}@media(prefers-reduced-motion:reduce){.activation-panel{animation:none}.draft-badge{transition:none}}
+
+#confirmPhraseField[hidden]{display:none}#confirmPhraseField{margin-top:12px}#confirmPhraseLabel{color:#9a252d}
