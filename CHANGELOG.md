@@ -2,6 +2,10 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-22 — Phase 15A.3: Cloudflare complaint origin readiness
+- Allow the exact new customer workers.dev origin in the existing production complaint CORS handler, preserving GitHub origin and existing TEST/preview isolation, signing, validation, rate limits and no public read. No product editor or external settings changed. Public counterpart branch: `phase15b-cloudflare-live-gate`.
+- Local mock complaint and customer environment suites PASS; verified only exact new origin preflight accepted, preview/foreign origins rejected, other environments unchanged. Real deployment and read-only preflight pending. Roll back by reverting this change if required; no private data recovery needed.
+
 ## Unreleased — 2026-12-22 — Phase 13A: comprehensive automated regression checks
 - Add a separate read-only full-regression CI job, preserving the existing workflow name, triggers and smoke job. Discover and run all 16 current admin regression entry points (tests/*.mjs and root *-test.mjs) covering authentication, orders, complaints, restrictions, settings, offers, delivery and recovery. Report each suite independently and fail the job if any suite fails; no deployment, external credentials, data writes, branch protection or required-check changes.
 - Verification: Phase 13 local Node 24 regression 16/16 admin entry points passed on the pinned production source; new GitHub Actions Node 20 job must pass on this PR before owner review. Tests use mock services; no new live orders or live deployment checks. Runtime, product editor and configured rates unchanged.
