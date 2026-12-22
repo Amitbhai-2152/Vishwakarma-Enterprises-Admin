@@ -51,8 +51,10 @@ function applyWrite(document,submitted){
   catch{/* A browser storage failure cannot invalidate a confirmed GitHub write. */}
  }else updateStatus();
 }
-function confirmChange(title,message,action,label='Confirm'){
- confirmAction=action;$('confirmTitle').textContent=title;$('confirmText').textContent=message;$('acceptConfirm').textContent=label;$('confirm').showModal();
+function confirmChange(title,message,action,label='Confirm',phrase=''){
+ $('confirmPhraseField').hidden=!phrase;$('confirmPhraseLabel').textContent=phrase;$('confirmPhrase').value='';$('acceptConfirm').disabled=!!phrase;
+ $('confirmPhrase').oninput=()=>{$('acceptConfirm').disabled=$('confirmPhrase').value!==phrase};
+ confirmAction=()=>{if(!phrase||$('confirmPhrase').value===phrase)action()};$('confirmTitle').textContent=title;$('confirmText').textContent=message;$('acceptConfirm').textContent=label;$('confirm').showModal();
 }
 function renderList(){
  const list=$('list'),search=$('search').value.trim().toLowerCase();list.replaceChildren();
@@ -117,7 +119,7 @@ $('villageForm').onsubmit=e=>{
 $('add').onclick=()=>openEditor();$('closeEditor').onclick=$('cancelEditor').onclick=()=>$('editor').close();
 $('pricing').onchange=()=>{$('fee').disabled=$('pricing').value==='manual'};
 $('cancelConfirm').onclick=()=>$('confirm').close();$('confirm').addEventListener('close',()=>confirmAction=null);
-$('acceptConfirm').onclick=()=>{const a=confirmAction;confirmAction=null;$('confirm').close();if(a)a()};
+$('acceptConfirm').onclick=()=>{if($('acceptConfirm').disabled)return;const a=confirmAction;confirmAction=null;$('confirm').close();if(a)a()};
 for(const id of ['enabled','unknown','freeEnabled','freeMin'])$(id).addEventListener('input',updatePolicy);
 $('search').oninput=renderList;
 $('simVillage').onchange=()=>{const v=villages.find(x=>x.id===$('simVillage').value);$('simPin').value=v?.pin??'';renderQuote()};
@@ -146,22 +148,25 @@ const syncButtons=['syncLoad','syncRestore','syncPublish','syncSnapshot'];
 function setSync(state){
  $('syncState').textContent=state;
  const active=savedRemote?.document.enabled===true;
- $('pricingBadge').textContent=!savedRemote?'Not verified':active?'TEST pricing ON':env+' pricing OFF';
+ $('pricingBadge').textContent=!savedRemote?'Not verified':active?env+' pricing ON':env+' pricing OFF';
  $('pricingBadge').dataset.active=String(active);
- $('activationTitle').textContent=env==='TEST'?'TEST delivery pricing': 'Production activation locked';
- $('activationNotice').textContent=env==='TEST'?'Use fictional rates only. Publishing active rules requires a separate confirmation; disabling keeps your saved villages and fees.':'Configure and save inactive rules. Production pricing cannot be activated in this release.';
- $('activationPanel').hidden=env!=='TEST';
+ $('activationTitle').textContent=env==='TEST'?'TEST delivery pricing':env==='PRODUCTION'?'Production delivery pricing':'Production control preview';
+ $('activationNotice').textContent=env==='TEST'?'Use fictional rates only. Publishing active rules requires a separate confirmation; disabling keeps your saved villages and fees.':(savedRemote?.activationAllowed?'Live pricing changes affect real customers. Save inactive rates first; confirm each activation or active update. The ON/OFF badge shows repository state, not deployment readiness.':'Production activation is locked. You can save and review inactive rates; an active configuration can always be disabled.');
+ $('activationPanel').hidden=false;
+ if(env==='PREVIEW')$('activationNotice').textContent='Visual preview only. No repository access or live activation is available here.';
  for(const id of syncButtons)$(id).disabled=syncBusy||(id!=='syncLoad'&&!savedRemote)||(id==='syncSnapshot'&&!$('syncHistory').value)||(id==='syncPublish'&&active);
  $('syncHistory').disabled=syncBusy||!savedRemote;
- $('syncActivate').disabled=syncBusy||!savedRemote||env!=='TEST';
- $('syncActivate').textContent=active?'Update active TEST rates':'Activate TEST pricing';
- $('syncDeactivate').disabled=syncBusy||!active||env!=='TEST';
+ $('syncActivate').disabled=syncBusy||!savedRemote?.activationAllowed||env==='PREVIEW';
+ $('syncActivate').textContent=env==='PREVIEW'?'Activate production pricing':active?'Update active '+env+' rates':'Activate '+env+' pricing';
+ $('syncDeactivate').disabled=syncBusy||!active||env==='PREVIEW';
+ $('syncDeactivate').textContent='Disable '+(env==='PREVIEW'?'production':env)+' pricing';
  updateStatus();
 }
 async function api(body){
  const r=await fetch('/api/admin-delivery-settings',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||'Settings request failed.');
- if(data.mode!==env||!/^[a-f0-9]{40}$/.test(data.sha)||(validateDraft(data.document).enabled&&env!=='TEST'))throw Error('Unexpected environment or active configuration.');
+ if(data.mode!==env||!/^[a-f0-9]{40}$/.test(data.sha)||typeof data.activationAllowed!=='boolean')throw Error('Unexpected environment or activation configuration.');
+ data.document=validateDraft(data.document);
  return data;
 }
 function historyOptions(rows){$('syncHistory').replaceChildren(new Option('Select a version',''));for(const row of rows||[])if(/^[a-f0-9]{40}$/.test(row.commit))$('syncHistory').append(new Option(row.label+' · '+new Date(row.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}),row.commit));}
@@ -172,16 +177,21 @@ $('syncHistory').onchange=()=>setSync($('syncState').textContent);
 $('syncSnapshot').onclick=()=>syncTask(async()=>{const r=await api({action:'snapshot',commit:$('syncHistory').value});confirmChange('Review this version?','The historical copy will replace the draft; the repository remains unchanged.',()=>{writeForm(r.document);render();toast('Historical version loaded into draft.')},'Review copy');setSync('Version verified · published settings unchanged')});
 $('syncPublish').onclick=()=>{if(!savedRemote||syncBusy||savedRemote.document.enabled)return;let document;try{document=validateDraft({...readDraft(),enabled:false})}catch(e){toast(e.message);return}const baseSha=savedRemote.sha,submitted=currentJSON();confirmChange('Save inactive '+env+' settings?','Your village list and rates will be saved in GitHub, with automatic delivery pricing explicitly OFF. No customer rate changes.',()=>syncTask(async()=>{const r=await api({action:'publish',baseSha,document,confirm:true});savedRemote=r;applyWrite(r.document,submitted);setSync('Inactive '+env+' configuration saved. Refresh for latest history.');toast('Saved in GitHub · pricing remains off.') }),'Save inactive settings')};
 $('syncActivate').onclick=()=>{
- if(env!=='TEST'||!savedRemote||syncBusy)return;
- let document;try{document=validateDraft({...readDraft(),enabled:true});if(!document.villages.some(v=>v.available))throw Error('Add at least one available TEST village.')}catch(e){toast(e.message);return}
+ if(env==='PREVIEW'||!savedRemote?.activationAllowed||syncBusy)return;
+ let document;try{document=validateDraft({...readDraft(),enabled:true});if(!document.villages.some(v=>v.available))throw Error('Add at least one available village.')}catch(e){toast(e.message);return}
  const baseSha=savedRemote.sha,submitted=currentJSON();
- const title=savedRemote.document.enabled?'Update active TEST rates?':'Activate TEST delivery pricing?';
- confirmChange(title,'These draft rates will apply to new fictional TEST orders only. Check the village/PIN, charge, minimum and free delivery rules before confirming. Production is unchanged.',()=>syncTask(async()=>{const r=await api({action:'activate',baseSha,document,confirm:true});savedRemote=r;applyWrite(r.document,submitted);historyOptions([]);setSync('TEST · Active pricing saved. Refresh for latest history.');toast('TEST pricing enabled in repository. Allow deployment to finish.') }),'Publish active TEST rates');
+ const production=env==='PRODUCTION';
+ if(production&&!savedRemote.document.enabled&&JSON.stringify({...document,enabled:false})!==JSON.stringify(savedRemote.document)){toast('Save inactive settings first, then review and activate.');return;}
+ const title=savedRemote.document.enabled?'Update active '+env+' rates?':'Activate '+env+' delivery pricing?';
+ const summary=document.villages.filter(v=>v.available).length+' available village(s); '+(document.freeDeliveryEnabled?'free delivery from '+currency(document.freeDeliveryMinPaise)+' after discounts':'free delivery threshold OFF')+'; unlisted villages: '+(document.unknownVillage==='block'?'blocked':'shop quote')+'.';
+ const message=production?'REAL CUSTOMERS: new delivery estimates will use these rates after propagation. '+summary+' Confirm actual village names, PINs, rates and minimums. Existing orders are unchanged.':'These draft rates will apply to new fictional TEST orders only. '+summary+' Production is unchanged.';
+ const phrase=production?'PUBLISH LIVE RATES':'';
+ confirmChange(title,message,()=>syncTask(async()=>{const r=await api({action:'activate',baseSha,document,confirm:production?phrase:true});savedRemote=r;applyWrite(r.document,submitted);historyOptions([]);setSync(env+' · Active pricing saved. Refresh for latest history.');toast(env+' pricing enabled in repository. Allow the customer website deployment and settings propagation to finish.') }),'Publish active '+env+' rates',phrase);
 };
 $('syncDeactivate').onclick=()=>{
- if(env!=='TEST'||!savedRemote?.document.enabled||syncBusy)return;
+ if(env==='PREVIEW'||!savedRemote?.document.enabled||syncBusy)return;
  const baseSha=savedRemote.sha,submitted=JSON.stringify(savedRemote.document);
- confirmChange('Disable TEST delivery pricing?','Automatic TEST charges will turn OFF. The published villages and rates are preserved. Unsaved draft changes and existing orders are not changed.',()=>syncTask(async()=>{const r=await api({action:'deactivate',baseSha,confirm:true});savedRemote=r;applyWrite(r.document,submitted);historyOptions([]);setSync('TEST · Pricing disabled. Refresh for latest history.');toast('TEST pricing disabled in repository. Allow deployment to finish.') }),'Disable TEST pricing');
+ confirmChange('Disable '+env+' delivery pricing?','Automatic '+env+' charges will turn OFF. The published villages and rates are preserved. Unsaved draft changes and existing orders are not changed.',()=>syncTask(async()=>{const r=await api({action:'deactivate',baseSha,confirm:true});savedRemote=r;applyWrite(r.document,submitted);historyOptions([]);setSync(env+' · Pricing disabled. Refresh for latest history.');toast(env+' pricing disabled in repository. Allow the customer website deployment and settings propagation to finish.') }),'Disable '+env+' pricing');
 };
 setSync('Not connected');
 if(env==='PREVIEW'){ $('syncLoad').disabled=true;$('syncState').textContent='Connect in the dedicated TEST workspace or production admin only.'; }
