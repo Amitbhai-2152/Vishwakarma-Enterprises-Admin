@@ -1,5 +1,193 @@
 [
   {
+    "id": "P176",
+    "brand": "Branded",
+    "category": "bathroom",
+    "name": {
+      "hi": "स्टील आयताकार 6-स्लॉट नाली झंझरी",
+      "en": "Steel Rectangular 6-Slot Drain Grating"
+    },
+    "description": {
+      "hi": "सात समानांतर स्लॉट वाली आयताकार स्टील ड्रेन जाली, जिसका उपयोग बाथरूम, फर्श की नाली और ड्रेनेज चैनल को ढकने के लिए किया जाता है। इसका खुला स्लॉट डिजाइन पानी की निकासी को आसान बनाता है और बड़े कचरे को नाली में जाने से रोकने में मदद करता है",
+      "en": "Rectangular steel drain mesh with seven parallel slots, used to cover bathroom, floor drain and drainage channel. Its open slot design makes water drain easy and helps prevent large debris from going down the drain"
+    },
+    "features": {
+      "hi": [
+        "मजबूत स्टील निर्माण।",
+        "सात लंबे समानांतर स्लॉट।",
+        "आयताकार और मजबूत डिजाइन।"
+      ],
+      "en": [
+        "मजबूत स्टील निर्माण।",
+        "सात लंबे समानांतर स्लॉट।",
+        "आयताकार और मजबूत डिजाइन।"
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P176/8161b681ca146944a68043f4088f4181.jpg",
+    "imageKey": "8161b681ca146944a68043f4088f4181",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P175",
+    "brand": "Branded",
+    "category": "bathroom",
+    "name": {
+      "hi": "आयताकार कच्चा लोहा स्लॉटेड नाली झंझरी",
+      "en": "Rectangular Cast Iron Slotted Drain Grating"
+    },
+    "description": {
+      "hi": "आयताकार कास्ट आयरन ड्रेन ग्रेटिंग, जिसमें लंबे समानांतर स्लॉट दिए गए हैं। इसका उपयोग नाली या ड्रेनेज चैनल को ढकने और पानी की निकासी के लिए किया जाता है।",
+      "en": "Rectangular cast iron drain grating provided with long parallel slots. It is used to cover drain or drainage channel and drain water."
+    },
+    "features": {
+      "hi": [
+        "मजबूत आयताकार डिजाइन।",
+        "लंबे समानांतर स्लॉट से पानी की निकासी।",
+        "नाली और ड्रेनेज चैनल को ढकने में उपयोगी।"
+      ],
+      "en": [
+        "Strong rectangular design.",
+        "Drainage of water through long parallel slots.",
+        "Useful in covering drains and drainage channels."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "4\"",
+        "mrp": 0
+      },
+      {
+        "name": "5\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P175/718429f81d062a7af63637e3b82da6d9.jpg",
+    "imageKey": "718429f81d062a7af63637e3b82da6d9",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P174",
+    "brand": "Branded",
+    "category": "bathroom",
+    "name": {
+      "hi": "गोल छिद्रित ड्रेन कवर",
+      "en": "Round Perforated Drain Cover"
+    },
+    "description": {
+      "hi": "गोल आकार का छेददार ड्रेन कवर, जिसमें बीच में अलग से बड़ा छेद नहीं होता। इसका उपयोग फर्श की नाली को ढकने और पानी की निकासी के लिए किया जाता है।",
+      "en": "A round, perforated drain cover that does not have a separate large hole in the middle. It is used to cover floor drains and for water drainage."
+    },
+    "features": {
+      "hi": [
+        "मजबूत और टिकाऊ धातु से निर्मित",
+        "गोल आकार और आकर्षक पॉलिश फिनिश।",
+        "मल्टीपल छेददार डिजाइन, जिससे पानी आसानी से निकलता है।"
+      ],
+      "en": [
+        "Made of strong and durable metal",
+        "Round shape and attractive polished finish.",
+        "Multiple perforated design, allowing water to drain easily."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P174/cffe58c468db310a9ede385e7d2c0b9a.jpg",
+    "imageKey": "cffe58c468db310a9ede385e7d2c0b9a",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P173",
+    "brand": "Branded",
+    "category": "bathroom",
+    "name": {
+      "hi": "गोल छिद्रित ड्रेन कवर",
+      "en": "Round Perforated Drain Cover"
+    },
+    "description": {
+      "hi": "गोल आकार का छेददार ड्रेन कवर, जिसे बाथरूम या फर्श के ड्रेन पर लगाया जाता है। यह पानी को निकलने देता है और बड़े कचरे को नाली में जाने से रोकने में मदद करता है।",
+      "en": "A round, perforated drain cover that is installed over bathroom or floor drains. It allows water to drain out and helps prevent large debris from entering the drain."
+    },
+    "features": {
+      "hi": [
+        "गोल आकार और छेददार डिजाइन।",
+        "पानी की निकासी में सहायक।",
+        "ड्रेन के ऊपर लगाने के लिए उपयुक्त।"
+      ],
+      "en": [
+        "Round shape and perforated design.",
+        "Helps in draining water.",
+        "Suitable for installation above the drain."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "3\"",
+        "mrp": 0
+      },
+      {
+        "name": "4\"",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P173/a10458a996c65ea83911a22c5a802f0c.jpg",
+    "imageKey": "a10458a996c65ea83911a22c5a802f0c",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P172",
     "brand": "PARRYWARE",
     "category": "bathroom",
