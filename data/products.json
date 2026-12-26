@@ -1,5 +1,277 @@
 [
   {
+    "id": "P180",
+    "familyId": "F020",
+    "brand": "JIndal Gold",
+    "category": "pumps",
+    "name": {
+      "hi": "सबमर्सिबल पंप",
+      "en": "Submersible Pump"
+    },
+    "description": {
+      "hi": "जिंदल गोल्ड 2 HP सबमर्सिबल पंप एक इलेक्ट्रिक बोरवेल पंप है, जिसका उपयोग भूमिगत जल को ऊपर उठाने के लिए किया जाता है। यह घरेलू, कृषि और अन्य जल आपूर्ति कार्यों में उपयोगी है। इसकी पंपिंग क्षमता मॉडल, स्टेज और बोरवेल की गहराई के अनुसार अलग-अलग होती है।",
+      "en": "Jindal Gold 2 HP Submersible Pump is an electric borewell pump, which is used for lifting underground water. It is useful in domestic, agricultural and other water supply purposes. Its pumping capacity varies according to the model, stage and depth of the borewell."
+    },
+    "features": {
+      "hi": [
+        "2 HP मोटर क्षमता",
+        "भूमिगत जल उठाने के लिए उपयोगी।",
+        "घरेलू एवं कृषि जल आपूर्ति में उपयोग।"
+      ],
+      "en": [
+        "2 HP motor capacity",
+        "Useful for lifting underground water.",
+        "Use in domestic and agricultural water supply."
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "KW/HP",
+            "value": "1.75/2.0"
+          },
+          "en": {
+            "label": "KW/HP",
+            "value": "1.75/2.0"
+          }
+        },
+        {
+          "hi": {
+            "label": "Stage",
+            "value": "7"
+          },
+          "en": {
+            "label": "Stage",
+            "value": "7"
+          }
+        }
+      ],
+      "hi": {
+        "KW/HP": "1.75/2.0",
+        "Stage": "7"
+      },
+      "en": {
+        "KW/HP": "1.75/2.0",
+        "Stage": "7"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2 Hp",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P180/779f926dfc0c3c7b4540bed2501040a1.jpg",
+    "imageKey": "779f926dfc0c3c7b4540bed2501040a1",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P179",
+    "familyId": "F020",
+    "brand": "Deluxe",
+    "category": "pumps",
+    "name": {
+      "hi": "सबमर्सिबल पंप",
+      "en": "Submersible Pump"
+    },
+    "description": {
+      "hi": "डीलक्स 2 HP सबमर्सिबल पंप एक इलेक्ट्रिक बोरवेल पंप है, जिसका उपयोग भूमिगत जल को ऊपर उठाने के लिए किया जाता है। यह घरेलू, कृषि एवं अन्य जल आपूर्ति कार्यों में उपयोग किया जाता है। इसकी वास्तविक कार्यक्षमता मॉडल, स्टेज और बोरवेल की गहराई पर निर्भर करती है।",
+      "en": "Deluxe 2 HP Submersible Pump is an electric borewell pump, which is used for lifting underground water. It is used in domestic, agricultural and other water supply purposes. Its actual functionality depends on the model, stage and depth of the borewell."
+    },
+    "features": {
+      "hi": [
+        "2 HP मोटर क्षमता",
+        "भूमिगत जल उठाने के लिए उपयोगी।",
+        "घरेलू एवं कृषि जल आपूर्ति में उपयोग।"
+      ],
+      "en": [
+        "2 HP motor capacity",
+        "Useful for lifting underground water.",
+        "Use in domestic and agricultural water supply."
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "KW/HP",
+            "value": "2.50/2.0"
+          },
+          "en": {
+            "label": "KW/HP",
+            "value": "2.50/2.0"
+          }
+        }
+      ],
+      "hi": {
+        "KW/HP": "2.50/2.0"
+      },
+      "en": {
+        "KW/HP": "2.50/2.0"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "2 Hp",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P179/0cfeff24850a183d6ce9833d2e900736.jpg",
+    "imageKey": "0cfeff24850a183d6ce9833d2e900736",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P178",
+    "familyId": "F020",
+    "brand": "JIndal Gold",
+    "category": "pumps",
+    "name": {
+      "hi": "सबमर्सिबल पंप",
+      "en": "Submersible Pump"
+    },
+    "description": {
+      "hi": "जिंदल गोल्ड 1 HP सबमर्सिबल पंप एक इलेक्ट्रिक बोरवेल पंप है, जिसका उपयोग भूमिगत जल को ऊपर उठाने के लिए किया जाता है। यह घरेलू, कृषि एवं अन्य जल आपूर्ति कार्यों के लिए विभिन्न बोरवेल साइज़ और स्टेज विकल्पों में उपलब्ध है।",
+      "en": "Jindal Gold 1 HP Submersible Pump is an electric borewell pump, which is used for lifting underground water. It is available in various borewell sizes and stage options for domestic, agricultural and other water supply purposes."
+    },
+    "features": {
+      "hi": [
+        "सिंगल फेज बिजली सप्लाई वाले मॉडल उपलब्ध।",
+        "1 HP (0.75 kW) मोटर क्षमता।",
+        "3-inch और 4-inch बोरवेल मॉडल विकल्प।"
+      ],
+      "en": [
+        "Models available with single phase power supply.",
+        "1 HP (0.75 kW) motor capacity.",
+        "3-inch and 4-inch borewell model options."
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "KW/HP",
+            "value": "0.75/1.0"
+          },
+          "en": {
+            "label": "KW/HP",
+            "value": "0.75/1.0"
+          }
+        }
+      ],
+      "hi": {
+        "KW/HP": "0.75/1.0"
+      },
+      "en": {
+        "KW/HP": "0.75/1.0"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1 Hp",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P178/eb8e34f3486b5e07cf1ef19bdcdb16b2.jpg",
+    "imageKey": "eb8e34f3486b5e07cf1ef19bdcdb16b2",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P177",
+    "familyId": "F020",
+    "brand": "Varuna",
+    "category": "pumps",
+    "name": {
+      "hi": "सबमर्सिबल पंप",
+      "en": "Submersible Pump"
+    },
+    "description": {
+      "hi": "वरुणा 1 HP सबमर्सिबल पंप एक इलेक्ट्रिक बोरवेल पंप है, जिसका उपयोग घरेलू, कृषि एवं अन्य जल आपूर्ति कार्यों में पानी को गहराई से ऊपर उठाने के लिए किया जाता है। यह विभिन्न बोरवेल साइज़ और स्टेज विकल्पों में उपलब्ध है।",
+      "en": "Varuna 1 HP Submersible Pump is an electric borewell pump, which is used for raising water from depth for domestic, agricultural and other water supply purposes. It is available in various borewell sizes and stage options."
+    },
+    "features": {
+      "hi": [
+        "1 HP (0.75 kW) मोटर क्षमता।",
+        "सिंगल फेज बिजली सप्लाई वाले मॉडल उपलब्ध।",
+        "पानी को गहराई से ऊपर उठाने के लिए उपयोगी।"
+      ],
+      "en": [
+        "1 HP (0.75 kW) motor capacity.",
+        "Models available with single phase power supply.",
+        "Useful for raising water from depth."
+      ]
+    },
+    "specifications": {
+      "rows": [
+        {
+          "hi": {
+            "label": "KW/HP",
+            "value": "0.75/1.0"
+          },
+          "en": {
+            "label": "KW/HP",
+            "value": "0.75/1.0"
+          }
+        },
+        {
+          "hi": {
+            "label": "Stage",
+            "value": "8"
+          },
+          "en": {
+            "label": "Stage",
+            "value": "8"
+          }
+        },
+        {
+          "hi": {
+            "label": "Weight",
+            "value": "14.3kg"
+          },
+          "en": {
+            "label": "Weight",
+            "value": "14.3kg"
+          }
+        }
+      ],
+      "hi": {
+        "KW/HP": "0.75/1.0",
+        "Stage": "8",
+        "Weight": "14.3kg"
+      },
+      "en": {
+        "KW/HP": "0.75/1.0",
+        "Stage": "8",
+        "Weight": "14.3kg"
+      }
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "1 Hp",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P177/6bb56de30fcb463474336b42a930a8d0.jpg",
+    "imageKey": "6bb56de30fcb463474336b42a930a8d0",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P176",
     "brand": "Branded",
     "category": "bathroom",
@@ -83,6 +355,10 @@
       },
       {
         "name": "5\"",
+        "mrp": 0
+      },
+      {
+        "name": "6\"",
         "mrp": 0
       }
     ],
