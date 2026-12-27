@@ -2,6 +2,10 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-27 — Phase 24D: authenticated TEST checkout bridge
+- Add a disabled-by-default same-origin authenticated bridge and small admin popup on the existing production admin host; do not alter OAuth or the protected Product Editor. Exact approved Cloudflare TEST version preview, current rotating code, existing authorized admin/GitHub session, in-memory bounded grant, fixed fictional identity/items, server-only HMAC and TEST destination. Existing production generator and delivery/order settings unchanged.
+- Companion public draft PR #56. See [STAFF-PRICE-TEST-HANDOFF.md](docs/STAFF-PRICE-TEST-HANDOFF.md) for private setup and rollback. Local mocked handler and existing generator regression passed; actual deployment, popup and private TEST row verification remain pending. No external settings or data changed.
+
 ## Unreleased — 2026-12-27 — Phase 24C.1: production admin generator only
 - Owner reported GitHub OAuth redirect mismatch on TEST previews. Add separate Shop Price Code page/card from main, retaining existing admin and GitHub owner session validators and unchanged OAuth callback. Automatic ten-minute rotating code, countdown/copy, no user-selected code, server-only production-specific HMAC seed.
 - Production-only exact host/deploy context, explicit disabled-by-default switch and independent seed; reject preview and TEST generator variables. No public unlock or order integration, no changes to Product Editor, offers, catalogue, checkout, registers or existing production settings. The TEST draft admin PR #24 and public draft PR #56 remain separate. Setup/rollback: [STAFF-PRICE-CODE-PRODUCTION.md](docs/STAFF-PRICE-CODE-PRODUCTION.md).
