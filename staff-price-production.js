@@ -3,21 +3,47 @@ history.replaceState(null,'',location.pathname);
 const valid=parent&&origin==='https://vishwakarma-enterprises.navodaya2152.workers.dev'&&/^[a-f0-9]{32}$/.test(channel||'')&&window.top===window;
 const post=(message)=>parent.postMessage({...message,channel},origin);
 let grant=null,expiresAt=0,busy=false;
+let visibleCode='';
+const detail=document.querySelector('#diagnostic-code'),copyError=document.querySelector('#copy-error');
+const messages={
+  STAFF_DISABLED:'Production shop mode is disabled. Check STAFF_PRICE_PROD_BRIDGE_ENABLED=true in Netlify Production Functions, and redeploy.',
+  STAFF_KEY_CONFIG:'Production security key or epoch configuration is invalid. Check their lengths (64 and 32 lowercase hex characters) and that they are different from the TEST and generator keys.',
+  REGISTER_DENIED:'The production register rejected its signed verification. In the production Estimate Register Apps Script, check STAFF_PRICE_PROD_REGISTER_ENABLED=true, the bound ID, and that bridge key and epoch exactly match Netlify. Do not change the register ID or use TEST keys.',
+  REGISTER_VERSION:'The register did not recognize the production verification. Check that you updated the existing PRODUCTION Estimate Register deployment with the reviewed Code.gs, not the Orders or TEST deployment.',
+  REGISTER_HTTP:'The configured Apps Script endpoint returned an HTTP error. Check the existing production Estimate Register deployment and access settings.',
+  REGISTER_RESPONSE:'The Apps Script endpoint did not return the expected response. Check that the existing production Estimate Register deployment is accessible and still uses its original web-app URL.',
+  REGISTER_UNAVAILABLE:'The production estimate register could not be verified. Check Apps Script Executions, the exact bound spreadsheet and the existing register header. Do not create a new deployment or change sheet IDs.',
+  AUTH:'Sign into the production admin panel, then return to checkout and apply a fresh code.',
+  GITHUB_AUTH:'Reconnect the authorized GitHub account in the production admin, then apply a fresh code.',
+  CODE:'The rotating code is incorrect or expired. Copy a new code from Shop Price Code and try again.',
+  ORIGIN:'Open the production Cloudflare storefront, not a preview or the old GitHub Pages site.',
+  BAD_REQUEST:'The request was not valid. Return to checkout, reload and apply a fresh code.',
+  STAFF_DENIED:'Shop authorization expired. Return to the first checkout step, enter a fresh code and keep this window open.',
+  SERVICE_RESPONSE:'The admin endpoint did not return a valid response. Check the latest Netlify production deployment.',
+  RETRY:'The connection failed. Retry from checkout. If a registration was attempted, check the order register before starting a new estimate.'
+};
+function clearDiagnostic(){visibleCode='';detail.hidden=true;copyError.hidden=true;detail.textContent='';}
+function showDiagnostic(code){
+  visibleCode=Object.hasOwn(messages,code)?code:'RETRY';
+  status.textContent=messages[visibleCode];detail.textContent='Error code: '+visibleCode;detail.hidden=false;copyError.hidden=false;
+}
+copyError.addEventListener('click',async()=>{if(!visibleCode)return;try{await navigator.clipboard.writeText(visibleCode);copyError.textContent='Copied';}catch{copyError.textContent='Select the error code above';}});
+
 document.querySelector('#back').addEventListener('click',()=>parent?.focus());
 if(!valid){status.textContent='Open this window from the production checkout.';}
 else{
   window.addEventListener('message',async e=>{
     const b=e.data;if(e.origin!==origin||e.source!==parent||b?.channel!==channel||busy||!['unlock','submit'].includes(b.action)||!/^[a-f0-9]{32}$/.test(b.id||''))return;
-    if(b.action==='submit'&&(!grant||Date.now()>=expiresAt)){post({id:b.id,ok:false,code:'STAFF_DENIED'});return;}
-    busy=true;
+    if(b.action==='submit'&&(!grant||Date.now()>=expiresAt)){showDiagnostic('STAFF_DENIED');post({id:b.id,ok:false,code:'STAFF_DENIED'});return;}
+    busy=true;clearDiagnostic();
     try{
       const payload=b.action==='unlock'?{action:'unlock',origin,channel,code:b.code}:{action:'submit',origin,channel,grant,expiresAt,request:b.request,overrides:b.overrides};
       const r=await fetch('/api/admin-staff-production',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-      const data=await r.json();
+      let data;try{data=await r.json();}catch{showDiagnostic('SERVICE_RESPONSE');post({id:b.id,ok:false,code:'RETRY'});return;}
       if(b.action==='unlock'&&data.ok){grant=data.grant;expiresAt=data.expiresAt;status.textContent='Shop mode authorized. Return to checkout; leave this window open.';post({id:b.id,ok:true});parent.focus();}
-      else if(b.action==='unlock'){grant=null;status.textContent='Authorization failed. Check admin login and the current code.';post({id:b.id,ok:false,code:data.code});}
+      else if(b.action==='unlock'){grant=null;showDiagnostic(data.code);post({id:b.id,ok:false,code:visibleCode});}
       else{status.textContent=data.ok?'Shop estimate saved. Return to checkout.':'Shop estimate was not confirmed. Return to checkout and retry.';post({id:b.id,...data});parent.focus();}
-    }catch{post({id:b.id,ok:false,code:'RETRY'});status.textContent='Connection failed. Try again from checkout.';}finally{busy=false;}
+    }catch{post({id:b.id,ok:false,code:'RETRY'});showDiagnostic('RETRY');}finally{busy=false;}
   });
   post({ready:true});
 }
