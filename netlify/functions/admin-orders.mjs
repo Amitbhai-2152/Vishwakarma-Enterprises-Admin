@@ -1,3 +1,4 @@
+import {validAnalytics,checkedReport} from './lib/sales-report.mjs';
 import {approvedTestWorkspace} from './lib/test-workspace.mjs';
 import {createHmac,randomBytes} from 'node:crypto';
 import {jsonResponse,sameOrigin,validAdminSession} from './lib/session.mjs';
@@ -14,6 +15,7 @@ const id=v=>typeof v==='string'&&/^VE-\d{6,14}$/.test(v);
 const ref=v=>typeof v==='string'&&/^VE-[0-9A-HJKMNP-TV-Z]{8}$/.test(v);
 const money=v=>v===null||int(v,0,maxAmount);
 export function validateAction(p){
+ if(validAnalytics(p))return p;
  if(keys(p,['action','page','status','query'])&&p.action==='list'&&int(p.page,1,1000)&&(p.status==='ALL'||statuses.includes(p.status))&&txt(p.query,80))return p;
  if(keys(p,['action','id','reference'])&&p.action==='detail'&&id(p.id)&&ref(p.reference))return p;
  if(keys(p,['action','id','reference','revision','status','itemsPaise','deliveryPaise','note'])&&p.action==='update'&&id(p.id)&&ref(p.reference)&&int(p.revision,0,50000)&&statuses.includes(p.status)&&money(p.itemsPaise)&&money(p.deliveryPaise)&&txt(p.note,240))return p;
@@ -41,6 +43,7 @@ export function createOrdersHandler({env=process.env,requestFetch=fetch,clock=Da
   if(!await validAdminSession(request))return fail('AUTH',401,'Sign in again to manage orders.');
   if(request.headers.get('content-type')?.split(';')[0].trim()!=='application/json'||request.headers.has('content-encoding'))return fail('TYPE',415,'Invalid request format.');
   let p;try{p=validateAction(await readJSON(request.body,9000));}catch{return fail('BAD_REQUEST',400,'Invalid order request.');}
+  if(p.action==='analytics'&&!production)return fail('PREVIEW',403,'Analytics preview uses sample data only.');
   // Never permit credentials from both environments in one deployment.
   if(test&&(env.ORDERS_PROD_REGISTER_URL||env.ORDERS_PROD_API_KEY||env.ORDERS_REGISTER_URL||env.ORDERS_API_KEY)||production&&env.ORDERS_TEST_API_KEY)return fail('UNCONFIGURED',503,'Order credentials must be scoped separately to Production and Deploy Previews.');
   const endpoint=test?TEST_ENDPOINT:env.ORDERS_PROD_REGISTER_URL,key=test?env.ORDERS_TEST_API_KEY:env.ORDERS_PROD_API_KEY;
@@ -62,6 +65,7 @@ export function createOrdersHandler({env=process.env,requestFetch=fetch,clock=Da
    if(d?.ok===false&&d.code==='DENIED')return fail('DENIED',503,messages.DENIED[1]);
    if(d?.version!==1||d.nonce!==nonce||(production?d.mode!=='PRODUCTION':d.mode!==undefined))throw Error('Mismatched response');
    if(d.ok!==true){const code=Object.hasOwn(messages,d.code)?d.code:'UNAVAILABLE';return fail(code,...messages[code]);}
+   if(p.action==='analytics')return reply({ok:true,analytics:checkedReport(d.analytics,p)});
    if(p.action==='list'){
     if(!Array.isArray(d.orders)||d.orders.length>25||!int(d.total,0,10000)||!int(d.page,1,1000)||d.pageSize!==25||!d.count||!statuses.every(k=>int(d.count[k],0,10000)))throw Error('Invalid list');
     return reply({ok:true,orders:d.orders,count:d.count,total:d.total,page:d.page,pageSize:25});
@@ -73,4 +77,5 @@ export function createOrdersHandler({env=process.env,requestFetch=fetch,clock=Da
  };
 }
 export default createOrdersHandler();
+
 

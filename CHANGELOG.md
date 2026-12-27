@@ -2,6 +2,14 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-27 — Phase 25.1: optional analytics helper compatibility
+- PR #29 full regression identified a legacy Orders script loaded without the new helper. Dispatch only analytics requests to the helper when installed; ordinary list/detail/update remain available without it. Document the guarded hook. Extend the original signed Orders regression to verify missing-helper rejection before sheet reads and installed-helper read-only analytics.
+- Local Orders regression and sales report suites PASS; hosted recheck pending. No external deployment or production data change.
+
+## Unreleased — 2026-12-27 — Phase 25: Business Analytics
+- Dedicated admin analytics page with date filters, prior-period comparison, completed order value, requests/pipeline, checkout mode, fulfilment, product rankings and aggregate CSV. Preview uses isolated synthetic data; production requires the existing authenticated, signed Orders bridge. Report is read-only and contains no customer fields. Payment/profit not inferred. Added strict range/response validation, single aggregate request, and separate Apps Script helper with two narrow production dispatch hooks; preserve owner source modifications. No catalogue, Product Editor, public checkout, TEST bridge, sheet schema, external settings or order processing changes.
+- Verification: local mocked aggregation and signed handler regressions (IST, cancellation, comparisons, totals, product deduplication, auth and preview denial). Browser rendering unavailable locally; owner preview and actual deployed read-only figures pending. [Deployment and rollback](docs/SALES-ANALYTICS.md); revert PR and restore prior Orders deployment version if needed, without deleting rows.
+
 ## Unreleased — 2026-12-27 — Phase 24E.2: shop authorization diagnostics
 - Owner reported generic authorization failure after configuring production. Show fixed, copyable error code and actionable next step directly in production handoff popup, classify bad key configuration only after admin/GitHub authorization, distinguish denied signed preflight, unsupported register version, invalid response, HTTP and transport errors. Never show key values, raw response bodies, sheet IDs or exception text. All authorization, binding, signatures, production switches, rate limits, and TEST path remain unchanged.
 - Verification: local mock production bridge, generator, TEST bridge and popup diagnostic assertions; actual owner failure code remains unknown until new popup deployed. No Apps Script changes, no public site changes, no data writes or variable changes. Rollback revert this review commit; production switch behavior remains unchanged.
@@ -102,3 +110,4 @@ The following entries are taken from recent GitHub commit titles and UTC commit 
 - Related PR/commit links
 - Tests performed/results, pending checks and limitations
 - External setup/migration (non-sensitive), compatibility and rollback
+
