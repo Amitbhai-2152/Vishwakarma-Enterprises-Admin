@@ -34,21 +34,23 @@ async function send(url,envelope,fetcher){
   let r=await fetcher(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(envelope),redirect:'manual',signal});
   if([302,303].includes(r.status)){
     const u=new URL(r.headers.get('location')||'');
-    if(u.origin!=='https://script.googleusercontent.com'||u.pathname!=='/macros/echo'||u.username||u.password)throw Error();
+    if(u.origin!=='https://script.googleusercontent.com'||u.pathname!=='/macros/echo'||u.username||u.password)throw Error('REGISTER_RESPONSE');
     r=await fetcher(u.href,{redirect:'error',signal});
   }
-  if(!r.ok)throw Error();
-  const data=await r.json();return data;
+  if(!r.ok)throw Error('REGISTER_HTTP');
+  try{return await r.json();}catch{throw Error('REGISTER_RESPONSE');}
 }
 export function createStaffProductionHandler({env=process.env,verifyAdmin=validAdminSession,readOwner=readGithubSession,clock=Date.now,fetcher=fetch}={}){
   return async(req,context)=>{
     if(req.method!=='POST')return reply(405,{ok:false,code:'METHOD'});
     const key=env.STAFF_PRICE_PROD_BRIDGE_KEY,epoch=env.STAFF_PRICE_PROD_EPOCH;
-    if(!staffCodeProductionAllowed(new URL(req.url).origin,context,env)||env.STAFF_PRICE_PROD_BRIDGE_ENABLED!=='true'||!hex(key,64)||!hex(epoch,32)||key===env.STAFF_PRICE_PROD_CODE_KEY||key===env.STAFF_PRICE_TEST_BRIDGE_KEY||epoch===env.STAFF_PRICE_TEST_EPOCH)return reply(403,{ok:false,code:'STAFF_DISABLED'});
+    if(!staffCodeProductionAllowed(new URL(req.url).origin,context,env)||env.STAFF_PRICE_PROD_BRIDGE_ENABLED!=='true')return reply(403,{ok:false,code:'STAFF_DISABLED'});
     if(!sameOrigin(req)||!['','same-origin'].includes(req.headers.get('sec-fetch-site')||''))return reply(403,{ok:false,code:'ORIGIN'});
     if(!await verifyAdmin(req))return reply(401,{ok:false,code:'AUTH'});
     const owner=await readOwner(req),now=clock();
     if(!owner||owner.login!==REPO_OWNER||!Number.isFinite(owner.sessionExp)||owner.sessionExp<=now||(owner.accessExpiresAt!==0&&(!Number.isFinite(owner.accessExpiresAt)||owner.accessExpiresAt<=now)))return reply(403,{ok:false,code:'GITHUB_AUTH'});
+    // Configuration details are classified only for an authenticated owner; values never returned.
+    if(!hex(key,64)||!hex(epoch,32)||key===env.STAFF_PRICE_PROD_CODE_KEY||key===env.STAFF_PRICE_TEST_BRIDGE_KEY||epoch===env.STAFF_PRICE_TEST_EPOCH)return reply(403,{ok:false,code:'STAFF_KEY_CONFIG'});
     let b;try{b=await read(req);}catch{return reply(400,{ok:false,code:'BAD_REQUEST'});}
     if(b?.origin!==origin||!hex(b?.channel,32))return reply(403,{ok:false,code:'ORIGIN'});
     const binding=hmac(key,'VE_STAFF_PROD_SESSION_V1\n'+(req.headers.get('cookie')||''));
@@ -57,8 +59,11 @@ export function createStaffProductionHandler({env=process.env,verifyAdmin=validA
       if(!exact(b,['action','origin','channel','code'])||!verifyStaffCode(env.STAFF_PRICE_PROD_CODE_KEY,b.code,now))return reply(403,{ok:false,code:'CODE'});
       // Read-only signed handshake: do not unlock unless the exact bound production register is ready.
       try{const probe=await send(url,signedEnvelope(key,epoch,'staff-price-prod-probe',{actor:REPO_OWNER},now),fetcher);
-        if(probe?.ok!==true||probe.service!=='staff-price-prod'||probe.version!==1)return reply(503,{ok:false,code:'REGISTER_UNAVAILABLE'});
-      }catch{return reply(503,{ok:false,code:'REGISTER_UNAVAILABLE'});}
+        if(probe?.ok!==true||probe.service!=='staff-price-prod'||probe.version!==1){
+          const code=probe?.code==='STAFF_DENIED'?'REGISTER_DENIED':probe?.code==='BAD_REQUEST'||probe?.ok===true?'REGISTER_VERSION':'REGISTER_UNAVAILABLE';
+          return reply(503,{ok:false,code});
+        }
+      }catch(e){return reply(503,{ok:false,code:['REGISTER_HTTP','REGISTER_RESPONSE'].includes(e?.message)?e.message:'REGISTER_UNAVAILABLE'});}
       const expiresAt=Math.min(clock()+10*60*1000,owner.sessionExp,owner.accessExpiresAt||Infinity);
       return reply(200,{ok:true,expiresAt,grant:grantSig(expiresAt)});
     }
