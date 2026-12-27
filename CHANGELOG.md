@@ -2,6 +2,10 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-27 — Phase 25.2: production Orders recovery
+- Owner reports existing Orders and analytics both rejected and deployed health JSON lacks production mode, consistent with legacy Orders.gs deployed instead of OrdersProduction.gs. Apply staff-only pricing audit display to the production-specific core, preserving its existing mode-bound signature, binding, quote and guarded analytics paths. Correct prior deployment documentation and add a private recovery procedure. No external deployment, properties or data changes performed.
+- Local staff production/legacy detail, existing Orders and analytics regression suites pass; owner must confirm correct deployment, restore production source and verify live health, Orders and analytics. Revert code if necessary without deleting data or restoring the incorrectly deployed legacy script.
+
 ## Unreleased — 2026-12-27 — Phase 25.1: optional analytics helper compatibility
 - PR #29 full regression identified a legacy Orders script loaded without the new helper. Dispatch only analytics requests to the helper when installed; ordinary list/detail/update remain available without it. Document the guarded hook. Extend the original signed Orders regression to verify missing-helper rejection before sheet reads and installed-helper read-only analytics.
 - Local Orders regression and sales report suites PASS; hosted recheck pending. No external deployment or production data change.
@@ -110,4 +114,5 @@ The following entries are taken from recent GitHub commit titles and UTC commit 
 - Related PR/commit links
 - Tests performed/results, pending checks and limitations
 - External setup/migration (non-sensitive), compatibility and rollback
+
 
