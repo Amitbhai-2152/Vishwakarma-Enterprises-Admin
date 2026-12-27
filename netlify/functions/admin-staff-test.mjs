@@ -1,0 +1,69 @@
+import {createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
+import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
+import {verifyStaffCode} from './lib/staff-price-code.mjs';
+import {staffCodeProductionAllowed} from './admin-staff-price-code.mjs';
+export const config={path:'/api/admin-staff-test',method:['POST'],rateLimit:{windowLimit:12,windowSize:60,aggregateBy:['ip','domain']}};
+const reply=(status,data)=>jsonResponse(data,status,{'Cache-Control':'no-store, private','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'});
+const hex=(v,n)=>typeof v==='string'&&v.length===n&&/^[a-f0-9]+$/.test(v);
+const exact=(v,k)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===k.length&&k.every(x=>Object.hasOwn(v,x));
+const hmac=(key,s)=>createHmac('sha256',key).update(s).digest('hex');
+const equal=(a,b)=>hex(a,64)&&hex(b,64)&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
+const approvedOrigin=v=>typeof v==='string'&&/^https:\/\/[a-f0-9]{8}-vishwakarma-enterprises\.navodaya2152\.workers\.dev$/.test(v);
+const registerUrl=v=>typeof v==='string'&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,250}\/exec$/.test(v);
+// One fixed, clearly fictional identity; no real customer information in this pilot.
+function sampleOnly(request,overrides){
+  const e=request?.estimate,c=request?.contact,d=request?.deliveryLocation;
+  return c?.name==='TEST STAFF'&&c.mobile==='9000000000'&&c.note===''&&
+    ((request.version===1&&e?.delivery?.method==='pickup'&&c.address==='')||
+     (request.version===3&&e?.delivery?.method==='delivery'&&d?.village==='काल्पनिक गाँव'&&d.pin==='123456'&&d.address==='TEST ADDRESS'&&c.address==='Village: काल्पनिक गाँव | PIN: 123456 | Address: TEST ADDRESS'))&&
+    Array.isArray(e.items)&&e.items.length>0&&e.items.length<=10&&e.items.every(i=>/^DEMO-0[1-9]$|^DEMO-10$/.test(i?.productId)&&i.brand==='Sample')&&
+    Array.isArray(overrides)&&overrides.length>0&&overrides.length<=10&&overrides.every(i=>/^DEMO-0[1-9]$|^DEMO-10$/.test(i?.productId)&&i.brand==='Sample');
+}
+async function read(req){
+  if(req.headers.get('content-type')?.split(';')[0].trim()!=='application/json'||req.headers.has('content-encoding'))throw Error();
+  const reader=req.body?.getReader();if(!reader)throw Error();let n=0,s='';const decoder=new TextDecoder('utf-8',{fatal:true});
+  try{while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>24000){await reader.cancel();throw Error();}s+=decoder.decode(value,{stream:true});}return JSON.parse(s+decoder.decode());}finally{reader.releaseLock();}
+}
+async function send(url,envelope,fetcher){
+  const signal=AbortSignal.timeout(15000);
+  let r=await fetcher(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(envelope),redirect:'manual',signal});
+  if([302,303].includes(r.status)){
+    const u=new URL(r.headers.get('location')||'');
+    if(u.origin!=='https://script.googleusercontent.com'||u.pathname!=='/macros/echo'||u.username||u.password)throw Error();
+    r=await fetcher(u.href,{redirect:'error',signal});
+  }
+  if(!r.ok)throw Error();
+  const data=await r.json();return data;
+}
+export function createStaffTestHandler({env=process.env,verifyAdmin=validAdminSession,readOwner=readGithubSession,clock=Date.now,fetcher=fetch}={}){
+  return async(req,context)=>{
+    if(req.method!=='POST')return reply(405,{ok:false,code:'METHOD'});
+    const key=env.STAFF_PRICE_TEST_BRIDGE_KEY,epoch=env.STAFF_PRICE_TEST_EPOCH,origin=env.STAFF_PRICE_TEST_CUSTOMER_ORIGIN,url=env.STAFF_PRICE_TEST_REGISTER_URL;
+    if(!staffCodeProductionAllowed(new URL(req.url).origin,context,env)||env.STAFF_PRICE_TEST_BRIDGE_ENABLED!=='true'||!hex(key,64)||!hex(epoch,32)||key===env.STAFF_PRICE_PROD_CODE_KEY||!approvedOrigin(origin)||!registerUrl(url))return reply(403,{ok:false,code:'TEST_DISABLED'});
+    if(!sameOrigin(req)||!['','same-origin'].includes(req.headers.get('sec-fetch-site')||''))return reply(403,{ok:false,code:'ORIGIN'});
+    if(!await verifyAdmin(req))return reply(401,{ok:false,code:'AUTH'});
+    const owner=await readOwner(req),now=clock();
+    if(!owner||owner.login!==REPO_OWNER||!Number.isFinite(owner.sessionExp)||owner.sessionExp<=now||(owner.accessExpiresAt!==0&&(!Number.isFinite(owner.accessExpiresAt)||owner.accessExpiresAt<=now)))return reply(403,{ok:false,code:'GITHUB_AUTH'});
+    let b;try{b=await read(req);}catch{return reply(400,{ok:false,code:'BAD_REQUEST'});}
+    if(b?.origin!==origin||!hex(b?.channel,32))return reply(403,{ok:false,code:'ORIGIN'});
+    const binding=hmac(key,'VE_STAFF_TEST_SESSION_V1\n'+(req.headers.get('cookie')||''));
+    const grantSig=exp=>hmac(key,['VE_STAFF_TEST_GRANT_V1',epoch,origin,b.channel,binding,exp].join('\n'));
+    if(b.action==='unlock'){
+      if(!exact(b,['action','origin','channel','code'])||!verifyStaffCode(env.STAFF_PRICE_PROD_CODE_KEY,b.code,now))return reply(403,{ok:false,code:'CODE'});
+      const expiresAt=Math.min(now+10*60*1000,owner.sessionExp,owner.accessExpiresAt||Infinity);
+      return reply(200,{ok:true,expiresAt,grant:grantSig(expiresAt)});
+    }
+    if(!exact(b,['action','origin','channel','grant','expiresAt','request','overrides'])||b.action!=='submit'||!Number.isSafeInteger(b.expiresAt)||b.expiresAt<=now||b.expiresAt>now+600000||!equal(b.grant,grantSig(b.expiresAt)))return reply(403,{ok:false,code:'STAFF_DENIED'});
+    if(!sampleOnly(b.request,b.overrides))return reply(400,{ok:false,code:'BAD_REQUEST'});
+    const payload=JSON.stringify({actor:REPO_OWNER,request:b.request,overrides:b.overrides});
+    const e={bridge:'staff-price-test',epoch,issuedAt:now,nonce:randomBytes(16).toString('hex'),payload};
+    e.signature=hmac(key,['STAFF_PRICE_TEST_V1',e.epoch,e.issuedAt,e.nonce,e.payload].join('\n'));
+    try{
+      const data=await send(url,e,fetcher);
+      if(data?.ok===true&&data.reference===b.request.estimate.reference&&data.requestId===b.request.requestId&&data.version===1&&data.status==='registered')return reply(200,{ok:true,version:1,status:'registered',reference:data.reference,requestId:data.requestId,...(data.deliveryPricingSaved===true?{deliveryPricingSaved:true}:{})});
+      const allowed=['BAD_REQUEST','BAD_CONTACT','PRICE_CHANGED','DELIVERY_CHANGED','PIN_MISMATCH','REQUEST_CONFLICT','REFERENCE_CONFLICT','RATE_LIMIT','ORDER_UNAVAILABLE','QUANTITY_LIMIT','FULFILMENT_UNAVAILABLE','DELIVERY_MINIMUM','RETRY','REGISTER_UNAVAILABLE','DATA_UNAVAILABLE','STAFF_DENIED'];
+      return reply(200,{ok:false,code:allowed.includes(data?.code)?data.code:'RETRY'});
+    }catch{return reply(503,{ok:false,code:'RETRY'});}
+  };
+}
+export default createStaffTestHandler();
