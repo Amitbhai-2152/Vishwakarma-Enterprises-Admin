@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Order profit · Vishwakarma Enterprises</title><link rel="stylesheet" href="finance.css"><script type="module" src="finance.mjs"></script></head>
+<body><header><a href="index.html"><b>VE</b> Vishwakarma Enterprises</a><nav><a href="costs.html">Purchase prices</a><a href="payments.html">Payments</a><a href="sales.html">Reports</a></nav></header>
+<main><section class="hero"><h1>Order profit <span>मुनाफ़ा</span></h1><p>See the estimated profit on completed orders.</p></section>
+<p id="demo" class="notice" hidden>Preview · sample orders only</p><p id="message" role="status" class="notice">Loading orders…</p>
+<section id="workspace" hidden><section class="panel"><h2>Completed orders</h2><div class="queue"><div><small>Ready</small><strong id="captured">—</strong></div><div><small>Waiting</small><strong id="pending">—</strong></div><div><small>Need attention</small><strong id="exceptions">—</strong></div></div>
+<form id="search"><div class="row"><input aria-label="Search order" id="query" maxlength="80" type="search" placeholder="Order number"><button>Search</button></div></form>
+<div id="orders"></div><div class="row pages"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div></section>
+<section class="panel detail" id="detail" hidden><div class="detail-head"><div><h2 id="title"></h2><p id="completed"></p></div><span id="status" class="status"></span></div>
+<div class="metrics"><article><small>Selling amount</small><strong id="revenue"></strong></article><article><small>Buying cost</small><strong id="cost"></strong></article><article class="profit"><small id="profitLabel">Estimated profit</small><strong id="profit"></strong></article></div>
+<div id="attention" class="notice" hidden></div><button id="capture" type="button" hidden>Calculate now</button>
+<section id="estimate" hidden></section>
+<details id="advanced"><summary>More details &amp; corrections</summary><p id="delivery"></p><p>Estimates use the recorded buying rates at the time of completion. They may differ from actual stock costs.</p>
+<details id="manual"><summary>Enter verified actual costs</summary><p>Use the purchase bill or stock record. Enter the total cost of each line, not the price per piece. Leave unknown amounts blank.</p><form id="snapshot"><div id="lines"></div><label for="evidence">Purchase bill / record reference</label><input required id="evidence" maxlength="160" autocomplete="off"><label for="reason">Reason</label><input required id="reason" maxlength="200" autocomplete="off"><label class="check"><input id="reviewed" type="checkbox" required> I have checked these costs against the actual records.</label><button id="save">Save correction</button></form></details>
+<h3>Saved history</h3><div id="history"></div></details></section></section>
+<footer>Product profit only. Delivery charges and expenses are not included. Estimated profit is not cash received.</footer></main></body></html>
