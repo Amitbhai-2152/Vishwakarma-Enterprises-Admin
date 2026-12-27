@@ -126,3 +126,9 @@ The following entries are taken from recent GitHub commit titles and UTC commit 
 
 
 
+
+
+## 2026-12-27 — Phase 26B.3A: Financial foundation
+- Added private Financial Foundation workspace, signed owner-only production API, standalone append-only financial snapshot register, and deterministic integer-paise merchandise gross profit calculation. Read-only completed Orders bridge; confirmed merchandise revenue is already net of discounts, delivery excluded, any missing cost blocks total profit, negative profit supported. Owner-attested invoice/stock evidence and historical line totals are required because order details omit exact variant IDs and existing cost history cannot establish inventory-lot COGS. No automatic current-rate matching or retroactive estimates.
+- No changes to public site, protected product editor, existing Apps Scripts or data. Production remains disabled; see [deployment, audit, limitations and rollback](docs/FINANCIAL-FOUNDATION.md). Disable flag and redeploy to roll back while retaining history.
+- Local mocked/new regression tests passed: historical revisions, zero vs unknown, loss, discount/delivery, signed bridge, auth/origin/preview rejection, tamper detection, stale writes, retries, and no destructive writes. Existing purchase costs, payments and sales-report tests passed unchanged. Hosted preview, GitHub CI and owner-approved live verification pending.
