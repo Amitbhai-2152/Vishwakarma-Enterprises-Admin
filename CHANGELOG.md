@@ -2,6 +2,10 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-27 — Phase 26B.2: private payment management
+- Separate responsive Payments & Collections dashboard, links from Orders and Business Analytics, receipt/refund/void-with-reason, current balance, refund due on cancellation, all-time net recorded collections and clearly page-scoped outstanding totals. Real confirmed order identity/amount/status retrieved by signed read-only existing Orders list/detail; no Orders Apps Script or fulfilment changes. New isolated private payment ledger with distinct key, explicit disabled-by-default production switch, real admin/GitHub owner authentication, same-origin and exact host isolation, signed requests, revision/idempotency, no destructive corrections. No payment gateway, public changes, Product Editor, existing data or additional paid service.
+- Local mocked real cookies and HMAC, wrong spreadsheet rejection, partial payment, overpayment denial, actual refund, correction audit, cancelled liability, duplicate retry, stale revisions and no upstream contact on auth/preview deny pass. JS/TOML syntax checked; visual and actual hosted verification pending. [Setup, accounting limits, rollback](docs/PAYMENT-MANAGEMENT.md). Independent disable and preserve ledger.
+
 ## Unreleased — 2026-12-27 — Phase 26B.1: private purchase cost manager
 - Dedicated responsive admin screen with catalogue variant search, coverage, public MRP reference, private per-unit cost entry, explicit unknown and recent append-only revision history. Existing catalogue and editor untouched. Production-only API requires real admin and authorized GitHub owner session, dedicated disabled-by-default bridge, fresh HMAC/nonce, strict variant allowlist, bounded payloads, same-origin and response validation. Separate blank private spreadsheet with exact title and ID binding, no order/register or public changes. No fictional production costs.
 - Local mocked real cookie/HMAC, sheet title, duplicate variant denial, zero vs unknown, signature, preview/disabled rejection, append-only history, conflicts and idempotency tests pass; JavaScript/TOML syntax checked. Browser visual and hosted setup pending. [Private setup, boundaries and rollback](docs/PURCHASE-COSTS.md). Disable cost activation independently and retain private cost history.
@@ -118,6 +122,7 @@ The following entries are taken from recent GitHub commit titles and UTC commit 
 - Related PR/commit links
 - Tests performed/results, pending checks and limitations
 - External setup/migration (non-sensitive), compatibility and rollback
+
 
 
 
