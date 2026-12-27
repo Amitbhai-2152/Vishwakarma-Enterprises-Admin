@@ -44,7 +44,8 @@ const ack=await post(submit);assert(ack.ok);assert(!Object.hasOwn(ack,'private')
 assert((await post({...submit,overrides:[]})).ok);assert.equal(calls,4);
 now+=600001;assert.equal((await post(submit)).code,'STAFF_DENIED');assert.equal(calls,4);
 console.log('PASS: production-only owner authorization, separate secrets/epoch, preflight, session-bound grant, fixture rejection, HMAC and no private acknowledgement');
-const code=readFileSync(new URL('../apps-script/Orders.gs',import.meta.url),'utf8'),ctx=vm.createContext({Date,JSON,Number,String,Math,Array,Map,Set,Error});
+for(const script of ['Orders.gs','OrdersProduction.gs']){
+const code=readFileSync(new URL('../apps-script/'+script,import.meta.url),'utf8'),ctx=vm.createContext({Date,JSON,Number,String,Math,Array,Map,Set,Error});
 vm.runInContext(code,ctx);
 const row=['VE-000001',1,'VE-ABCDEFGH',new Date().toISOString(),null,'Mock','9876543210','pickup','','',800,0,0,800,0,800,'','UNCONFIRMED'];
 const item={name:'Mock pipe',brand:'Fixture',size:'25 mm',unit:'piece',quantity:2,amountPaise:80000};
@@ -54,6 +55,7 @@ assert.equal(detail().staffOrder,undefined);assert(!Object.hasOwn(detail().items
 ctx.items=[{...item,staffActor:'Amitbhai-2152',priceSource:'STAFF_OVERRIDE',catalogueMrpPaise:45000,sellingPricePaise:40000}];
 const d=detail();assert.equal(d.staffOrder,true);assert.equal(d.items[0].sellingPricePaise,40000);assert.equal(d.items[0].catalogueMrpPaise,45000);assert.equal(d.mrpPaise,80000);
 assert(!Object.hasOwn(d.items[0],'staffActor'));
+}
 const ui=readFileSync(new URL('../orders.js',import.meta.url),'utf8');
 assert.match(ui,/Items selling subtotal/);assert.match(ui,/Catalogue MRP:/);
 console.log('PASS: existing order details compatible; staff audit privately labelled as selling rate and unchanged catalogue MRP.');
@@ -63,3 +65,4 @@ const markup=readFileSync(new URL('../staff-price-production.html',import.meta.u
 assert.match(popup,/REGISTER_DENIED:/);assert.match(popup,/REGISTER_VERSION:/);assert.match(popup,/STAFF_KEY_CONFIG:/);
 assert.match(popup,/Object.hasOwn\(messages,code\)/);assert.match(popup,/writeText\(visibleCode\)/);assert.match(markup,/id="diagnostic-code"/);
 console.log('PASS: owner-only diagnostic codes and whitelisted popup text; no credential values displayed.');
+

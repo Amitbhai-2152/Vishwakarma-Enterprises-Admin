@@ -101,8 +101,12 @@ function detail(source,history,register){
   const r=source.row,s=currentState(history);let items;
   try{items=JSON.parse(String(register.getRange(source.index,19).getValue()));}catch{fail('SCHEMA');}
   if(!Array.isArray(items)||items.length<1||items.length>100)fail('SCHEMA');
-  const safeItems=items.map(i=>({name:cleanCell(i.name||i.productId,180),brand:cleanCell(i.brand,120),size:cleanCell(i.size,120),unit:cleanCell(i.unit,20),quantity:integer(i.quantity,1,9999)?i.quantity:0,amountPaise:amount(i.amountPaise)?i.amountPaise:null}));
-  return {...summary(source,history),mobile:cleanCell(r[6],24),address:cleanCell(r[8],280),instructions:cleanCell(r[9],180),mrpPaise:rupeesToPaise(r[10]),discountPaise:rupeesToPaise(r[12]),offer:cleanCell(r[16],40),items:safeItems,
+  const hasStaffAudit=i=>i&&i.staffActor==='Amitbhai-2152'&&['STAFF_OVERRIDE','CATALOGUE'].includes(i.priceSource)&&
+    (i.catalogueMrpPaise===null||amount(i.catalogueMrpPaise))&&amount(i.sellingPricePaise)&&i.sellingPricePaise>0;
+  const staffOrder=items.every(hasStaffAudit);
+  const safeItems=items.map(i=>({name:cleanCell(i.name||i.productId,180),brand:cleanCell(i.brand,120),size:cleanCell(i.size,120),unit:cleanCell(i.unit,20),quantity:integer(i.quantity,1,9999)?i.quantity:0,amountPaise:amount(i.amountPaise)?i.amountPaise:null,
+    ...(staffOrder?{priceSource:i.priceSource,catalogueMrpPaise:i.catalogueMrpPaise,sellingPricePaise:i.sellingPricePaise}:{} )}));
+  return {...summary(source,history),mobile:cleanCell(r[6],24),address:cleanCell(r[8],280),instructions:cleanCell(r[9],180),mrpPaise:rupeesToPaise(r[10]),discountPaise:rupeesToPaise(r[12]),offer:cleanCell(r[16],40),items:safeItems,...(staffOrder?{staffOrder:true}:{}),
     itemsPaise:s.itemsPaise,deliveryPaise:s.deliveryPaise,allowed:allowedNext(s.status,r[7]),history:history.slice(-20).reverse()};
 }
 function processAction(p,tables){
@@ -180,3 +184,4 @@ function verifyOrdersBridge(){
   if(data.ok!==true||data.version!==1||data.mode!==ORDERS_MODE||data.nonce!==env.nonce||!Array.isArray(data.orders)||data.orders.length!==0)throw Error('Bridge verification failed. Check the deployment and properties.');
   console.log('PASS: Signed read-only bridge request confirmed. No customer rows or values logged; no status changes made.');
 }
+
