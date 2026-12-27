@@ -2,6 +2,11 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-27 — Phase 24C.1: production admin generator only
+- Owner reported GitHub OAuth redirect mismatch on TEST previews. Add separate Shop Price Code page/card from main, retaining existing admin and GitHub owner session validators and unchanged OAuth callback. Automatic ten-minute rotating code, countdown/copy, no user-selected code, server-only production-specific HMAC seed.
+- Production-only exact host/deploy context, explicit disabled-by-default switch and independent seed; reject preview and TEST generator variables. No public unlock or order integration, no changes to Product Editor, offers, catalogue, checkout, registers or existing production settings. The TEST draft admin PR #24 and public draft PR #56 remain separate. Setup/rollback: [STAFF-PRICE-CODE-PRODUCTION.md](docs/STAFF-PRICE-CODE-PRODUCTION.md).
+- Verification: offline code/handler regression includes expiry, rotation, production gating, preview and TEST rejection, actual session-cookie validators, origin, denial of custom codes, cache and persistence checks. Hosted owner verification pending. No production deployment, secrets, OAuth, or external configuration changed.
+
 ## Unreleased — 2026-12-22 — Phase 15A.3: Cloudflare complaint origin readiness
 - Allow the exact new customer workers.dev origin in the existing production complaint CORS handler, preserving GitHub origin and existing TEST/preview isolation, signing, validation, rate limits and no public read. No product editor or external settings changed. Public counterpart branch: `phase15b-cloudflare-live-gate`.
 - Local mock complaint and customer environment suites PASS; verified only exact new origin preflight accepted, preview/foreign origins rejected, other environments unchanged. Real deployment and read-only preflight pending. Roll back by reverting this change if required; no private data recovery needed.
