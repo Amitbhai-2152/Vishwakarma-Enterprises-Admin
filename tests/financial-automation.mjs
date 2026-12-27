@@ -56,3 +56,18 @@ const actual={action:'save',order:o2,revision:1,requestId:'5'.repeat(32),costs:[
 assert.throws(()=>client({action:'capture',id:o2.id,reference:o2.reference,fingerprint:o2.fingerprint,revision:0,requestId:'6'.repeat(32),costs:[0,0]}));
 current=raw2;const listing=await(await post(list)).json();assert.equal(listing.rows[0].state,'VERIFIED');assert.equal((await post({action:'capture',id:o2.id,reference:o2.reference,fingerprint:o2.fingerprint,revision:0,requestId:'4'.repeat(32)})).status,200);
 console.log('PASS: exact registered variant, historical cutoff, later rate exclusion, cleared rate, unresolved identity, estimated vs verified accounting, read-only source binding, one-click idempotency, status queue, and actual evidence correction.');
+
+// Scheduled capture uses only verified complete order activity, never source writes.
+const AH=vm.runInContext('F_ACTIVITY_HEADERS',ctx),raw3={...raw2,id:'VE-000003',reference:'VE-ABCDEFGK'},raw4={...raw2,id:'VE-000004',reference:'VE-ABCDEFGM'};
+const makeRow=(raw,n)=>{const r=Array(21).fill('');r[0]=raw.id;r[1]=n;r[2]=raw.reference;r[3]='2025-12-25T10:00:00.000Z';r[7]='delivery';r[17]='UNCONFIRMED';r[18]=JSON.stringify(raw.items);return r;};
+const events=raw=>[[raw.id,raw.reference,1,'2025-12-26T08:00:00.000Z','CONFIRMED',90000,10000,100000,''],[raw.id,raw.reference,2,'2025-12-26T09:00:00.000Z','OUT_FOR_DELIVERY',90000,10000,100000,''],[raw.id,raw.reference,3,at,'COMPLETED',90000,10000,100000,'']];
+const orderRows=[ORDER_HEADERS,makeRow(raw2,2),makeRow(raw3,3),makeRow(raw4,4)],activityRows=[AH,...events(raw2),...events(raw3),[raw4.id,raw4.reference,1,at,'CANCELLED','','','','']];
+sourceBooks.set(orderId,{getId:()=>orderId,getName:()=> 'Vishwakarma Enterprises – Estimate Register',getSheetByName:name=>sourceSheet(name==='Order Activity'?activityRows:orderRows)});
+const beforeAuto=writes;assert.equal(ctx.financeAutoCaptureTick().disabled,true);assert.equal(writes,beforeAuto);
+const triggers=[];ctx.ScriptApp={getProjectTriggers:()=>triggers,newTrigger:handler=>({timeBased:()=>({everyMinutes:n=>({create:()=>{assert.equal(n,15);triggers.push({getHandlerFunction:()=>handler});}})})}),deleteTrigger:t=>triggers.splice(triggers.indexOf(t),1)};
+assert.throws(()=>ctx.installFinanceAutoCapture());props.FINANCE_AUTO_ENABLED='true';ctx.installFinanceAutoCapture();ctx.installFinanceAutoCapture();assert.equal(triggers.length,1);
+let tick=ctx.financeAutoCaptureTick();assert.equal(tick.captured,1);assert.equal(writes,beforeAuto+1);assert.equal(ctx.financeAutoCaptureTick().captured,0);assert.equal(writes,beforeAuto+1);
+const captured=write({action:'history',id:raw3.id,reference:raw3.reference}).records[0];assert.equal(captured.kind,'ESTIMATED');assert.deepEqual(captured.costs,[30000,null]);assert.equal(checkedSnapshot(captured,order(raw3)).estimatedGrossPaise,null);assert.equal(write({action:'history',id:raw4.id,reference:raw4.reference}).records.length,0);
+const old=activityRows[7][2];activityRows[7][2]=9;assert.throws(()=>ctx.financeAutoCaptureTick());activityRows[7][2]=old;assert.equal(writes,beforeAuto+1);
+ctx.stopFinanceAutoCapture();assert.equal(triggers.length,0);assert.equal(ctx.financeAutoCaptureTick().disabled,true);assert.equal(sourceWrites,0);
+console.log('PASS: scheduled capture opt-in, one trigger, completed-only, same fingerprint as signed Orders, no duplicates, no cancellation capture, corrupt history rejection, kill switch and no source mutations.');

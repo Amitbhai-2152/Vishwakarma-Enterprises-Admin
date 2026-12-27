@@ -48,11 +48,16 @@ function finApply(p,s){
  if(prev.length&&prev[0].fingerprint!==o.fingerprint||a.refs.has(o.reference)&&a.refs.get(o.reference)!==o.id)finFail('FINGERPRINT');
  if(prev.length!==p.revision)finFail('CONFLICT');if(a.n>=FIN_LIMIT)finFail('CAPACITY');
  if(auto)x=finEvidence(finEstimate(o),o);
+ return finAppend(s,a,o,x,p.revision,p.requestId);
+}
+function finAppend(s,a,o,x,revision,requestId){
+ const prev=a.orders.get(o.id)||[];
+ if(prev.length!==revision||a.requests.has(requestId)||a.refs.has(o.reference)&&a.refs.get(o.reference)!==o.id||a.n>=FIN_LIMIT)finFail('CONFLICT');
  const at=new Date().toISOString();if(at<o.completedAt||prev.length&&at<prev.at(-1).at)finFail('BAD_REQUEST');
- const record={id:o.id,reference:o.reference,fingerprint:o.fingerprint,revision:p.revision+1,requestId:p.requestId,at,...x},row=a.n+2;
+ const record={id:o.id,reference:o.reference,fingerprint:o.fingerprint,revision:revision+1,requestId,at,...x},row=a.n+2;
  if(row>s.getMaxRows())s.insertRowsAfter(s.getMaxRows(),500);
  s.getRange(row,1,1,8).setNumberFormat('@');s.getRange(row,4,1,1).setNumberFormat('0');
- s.getRange(row,1,1,8).setValues([[o.id,o.reference,o.fingerprint,record.revision,p.requestId,at,JSON.stringify(o),JSON.stringify(x)]]);SpreadsheetApp.flush();return {record};
+ s.getRange(row,1,1,8).setValues([[o.id,o.reference,o.fingerprint,record.revision,requestId,at,JSON.stringify(o),JSON.stringify(x)]]);SpreadsheetApp.flush();a.n++;prev.push(record);a.orders.set(o.id,prev);a.requests.set(requestId,record);a.refs.set(o.reference,o.id);return {record};
 }
 function finOut(d){return ContentService.createTextOutput(JSON.stringify(d)).setMimeType(ContentService.MimeType.JSON);}
 function doGet(){return finOut({ok:true,service:'private-financial-snapshots',mode:'FINANCE_PRODUCTION',version:1});}
