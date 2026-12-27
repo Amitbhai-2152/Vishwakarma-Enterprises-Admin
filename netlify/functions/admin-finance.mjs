@@ -12,7 +12,7 @@ async function send(fetcher,url,key,mode,body,clock,signal){
  const issuedAt=clock(),nonce=randomBytes(16).toString('hex'),payload=JSON.stringify(body),prefix=mode==='PRODUCTION'?'PRODUCTION':'VE_FINANCE_PROD_V1',signature=createHmac('sha256',key).update([prefix,issuedAt,nonce,payload].join('\n')).digest('hex');
  let r=await fetcher(url,{method:'POST',redirect:'manual',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({version:1,mode,issuedAt,nonce,payload,signature})});
  if([302,303].includes(r.status)){const u=new URL(r.headers.get('location')||'');if(u.origin!=='https://script.googleusercontent.com'||u.pathname!=='/macros/echo'||u.username||u.password)throw Error('RESPONSE');r=await fetcher(u.href,{method:'GET',redirect:'error',signal});}
- if(!r.ok)throw Error('HTTP');const d=await readJSON(r,1400000);if(d?.ok===false&&d.code==='DENIED')throw Error('DENIED');if(d?.version!==1||d.mode!==mode||d.nonce!==nonce)throw Error('RESPONSE');if(d.ok!==true)throw Error(typeof d.code==='string'&&['CONFLICT','REQUEST_CONFLICT','FINGERPRINT','SCHEMA','CAPACITY','BUSY','NOT_BOUND','BAD_REQUEST','REPLAY','AMOUNT','ORDER_STATUS','TARGET','TOTAL_CHANGED','NOT_FOUND'].includes(d.code)?d.code:'UNAVAILABLE');return d;
+ if(!r.ok)throw Error('HTTP');const d=await readJSON(r,1400000);if(d?.ok===false&&d.code==='DENIED')throw Error('DENIED');if(d?.version!==1||d.mode!==mode||d.nonce!==nonce)throw Error('RESPONSE');if(d.ok!==true)throw Error(typeof d.code==='string'&&['CONFLICT','REQUEST_CONFLICT','FINGERPRINT','SOURCE_SCHEMA','SOURCES_NOT_CONFIGURED','SCHEMA','CAPACITY','BUSY','NOT_BOUND','BAD_REQUEST','REPLAY','AMOUNT','ORDER_STATUS','TARGET','TOTAL_CHANGED','NOT_FOUND'].includes(d.code)?d.code:'UNAVAILABLE');return d;
 }
 export function createFinanceHandler({env=process.env,verifyAdmin=validAdminSession,readOwner=readGithubSession,fetcher=fetch,clock=Date.now}={}){
  return async(req,context)=>{
@@ -32,25 +32,29 @@ export function createFinanceHandler({env=process.env,verifyAdmin=validAdminSess
     const d=await send(fetcher,ou,ok,'PRODUCTION',{action:'list',page:p.page,status:'COMPLETED',query:p.query},clock,signal);
     if(!Array.isArray(d.orders)||d.orders.length>25||d.pageSize!==25||!Number.isInteger(d.page)||d.page<1||!Number.isInteger(d.total)||d.total<0||d.total>10000)throw Error('RESPONSE');
     const rows=d.orders.map(o=>{if(!identity(o)||o.status!=='COMPLETED'||!amount(o.totalPaise))throw Error('RESPONSE');return {id:o.id,reference:o.reference,totalPaise:o.totalPaise};});
-    return reply(200,{ok:true,rows,page:d.page,total:d.total,pageSize:25});
+    const q=await send(fetcher,fu,fk,'FINANCE_PRODUCTION',{action:'listStatus',orders:rows.map(({id,reference})=>({id,reference}))},clock,signal);
+    if(!Array.isArray(q.statuses)||q.statuses.length!==rows.length)throw Error('RESPONSE');
+    const states=['NOT_CAPTURED','ESTIMATE_INCOMPLETE','ESTIMATED','VERIFIED_INCOMPLETE','VERIFIED'];
+    const enriched=rows.map((o,i)=>{const s=q.statuses[i];if(s?.id!==o.id||s.reference!==o.reference||!states.includes(s.state))throw Error('RESPONSE');return {...o,state:s.state};});
+    return reply(200,{ok:true,rows:enriched,page:d.page,total:d.total,pageSize:25});
    }
    const d=await send(fetcher,ou,ok,'PRODUCTION',{action:'detail',id:p.id,reference:p.reference},clock,signal),o=order(d.order);
    if(o.id!==p.id||o.reference!==p.reference)throw Error('RESPONSE');
-   if(p.action==='save'){
+   if(p.action==='save'||p.action==='capture'){
     if(p.fingerprint!==o.fingerprint)return fail(409,'ORDER_CHANGED');
-    calculate(o,p.costs);
+    if(p.action==='save')calculate(o,p.costs);
    }
-   const body=p.action==='detail'?{action:'history',id:o.id,reference:o.reference}:{action:'save',order:o,revision:p.revision,requestId:p.requestId,costs:p.costs,evidence:p.evidence,reason:p.reason};
+   const body=p.action==='detail'?{action:'history',id:o.id,reference:o.reference}:p.action==='capture'?{action:'capture',order:o,revision:0,requestId:p.requestId}:{action:'save',order:o,revision:p.revision,requestId:p.requestId,costs:p.costs,evidence:p.evidence,reason:p.reason};
    const q=await send(fetcher,fu,fk,'FINANCE_PRODUCTION',body,clock,signal);
-   if(p.action==='save'){
+   if(p.action==='save'||p.action==='capture'){
     const e=checkedSnapshot(q.record,o);
-    if(e.requestId!==p.requestId||e.revision!==p.revision+1||JSON.stringify(e.costs)!==JSON.stringify(p.costs)||e.evidence!==p.evidence||e.reason!==p.reason)throw Error('RESPONSE');
+    if(e.requestId!==p.requestId||e.revision!==p.revision+1||(p.action==='capture'?e.kind!=='ESTIMATED':e.kind==='ESTIMATED'||JSON.stringify(e.costs)!==JSON.stringify(p.costs)||e.evidence!==p.evidence||e.reason!==p.reason))throw Error('RESPONSE');
     return reply(200,{ok:true,order:o,record:e});
    }
    if(!Array.isArray(q.records)||q.records.length>100)throw Error('RESPONSE');
    const records=q.records.map(r=>checkedSnapshot(r,o));if(records.some((r,i)=>r.revision!==i+1)||new Set(records.map(r=>r.requestId)).size!==records.length)throw Error('RESPONSE');
    return reply(200,{ok:true,order:o,records});
-  }catch(e){const code=e?.name==='TimeoutError'||e?.name==='AbortError'?'TIMEOUT':e.message;const safe=['CONFLICT','REQUEST_CONFLICT','FINGERPRINT','CAPACITY','BUSY','SCHEMA','NOT_BOUND','REPLAY','BAD_REQUEST','DENIED','TIMEOUT','NOT_FOUND'];return fail(['CONFLICT','REQUEST_CONFLICT','FINGERPRINT'].includes(code)?409:502,safe.includes(code)?code:'RESPONSE');}
+  }catch(e){const code=e?.name==='TimeoutError'||e?.name==='AbortError'?'TIMEOUT':e.message;const safe=['CONFLICT','REQUEST_CONFLICT','FINGERPRINT','SOURCE_SCHEMA','SOURCES_NOT_CONFIGURED','CAPACITY','BUSY','SCHEMA','NOT_BOUND','REPLAY','BAD_REQUEST','DENIED','TIMEOUT','NOT_FOUND'];return fail(['CONFLICT','REQUEST_CONFLICT','FINGERPRINT'].includes(code)?409:502,safe.includes(code)?code:'RESPONSE');}
  };
 }
 export default createFinanceHandler();

@@ -18,7 +18,9 @@ function finOrder(o){
  return {...a,fingerprint:o.fingerprint};
 }
 function finEvidence(x,o){
- if(!finExact(x,['costs','evidence','reason'])||!Array.isArray(x.costs)||x.costs.length!==o.lines.length||!x.costs.every(c=>c===null||finAmount(c))||!finText(x.evidence,160)||!x.evidence.trim()||!finText(x.reason,200)||!x.reason.trim())finFail('BAD_REQUEST');
+ const estimated=finExact(x,['costs','evidence','reason','kind','provenance'])&&x.kind==='ESTIMATED';
+ if((!estimated&&!finExact(x,['costs','evidence','reason']))||!Array.isArray(x.costs)||x.costs.length!==o.lines.length||!x.costs.every(c=>c===null||finAmount(c))||!finText(x.evidence,160)||!x.evidence.trim()||!finText(x.reason,200)||!x.reason.trim())finFail('BAD_REQUEST');
+ if(estimated&&!finEstimateProof(x,o))finFail('BAD_REQUEST');
  return x;
 }
 function finProp(k){return PropertiesService.getScriptProperties().getProperty(k)||'';}
@@ -34,12 +36,18 @@ function finRead(s){
 }
 function finApply(p,s){
  const a=finRead(s);
+ if(finExact(p,['action','orders'])&&p.action==='listStatus'&&Array.isArray(p.orders)&&p.orders.length<=25&&p.orders.every(o=>finExact(o,['id','reference'])&&finIdentity(o))&&new Set(p.orders.map(o=>o.id)).size===p.orders.length){
+  return {statuses:p.orders.map(o=>{const history=a.orders.get(o.id)||[];if(history.some(r=>r.reference!==o.reference)||a.refs.has(o.reference)&&a.refs.get(o.reference)!==o.id)finFail('FINGERPRINT');const r=history.at(-1);return {id:o.id,reference:o.reference,state:!r?'NOT_CAPTURED':r.kind==='ESTIMATED'?(r.costs.some(c=>c===null)?'ESTIMATE_INCOMPLETE':'ESTIMATED'):(r.costs.some(c=>c===null)?'VERIFIED_INCOMPLETE':'VERIFIED')};})};
+ }
  if(finExact(p,['action','id','reference'])&&p.action==='history'&&finIdentity(p)){const records=a.orders.get(p.id)||[];if(records.some(r=>r.reference!==p.reference)||a.refs.has(p.reference)&&a.refs.get(p.reference)!==p.id)finFail('FINGERPRINT');return {records};}
- if(!finExact(p,['action','order','revision','requestId','costs','evidence','reason'])||p.action!=='save'||!Number.isInteger(p.revision)||p.revision<0||p.revision>=100||!finToken(p.requestId))finFail('BAD_REQUEST');
- const o=finOrder(p.order),x=finEvidence({costs:p.costs,evidence:p.evidence,reason:p.reason},o),prev=a.orders.get(o.id)||[],old=a.requests.get(p.requestId);
- if(old){if(old.id!==o.id||old.reference!==o.reference||old.fingerprint!==o.fingerprint||old.revision!==p.revision+1||JSON.stringify(old.costs)!==JSON.stringify(x.costs)||old.evidence!==x.evidence||old.reason!==x.reason)finFail('REQUEST_CONFLICT');return {record:old};}
+ const auto=finExact(p,['action','order','revision','requestId'])&&p.action==='capture'&&p.revision===0;
+ if((!auto&&(!finExact(p,['action','order','revision','requestId','costs','evidence','reason'])||p.action!=='save'))||!Number.isInteger(p.revision)||p.revision<0||p.revision>=100||!finToken(p.requestId))finFail('BAD_REQUEST');
+ const o=finOrder(p.order),prev=a.orders.get(o.id)||[],old=a.requests.get(p.requestId);
+ let x=auto?null:finEvidence({costs:p.costs,evidence:p.evidence,reason:p.reason},o);
+ if(old){if(old.id!==o.id||old.reference!==o.reference||old.fingerprint!==o.fingerprint||old.revision!==p.revision+1||(auto?old.kind!=='ESTIMATED':old.kind==='ESTIMATED'||JSON.stringify(old.costs)!==JSON.stringify(x.costs)||old.evidence!==x.evidence||old.reason!==x.reason))finFail('REQUEST_CONFLICT');return {record:old};}
  if(prev.length&&prev[0].fingerprint!==o.fingerprint||a.refs.has(o.reference)&&a.refs.get(o.reference)!==o.id)finFail('FINGERPRINT');
  if(prev.length!==p.revision)finFail('CONFLICT');if(a.n>=FIN_LIMIT)finFail('CAPACITY');
+ if(auto)x=finEvidence(finEstimate(o),o);
  const at=new Date().toISOString();if(at<o.completedAt||prev.length&&at<prev.at(-1).at)finFail('BAD_REQUEST');
  const record={id:o.id,reference:o.reference,fingerprint:o.fingerprint,revision:p.revision+1,requestId:p.requestId,at,...x},row=a.n+2;
  if(row>s.getMaxRows())s.insertRowsAfter(s.getMaxRows(),500);
@@ -49,4 +57,4 @@ function finApply(p,s){
 function finOut(d){return ContentService.createTextOutput(JSON.stringify(d)).setMimeType(ContentService.MimeType.JSON);}
 function doGet(){return finOut({ok:true,service:'private-financial-snapshots',mode:'FINANCE_PRODUCTION',version:1});}
 function finVerified(e){if(!finExact(e,['version','mode','issuedAt','nonce','payload','signature'])||e.version!==1||e.mode!=='FINANCE_PRODUCTION'||!Number.isSafeInteger(e.issuedAt)||Math.abs(Date.now()-e.issuedAt)>120000||!finToken(e.nonce)||typeof e.payload!=='string'||e.payload.length>65000||!finHash(e.signature)||!finHash(finProp('FINANCE_KEY')))return false;const expected=finHex(Utilities.computeHmacSha256Signature(['VE_FINANCE_PROD_V1',e.issuedAt,e.nonce,e.payload].join('\n'),finProp('FINANCE_KEY'),Utilities.Charset.UTF_8));let diff=0;for(let i=0;i<64;i++)diff|=expected.charCodeAt(i)^e.signature.charCodeAt(i);return diff===0;}
-function doPost(event){let nonce='';try{const raw=event?.postData?.contents;if(event?.queryString||typeof raw!=='string'||raw.length>150000)return finOut({ok:false,code:'DENIED'});let e;try{e=JSON.parse(raw);}catch{return finOut({ok:false,code:'DENIED'});}if(!finVerified(e))return finOut({ok:false,code:'DENIED'});nonce=e.nonce;const lock=LockService.getScriptLock();if(!lock.tryLock(10000))finFail('BUSY');try{const cache=CacheService.getScriptCache(),k='fin:'+nonce;if(cache.get(k))finFail('REPLAY');cache.put(k,'1',240);return finOut({ok:true,version:1,mode:'FINANCE_PRODUCTION',nonce,...finApply(JSON.parse(e.payload),finBook(false).getSheetByName(FIN_TAB))});}finally{lock.releaseLock();}}catch(e){const codes=['NOT_BOUND','SCHEMA','CAPACITY','BUSY','BAD_REQUEST','REPLAY','CONFLICT','REQUEST_CONFLICT','FINGERPRINT'];return finOut({ok:false,version:1,mode:'FINANCE_PRODUCTION',nonce,code:codes.includes(e?.code)?e.code:'UNAVAILABLE'});}}
+function doPost(event){let nonce='';try{const raw=event?.postData?.contents;if(event?.queryString||typeof raw!=='string'||raw.length>150000)return finOut({ok:false,code:'DENIED'});let e;try{e=JSON.parse(raw);}catch{return finOut({ok:false,code:'DENIED'});}if(!finVerified(e))return finOut({ok:false,code:'DENIED'});nonce=e.nonce;const lock=LockService.getScriptLock();if(!lock.tryLock(10000))finFail('BUSY');try{const cache=CacheService.getScriptCache(),k='fin:'+nonce;if(cache.get(k))finFail('REPLAY');cache.put(k,'1',240);return finOut({ok:true,version:1,mode:'FINANCE_PRODUCTION',nonce,...finApply(JSON.parse(e.payload),finBook(false).getSheetByName(FIN_TAB))});}finally{lock.releaseLock();}}catch(e){const codes=['NOT_BOUND','SCHEMA','CAPACITY','BUSY','BAD_REQUEST','REPLAY','CONFLICT','REQUEST_CONFLICT','FINGERPRINT','SOURCE_SCHEMA','SOURCES_NOT_CONFIGURED'];return finOut({ok:false,version:1,mode:'FINANCE_PRODUCTION',nonce,code:codes.includes(e?.code)?e.code:'UNAVAILABLE'});}}

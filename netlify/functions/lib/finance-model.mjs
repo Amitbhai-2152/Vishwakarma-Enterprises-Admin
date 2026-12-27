@@ -1,9 +1,11 @@
 import {createHash} from 'node:crypto';
+import {validVariant} from './cost-model.mjs';
 import {identity,exact,amount,txt,token,MAX} from './payment-model.mjs';
 export const iso=v=>typeof v==='string'&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v;
 export function client(p){
  if(exact(p,['action','page','query'])&&p.action==='list'&&Number.isInteger(p.page)&&p.page>=1&&p.page<=1000&&txt(p.query,80))return p;
  if(exact(p,['action','id','reference'])&&p.action==='detail'&&identity(p))return p;
+ if(exact(p,['action','id','reference','fingerprint','revision','requestId'])&&p.action==='capture'&&identity(p)&&typeof p.fingerprint==='string'&&/^[a-f0-9]{64}$/.test(p.fingerprint)&&p.revision===0&&token(p.requestId))return p;
  if(exact(p,['action','id','reference','fingerprint','revision','requestId','costs','evidence','reason','reviewed'])&&p.action==='save'&&identity(p)&&/^[a-f0-9]{64}$/.test(p.fingerprint)&&Number.isInteger(p.revision)&&p.revision>=0&&p.revision<100&&token(p.requestId)&&Array.isArray(p.costs)&&p.costs.length>=1&&p.costs.length<=100&&p.costs.every(v=>v===null||amount(v))&&txt(p.evidence,160)&&p.evidence.trim()&&txt(p.reason,200)&&p.reason.trim()&&p.reviewed===true)return p;
  throw Error('BAD_REQUEST');
 }
@@ -23,6 +25,22 @@ export function calculate(o,costs){
  return {knownCostPaise:known,missing,cogsPaise:missing?null:known,merchandiseGrossPaise:missing?null:o.itemsPaise-known};
 }
 export function checkedSnapshot(s,o){
- if(!exact(s,['id','reference','fingerprint','revision','requestId','at','costs','evidence','reason'])||s.id!==o.id||s.reference!==o.reference||s.fingerprint!==o.fingerprint||!Number.isInteger(s.revision)||s.revision<1||s.revision>100||!token(s.requestId)||!iso(s.at)||s.at<o.completedAt||!txt(s.evidence,160)||!s.evidence.trim()||!txt(s.reason,200)||!s.reason.trim())throw Error('SNAPSHOT_RESPONSE');
- return {...s,...calculate(o,s.costs)};
+ const keys=['id','reference','fingerprint','revision','requestId','at','costs','evidence','reason'],estimated=exact(s,[...keys,'kind','provenance'])&&s.kind==='ESTIMATED';
+ if((!estimated&&!exact(s,keys))||s.id!==o.id||s.reference!==o.reference||s.fingerprint!==o.fingerprint||!Number.isInteger(s.revision)||s.revision<1||s.revision>100||!token(s.requestId)||!iso(s.at)||s.at<o.completedAt||!txt(s.evidence,160)||!s.evidence.trim()||!txt(s.reason,200)||!s.reason.trim())throw Error('SNAPSHOT_RESPONSE');
+ const totals=calculate(o,s.costs);
+ if(estimated){
+  if(s.revision!==1||!Array.isArray(s.provenance)||s.provenance.length!==o.lines.length||!s.provenance.every((p,i)=>{
+   if(!exact(p,['variant','rate','status'])||!['IDENTITY_UNAVAILABLE','NO_HISTORICAL_RATE','RATE_CLEARED','COST_LIMIT','ESTIMATED'].includes(p.status))return false;
+   if(p.status==='IDENTITY_UNAVAILABLE')return p.variant===null&&p.rate===null&&s.costs[i]===null;
+   if(!validVariant(p.variant)||p.variant[1]!==o.lines[i].brand||p.variant[2]!==o.lines[i].size||p.variant[4]!==o.lines[i].unit)return false;
+   if(p.status==='NO_HISTORICAL_RATE')return p.rate===null&&s.costs[i]===null;
+   const r=p.rate;if(!exact(r,['at','revision','unitCost'])||!iso(r.at)||r.at>o.completedAt||!Number.isInteger(r.revision)||r.revision<1||r.revision>20000||!(r.unitCost===null||amount(r.unitCost)))return false;
+   if(p.status==='RATE_CLEARED')return r.unitCost===null&&s.costs[i]===null;
+   if(r.unitCost===null)return false;const total=r.unitCost*o.lines[i].quantity;
+   return p.status==='ESTIMATED'?amount(total)&&s.costs[i]===total:!amount(total)&&s.costs[i]===null;
+  }))throw Error('SNAPSHOT_RESPONSE');
+  // Estimate may be incomplete; never expose an estimated number as verified COGS/profit.
+  return {...s,knownCostPaise:null,missing:totals.missing,cogsPaise:null,merchandiseGrossPaise:null,estimatedKnownCostPaise:totals.knownCostPaise,estimatedCogsPaise:totals.cogsPaise,estimatedGrossPaise:totals.merchandiseGrossPaise};
+ }
+ return {...s,...totals};
 }
