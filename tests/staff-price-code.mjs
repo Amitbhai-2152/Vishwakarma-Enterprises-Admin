@@ -55,5 +55,5 @@ const html=fs.readFileSync(new URL('../staff-price-code.html',import.meta.url),'
 assert.match(html,/id="code" type="text" readonly/);assert.match(html,/id="secret-panel" hidden/);assert.match(html,/id="copy" type="button" disabled/);
 assert.match(js,/navigator.clipboard.writeText/);assert.match(js,/visibilitychange/);assert.match(js,/clearCode\(\);void refresh\(\)/);
 assert(!/localStorage|sessionStorage|Math\.random|STAFF_PRICE_PROD_CODE_KEY/.test(html+js));
-assert(!html.includes('STAFF-DEMO'));assert.match(html,/Custom-price billing is not connected yet/);
+assert(!html.includes('STAFF-DEMO'));assert.match(html,/when authorized shop mode is enabled/);
 console.log('PASS: server-only 40-bit rotating code, expiry, separate key, production-only gating, actual auth cookies, origin, no cache, no custom code, no browser persistence.');
