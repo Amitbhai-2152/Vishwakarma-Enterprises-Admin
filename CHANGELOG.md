@@ -2,6 +2,10 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-27 — Phase 26B.1: private purchase cost manager
+- Dedicated responsive admin screen with catalogue variant search, coverage, public MRP reference, private per-unit cost entry, explicit unknown and recent append-only revision history. Existing catalogue and editor untouched. Production-only API requires real admin and authorized GitHub owner session, dedicated disabled-by-default bridge, fresh HMAC/nonce, strict variant allowlist, bounded payloads, same-origin and response validation. Separate blank private spreadsheet with exact title and ID binding, no order/register or public changes. No fictional production costs.
+- Local mocked real cookie/HMAC, sheet title, duplicate variant denial, zero vs unknown, signature, preview/disabled rejection, append-only history, conflicts and idempotency tests pass; JavaScript/TOML syntax checked. Browser visual and hosted setup pending. [Private setup, boundaries and rollback](docs/PURCHASE-COSTS.md). Disable cost activation independently and retain private cost history.
+
 ## Unreleased — 2026-12-27 — Phase 25.2: production Orders recovery
 - Owner reports existing Orders and analytics both rejected and deployed health JSON lacks production mode, consistent with legacy Orders.gs deployed instead of OrdersProduction.gs. Apply staff-only pricing audit display to the production-specific core, preserving its existing mode-bound signature, binding, quote and guarded analytics paths. Correct prior deployment documentation and add a private recovery procedure. No external deployment, properties or data changes performed.
 - Local staff production/legacy detail, existing Orders and analytics regression suites pass; owner must confirm correct deployment, restore production source and verify live health, Orders and analytics. Revert code if necessary without deleting data or restoring the incorrectly deployed legacy script.
@@ -114,5 +118,6 @@ The following entries are taken from recent GitHub commit titles and UTC commit 
 - Related PR/commit links
 - Tests performed/results, pending checks and limitations
 - External setup/migration (non-sensitive), compatibility and rollback
+
 
 
