@@ -2,6 +2,10 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-27 — Phase 24E: disabled production custom billing bridge
+- Owner reported all five Phase 24D TEST checks passed. Add separate production-only signed checkout route and popup on existing admin host, with existing owner/admin authentication, current rotating code, production-only key/epoch, read-only signed register readiness check and explicit switch. Same fixed production register /exec destination, no user-supplied endpoint. Existing TEST bridge and protected Product Editor untouched.
+- Expose staff-only original MRP/selling price audit in private Orders.gs/detail UI; normal response/schema/status flow remains compatible. No notification or tracking deployment changes. Setup, activation and rollback in [STAFF-PRICE-PRODUCTION.md](docs/STAFF-PRICE-PRODUCTION.md); companion public branch phase24e-production-staff-billing. Local mocked production/TEST bridge, generator and Orders detail tests passed; hosted verification pending. No external deployments, variables or rows modified.
+
 ## Unreleased — 2026-12-27 — Phase 24D: authenticated TEST checkout bridge
 - Add a disabled-by-default same-origin authenticated bridge and small admin popup on the existing production admin host; do not alter OAuth or the protected Product Editor. Exact approved Cloudflare TEST version preview, current rotating code, existing authorized admin/GitHub session, in-memory bounded grant, fixed fictional identity/items, server-only HMAC and TEST destination. Existing production generator and delivery/order settings unchanged.
 - Companion public draft PR #56. See [STAFF-PRICE-TEST-HANDOFF.md](docs/STAFF-PRICE-TEST-HANDOFF.md) for private setup and rollback. Local mocked handler and existing generator regression passed; actual deployment, popup and private TEST row verification remain pending. No external settings or data changed.
