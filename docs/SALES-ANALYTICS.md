@@ -7,7 +7,7 @@ Open the PR's Netlify preview at /sales.html. Any non-production origin is an ex
 3. In that project, click + beside Files → Script; name the file `SalesAnalytics`. Paste the complete contents of [SalesAnalytics.gs](../apps-script/SalesAnalytics.gs).
 4. In the existing production source file, add this one line immediately after the opening of the existing `function cleanAction(p){`:
    ```js
-   if(analyticsRange(p))return p;
+   if(p?.action==='analytics'&&typeof analyticsRange==='function'&&typeof analyticsReport==='function'&&analyticsRange(p))return p;
    ```
    Add this one line in the existing `processAction(p,tables)` immediately after the line that declares `register,activity,orders,history` and before `if(p.action==='list')`:
    ```js

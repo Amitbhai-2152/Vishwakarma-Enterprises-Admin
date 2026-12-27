@@ -29,6 +29,9 @@ eq(call(envelope(list,{payload:JSON.stringify(detail)})).code,'DENIED','tampered
 const beforeMode=opens;eq(call(envelope(list,{mode:'TEST'})).code,'DENIED','wrong mode rejected before sheet read');eq(opens,beforeMode,'mode guard pre-read');
 bookName='Vishwakarma Enterprises – Estimate Register (TEST)';assert.throws(()=>ctx.setupOrders());bookName='Vishwakarma Enterprises – Estimate Register';eq(activity.data.length,0,'wrong book did not create or write history');
 ctx.setupOrders();ctx.setupOrders();eq(props.ORDERS_BOUND_PROD_SHEET_ID,props.ORDERS_PROD_SHEET_ID,'bound production book');eq(activity.data.length,1,'idempotent setup');eq(JSON.stringify(register.data),original,'setup leaves original unchanged');
+const beforeAnalyticsMissing=opens;
+eq(call(envelope({action:'analytics',from:'2026-12-18',to:'2026-12-18'})).code,'BAD_REQUEST','analytics unavailable without helper');
+eq(opens,beforeAnalyticsMissing,'missing helper rejects analytics before sheet read');
 let d=call(envelope(list));eq(d.total,2,'list total');eq(d.count.UNCONFIRMED,2,'initial requests');ok(!('mobile'in d.orders[0])&&!('address'in d.orders[0])&&!('items'in d.orders[0]),'masked list');
 eq(call(envelope({...list,query:'Buyer 2'})).total,1,'search');eq(call(envelope({...list,status:'COMPLETED'})).total,0,'filter');
 let a=call(envelope(detail));eq(a.order.mobile,'9000000001','private detail');eq(a.order.status,'UNCONFIRMED','initial state');eq(a.order.allowed,['CONFIRMED','CANCELLED'],'allowed');
@@ -119,3 +122,17 @@ delete env.CONTEXT;env.ORDERS_PROD_REGISTER_URL='https://script.google.com/macro
 eq((await req()).status,200,'production succeeds without build-time CONTEXT');
 env.ORDERS_TEST_API_KEY=key;eq((await req()).status,503,'production mixed secrets rejected without CONTEXT');
 console.log(tests+' total assertions passed including actual runtime and isolation.');
+
+
+// Installing the optional analytics helper enables only its signed read-only action.
+vm.runInContext(fs.readFileSync('apps-script/SalesAnalytics.gs','utf8'),ctx);
+const reportDay=new Date(Date.parse(activity.data[3][3])+19800000).toISOString().slice(0,10);
+const historyBeforeReport=JSON.stringify(activity.data);
+const report=call(envelope({action:'analytics',from:reportDay,to:reportDay}));
+eq(report.ok,true,'signed analytics succeeds after helper install');
+eq(report.analytics.current.orders,1,'only completed orders count');
+eq(report.analytics.current.value,90000,'completed order value');
+eq(JSON.stringify(activity.data),historyBeforeReport,'analytics never writes activity');
+eq(JSON.stringify(register.data),original,'analytics never writes register');
+eq(call(envelope(list)).total,2,'legacy list still works after helper install');
+console.log('PASS: optional analytics helper installed or absent, signed report remains read-only and existing orders unaffected.');
