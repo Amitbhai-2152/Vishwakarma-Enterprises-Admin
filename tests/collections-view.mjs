@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {appendPage,sortedDue,reminderMessage,reminderURL,statementData} from '../collections-view.mjs';
+import {reminderMobile,clientAction} from '../netlify/functions/lib/payment-model.mjs';
+const identity={id:'VE-000001',reference:'VE-ABCDEFGH'},o={...identity,state:'PARTIAL',status:'CONFIRMED',totalPaise:100000,net:20000,outstanding:80000,refundDue:0};
+const init={items:new Map(),total:null,page:0,allNet:0};const rows=Array.from({length:25},(_,i)=>({...o,id:'VE-'+String(i+1).padStart(6,'0'),state:i===1?'REVIEW':i===2?'REFUND_DUE':i===3?'PAID':'PARTIAL',outstanding:i===3?0:80000}));
+const s=appendPage(init,{page:1,pageSize:25,total:26,rows,allNet:20000},1);assert.equal(s.items.size,25);assert.equal(sortedDue([...s.items.values()]).length,22);
+const d2={page:2,pageSize:25,total:26,rows:[{...o,id:'VE-000026',outstanding:90000}],allNet:20000};
+assert.equal(sortedDue([...appendPage(s,d2,2).items.values()])[0].id,'VE-000026');
+assert.throws(()=>appendPage(s,{...d2,total:27},2));assert.throws(()=>appendPage(s,{...d2,rows:[rows[0]]},2));assert.throws(()=>appendPage(s,{...d2,page:1},2));
+assert.equal(appendPage(init,{page:1,pageSize:25,total:0,rows:[],allNet:0},1).items.size,0);
+for(const n of ['+91 98765-43210','9876543210','919876543210','09876543210'])assert.equal(reminderMobile(n),'919876543210');
+for(const n of ['1234567890','+1 9876543210','919876543210?foo','+919876543210/','',null])assert.equal(reminderMobile(n),null);
+const msg=reminderMessage(o.reference,80000,v=>'₹'+v/100);assert(msg.includes('₹800'));const url=new URL(reminderURL('919876543210',msg));assert.equal(url.origin,'https://wa.me');assert.equal(url.pathname,'/919876543210');assert.equal(url.searchParams.get('text'),msg);assert.throws(()=>reminderURL('123',msg));assert.throws(()=>reminderMessage(o.reference,0,String));
+const st=statementData({...o,buyer:'private name',mobile:'private phone'},[{kind:'RECEIPT',method:'CASH',at:'2026-12-28T00:00:00.000Z',delta:20000,voided:false,note:'PRIVATE',eventId:'PRIVATE'}]);assert(!JSON.stringify(st).includes('PRIVATE'));assert(!JSON.stringify(st).includes('private'));assert.equal(st.outstanding,80000);assert.throws(()=>statementData({...o,state:'REVIEW'},[]));assert.throws(()=>statementData({...o,status:'UNCONFIRMED'},[]));assert.throws(()=>clientAction({action:'reminder',...identity,phone:'919876543210'}));console.log('PASS: bounded paginated scan, changed/duplicate detection, exact balances, excluded review/settled/refund, strictly validated reminder and private print statement.');

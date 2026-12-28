@@ -12,7 +12,7 @@ export const identity=o=>id(o?.id)&&ref(o?.reference);
 export const orderKey=o=>o.id+'|'+o.reference;
 export function clientAction(p){
  if(exact(p,['action','page','query'])&&p.action==='list'&&Number.isInteger(p.page)&&p.page>=1&&p.page<=1000&&txt(p.query,80))return p;
- if(exact(p,['action','id','reference'])&&p.action==='history'&&identity(p))return p;
+ if(exact(p,['action','id','reference'])&&['history','reminder'].includes(p.action)&&identity(p))return p;
  if(exact(p,['action','id','reference','revision','requestId','kind','amount','method','target','note'])&&p.action==='save'&&identity(p)&&rev(p.revision)&&token(p.requestId)&&txt(p.note,200)){
   if(['RECEIPT','REFUND'].includes(p.kind)&&amount(p.amount)&&p.amount>0&&METHODS.includes(p.method)&&p.target===''&&(p.kind==='RECEIPT'||p.note.trim()))return p;
   if(p.kind==='VOID'&&p.amount===null&&p.method===''&&token(p.target)&&p.note.trim())return p;
@@ -35,4 +35,12 @@ export function paymentState(o,s){
 export function checkedEntry(e){
  if(!token(e?.eventId)||!rev(e.revision)||e.revision<1||!['RECEIPT','REFUND','VOID'].includes(e.kind)||!amount(e.amount)||e.amount===0||!Number.isSafeInteger(e.delta)||Math.abs(e.delta)!==e.amount||!METHODS.includes(e.method)||!txt(e.note,200)||typeof e.at!=='string'||!Number.isFinite(Date.parse(e.at))||new Date(e.at).toISOString()!==e.at||!(e.target===''||token(e.target))||typeof e.voided!=='boolean'||(e.kind==='RECEIPT'&&(e.delta!==e.amount||e.target!==''))||(e.kind==='REFUND'&&(e.delta!==-e.amount||e.target!==''))||(e.kind==='VOID'&&(!token(e.target)||!e.note.trim())))throw Error('PAY_RESPONSE');
  return {eventId:e.eventId,revision:e.revision,kind:e.kind,amount:e.amount,delta:e.delta,method:e.method,note:e.note,at:e.at,target:e.target,voided:e.voided};
+}
+
+// Only exact Indian mobile numbers from the freshly verified source order.
+export function reminderMobile(v){
+ if(typeof v!=='string'||v.length>24||!/^[+0-9 ()-]+$/.test(v))return null;
+ const compact=v.replace(/[ ()-]/g,'');
+ const local=compact.replace(/^(?:[+]91|91|0)(?=[6-9][0-9]{9}$)/,'');
+ return /^[6-9][0-9]{9}$/.test(local)?'91'+local:null;
 }

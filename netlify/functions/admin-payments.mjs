@@ -1,6 +1,6 @@
 import {randomBytes,createHmac} from 'node:crypto';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
-import {clientAction,verifiedOrder,checkedSummary,checkedEntry,paymentState,orderKey,MAX} from './lib/payment-model.mjs';
+import {clientAction,verifiedOrder,checkedSummary,checkedEntry,paymentState,orderKey,MAX,reminderMobile} from './lib/payment-model.mjs';
 const SITE='https://leafy-panda-558fad.netlify.app';
 const APP_URL=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{30,200}\/exec$/;
 export const config={path:'/api/admin-payments',method:['POST'],rateLimit:{windowLimit:30,windowSize:60,aggregateBy:['ip','domain']}};
@@ -40,6 +40,14 @@ export function createPaymentsHandler({env=process.env,verifyAdmin=validAdminSes
    }
    const d=await send(fetcher,ou,ok,'PRODUCTION',{action:'detail',id:p.id,reference:p.reference},clock,signal),o=verifiedOrder(d.order);
    if(o.id!==p.id||o.reference!==p.reference)throw Error('RESPONSE');stage='PAY';
+   if(p.action==='reminder'){
+    const q=await send(fetcher,pu,pk,'PAYMENTS_PRODUCTION',{action:'summary',orders:[{id:o.id,reference:o.reference}]},clock,signal);
+    if(!Array.isArray(q.summaries)||q.summaries.length!==1)throw Error('RESPONSE');
+    const s=checkedSummary(q.summaries[0]);if(orderKey(s)!==orderKey(o))throw Error('RESPONSE');
+    const state=paymentState(o,s);if(!['PARTIAL','UNPAID'].includes(state.state)||!state.outstanding)return fail(409,'NO_DUE');
+    const mobile=reminderMobile(d.order.mobile);if(!mobile)return fail(409,'NO_MOBILE');
+    return reply(200,{ok:true,reference:o.reference,outstanding:state.outstanding,mobile});
+   }
    const body=p.action==='history'?{action:'history',id:o.id,reference:o.reference}:{...p,order:o};
    const q=await send(fetcher,pu,pk,'PAYMENTS_PRODUCTION',body,clock,signal),s=checkedSummary(q.summary);
    if(s.id!==o.id||s.reference!==o.reference)throw Error('RESPONSE');
