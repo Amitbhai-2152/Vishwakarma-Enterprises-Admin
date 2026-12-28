@@ -18,7 +18,7 @@ if(!globalThis.crypto)Object.defineProperty(globalThis,'crypto',{value:webcrypto
 let printed='';const flush=()=>new Promise(resolve=>setTimeout(resolve,0));
 await import('../payments.mjs');await flush();
 assert.equal($('list').children.length,2);assert.match($('due').textContent,/1,030.00/);assert.match($('refundDue').textContent,/300.00/);assert.match($('scanStatus').textContent,/Scan complete/);
-const item=$('list').children.find(x=>x.textContent.includes('Sample Buyer C'));await item.children.at(-1).onclick();await flush();
+const item=$('list').children.find(x=>x.textContent.includes('Sample Buyer C'));const actions=item.children.at(-1);await actions.children[1].onclick();assert.match(actions.children[2].textContent,/550.00/);assert.match(actions.children[2].textContent,/Sample only/);assert.equal(actions.children[2].children.length,0);await actions.children[0].onclick();await flush();
 await $('reminder').onclick();assert.match($('reminderText').textContent,/550.00/);assert.equal($('reminderLink').hidden,true);assert.equal($('reminderLink').href,undefined);
 $('receive').onclick();$('amount').value='100';$('method').value='CASH';$('note').value='PRIVATE fixture note';$('ack').checked=true;
 await $('entryForm').onsubmit({preventDefault(){}});assert.match($('balances').textContent,/450.00/);assert.match($('detailNotice').textContent,/saved/);
