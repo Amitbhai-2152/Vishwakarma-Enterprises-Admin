@@ -24,3 +24,24 @@ const post=(p,c=cookie,origin=site,context=runtime,headerOrigin=origin)=>handler
 assert.equal((await post(list,'')).status,401);assert.equal((await post(list,admin)).status,403);assert.equal((await post(list,cookie,'https://deploy-preview-99--leafy-panda-558fad.netlify.app')).status,403);assert.equal((await post(list,cookie,site,{deploy:{context:'deploy-preview'}})).status,403);assert.equal((await post(list,cookie,site,runtime,'https://example.com')).status,403);env.EXPENSES_PROD_ENABLED='false';assert.equal((await post(list)).status,403);env.EXPENSES_PROD_ENABLED='true';env.FINANCE_PROD_KEY=key;assert.equal((await post(list)).status,503);delete env.FINANCE_PROD_KEY;assert.equal(calls,0);
 const d=await(await post(list)).json();assert.equal(d.total,80000);assert.equal((await post({...second,requestId:'6'.repeat(32),amount:2500})).status,200);assert.equal((await post({...second,requestId:'6'.repeat(32),amount:2500})).status,200);assert.equal(writes,6);
 console.log('PASS: private bound sheet, exact amounts, dates, categories, monthly totals, correction audit, idempotency, formula-safe JSON, nonce replay, tamper detection, owner session, origin/preview/disabled/reused-key denial and no source access.');
+
+// Read-only summary across exact paid dates, with reversals excluded and no private notes.
+const beforeSummary=writes,summaryRequest={action:'summary',from:previous,to:today};
+const agg=write(summaryRequest).summary;
+assert.equal(agg.active,3);assert.equal(agg.total,112500);assert.equal(agg.categories.FUEL,82500);assert.equal(agg.categories.ELECTRICITY,30000);
+assert.equal(agg.months[previous.slice(0,7)],30000);assert.equal(agg.months[month],82500);
+assert.equal(write({action:'summary',from:today,to:today}).summary.total,82500);
+const emptyDay=new Date(Date.parse(previous)-86400000).toISOString().slice(0,10);
+assert.equal(write({action:'summary',from:emptyDay,to:emptyDay}).summary.total,0);
+assert.equal(write({...summaryRequest,from:'2000-01-01'}).code,'BAD_REQUEST');
+assert.equal(write({...summaryRequest,to:'2099-01-01'}).code,'BAD_REQUEST');
+assert.equal(write({...summaryRequest,from:'2025-02-30'}).code,'BAD_REQUEST');
+assert.equal(write({...summaryRequest,note:'no'}).code,'BAD_REQUEST');
+assert.equal(call(summaryRequest).code,'DENIED');
+const signedSummary=sign(summaryRequest);assert.equal(call(signedSummary).ok,true);assert.equal(call(signedSummary).code,'REPLAY');
+assert(!JSON.stringify(agg).includes(p.requestId));assert(!JSON.stringify(agg).includes('HYPERLINK'));assert(!JSON.stringify(agg).includes('Wrong entry'));
+rows[1][2]='broken';assert.equal(write(summaryRequest).code,'SCHEMA');rows[1][2]=tampered;
+assert.equal(writes,beforeSummary);
+// Existing expense endpoint remains list/record/reverse only; the overview signs its own aggregate call.
+assert.equal((await post(summaryRequest)).status,400);
+console.log('PASS: signed exact-date expense summary, monthly totals, empty range, reversal exclusion, privacy, no writes, malformed date/replay denial and original API isolation.');

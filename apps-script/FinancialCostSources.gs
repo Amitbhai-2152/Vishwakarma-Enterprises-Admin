@@ -172,14 +172,14 @@ function finReportDate(v){return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test
 function finOverviewRequest(p){return finExact(p,['action','from','to'])&&p.action==='overview'&&finReportDate(p.from)&&finReportDate(p.to)&&p.from<=p.to&&p.to<=finReportDay(new Date())&&Date.parse(p.to)-Date.parse(p.from)<=365*86400000;}
 function finOverview(p,a){
  const sources=finSources(),orders=finCompleted(sources.orders.s,finActivity(sources.orders),true),inside=at=>{const d=finReportDay(at);return d>=p.from&&d<=p.to;};
- const f={orders:0,items:0,covered:0,estimated:0,verified:0,missing:0,coveredRevenue:0,coveredCost:0,estimatedCost:0,verifiedCost:0,coveredGross:0,drift:0};
+ const f={orders:0,items:0,covered:0,estimated:0,verified:0,missing:0,coveredRevenue:0,coveredCost:0,estimatedCost:0,verifiedCost:0,estimatedRevenue:0,verifiedRevenue:0,coveredGross:0,drift:0};
  for(const o of orders){if(o.state.status!=='COMPLETED'||!inside(o.state.at))continue;f.orders++;f.items+=o.state.items;
   const r=a.orders.get(o.id)?.at(-1),snap=a.snapshots.get(o.id);
   if(!r){f.missing++;continue;}
   if(!snap||snap.reference!==o.reference||snap.completedAt!==o.state.at||snap.itemsPaise!==o.state.items||snap.deliveryPaise!==o.state.delivery){f.missing++;f.drift++;continue;}
   if(r.costs.some(v=>v===null)){f.missing++;continue;}
   const cost=r.costs.reduce((n,v)=>n+v,0);f.covered++;f.coveredRevenue+=o.state.items;f.coveredCost+=cost;
-  if(r.kind==='ESTIMATED'){f.estimated++;f.estimatedCost+=cost;}else{f.verified++;f.verifiedCost+=cost;}
+  if(r.kind==='ESTIMATED'){f.estimated++;f.estimatedCost+=cost;f.estimatedRevenue+=o.state.items;}else{f.verified++;f.verifiedCost+=cost;f.verifiedRevenue+=o.state.items;}
  }
  f.coveredGross=f.coveredRevenue-f.coveredCost;
  let payments=null,paymentStatus='NOT_CONFIGURED';

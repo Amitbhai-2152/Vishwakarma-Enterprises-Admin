@@ -73,7 +73,7 @@ ctx.stopFinanceAutoCapture();assert.equal(triggers.length,0);assert.equal(ctx.fi
 console.log('PASS: scheduled capture opt-in, one trigger, completed-only, same fingerprint as signed Orders, no duplicates, no cancellation capture, corrupt history rejection, kill switch and no source mutations.');
 
 // Consolidated financial overview is read-only, and incomplete costs never become zero.
-const {range,checkedOverview}=await import('../netlify/functions/lib/overview-model.mjs');
+const {range,checkedOverview,checkedExpenses,afterRecorded}=await import('../netlify/functions/lib/overview-model.mjs');
 const {createOverviewHandler}=await import('../netlify/functions/admin-financial-overview.mjs');
 const period={from:'2025-12-26',to:'2025-12-26'},q={action:'overview',...period};
 const beforeReport=writes;
@@ -102,7 +102,43 @@ let oldBridge=false,reportFetches=0;
 const overviewHandler=createOverviewHandler({env,fetcher:async(u,opts)=>{reportFetches++;const e=JSON.parse(opts.body);if(u===env.ORDERS_PROD_REGISTER_URL){assert.equal(e.signature,createHmac('sha256',ordersKey).update(['PRODUCTION',e.issuedAt,e.nonce,e.payload].join('\n')).digest('hex'));assert.deepEqual(JSON.parse(e.payload),{action:'analytics',...period});return Response.json({ok:true,version:1,mode:'PRODUCTION',nonce:e.nonce,analytics});}assert.equal(u,env.FINANCE_PROD_URL);return oldBridge?Response.json({ok:false,version:1,mode:'FINANCE_PRODUCTION',nonce:e.nonce,code:'BAD_REQUEST'}):Response.json(call(e));}});
 const overviewPost=(c=cookie,context=runtime,origin=site)=>overviewHandler(new Request(site+'/api/admin-financial-overview',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:c},body:JSON.stringify(period)}),context);
 assert.equal((await overviewPost('')).status,401);assert.equal((await overviewPost(admin)).status,403);assert.equal((await overviewPost(cookie,{deploy:{context:'deploy-preview'}})).status,403);assert.equal((await overviewPost(cookie,runtime,'https://example.com')).status,403);assert.equal(reportFetches,0);
-let response=await(await overviewPost()).json();assert.equal(response.financeStatus,'READY');assert.equal(response.overview.finance.coveredGross,40000);assert.equal(response.expensesStatus,'NOT_CONFIGURED');assert(!JSON.stringify(response).includes(raw2.reference));
+let response=await(await overviewPost()).json();assert.equal(response.financeStatus,'READY');assert.equal(response.overview.finance.coveredGross,40000);assert.equal(response.expensesStatus,'DISABLED');assert.equal(response.afterRecorded,null);assert(!JSON.stringify(response).includes(raw2.reference));
 oldBridge=true;response=await(await overviewPost()).json();assert.equal(response.financeStatus,'UNAVAILABLE');assert.equal(response.overview,null);assert.equal(response.sales.current.value,200000);
 assert.equal(writes,beforeReport);assert.equal(sourceWrites,0);
 console.log('PASS: consolidated overview, incomplete coverage, payment reconciliation, corrupted ledger, aggregate validation, read-only signed requests, owner/preview/origin isolation, legacy fallback and no source writes.');
+
+const ec=['TRANSPORT','ELECTRICITY','WAGES','RENT','MAINTENANCE','MARKETING','FUEL','OTHER'];
+const expenseSummary={...period,total:30000,active:1,categories:Object.fromEntries(ec.map(k=>[k,k==='TRANSPORT'?30000:0])),months:{'2025-12':30000}};
+assert.equal(checkedExpenses(expenseSummary,period).total,30000);
+assert.throws(()=>checkedExpenses({...expenseSummary,total:20000},period));
+assert.throws(()=>checkedExpenses({...expenseSummary,months:{'2025-11':30000}},period));
+assert.throws(()=>checkedExpenses({...expenseSummary,active:0},period));
+assert.throws(()=>checkedExpenses({...expenseSummary,rows:[]},period));
+assert.equal(afterRecorded(report,expenseSummary),null);
+const complete={...report,finance:{...report.finance,covered:2,missing:0,verified:1,estimated:1,coveredRevenue:180000,coveredCost:150000,verifiedCost:50000,estimatedCost:100000,verifiedRevenue:90000,estimatedRevenue:90000,coveredGross:30000}};
+assert.equal(checkedOverview(complete,period,analytics).finance.verifiedRevenue,90000);
+assert.equal(afterRecorded(complete,expenseSummary),0);
+assert.equal(afterRecorded(complete,{...expenseSummary,total:50000}),-20000);
+assert.equal(afterRecorded(complete,null),null);
+assert.throws(()=>checkedOverview({...complete,finance:{...complete.finance,estimatedRevenue:1}},period,analytics));
+assert.equal(report.finance.verifiedRevenue,90000);assert.equal(report.finance.estimatedRevenue,0);
+env.EXPENSES_PROD_KEY='c'.repeat(64);env.EXPENSES_PROD_URL='https://script.google.com/macros/s/'+'C'.repeat(40)+'/exec';env.EXPENSES_PROD_ENABLED='true';
+let expenseCalls=0,expenseMode='ok',sourceMode='complete';
+const fullHandler=createOverviewHandler({env,fetcher:async(u,opts)=>{
+ const e=JSON.parse(opts.body),payload=JSON.parse(e.payload),keyFor=u===env.EXPENSES_PROD_URL?env.EXPENSES_PROD_KEY:u===env.FINANCE_PROD_URL?env.FINANCE_PROD_KEY:ordersKey;
+ const prefix=u===env.EXPENSES_PROD_URL?'VE_EXPENSES_PROD_V1':u===env.FINANCE_PROD_URL?'VE_FINANCE_PROD_V1':'PRODUCTION';assert.equal(e.signature,createHmac('sha256',keyFor).update([prefix,e.issuedAt,e.nonce,e.payload].join('\n')).digest('hex'));
+ if(u===env.ORDERS_PROD_REGISTER_URL)return Response.json({ok:true,version:1,mode:'PRODUCTION',nonce:e.nonce,analytics});
+ if(u===env.FINANCE_PROD_URL)return Response.json({ok:true,version:1,mode:'FINANCE_PRODUCTION',nonce:e.nonce,overview:sourceMode==='complete'?complete:report});
+ expenseCalls++;assert.equal(u,env.EXPENSES_PROD_URL);assert.equal(e.mode,'EXPENSES_PRODUCTION');assert.deepEqual(payload,{action:'summary',...period});
+ if(expenseMode==='legacy')return Response.json({ok:false,version:1,mode:e.mode,nonce:e.nonce,code:'BAD_REQUEST'});
+ return Response.json({ok:true,version:1,mode:e.mode,nonce:e.nonce,summary:expenseMode==='bad'?{...expenseSummary,total:1}:expenseSummary});
+}});
+const fullPost=(c=cookie,context=runtime)=>fullHandler(new Request(site+'/api/admin-financial-overview',{method:'POST',headers:{Origin:site,'Content-Type':'application/json',Cookie:c},body:JSON.stringify(period)}),context);
+assert.equal((await fullPost('')).status,401);assert.equal((await fullPost(cookie,{deploy:{context:'deploy-preview'}})).status,403);assert.equal(expenseCalls,0);
+response=await(await fullPost()).json();assert.equal(response.expenses.total,30000);assert.equal(response.afterRecorded,0);assert.equal(response.expensesStatus,'READY');
+sourceMode='partial';response=await(await fullPost()).json();assert.equal(response.afterRecorded,null);assert.equal(response.expenses.total,30000);
+sourceMode='complete';for(const mode of ['legacy','bad']){expenseMode=mode;response=await(await fullPost()).json();assert.equal(response.expensesStatus,'UNAVAILABLE');assert.equal(response.afterRecorded,null);assert.equal(response.sales.current.value,200000);}
+const priorCalls=expenseCalls;env.EXPENSES_PROD_KEY=key;response=await(await fullPost()).json();assert.equal(response.expensesStatus,'UNAVAILABLE');assert.equal(expenseCalls,priorCalls);
+env.EXPENSES_PROD_KEY='c'.repeat(64);env.EXPENSES_PROD_ENABLED='false';response=await(await fullPost()).json();assert.equal(response.expensesStatus,'DISABLED');assert.equal(response.afterRecorded,null);assert.equal(expenseCalls,priorCalls);
+assert.equal(writes,beforeReport);assert.equal(sourceWrites,0);
+console.log('PASS: expense bridge signature, key isolation, disabled/legacy/malformed fallback, exact range, verified and estimated revenue split, no false net profit, zero/loss, missing cost protection and no source writes.');
