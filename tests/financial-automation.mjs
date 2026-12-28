@@ -71,3 +71,38 @@ const captured=write({action:'history',id:raw3.id,reference:raw3.reference}).rec
 const old=activityRows[7][2];activityRows[7][2]=9;assert.throws(()=>ctx.financeAutoCaptureTick());activityRows[7][2]=old;assert.equal(writes,beforeAuto+1);
 ctx.stopFinanceAutoCapture();assert.equal(triggers.length,0);assert.equal(ctx.financeAutoCaptureTick().disabled,true);assert.equal(sourceWrites,0);
 console.log('PASS: scheduled capture opt-in, one trigger, completed-only, same fingerprint as signed Orders, no duplicates, no cancellation capture, corrupt history rejection, kill switch and no source mutations.');
+
+// Consolidated financial overview is read-only, and incomplete costs never become zero.
+const {range,checkedOverview}=await import('../netlify/functions/lib/overview-model.mjs');
+const {createOverviewHandler}=await import('../netlify/functions/admin-financial-overview.mjs');
+const period={from:'2025-12-26',to:'2025-12-26'},q={action:'overview',...period};
+const beforeReport=writes;
+let report=write(q).overview;
+assert.equal(report.finance.orders,2);assert.equal(report.finance.items,180000);
+assert.equal(report.finance.covered,1);assert.equal(report.finance.verified,1);
+assert.equal(report.finance.missing,1);assert.equal(report.finance.coveredCost,50000);
+assert.equal(report.finance.coveredGross,40000);assert.equal(report.paymentStatus,'NOT_CONFIGURED');assert.equal(report.payments,null);
+const PH=vm.runInContext('FIN_REPORT_PAY_HEADERS',ctx),payId='private-payments-fixture-id1234';
+const payRows=[PH,['f'.repeat(32),raw2.id,raw2.reference,'2025-12-26T10:00:00.000Z','RECEIPT',40000,40000,'CASH',1,'',JSON.stringify(''),100000]];
+props.FINANCE_SOURCE_PAYMENTS_ID=payId;
+sourceBooks.set(payId,{getId:()=>payId,getName:()=> 'Vishwakarma Enterprises – Private Payments',getSheetByName:name=>name==='Payment History'?sourceSheet(payRows):null});
+ctx.setupFinancePaymentSource();report=write(q).overview;
+assert.equal(report.paymentStatus,'READY');assert.equal(report.payments.periodNet,40000);assert.equal(report.payments.outstanding,160000);
+assert.equal(report.payments.allNet,40000);assert.equal(report.payments.refundDue,0);
+payRows[1][5]=50000;assert.equal(write(q).overview.paymentStatus,'UNAVAILABLE');payRows[1][5]=40000;
+assert.equal(write({...q,to:'2025-12-25'}).code,'BAD_REQUEST');
+assert.equal(writes,beforeReport);assert.equal(sourceWrites,0);
+const bucket={orders:2,value:200000,items:180000,delivery:20000,discount:0},zero={orders:0,value:0,items:0,delivery:0,discount:0};
+const analytics={schema:1,...period,prevFrom:'2025-12-25',prevTo:'2025-12-25',current:bucket,previous:zero,requested:{current:2,previous:0},status:{UNCONFIRMED:0,CONFIRMED:0,READY:0,OUT_FOR_DELIVERY:0,COMPLETED:2,CANCELLED:0},channels:{shop:zero,standard:bucket,unknown:zero},methods:{pickup:0,delivery:2},daily:[{day:period.from,value:200000,completed:2,requests:2}],products:[],missingItems:0,generatedAt:new Date().toISOString()};
+assert.equal(checkedOverview(report,period,analytics).finance.coveredGross,40000);
+assert.throws(()=>checkedOverview({...report,finance:{...report.finance,coveredGross:123}},period,analytics));
+assert.throws(()=>checkedOverview(report,period,{current:{...bucket,orders:3}}));
+assert.throws(()=>range({...period,to:'2099-01-01'},Date.now()));
+let oldBridge=false,reportFetches=0;
+const overviewHandler=createOverviewHandler({env,fetcher:async(u,opts)=>{reportFetches++;const e=JSON.parse(opts.body);if(u===env.ORDERS_PROD_REGISTER_URL){assert.equal(e.signature,createHmac('sha256',ordersKey).update(['PRODUCTION',e.issuedAt,e.nonce,e.payload].join('\n')).digest('hex'));assert.deepEqual(JSON.parse(e.payload),{action:'analytics',...period});return Response.json({ok:true,version:1,mode:'PRODUCTION',nonce:e.nonce,analytics});}assert.equal(u,env.FINANCE_PROD_URL);return oldBridge?Response.json({ok:false,version:1,mode:'FINANCE_PRODUCTION',nonce:e.nonce,code:'BAD_REQUEST'}):Response.json(call(e));}});
+const overviewPost=(c=cookie,context=runtime,origin=site)=>overviewHandler(new Request(site+'/api/admin-financial-overview',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:c},body:JSON.stringify(period)}),context);
+assert.equal((await overviewPost('')).status,401);assert.equal((await overviewPost(admin)).status,403);assert.equal((await overviewPost(cookie,{deploy:{context:'deploy-preview'}})).status,403);assert.equal((await overviewPost(cookie,runtime,'https://example.com')).status,403);assert.equal(reportFetches,0);
+let response=await(await overviewPost()).json();assert.equal(response.financeStatus,'READY');assert.equal(response.overview.finance.coveredGross,40000);assert.equal(response.expensesStatus,'NOT_CONFIGURED');assert(!JSON.stringify(response).includes(raw2.reference));
+oldBridge=true;response=await(await overviewPost()).json();assert.equal(response.financeStatus,'UNAVAILABLE');assert.equal(response.overview,null);assert.equal(response.sales.current.value,200000);
+assert.equal(writes,beforeReport);assert.equal(sourceWrites,0);
+console.log('PASS: consolidated overview, incomplete coverage, payment reconciliation, corrupted ledger, aggregate validation, read-only signed requests, owner/preview/origin isolation, legacy fallback and no source writes.');

@@ -75,7 +75,7 @@ function finActivity(source){
  if(!s||s.getLastRow()<1||JSON.stringify(s.getRange(1,1,1,9).getValues()[0])!==JSON.stringify(F_ACTIVITY_HEADERS))finFail('SOURCE_SCHEMA');
  return s;
 }
-function finCompleted(s,activity){
+function finCompleted(s,activity,includeAll=false){
  const n=s.getLastRow()-1,m=activity.getLastRow()-1;
  if(n<0||n>10000||m<0||m>50000)finFail('SOURCE_SCHEMA');
  // Only order identifiers, registration date, fulfilment and status are needed. No buyer/contact fields.
@@ -94,7 +94,7 @@ function finCompleted(s,activity){
   else if(items!==old.items||delivery!==old.delivery||total!==old.total)finFail('SOURCE_SCHEMA');
   states.set(o.id,{revision:r[2],status,at:at.toISOString(),items,delivery,total});
  }
- return [...map.values()].filter(o=>states.get(o.id)?.status==='COMPLETED').map(o=>({...o,state:states.get(o.id)}));
+ return [...map.values()].filter(o=>includeAll||states.get(o.id)?.status==='COMPLETED').map(o=>({...o,state:states.get(o.id)||{status:'UNCONFIRMED',items:null,delivery:null,total:null}}));
 }
 function finBackgroundOrder(source,s){
  let items;try{items=JSON.parse(String(s.getRange(source.row,19,1,1).getValues()[0][0]));}catch{finFail('SOURCE_SCHEMA');}
@@ -134,3 +134,64 @@ function installFinanceAutoCapture(){
  try{const triggers=ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='financeAutoCaptureTick');if(triggers.length>1)finFail('DUPLICATE_TRIGGER');if(!triggers.length)ScriptApp.newTrigger('financeAutoCaptureTick').timeBased().everyMinutes(15).create();console.log('PASS: isolated financial auto capture installed.');}finally{lock.releaseLock();}
 }
 function stopFinanceAutoCapture(){PropertiesService.getScriptProperties().setProperty('FINANCE_AUTO_ENABLED','false');for(const t of ScriptApp.getProjectTriggers())if(t.getHandlerFunction()==='financeAutoCaptureTick')ScriptApp.deleteTrigger(t);}
+
+
+// Read-only payment ledger validation for financial overview (same event rules as PaymentRegister).
+const FIN_REPORT_PAY_BOOK='Vishwakarma Enterprises – Private Payments',FIN_REPORT_PAY_TAB='Payment History',FIN_REPORT_PAY_HEADERS=['Request ID','Private estimate no.','Public reference','Recorded at (UTC)','Event','Amount (paise)','Signed change (paise)','Method','Revision','Reversed entry ID','Reason (JSON text)','Confirmed total (paise)'],FIN_REPORT_PAY_LIMIT=20000,FIN_REPORT_PAY_MAX=100000000000;
+const FIN_REPORT_PAY_METHODS=['CASH','UPI','BANK','OTHER'],FIN_REPORT_PAY_STATES=['UNCONFIRMED','CONFIRMED','READY','OUT_FOR_DELIVERY','COMPLETED','CANCELLED'];
+function finPayFail(code){const e=new Error(code);e.code=code;throw e;}
+function finPayExact(v,ks){return v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===ks.length&&ks.every(k=>Object.prototype.hasOwnProperty.call(v,k));}
+function finPayId(v){return typeof v==='string'&&/^VE-\d{6,14}$/.test(v);}
+function finPayRef(v){return typeof v==='string'&&/^VE-[0-9A-HJKMNP-TV-Z]{8}$/.test(v);}
+function finPayIdentity(v){return finPayId(v?.id)&&finPayRef(v?.reference);}
+function finPayToken(v){return typeof v==='string'&&/^[a-f0-9]{32}$/.test(v);}
+function finPayMoney(v){return Number.isSafeInteger(v)&&v>=0&&v<=FIN_REPORT_PAY_MAX;}
+function finPayRev(v){return Number.isInteger(v)&&v>=0&&v<=200;}
+function finPayNote(v){return typeof v==='string'&&v.length<=200&&!/[\x00-\x1f\x7f]/.test(v);}
+function finPayKey(o){return o.id+'|'+o.reference;}
+function finPayHeader(s){return s&&s.getLastRow()>=1&&JSON.stringify(s.getRange(1,1,1,FIN_REPORT_PAY_HEADERS.length).getValues()[0])===JSON.stringify(FIN_REPORT_PAY_HEADERS);}
+function finPayBlank(o){return {id:o.id,reference:o.reference,revision:0,net:0,total:null,events:[],byId:new Map(),voided:new Set()};}
+function finPayApplyEvent(a,e,total){
+ if(!finPayMoney(total)||a.total!==null&&a.total!==total||!finPayRev(e.revision)||e.revision!==a.revision+1||!finPayMoney(e.amount)||e.amount<1||!FIN_REPORT_PAY_METHODS.includes(e.method)||!finPayNote(e.note)||!Number.isSafeInteger(e.delta)||!['RECEIPT','REFUND','VOID'].includes(e.kind)||!finPayToken(e.eventId)||a.byId.has(e.eventId)||typeof e.at!=='string'||!Number.isFinite(Date.parse(e.at))||new Date(e.at).toISOString()!==e.at||a.events.length&&e.at<a.events[a.events.length-1].at)finPayFail('SCHEMA');
+ if(e.kind==='RECEIPT'){if(e.delta!==e.amount||e.target!=='')finPayFail('SCHEMA');}
+ if(e.kind==='REFUND'){if(e.delta!==-e.amount||e.target!==''||!e.note.trim())finPayFail('SCHEMA');}
+ if(e.kind==='VOID'){const original=a.byId.get(e.target);if(!original||original.kind==='VOID'||a.voided.has(e.target)||e.delta!==-original.delta||e.amount!==original.amount||e.method!==original.method||!e.note.trim())finPayFail('SCHEMA');a.voided.add(e.target);}
+ const net=a.net+e.delta;if(!finPayMoney(net)||net>total)finPayFail('SCHEMA');
+ a.net=net;a.total=total;a.revision=e.revision;a.events.push(e);a.byId.set(e.eventId,e);
+}
+function finPayRead(s){if(!finPayHeader(s))finPayFail('SCHEMA');const n=s.getLastRow()-1;if(n>FIN_REPORT_PAY_LIMIT)finPayFail('CAPACITY');const all=new Map(),requests=new Map();for(const r of n?s.getRange(2,1,n,FIN_REPORT_PAY_HEADERS.length).getValues():[]){let note;try{note=JSON.parse(r[10]);}catch{finPayFail('SCHEMA');}const data={revision:r[8],kind:r[4],amount:r[5],delta:r[6],method:r[7],target:r[9],note,total:r[11]};const o={id:r[1],reference:r[2]},k=finPayKey(o);if(!finPayIdentity(o)||!finPayToken(r[0])||requests.has(r[0])||!finPayExact(data,['revision','kind','amount','delta','method','target','note','total']))finPayFail('SCHEMA');let at;try{at=new Date(r[3]).toISOString();}catch{finPayFail('SCHEMA');}const e={eventId:r[0],revision:data.revision,kind:data.kind,amount:data.amount,delta:data.delta,method:data.method,target:data.target,note:data.note,at};const a=all.get(k)||finPayBlank(o);finPayApplyEvent(a,e,data.total);all.set(k,a);requests.set(r[0],{k,e});}return {n,all,requests};}
+function setupFinancePaymentSource(){
+ finBook(false);const x=finSources(),id=finProp('FINANCE_SOURCE_PAYMENTS_ID');
+ if(id===x.orders.id||id===x.costs.id)finFail('SOURCES_NOT_CONFIGURED');
+ const p=finSource('PAYMENTS',FIN_REPORT_PAY_BOOK,FIN_REPORT_PAY_TAB,FIN_REPORT_PAY_HEADERS,true);finPayRead(p.s);
+ PropertiesService.getScriptProperties().setProperty('FINANCE_SOURCE_PAYMENTS_BOUND',id);
+ console.log('PASS: read-only Payments source bound. No payment rows changed.');
+}
+function finReportDay(at){return new Date(new Date(at).getTime()+19800000).toISOString().slice(0,10);}
+function finReportDate(v){return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&v>='2000-01-01'&&v<='2099-12-31'&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;}
+function finOverviewRequest(p){return finExact(p,['action','from','to'])&&p.action==='overview'&&finReportDate(p.from)&&finReportDate(p.to)&&p.from<=p.to&&p.to<=finReportDay(new Date())&&Date.parse(p.to)-Date.parse(p.from)<=365*86400000;}
+function finOverview(p,a){
+ const sources=finSources(),orders=finCompleted(sources.orders.s,finActivity(sources.orders),true),inside=at=>{const d=finReportDay(at);return d>=p.from&&d<=p.to;};
+ const f={orders:0,items:0,covered:0,estimated:0,verified:0,missing:0,coveredRevenue:0,coveredCost:0,estimatedCost:0,verifiedCost:0,coveredGross:0,drift:0};
+ for(const o of orders){if(o.state.status!=='COMPLETED'||!inside(o.state.at))continue;f.orders++;f.items+=o.state.items;
+  const r=a.orders.get(o.id)?.at(-1),snap=a.snapshots.get(o.id);
+  if(!r){f.missing++;continue;}
+  if(!snap||snap.reference!==o.reference||snap.completedAt!==o.state.at||snap.itemsPaise!==o.state.items||snap.deliveryPaise!==o.state.delivery){f.missing++;f.drift++;continue;}
+  if(r.costs.some(v=>v===null)){f.missing++;continue;}
+  const cost=r.costs.reduce((n,v)=>n+v,0);f.covered++;f.coveredRevenue+=o.state.items;f.coveredCost+=cost;
+  if(r.kind==='ESTIMATED'){f.estimated++;f.estimatedCost+=cost;}else{f.verified++;f.verifiedCost+=cost;}
+ }
+ f.coveredGross=f.coveredRevenue-f.coveredCost;
+ let payments=null,paymentStatus='NOT_CONFIGURED';
+ if(finProp('FINANCE_SOURCE_PAYMENTS_BOUND')){
+  try{
+   const id=finProp('FINANCE_SOURCE_PAYMENTS_ID');if(id===sources.orders.id||id===sources.costs.id)finFail('SOURCES_NOT_CONFIGURED');
+   const src=finSource('PAYMENTS',FIN_REPORT_PAY_BOOK,FIN_REPORT_PAY_TAB,FIN_REPORT_PAY_HEADERS,false),ledger=finPayRead(src.s),byKey=new Map(orders.map(o=>[o.id+'|'+o.reference,o]));
+   const b={allNet:0,periodNet:0,periodReceipts:0,periodRefunds:0,periodCorrections:0,outstanding:0,refundDue:0,confirmedTotal:0,confirmedNet:0};
+   for(const [key,e] of ledger.all){const o=byKey.get(key);if(!o||o.state.total!==e.total)finFail('SOURCE_SCHEMA');b.allNet+=e.net;for(const evt of e.events)if(inside(evt.at)){b.periodNet+=evt.delta;if(evt.kind==='RECEIPT')b.periodReceipts+=evt.amount;else if(evt.kind==='REFUND')b.periodRefunds+=evt.amount;else b.periodCorrections+=evt.delta;}}
+   for(const o of orders){const e=ledger.all.get(o.id+'|'+o.reference),net=e?.net||0;if(o.state.status==='CANCELLED'){b.refundDue+=net;continue;}if(o.state.total===null)continue;b.confirmedTotal+=o.state.total;b.confirmedNet+=net;b.outstanding+=o.state.total-net;}
+   payments=b;paymentStatus='READY';
+  }catch{paymentStatus='UNAVAILABLE';}
+ }
+ return {overview:{from:p.from,to:p.to,finance:f,payments,paymentStatus}};
+}
