@@ -11,7 +11,7 @@ async function send(fetcher,url,key,mode,body,clock,signal){
  const issuedAt=clock(),nonce=randomBytes(16).toString('hex'),payload=JSON.stringify(body),prefix=mode==='PRODUCTION'?'PRODUCTION':'VE_PAYMENTS_PROD_V1',signature=createHmac('sha256',key).update([prefix,issuedAt,nonce,payload].join('\n')).digest('hex');
  let r=await fetcher(url,{method:'POST',redirect:'manual',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({version:1,mode,issuedAt,nonce,payload,signature})});
  if([302,303].includes(r.status)){const u=new URL(r.headers.get('location')||'');if(u.origin!=='https://script.googleusercontent.com'||u.pathname!=='/macros/echo'||u.username||u.password)throw Error('RESPONSE');r=await fetcher(u.href,{method:'GET',redirect:'error',signal});}
- if(!r.ok)throw Error('HTTP');const d=await readJSON(r,1400000);if(d?.ok===false&&d.code==='DENIED')throw Error('DENIED');if(d?.version!==1||d.mode!==mode||d.nonce!==nonce)throw Error('RESPONSE');if(d.ok!==true)throw Error(typeof d.code==='string'&&['CONFLICT','REQUEST_CONFLICT','SCHEMA','CAPACITY','BUSY','NOT_BOUND','BAD_REQUEST','REPLAY','AMOUNT','ORDER_STATUS','TARGET','TOTAL_CHANGED','NOT_FOUND'].includes(d.code)?d.code:'UNAVAILABLE');return d;
+ if(!r.ok)throw Error('HTTP');const d=await readJSON(r,1400000);if(d?.ok===false&&d.code==='DENIED')throw Error('DENIED');if(d?.version!==1||d.mode!==mode||d.nonce!==nonce)throw Error('RESPONSE');if(d.ok!==true)throw Error(typeof d.code==='string'&&['CONFLICT','REQUEST_CONFLICT','SCHEMA','CAPACITY','BUSY','NOT_BOUND','BAD_REQUEST','REPLAY','AMOUNT','ORDER_STATUS','TARGET','TOTAL_CHANGED','NOT_FOUND','INITIAL_CONFLICT','STAFF_PAYMENT_DISABLED','STALE','INVALID_TRANSITION','INVALID_AMOUNT'].includes(d.code)?d.code:'UNAVAILABLE');return d;
 }
 export function createPaymentsHandler({env=process.env,verifyAdmin=validAdminSession,readOwner=readGithubSession,fetcher=fetch,clock=Date.now}={}){
  return async(req,context)=>{
@@ -49,4 +49,5 @@ export function createPaymentsHandler({env=process.env,verifyAdmin=validAdminSes
   }catch(e){const code=e?.name==='TimeoutError'||e?.name==='AbortError'?'TIMEOUT':e.message;const safe=['CONFLICT','REQUEST_CONFLICT','AMOUNT','ORDER_STATUS','TARGET','TOTAL_CHANGED','CAPACITY','BUSY','SCHEMA','NOT_BOUND','REPLAY','BAD_REQUEST'];if(stage==='PAY'&&safe.includes(code))return fail(['CONFLICT','REQUEST_CONFLICT','AMOUNT','ORDER_STATUS','TARGET','TOTAL_CHANGED'].includes(code)?409:503,code);return fail(502,stage+'_'+(['DENIED','TIMEOUT','HTTP','NOT_FOUND'].includes(code)?code:'RESPONSE'));}
  };
 }
+export {send as sendPaymentBridge};
 export default createPaymentsHandler();

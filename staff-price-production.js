@@ -2,7 +2,7 @@ const status=document.querySelector('#status'),q=new URLSearchParams(location.ha
 history.replaceState(null,'',location.pathname);
 const valid=parent&&origin==='https://vishwakarma-enterprises.navodaya2152.workers.dev'&&/^[a-f0-9]{32}$/.test(channel||'')&&window.top===window;
 const post=(message)=>parent.postMessage({...message,channel},origin);
-let grant=null,expiresAt=0,busy=false;
+let grant=null,expiresAt=0,busy=false,paymentTicket=null,ticketReference=null;
 let visibleCode='';
 const detail=document.querySelector('#diagnostic-code'),copyError=document.querySelector('#copy-error');
 const messages={
@@ -33,16 +33,21 @@ document.querySelector('#back').addEventListener('click',()=>parent?.focus());
 if(!valid){status.textContent='Open this window from the production checkout.';}
 else{
   window.addEventListener('message',async e=>{
-    const b=e.data;if(e.origin!==origin||e.source!==parent||b?.channel!==channel||busy||!['unlock','submit'].includes(b.action)||!/^[a-f0-9]{32}$/.test(b.id||''))return;
-    if(b.action==='submit'&&(!grant||Date.now()>=expiresAt)){showDiagnostic('STAFF_DENIED');post({id:b.id,ok:false,code:'STAFF_DENIED'});return;}
+    const b=e.data;if(e.origin!==origin||e.source!==parent||b?.channel!==channel||busy||!['unlock','submit','completeSale'].includes(b.action)||!/^[a-f0-9]{32}$/.test(b.id||''))return;
+    if(b.action!=='unlock'&&(!grant||Date.now()>=expiresAt)){showDiagnostic('STAFF_DENIED');post({id:b.id,ok:false,code:'STAFF_DENIED'});return;}
+    if(b.action==='completeSale'&&(!paymentTicket||b.reference!==ticketReference||b.confirm!==true)){post({id:b.id,ok:false,code:'STAFF_DENIED'});return;}
     busy=true;clearDiagnostic();
     try{
-      const payload=b.action==='unlock'?{action:'unlock',origin,channel,code:b.code}:{action:'submit',origin,channel,grant,expiresAt,request:b.request,overrides:b.overrides};
+      const payload=b.action==='unlock'?{action:'unlock',origin,channel,code:b.code}:b.action==='completeSale'?{action:'completeSale',origin,channel,grant,expiresAt,ticket:paymentTicket,payment:b.payment,confirm:true}:{action:'submit',origin,channel,grant,expiresAt,request:b.request,overrides:b.overrides};
       const r=await fetch('/api/admin-staff-production',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       let data;try{data=await r.json();}catch{showDiagnostic('SERVICE_RESPONSE');post({id:b.id,ok:false,code:'RETRY'});return;}
-      if(b.action==='unlock'&&data.ok){grant=data.grant;expiresAt=data.expiresAt;status.textContent='Shop mode authorized. Return to checkout; leave this window open.';post({id:b.id,ok:true});parent.focus();}
+      if(b.action==='unlock'&&data.ok){grant=data.grant;expiresAt=data.expiresAt;paymentTicket=null;ticketReference=null;status.textContent='Shop mode authorized. Return to checkout; leave this window open.';post({id:b.id,ok:true,paymentAvailable:data.paymentAvailable===true});parent.focus();}
       else if(b.action==='unlock'){grant=null;showDiagnostic(data.code);post({id:b.id,ok:false,code:visibleCode});}
-      else{status.textContent=data.ok?'Shop estimate saved. Return to checkout.':'Shop estimate was not confirmed. Return to checkout and retry.';post({id:b.id,...data});parent.focus();}
+      else if(b.action==='completeSale'){
+        status.textContent=data.ok?'Shop sale confirmed and recorded. Return to checkout.':'Payment not acknowledged. Retry the exact same sale; check Orders and Payments before starting a new one.';
+        post({id:b.id,...(data.ok?{ok:true,reference:data.reference,totalPaise:data.totalPaise,paidPaise:data.paidPaise,duePaise:data.duePaise}:{ok:false,code:data.code||'PAYMENT_RETRY'})});parent.focus();
+      }
+      else{paymentTicket=data.ok&&typeof data.paymentTicket==='string'?data.paymentTicket:null;ticketReference=paymentTicket?data.reference:null;delete data.paymentTicket;status.textContent=data.ok?'Shop estimate saved. Return to checkout.':'Shop estimate was not confirmed. Return to checkout and retry.';post({id:b.id,...data});parent.focus();}
     }catch{post({id:b.id,ok:false,code:'RETRY'});showDiagnostic('RETRY');}finally{busy=false;}
   });
   post({ready:true});

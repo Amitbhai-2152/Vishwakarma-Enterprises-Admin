@@ -1,3 +1,4 @@
+import {staffPaymentEnabled,ticketForRegistration,readPaymentTicket,recordStaffInitialPayment} from './lib/staff-payment.mjs';
 import {createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
 import {verifyStaffCode} from './lib/staff-price-code.mjs';
@@ -65,7 +66,14 @@ export function createStaffProductionHandler({env=process.env,verifyAdmin=validA
         }
       }catch(e){return reply(503,{ok:false,code:['REGISTER_HTTP','REGISTER_RESPONSE'].includes(e?.message)?e.message:'REGISTER_UNAVAILABLE'});}
       const expiresAt=Math.min(clock()+10*60*1000,owner.sessionExp,owner.accessExpiresAt||Infinity);
-      return reply(200,{ok:true,expiresAt,grant:grantSig(expiresAt)});
+      return reply(200,{ok:true,expiresAt,grant:grantSig(expiresAt),...(staffPaymentEnabled(env)?{paymentAvailable:true}:{})});
+    }
+    if(['payment','completeSale'].includes(b.action)){
+      if(!staffPaymentEnabled(env))return reply(403,{ok:false,code:'STAFF_PAYMENT_DISABLED'});
+      if(!exact(b,['action','origin','channel','grant','expiresAt','ticket','payment',...(b.action==='completeSale'?['confirm']:[])])||(b.action==='completeSale'&&b.confirm!==true)||!Number.isSafeInteger(b.expiresAt)||b.expiresAt<=now||b.expiresAt>now+600000||!equal(b.grant,grantSig(b.expiresAt)))return reply(403,{ok:false,code:'STAFF_DENIED'});
+      const proof=readPaymentTicket(b.ticket,b.grant,key);if(!proof)return reply(403,{ok:false,code:'STAFF_DENIED'});
+      try{return reply(200,await recordStaffInitialPayment({env,fetcher,clock,proof,payment:b.payment,confirm:b.action==='completeSale'}));}
+      catch(e){const allowed=['STAFF_PAYMENT_DISABLED','CONFIG','BAD_REQUEST','AMOUNT','ORDER_NOT_FOUND','ORDER_NOT_STAFF','ORDER_STATUS','TOTAL_CHANGED','INITIAL_CONFLICT','CAPACITY','BUSY','SCHEMA','NOT_BOUND','STALE','INVALID_TRANSITION','INVALID_AMOUNT'];return reply(409,{ok:false,code:allowed.includes(e?.message)?e.message:'PAYMENT_RETRY'});}
     }
     if(!exact(b,['action','origin','channel','grant','expiresAt','request','overrides'])||b.action!=='submit'||!Number.isSafeInteger(b.expiresAt)||b.expiresAt<=now||b.expiresAt>now+600000||!equal(b.grant,grantSig(b.expiresAt)))return reply(403,{ok:false,code:'STAFF_DENIED'});
     if(!realOrderOnly(b.request,b.overrides))return reply(400,{ok:false,code:'BAD_REQUEST'});
@@ -73,7 +81,7 @@ export function createStaffProductionHandler({env=process.env,verifyAdmin=validA
     if(JSON.stringify(e).length>65000)return reply(400,{ok:false,code:'BAD_REQUEST'});
     try{
       const data=await send(url,e,fetcher);
-      if(data?.ok===true&&data.reference===b.request.estimate.reference&&data.requestId===b.request.requestId&&data.version===1&&data.status==='registered')return reply(200,{ok:true,version:1,status:'registered',reference:data.reference,requestId:data.requestId,...(data.pickupAddressSaved===true?{pickupAddressSaved:true}:{}),...(data.deliveryPricingSaved===true?{deliveryPricingSaved:true}:{})});
+      if(data?.ok===true&&data.reference===b.request.estimate.reference&&data.requestId===b.request.requestId&&data.version===1&&data.status==='registered'){const paymentTicket=staffPaymentEnabled(env)?ticketForRegistration(b.request,b.grant,key):null;return reply(200,{ok:true,version:1,status:'registered',reference:data.reference,requestId:data.requestId,...(data.pickupAddressSaved===true?{pickupAddressSaved:true}:{}),...(data.deliveryPricingSaved===true?{deliveryPricingSaved:true}:{}),...(paymentTicket?{paymentTicket}:{})});}
       const allowed=['BAD_REQUEST','BAD_CONTACT','PRICE_CHANGED','DELIVERY_CHANGED','PIN_MISMATCH','REQUEST_CONFLICT','REFERENCE_CONFLICT','RATE_LIMIT','ORDER_UNAVAILABLE','QUANTITY_LIMIT','FULFILMENT_UNAVAILABLE','DELIVERY_MINIMUM','RETRY','REGISTER_UNAVAILABLE','DATA_UNAVAILABLE','STAFF_DENIED','STAFF_INCOMPLETE'];
       return reply(200,{ok:false,code:allowed.includes(data?.code)?data.code:'RETRY'});
     }catch{return reply(503,{ok:false,code:'RETRY'});}

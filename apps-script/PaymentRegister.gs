@@ -16,7 +16,43 @@ function payKey(o){return o.id+'|'+o.reference;}
 function payBook(bind){const id=payProp('PAYMENTS_SHEET_ID'),bound=payProp('PAYMENTS_BOUND_ID');if(!/^[A-Za-z0-9_-]{20,150}$/.test(id)||!/^[a-f0-9]{64}$/.test(payProp('PAYMENTS_KEY'))||(bound&&bound!==id)||(!bind&&bound!==id))payFail('NOT_BOUND');const b=SpreadsheetApp.openById(id);if(b.getId()!==id||b.getName()!==PAY_BOOK)payFail('NOT_BOUND');return b;}
 function payHeader(s){return s&&s.getLastRow()>=1&&JSON.stringify(s.getRange(1,1,1,PAY_HEADERS.length).getValues()[0])===JSON.stringify(PAY_HEADERS);}
 function setupPayments(){const lock=LockService.getScriptLock();if(!lock.tryLock(10000))payFail('BUSY');try{const b=payBook(true);if(b.getSheets().some(x=>x.getName()!==PAY_TAB&&x.getLastRow()>0))payFail('SCHEMA');let s=b.getSheetByName(PAY_TAB);if(!s)s=b.insertSheet(PAY_TAB);if(!s.getLastRow()){s.getRange(1,1,1,PAY_HEADERS.length).setValues([PAY_HEADERS]);s.setFrozenRows(1);}if(!payHeader(s))payFail('SCHEMA');PropertiesService.getScriptProperties().setProperty('PAYMENTS_BOUND_ID',b.getId());SpreadsheetApp.flush();console.log('PASS: dedicated private payment register bound.');}finally{lock.releaseLock();}}
+// Initial shop collection, strictly separate from ordinary receipt/refund/void actions.
+const PAY_INITIAL_METHODS=['CASH','UPI','BANK'];
+function payInitialAction(p){
+ if(!payExact(p,['action','id','reference','order','mode','allocations','note'])||!payIdentity(p)||!payOrder(p.order)||p.id!==p.order.id||p.reference!==p.order.reference||!['full','partial','unpaid'].includes(p.mode)||!payNote(p.note)||p.note.length>180||!Array.isArray(p.allocations)||p.allocations.length>3)payFail('BAD_REQUEST');
+ let prev=-1,paid=0;
+ for(const a of p.allocations){const i=PAY_INITIAL_METHODS.indexOf(a?.method);if(!payExact(a,['method','amount'])||i<=prev||!payMoney(a.amount)||a.amount<=0)payFail('BAD_REQUEST');prev=i;paid+=a.amount;}
+ const total=p.order.totalPaise;if(p.order.status!=='CONFIRMED'||total===null)payFail('ORDER_STATUS');
+ if(!payMoney(paid)||paid>total||p.mode==='full'&&(paid!==total||paid===0)||p.mode==='partial'&&(paid===0||paid>=total)||p.mode==='unpaid'&&paid!==0)payFail('AMOUNT');
+ return p;
+}
+function payInitialId(o,method){
+ return Utilities.computeHmacSha256Signature(o.id+'\n'+o.reference+'\n'+method,'VE_STAFF_INITIAL_RECEIPT_V1',Utilities.Charset.UTF_8).map(b=>((b+256)%256).toString(16).padStart(2,'0')).join('').slice(0,32);
+}
+function payInitialProcess(p,s,state,a){
+ if(payProp('STAFF_INITIAL_PAYMENT_ENABLED')!=='true')payFail('STAFF_PAYMENT_DISABLED');
+ const total=p.order.totalPaise,expected=p.allocations.map((v,i)=>({eventId:payInitialId(p,v.method),revision:i+1,kind:'RECEIPT',amount:v.amount,delta:v.amount,method:v.method,target:'',note:i===0?p.note:''}));
+ // A single initial checkout collection per order. Only an exact full batch retry
+ // may succeed once ledger history exists; never overwrite or append a second initial payment.
+ if(a.revision!==0){
+  if(a.total!==total||a.events.length!==expected.length||!expected.length)payFail('INITIAL_CONFLICT');
+  for(let i=0;i<expected.length;i++){const prior=a.events[i],e=expected[i];if(Object.keys(e).some(k=>e[k]!==prior[k])||a.voided.has(prior.eventId))payFail('INITIAL_CONFLICT');}
+  return {summary:paySummary(a),entries:a.events.map(e=>payPublic(e,a))};
+ }
+ if(!expected.length)return {summary:paySummary(a),entries:[]}; // no fictional zero receipt
+ if(state.n+expected.length>PAY_LIMIT||expected.some(e=>state.requests.has(e.eventId)))payFail('CAPACITY');
+ const at=new Date().toISOString(),entries=expected.map(e=>({...e,at}));
+ for(const e of entries)payApplyEvent(a,e,total); // validate all before touching rows
+ const row=state.n+2,last=row+entries.length-1;
+ if(last>s.getMaxRows())s.insertRowsAfter(s.getMaxRows(),Math.max(500,last-s.getMaxRows()));
+ s.getRange(row,1,entries.length,4).setNumberFormat('@');s.getRange(row,10,entries.length,2).setNumberFormat('@');
+ // One locked rectangular append. If the response is lost, exact retry finds the same entries.
+ s.getRange(row,1,entries.length,PAY_HEADERS.length).setValues(entries.map(e=>[e.eventId,p.id,p.reference,e.at,e.kind,e.amount,e.delta,e.method,e.revision,e.target,JSON.stringify(e.note),total]));
+ SpreadsheetApp.flush();return {summary:paySummary(a),entries:entries.map(e=>payPublic(e,a))};
+}
 function payAction(p){
+ if(p?.action==='staffInitialProbe'){if(payProp('STAFF_INITIAL_PAYMENT_ENABLED')!=='true')payFail('STAFF_PAYMENT_DISABLED');if(!payExact(p,['action','id','reference'])||!payIdentity(p))payFail('BAD_REQUEST');return p;}
+ if(p?.action==='staffInitial'){if(payProp('STAFF_INITIAL_PAYMENT_ENABLED')!=='true')payFail('STAFF_PAYMENT_DISABLED');return payInitialAction(p);}
  if(payExact(p,['action','orders'])&&p.action==='summary'&&Array.isArray(p.orders)&&p.orders.length<=25&&p.orders.every(o=>payExact(o,['id','reference'])&&payIdentity(o))&&new Set(p.orders.map(payKey)).size===p.orders.length)return p;
  if(payExact(p,['action','id','reference'])&&p.action==='history'&&payIdentity(p))return p;
  if(payExact(p,['action','id','reference','revision','requestId','kind','amount','method','target','note','order'])&&p.action==='save'&&payIdentity(p)&&payRev(p.revision)&&payToken(p.requestId)&&payNote(p.note)&&payOrder(p.order)&&p.id===p.order.id&&p.reference===p.order.reference){
@@ -39,6 +75,8 @@ function payRead(s){if(!payHeader(s))payFail('SCHEMA');const n=s.getLastRow()-1;
 function payProcess(p,s){
  const state=payRead(s);if(p.action==='summary')return {summaries:p.orders.map(o=>paySummary(state.all.get(payKey(o))||payBlank(o))),allNet:[...state.all.values()].reduce((n,a)=>n+a.net,0)};
  const k=payKey(p),a=state.all.get(k)||payBlank(p);
+ if(p.action==='staffInitialProbe')return {summary:paySummary(a)};
+ if(p.action==='staffInitial')return payInitialProcess(p,s,state,a);
  if(p.action==='history')return {summary:paySummary(a),entries:a.events.slice().reverse().map(e=>payPublic(e,a))};
  const old=state.requests.get(p.requestId);if(old){const e=old.e;if(old.k!==k||e.revision!==p.revision+1||e.kind!==p.kind||e.target!==p.target||e.note!==p.note||(p.kind!=='VOID'&&(e.amount!==p.amount||e.method!==p.method)))payFail('REQUEST_CONFLICT');return {summary:paySummary(a),entry:payPublic(e,a)};}
  if(a.revision!==p.revision)payFail('CONFLICT');if(state.n>=PAY_LIMIT||a.revision>=200)payFail('CAPACITY');
@@ -53,4 +91,4 @@ function payProcess(p,s){
 function payOutput(v){return ContentService.createTextOutput(JSON.stringify(v)).setMimeType(ContentService.MimeType.JSON);}
 function doGet(){return payOutput({ok:true,service:'private-payments',mode:'PAYMENTS_PRODUCTION',version:1});}
 function payVerified(e){if(!payExact(e,['version','mode','issuedAt','nonce','payload','signature'])||e.version!==1||e.mode!=='PAYMENTS_PRODUCTION'||!Number.isSafeInteger(e.issuedAt)||Math.abs(Date.now()-e.issuedAt)>120000||!payToken(e.nonce)||typeof e.payload!=='string'||e.payload.length>6000||typeof e.signature!=='string'||!/^[a-f0-9]{64}$/.test(e.signature)||!/^[a-f0-9]{64}$/.test(payProp('PAYMENTS_KEY')))return false;const expected=Utilities.computeHmacSha256Signature(['VE_PAYMENTS_PROD_V1',e.issuedAt,e.nonce,e.payload].join('\n'),payProp('PAYMENTS_KEY'),Utilities.Charset.UTF_8).map(b=>((b+256)%256).toString(16).padStart(2,'0')).join('');let diff=0;for(let i=0;i<64;i++)diff|=expected.charCodeAt(i)^e.signature.charCodeAt(i);return diff===0;}
-function doPost(event){let nonce='';try{const raw=event?.postData?.contents;if(event?.queryString||typeof raw!=='string'||raw.length>12000)return payOutput({ok:false,code:'DENIED'});let env;try{env=JSON.parse(raw);}catch{return payOutput({ok:false,code:'DENIED'});}if(!payVerified(env))return payOutput({ok:false,code:'DENIED'});nonce=env.nonce;const p=payAction(JSON.parse(env.payload)),lock=LockService.getScriptLock();if(!lock.tryLock(10000))payFail('BUSY');try{const cache=CacheService.getScriptCache(),k='pay:'+nonce;if(cache.get(k))payFail('REPLAY');cache.put(k,'1',240);const s=payBook(false).getSheetByName(PAY_TAB);return payOutput({ok:true,version:1,mode:'PAYMENTS_PRODUCTION',nonce,...payProcess(p,s)});}finally{lock.releaseLock();}}catch(e){const codes=['NOT_BOUND','SCHEMA','CAPACITY','BUSY','BAD_REQUEST','REPLAY','CONFLICT','REQUEST_CONFLICT','AMOUNT','ORDER_STATUS','TARGET','TOTAL_CHANGED'];return payOutput({ok:false,version:1,mode:'PAYMENTS_PRODUCTION',nonce,code:codes.includes(e?.code)?e.code:'UNAVAILABLE'});}}
+function doPost(event){let nonce='';try{const raw=event?.postData?.contents;if(event?.queryString||typeof raw!=='string'||raw.length>12000)return payOutput({ok:false,code:'DENIED'});let env;try{env=JSON.parse(raw);}catch{return payOutput({ok:false,code:'DENIED'});}if(!payVerified(env))return payOutput({ok:false,code:'DENIED'});nonce=env.nonce;const p=payAction(JSON.parse(env.payload)),lock=LockService.getScriptLock();if(!lock.tryLock(10000))payFail('BUSY');try{const cache=CacheService.getScriptCache(),k='pay:'+nonce;if(cache.get(k))payFail('REPLAY');cache.put(k,'1',240);const s=payBook(false).getSheetByName(PAY_TAB);return payOutput({ok:true,version:1,mode:'PAYMENTS_PRODUCTION',nonce,...payProcess(p,s)});}finally{lock.releaseLock();}}catch(e){const codes=['NOT_BOUND','SCHEMA','CAPACITY','BUSY','BAD_REQUEST','REPLAY','CONFLICT','REQUEST_CONFLICT','AMOUNT','ORDER_STATUS','TARGET','TOTAL_CHANGED','INITIAL_CONFLICT','STAFF_PAYMENT_DISABLED'];return payOutput({ok:false,version:1,mode:'PAYMENTS_PRODUCTION',nonce,code:codes.includes(e?.code)?e.code:'UNAVAILABLE'});}}
