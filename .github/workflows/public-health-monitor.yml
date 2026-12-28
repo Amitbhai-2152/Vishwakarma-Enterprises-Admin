@@ -1,0 +1,26 @@
+name: Public Website Health Monitor
+
+on:
+  schedule:
+    - cron: '17 0,6,12,18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ve-public-health-monitor
+  cancel-in-progress: false
+
+jobs:
+  check-public-pages:
+    if: github.repository == 'Amitbhai-2152/Vishwakarma-Enterprises-Admin' && github.ref == 'refs/heads/main' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check out approved main (read only)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check public pages and assets
+        run: node scripts/public-health-monitor.mjs
