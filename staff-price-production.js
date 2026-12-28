@@ -42,7 +42,7 @@ else{
       let data;try{data=await r.json();}catch{showDiagnostic('SERVICE_RESPONSE');post({id:b.id,ok:false,code:'RETRY'});return;}
       if(b.action==='unlock'&&data.ok){grant=data.grant;expiresAt=data.expiresAt;status.textContent='Shop mode authorized. Return to checkout; leave this window open.';post({id:b.id,ok:true});parent.focus();}
       else if(b.action==='unlock'){grant=null;showDiagnostic(data.code);post({id:b.id,ok:false,code:visibleCode});}
-      else{status.textContent=data.ok?'Shop estimate saved. Return to checkout.':'Shop estimate was not confirmed. Return to checkout and retry.';post({id:b.id,...data});parent.focus();}
+      else{delete data.paymentTicket;status.textContent=data.ok?'Shop estimate saved. Return to checkout.':'Shop estimate was not confirmed. Return to checkout and retry.';post({id:b.id,...data});parent.focus();}
     }catch{post({id:b.id,ok:false,code:'RETRY'});showDiagnostic('RETRY');}finally{busy=false;}
   });
   post({ready:true});
