@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';import {createHmac} from 'node:crypto';
+import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';import {createHmac,createHash} from 'node:crypto';
 import {invReplay,invKey,invAction,invEvent} from '../inventory-ledger.mjs';import {createInventoryHandler} from '../netlify/functions/admin-inventory.mjs';import {makeAdminCookie,makeGithubCookie} from '../netlify/functions/lib/session.mjs';
 const key='a'.repeat(64),props={INVENTORY_SHEET_ID:'private-inventory-fixture-id123456',INVENTORY_KEY:key},rows=[],used=new Set();let sheet=null,writes=0,bookName='Vishwakarma Enterprises – Private Inventory';
 const mkSheet=()=>({getName:()=> 'Stock History',getLastRow:()=>rows.length,getMaxRows:()=>100,insertRowsAfter(){},setFrozenRows(){},getRange(r,c,n=1,w=1){const a={getValues:()=>Array.from({length:n},(_,i)=>Array.from({length:w},(_,j)=>rows[r+i-1]?.[c+j-1]??'')),setNumberFormat:()=>a,setValues(values){writes++;for(let i=0;i<n;i++){rows[r+i-1]??=[];for(let j=0;j<w;j++)rows[r+i-1][c+j-1]=values[i][j];}return a;}};return a;}});
@@ -29,3 +29,32 @@ products.splice(1,1);d=await(await post({action:'list'})).json();assert.equal(d.
 assert.equal((await post({action:'history',variant:b})).status,200);
 assert.equal(writes,before+1);
 console.log('PASS: isolated register, atomic batches, idempotency, stale revision, exact variants, unknown vs zero, fractional units, corrections, supplier records, history, archive, HMAC, replay, owner/origin/preview/switch and reused-key denial.');
+
+const realDate=Date,baseNow=Date.now()+1000;let now=baseNow;
+ctx.Date=class extends realDate{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};
+ctx.Utilities.DigestAlgorithm={SHA_256:'sha256'};ctx.Utilities.computeDigest=(alg,v)=>Array.from(createHash('sha256').update(v).digest());
+const sourceId='production-order-source-fixture-1234',orderRows=[vm.runInContext('INV_ORDER_HEADERS',ctx)],activity=[vm.runInContext('INV_ACTIVITY_HEADERS',ctx)];let sourceWrites=0;
+const sourceSheet=data=>({getLastRow:()=>data.length,getRange:(r,c,n,w)=>({getValues:()=>data.slice(r-1,r-1+n).map(row=>row.slice(c-1,c-1+w)),setValues(){sourceWrites++;throw Error('source write');}})});
+const invOpen=ctx.SpreadsheetApp.openById;ctx.SpreadsheetApp.openById=id=>id===sourceId?{getId:()=>sourceId,getName:()=> 'Vishwakarma Enterprises – Estimate Register',getSheetByName:n=>sourceSheet(n==='Order Activity'?activity:orderRows)}:invOpen(id);
+props.INVENTORY_SOURCE_ORDERS_ID=sourceId;
+const iso=t=>new Date(baseNow+t).toISOString();
+const ref=n=>'VE-ABCDEFG'+String(n);
+function addOrder(n,registered,completed,variants,status='COMPLETED'){const id='VE-'+String(n).padStart(6,'0'),reference=ref(n),r=Array(21).fill('');r[0]=id;r[1]=n;r[2]=reference;r[3]=iso(registered);r[7]='pickup';r[17]='UNCONFIRMED';r[18]=JSON.stringify(variants.map(([v,quantity])=>({productId:v[0],brand:v[1],size:v[2],occurrence:v[3],unit:v[4],quantity})));orderRows.push(r);if(status==='CANCELLED'){activity.push([id,reference,1,iso(completed),'CANCELLED','','','','']);return id;}activity.push([id,reference,1,iso(completed-2),'CONFIRMED',10000,0,10000,''],[id,reference,2,iso(completed-1),'READY',10000,0,10000,'']);if(status==='COMPLETED')activity.push([id,reference,3,iso(completed),'COMPLETED',10000,0,10000,'']);return id;}
+addOrder(1,-100,-50,[[a,1]]);
+ctx.setupInventoryOrderSource();ctx.prepareInventoryAutomation();const cutoff=props.INVENTORY_AUTO_FROM;ctx.prepareInventoryAutomation();assert.equal(props.INVENTORY_AUTO_FROM,cutoff);
+assert.equal(ctx.inventoryAutoDeductTick().disabled,true);
+const good=addOrder(2,10,20,[[a,2],[a,1],[c,1]]),overlap=addOrder(3,-10,25,[[a,1]]),unknown=addOrder(4,11,26,[[['P3','Demo','',0,'piece'],1]]);addOrder(5,12,27,[[a,1]],'CANCELLED');addOrder(6,13,28,[[a,1]],'READY');addOrder(7,14,29,[[['P1','Prince','25 mm',undefined,'piece'],1]]);
+now=baseNow+100;props.INVENTORY_AUTO_ENABLED='true';
+const triggered=[];ctx.ScriptApp={getProjectTriggers:()=>triggered,newTrigger:h=>({timeBased:()=>({everyMinutes:n=>({create:()=>{assert.equal(n,15);triggered.push({getHandlerFunction:()=>h});}})})}),deleteTrigger:t=>triggered.splice(triggered.indexOf(t),1)};
+ctx.installInventoryAutomation();ctx.installInventoryAutomation();assert.equal(triggered.length,1);
+const oldWrites=writes,oldStock=write({action:'list'}).records.find(r=>invKey(r.variant)===invKey(a)).stock;
+let tick=ctx.inventoryAutoDeductTick();assert.equal(tick.saved,1);assert.equal(writes,oldWrites+1);assert.equal(tick.pending,3);assert.deepEqual(JSON.parse(JSON.stringify(tick.review.map(x=>x.reason))),['CUTOFF_OVERLAP','COUNT_REQUIRED','UNRESOLVED_VARIANT']);
+assert.equal(write({action:'list'}).records.find(r=>invKey(r.variant)===invKey(a)).stock,oldStock-3000);assert.equal(ctx.inventoryAutoDeductTick().saved,0);assert.equal(writes,oldWrites+1);
+assert.equal(write({action:'reconcile',order:overlap,reviewed:true}).code,'COUNT_OVERLAP');
+const current=write({action:'list'}).records.find(r=>invKey(r.variant)===invKey(a));now=baseNow+200;assert.equal(write(cmd(15,'COUNT',[line(a,7000,current.revision)],'Recount after completed order')).ok,true);
+const reconciliation=write({action:'reconcile',order:overlap,reviewed:true});assert.equal(reconciliation.event.command.type,'RECONCILED');assert.equal(reconciliation.event.records[0].stock,7000);const countWrites=writes;assert.equal(write({action:'reconcile',order:overlap,reviewed:true}).event.id,reconciliation.event.id);assert.equal(writes,countWrites);
+assert.equal(write({action:'pause'}).automation.enabled,false);assert.equal(ctx.inventoryAutoDeductTick().disabled,true);ctx.stopInventoryAutomation();assert.equal(triggered.length,0);assert.equal(sourceWrites,0);
+assert.equal((await post({action:'list'})).status,200);
+console.log('PASS: immutable cutoff, completed-only source, exact aggregated variants, unknown/ambiguous review, duplicate protection, verified recount acknowledgement, pause, one trigger and zero source writes.');
+const autoEvent=write({action:'list'}).recent.find(e=>e.command.type==='COMPLETE');assert.throws(()=>invAction(autoEvent.command));assert.equal(write(autoEvent.command).code,'BAD_REQUEST');assert.equal((await post(autoEvent.command)).status,400);assert.equal((await post({action:'pause'},admin)).status,403);assert.equal((await post({action:'pause'})).status,200);assert.equal(sourceWrites,0);
+console.log('PASS: automatic command cannot be submitted by any client, pause stays owner-only.');
