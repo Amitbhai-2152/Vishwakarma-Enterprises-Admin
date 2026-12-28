@@ -42,15 +42,29 @@ function config(env){
 export function initialEventId(order,method){
  return hmac('VE_STAFF_INITIAL_RECEIPT_V1',order.id+'\n'+order.reference+'\n'+method).slice(0,32);
 }
-export async function recordStaffInitialPayment({env,fetcher,clock,proof,payment}){
+export async function recordStaffInitialPayment({env,fetcher,clock,proof,payment,confirm=false}){
  const {pk,pu,ok,ou}=config(env),total=proof.items+proof.delivery,p=cleanInitialPayment(payment,total);
  const signal=AbortSignal.timeout(24000);
  const list=await sendPaymentBridge(fetcher,ou,ok,'PRODUCTION',{action:'list',page:1,status:'ALL',query:proof.reference},clock,signal);
  if(!Array.isArray(list.orders)||list.total!==1||list.orders.length!==1||list.orders[0]?.reference!==proof.reference)deny('ORDER_NOT_FOUND');
  const match=verifiedOrder(list.orders[0]);
  const detail=await sendPaymentBridge(fetcher,ou,ok,'PRODUCTION',{action:'detail',id:match.id,reference:proof.reference},clock,signal);
- const raw=detail.order,o=verifiedOrder(raw);
+ let raw=detail.order,o=verifiedOrder(raw);
  if(o.id!==match.id||o.reference!==proof.reference||raw.staffOrder!==true)deny('ORDER_NOT_STAFF');
+ if(raw.estimatePaise!==proof.items)deny('TOTAL_CHANGED');
+ if(o.status==='UNCONFIRMED'&&confirm===true){
+  if(raw.revision!==0||!Array.isArray(raw.allowed)||!raw.allowed.includes('CONFIRMED')||!['pickup','delivery'].includes(raw.method)||raw.method==='pickup'&&proof.delivery!==0)deny('ORDER_STATUS');
+  // Read-only ledger preflight before any confirmation. No confirmation while the
+  // existing Payments script is disabled, unreachable, or already has history.
+  const probe=await sendPaymentBridge(fetcher,pu,pk,'PAYMENTS_PRODUCTION',{action:'staffInitialProbe',id:o.id,reference:o.reference},clock,signal);
+  const prior=checkedSummary(probe.summary);
+  if(prior.id!==o.id||prior.reference!==o.reference||prior.revision!==0||prior.net!==0||prior.total!==null)deny('INITIAL_CONFLICT');
+  await sendPaymentBridge(fetcher,ou,ok,'PRODUCTION',{action:'update',id:o.id,reference:o.reference,revision:raw.revision,status:'CONFIRMED',itemsPaise:proof.items,deliveryPaise:proof.delivery,note:'Shop sale confirmed at checkout'},clock,signal);
+  const checked=await sendPaymentBridge(fetcher,ou,ok,'PRODUCTION',{action:'detail',id:o.id,reference:o.reference},clock,signal);
+  const next=verifiedOrder(checked.order);
+  if(next.id!==o.id||next.reference!==o.reference||checked.order.staffOrder!==true)deny('ORDER_NOT_STAFF');
+  raw=checked.order;o=next;
+ }
  if(o.status!=='CONFIRMED')deny('ORDER_STATUS');
  if(o.totalPaise!==total||raw.itemsPaise!==proof.items||raw.deliveryPaise!==proof.delivery||raw.estimatePaise!==proof.items)deny('TOTAL_CHANGED');
  const data=await sendPaymentBridge(fetcher,pu,pk,'PAYMENTS_PRODUCTION',{action:'staffInitial',id:o.id,reference:o.reference,order:o,...p},clock,signal);

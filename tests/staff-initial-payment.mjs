@@ -13,12 +13,12 @@ const mkSheet=()=>({getName:()=> 'Payment History',getLastRow:()=>rows.length,ge
 const ctx=vm.createContext({Date,console,PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k],setProperty:(k,v)=>props[k]=v})},SpreadsheetApp:{openById:()=>({getId:()=>props.PAYMENTS_SHEET_ID,getName:()=> 'Vishwakarma Enterprises – Private Payments',getSheets:()=>sheet?[sheet]:[],getSheetByName:()=>sheet,insertSheet:()=>sheet=mkSheet()}),flush(){}},LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},CacheService:{getScriptCache:()=>({get:k=>used.has(k),put:k=>used.add(k)})},Utilities:{Charset:{UTF_8:'utf8'},computeHmacSha256Signature:(v,k)=>Array.from(createHmac('sha256',k).update(v).digest())},ContentService:{MimeType:{JSON:'json'},createTextOutput:x=>({setMimeType:()=>x})}});
 vm.runInContext(fs.readFileSync(new URL('../apps-script/PaymentRegister.gs',import.meta.url),'utf8'),ctx);
 ctx.setupPayments();
-let now=Date.now(),order={id:'VE-000001',reference:'VE-ABCDEFGH',status:'CONFIRMED',totalPaise:100000,itemsPaise:90000,deliveryPaise:10000,estimatePaise:90000,staffOrder:true},ordersCalls=0,payCalls=0,auth=true,owner='Amitbhai-2152',lost=false;
+let now=Date.now(),order={id:'VE-000001',reference:'VE-ABCDEFGH',status:'CONFIRMED',totalPaise:100000,itemsPaise:90000,deliveryPaise:10000,estimatePaise:90000,staffOrder:true},ordersCalls=0,confirmWrites=0,payCalls=0,auth=true,owner='Amitbhai-2152',lost=false;
 const request={version:1,requestId:'f'.repeat(32),estimate:{reference:order.reference,netItemsPaise:90000,unpricedItems:0,delivery:{method:'delivery',feePaise:10000},items:[{productId:'P001'}]},contact:{name:'Mock buyer',mobile:'9876543210'}};
 const payment={mode:'partial',allocations:[{method:'UPI',amount:15000},{method:'CASH',amount:25000}],note:'Private collection note'};
 const h=createStaffProductionHandler({env,verifyAdmin:async()=>auth,readOwner:async()=>({login:owner,sessionExp:now+3600000,accessExpiresAt:0}),clock:()=>now,fetcher:async(u,opt)=>{
  const e=JSON.parse(opt.body),b=JSON.parse(e.payload);
- if(u===env.ORDERS_PROD_REGISTER_URL){ordersCalls++;assert.equal(e.mode,'PRODUCTION');assert.equal(e.signature,createHmac('sha256',ok).update(['PRODUCTION',e.issuedAt,e.nonce,e.payload].join('\n')).digest('hex'));assert(['list','detail'].includes(b.action));return Response.json({ok:true,version:1,mode:'PRODUCTION',nonce:e.nonce,...(b.action==='list'?{orders:[order],total:1}:{order})});}
+ if(u===env.ORDERS_PROD_REGISTER_URL){ordersCalls++;assert.equal(e.mode,'PRODUCTION');assert.equal(e.signature,createHmac('sha256',ok).update(['PRODUCTION',e.issuedAt,e.nonce,e.payload].join('\n')).digest('hex'));assert(['list','detail','update'].includes(b.action));if(b.action==='update'){assert.equal(order.status,'UNCONFIRMED');assert.equal(b.status,'CONFIRMED');assert.equal(b.revision,0);assert.equal(b.itemsPaise,90000);assert.equal(b.deliveryPaise,10000);order={...order,status:'CONFIRMED',totalPaise:b.itemsPaise+b.deliveryPaise,itemsPaise:b.itemsPaise,deliveryPaise:b.deliveryPaise,revision:1};confirmWrites++;}return Response.json({ok:true,version:1,mode:'PRODUCTION',nonce:e.nonce,...(b.action==='list'?{orders:[order],total:1}:{order})});}
  if(u===env.PAYMENTS_PROD_URL){payCalls++;const response=JSON.parse(ctx.doPost({postData:{contents:JSON.stringify(e)}}));if(lost){lost=false;throw Error('connection lost');}return Response.json(response);}
  assert.match(u,/^https:\/\/script.google.com\/macros\/s\//);
  if(e.bridge==='staff-price-prod-probe')return Response.json({ok:true,version:1,service:'staff-price-prod'});
@@ -69,5 +69,13 @@ assert.equal(saved.ok,true);assert.equal(writes,3);
 assert.equal((await post({...pay,ticket:otherProof})).code,'INITIAL_CONFLICT');
 assert.equal(writes,3);
 
+const third={...order,id:'VE-000003',reference:'VE-ABCDEFGJ',status:'UNCONFIRMED',totalPaise:null,itemsPaise:null,deliveryPaise:null,method:'delivery',revision:0,allowed:['CONFIRMED','CANCELLED']};order=third;
+const thirdProof=ticketForRegistration({...request,estimate:{...request.estimate,reference:order.reference}},g.grant,key);
+const sale={...pay,action:'completeSale',confirm:true,ticket:thirdProof};
+assert.equal((await post({...sale,confirm:false})).code,'STAFF_DENIED');
+props.STAFF_INITIAL_PAYMENT_ENABLED='false';assert.equal((await post(sale)).code,'STAFF_PAYMENT_DISABLED');assert.equal(confirmWrites,0);
+props.STAFF_INITIAL_PAYMENT_ENABLED='true';
+const savedSale=await post(sale);assert.equal(savedSale.ok,true);assert.equal(confirmWrites,1);assert.equal(order.status,'CONFIRMED');assert.equal(writes,4);
+assert.equal((await post(sale)).ok,true);assert.equal(confirmWrites,1);assert.equal(writes,4);
 now+=600001;assert.equal((await post(pay)).code,'STAFF_DENIED');
 console.log('PASS staff initial collections: dual disable, owner/session/ticket/origin, authoritative confirmed staff totals, mixed atomic append, exact lost-response retry, conflicts, private note, unpaid no row, cancelled/expired denial.');
