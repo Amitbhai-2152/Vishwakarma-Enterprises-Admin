@@ -12,6 +12,7 @@ function expDay(v){return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&v>
 function expToday(now){return new Date(now+19800000).toISOString().slice(0,10);}
 function expAction(p,now){
  const today=expToday(now);
+ if(expExact(p,['action','from','to'])&&p.action==='summary'&&expDay(p.from)&&expDay(p.to)&&p.from<=p.to&&p.to<=today&&Date.parse(p.to)-Date.parse(p.from)<=365*86400000)return p;
  if(expExact(p,['action','month','page'])&&p.action==='list'&&typeof p.month==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(p.month)&&p.month>='2000-01'&&p.month<=today.slice(0,7)&&Number.isInteger(p.page)&&p.page>=1&&p.page<=1000)return p;
  if(expExact(p,['action','requestId','date','category','amount','method','note'])&&p.action==='record'&&expToken(p.requestId)&&expDay(p.date)&&p.date<=today&&EXP_CATS.includes(p.category)&&expAmount(p.amount)&&EXP_METHODS.includes(p.method)&&expText(p.note,200))return p;
  if(expExact(p,['action','requestId','target','reason'])&&p.action==='reverse'&&expToken(p.requestId)&&expToken(p.target)&&expText(p.reason,200)&&p.reason.trim())return p;expFail('BAD_REQUEST');
@@ -22,7 +23,7 @@ function setupExpenses(){const lock=LockService.getScriptLock();if(!lock.tryLock
 function expRead(s){
  if(!expHeader(s))expFail('SCHEMA');const n=s.getLastRow()-1;if(n>EXP_LIMIT)expFail('CAPACITY');const entries=new Map(),events=new Map();let last='';
  for(const r of n?s.getRange(2,1,n,3).getValues():[]){let p;try{p=JSON.parse(r[2]);expAction(p,Date.parse(r[1]));}catch{expFail('SCHEMA');}
-  if(!expToken(r[0])||r[0]!==p.requestId||events.has(r[0])||!expIso(r[1])||r[1]<last||p.action==='list')expFail('SCHEMA');last=r[1];
+  if(!expToken(r[0])||r[0]!==p.requestId||events.has(r[0])||!expIso(r[1])||r[1]<last||!['record','reverse'].includes(p.action))expFail('SCHEMA');last=r[1];
   if(p.action==='record')entries.set(p.requestId,{id:p.requestId,date:p.date,category:p.category,amount:p.amount,method:p.method,note:p.note,at:r[1],voided:false,correction:null});
   else{const e=entries.get(p.target);if(!e||e.voided)expFail('SCHEMA');e.voided=true;e.correction={id:p.requestId,at:r[1],reason:p.reason};}
   events.set(p.requestId,p);
@@ -31,6 +32,12 @@ function expRead(s){
 function expApply(p,s){
  const a=expRead(s);
  if(p.action==='list'){const all=[...a.entries.values()].filter(e=>e.date.slice(0,7)===p.month).sort((x,y)=>y.date.localeCompare(x.date)||y.at.localeCompare(x.at)||y.id.localeCompare(x.id)),categories=Object.fromEntries(EXP_CATS.map(k=>[k,0]));let total=0,active=0;for(const e of all)if(!e.voided){total+=e.amount;active++;categories[e.category]+=e.amount;}const page=Math.min(p.page,Math.max(1,Math.ceil(all.length/25)));return {month:p.month,page,count:all.length,active,total,categories,rows:all.slice((page-1)*25,page*25)};}
+ if(p.action==='summary'){
+  const categories=Object.fromEntries(EXP_CATS.map(k=>[k,0])),months={};
+  for(let m=p.from.slice(0,7);m<=p.to.slice(0,7);){months[m]=0;const next=new Date(m+'-01T00:00:00Z');next.setUTCMonth(next.getUTCMonth()+1);m=next.toISOString().slice(0,7);}
+  let total=0,active=0;for(const e of a.entries.values())if(!e.voided&&e.date>=p.from&&e.date<=p.to){total+=e.amount;active++;categories[e.category]+=e.amount;months[e.date.slice(0,7)]+=e.amount;}
+  return {summary:{from:p.from,to:p.to,total,active,categories,months}};
+ }
  const old=a.events.get(p.requestId);if(old){if(JSON.stringify(old)!==JSON.stringify(p))expFail('REQUEST_CONFLICT');return {entry:a.entries.get(p.action==='record'?p.requestId:p.target)};}
  if(p.action==='reverse'&&(!a.entries.has(p.target)||a.entries.get(p.target).voided))expFail('TARGET');if(a.n>=EXP_LIMIT)expFail('CAPACITY');
  const at=new Date().toISOString();if(at<a.last)expFail('SCHEMA');const row=a.n+2;
