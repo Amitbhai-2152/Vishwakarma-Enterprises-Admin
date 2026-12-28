@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {webcrypto} from 'node:crypto';
+import {tasks,todayIST,dayNumber,sanitize,state,mark,undo,formatDate} from '../backup-model.mjs';
+import {createBackupAccess} from '../netlify/functions/admin-backup-access.mjs';
+import {makeAdminCookie,makeGithubCookie,REPO_OWNER} from '../netlify/functions/lib/session.mjs';
+globalThis.crypto??=webcrypto;
+const today='2026-12-28';
+assert.equal(todayIST(Date.parse('2026-12-27T18:29:59Z')),'2026-12-27');
+assert.equal(todayIST(Date.parse('2026-12-27T18:30:00Z')),today);
+assert(Number.isNaN(dayNumber('2026-02-30')));assert(Number.isNaN(dayNumber('2026-2-3')));
+assert.equal(tasks.length,9);assert.equal(new Set(tasks.map(t=>t.id)).size,tasks.length);
+for(const t of tasks)for(const [,href] of t.links){assert.equal(new URL(href).protocol,'https:');assert(!href.includes('(TEST)'));assert(!href.includes('spreadsheets/d/'));}
+const orders=tasks.find(t=>t.id==='orders'),payments=tasks.find(t=>t.id==='payments'),costs=tasks.find(t=>t.id==='costs');
+let h=sanitize({version:1,history:{orders:['2026-12-27','2026-12-27','2026-12-26','2026-12-25','2026-12-24','2026-12-23','2026-12-22','2026-12-29','2026-02-30','private-secret'],payments:['2026-12-28'],evil:['2026-12-28']}},today);
+assert.deepEqual(h,{orders:['2026-12-27','2026-12-26','2026-12-25','2026-12-24','2026-12-23'],payments:[today]});assert.deepEqual(sanitize({history:h},today),{});
+assert.equal(state(orders,h,today).kind,'due');assert.equal(state(payments,h,today).kind,'current');assert.equal(state(costs,h,today).kind,'unknown');assert.equal(state(orders,h,today).due,today);
+h=mark(h,'orders',today);assert.equal(state(orders,h,today).kind,'current');assert.equal(h.orders.length,5);assert.deepEqual(mark(h,'orders',today),h);assert.throws(()=>mark(h,'__proto__',today));assert.equal(undo(h,'orders').orders[0],'2026-12-27');assert(!Object.hasOwn(undo(h,'payments'),'payments'));assert.match(formatDate(today),/28 Dec 2026/);
+const site='https://leafy-panda-558fad.netlify.app',ctx={deploy:{context:'production'}},now=Date.now(),owner={login:REPO_OWNER,sessionExp:now+100000,accessExpiresAt:0};let adminCalls=0,ownerCalls=0;
+const opts={env:{CONTEXT:'production'},clock:()=>now,verifyAdmin:async()=>{adminCalls++;return true;},readOwner:async()=>{ownerCalls++;return owner;}};
+const api=createBackupAccess(opts);
+const req=(body={action:'verify'},o={})=>new Request((o.host||site)+'/api/admin-backup-access',{method:o.method||'POST',headers:{Origin:o.origin||site,'Content-Type':o.type||'application/json',...(o.headers||{})},...((o.method||'POST')==='POST'?{body:typeof body==='string'?body:JSON.stringify(body)}:{})});
+for(const [body,o,c,status] of [[{action:'verify'},{host:'https://deploy-preview-42--leafy-panda-558fad.netlify.app'},ctx,403],[{action:'verify'},{},{deploy:{context:'deploy-preview'}},403],[{action:'verify'},{origin:'https://evil.example'},ctx,403],[{action:'verify'},{headers:{'Sec-Fetch-Site':'cross-site'}},ctx,403],[{action:'verify'},{method:'GET'},ctx,405],[{action:'verify'},{type:'text/plain'},ctx,415],[{action:'verify',id:'private'},{},ctx,400],[{action:'restore'},{},ctx,400],['x'.repeat(200),{},ctx,400]])assert.equal((await api(req(body,o),c)).status,status);
+assert.equal(adminCalls+ownerCalls,0);
+assert.equal((await createBackupAccess({...opts,verifyAdmin:async()=>false})(req(),ctx)).status,401);
+for(const x of [null,{...owner,login:'other'},{...owner,sessionExp:0},{...owner,accessExpiresAt:now-1}])assert.equal((await createBackupAccess({...opts,readOwner:async()=>x})(req(),ctx)).status,403);
+const r=await api(req(),ctx);assert.equal(r.status,200);assert.deepEqual(await r.json(),{ok:true});assert.equal(r.headers.get('Cache-Control'),'no-store, private');
+// Real signed session cookies, no service calls.
+process.env.ADMIN_PASSWORD='fictional-local-test-password';process.env.GITHUB_CLIENT_SECRET='fictional-local-test-secret';
+const raw=new Request(site),cookie=(await makeAdminCookie(raw,process.env.ADMIN_PASSWORD)).split(';')[0]+'; '+(await makeGithubCookie(raw,owner)).split(';')[0];
+const real=createBackupAccess({env:{CONTEXT:'production'}});assert.equal((await real(req(),ctx)).status,401);assert.equal((await real(req({action:'verify'},{headers:{cookie}}),ctx)).status,200);
+console.log('PASS: exact backup sources, IST schedule, bounded local history, correction, preview/owner auth, signed cookies and read-only access.');
