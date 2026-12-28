@@ -1,43 +1,54 @@
 import assert from 'node:assert/strict';
-import {webcrypto} from 'node:crypto';
-import {createHealthHandler} from '../netlify/functions/admin-system-health.mjs';
-import {makeAdminCookie,makeGithubCookie,REPO_OWNER} from '../netlify/functions/lib/session.mjs';
-globalThis.crypto??=webcrypto;
-const site='https://leafy-panda-558fad.netlify.app',context={deploy:{context:'production'}}, now=Date.now(), clock=()=>now;
-const env={CONTEXT:'production',STAFF_PRICE_CODE_PROD_ENABLED:'true',STAFF_PRICE_PROD_BRIDGE_ENABLED:'true',STAFF_PRICE_PROD_CODE_KEY:'a'.repeat(64),STAFF_PRICE_PROD_BRIDGE_KEY:'b'.repeat(64),STAFF_PRICE_PROD_EPOCH:'c'.repeat(32)};
-const owner={login:REPO_OWNER,sessionExp:now+100000,accessExpiresAt:0};
-const calls=[],sensitive='DO_NOT_RETURN_PRIVATE_CUSTOMER_OR_SECRET',results={
- orders:{ok:true,orders:[{buyer:sensitive}]},complaints:{ok:true,records:[{issue:sensitive}]},payments:{ok:true,rows:[{mobile:sensitive}]},finance:{ok:true,financeStatus:'READY',overview:{paymentStatus:'READY'},expensesStatus:'READY',sales:{private:sensitive}},inventory:{ok:true,automation:{enabled:true,bound:true,report:{at:new Date(now).toISOString(),error:null,pending:0,review:[]}}}
-};
-const probes=Object.fromEntries(Object.keys(results).map(id=>[id,async(req,ctx)=>{assert.equal(ctx,context);assert.equal(req.method,'POST');assert.equal(req.headers.get('origin'),site);const b=await req.json();calls.push([id,b]);return Response.json(results[id]);}]));
-let fetchCalls=0;
-const fetcher=async(url,opts)=>{fetchCalls++;assert.equal(url,'https://vishwakarma-enterprises.navodaya2152.workers.dev/');assert.equal(opts.method,'GET');assert.equal(opts.redirect,'error');assert.equal(opts.headers,undefined);return new Response('<html></html>',{headers:{'Content-Type':'text/html'}});};
-const options={env,verifyAdmin:async()=>true,readOwner:async()=>owner,clock,probes,fetcher};
-const h=createHealthHandler(options);
-function request(body={check:'orders'},opts={}){return new Request((opts.originUrl||site)+'/api/admin-system-health',{method:opts.method||'POST',headers:{'Origin':opts.origin||site,'Content-Type':opts.type||'application/json',...(opts.headers||{})},...((opts.method||'POST')==='POST'?{body:typeof body==='string'?body:JSON.stringify(body)}:{})});}
-async function expect(code,state,reason,handler=h,ctx=context){const r=await handler(request({check:code}),ctx),d=await r.json();assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store, private');assert.deepEqual(Object.keys(d).sort(),['check','checkedAt','ok','reason','state']);assert.equal(d.state,state);assert.equal(d.reason,reason);assert.equal(d.check,code);assert(!JSON.stringify(d).includes(sensitive));return d;}
-for(const [body,opts,ctx,status] of [[{check:'orders'},{originUrl:'https://deploy-preview-99--leafy-panda-558fad.netlify.app'},context,403],[{check:'orders'},{},{deploy:{context:'deploy-preview'}},403],[{check:'orders'},{origin:'https://attacker.example'},context,403],[{check:'orders'},{headers:{'Sec-Fetch-Site':'cross-site'}},context,403],[{check:'orders'},{method:'GET'},context,405],[{check:'orders'},{type:'text/plain'},context,415],[{check:'orders',action:'update'},{},context,400],[{check:'orders',url:'https://evil.example'},{},context,400],[{check:'__proto__'},{},context,400],['x'.repeat(200),{},context,400]])assert.equal((await h(request(body,opts),ctx)).status,status);
-assert.equal((await createHealthHandler({...options,verifyAdmin:async()=>false})(request(),context)).status,401);
-for(const o of [null,{...owner,login:'other'},{...owner,sessionExp:0},{...owner,accessExpiresAt:now-1}])assert.equal((await createHealthHandler({...options,readOwner:async()=>o})(request(),context)).status,403);
-assert.equal(calls.length+fetchCalls,0);
-await expect('website','healthy','WEBSITE_HTTP');
-for(const id of ['orders','payments','complaints'])await expect(id,'healthy','READ_OK');
-await expect('finance','healthy','FINANCE_READ');
-await expect('inventory','healthy','SCAN_RECENT');
-await expect('billing','configured','BILLING_CONFIG');
-assert.equal(fetchCalls,1);
-assert.deepEqual(calls,[['orders',{action:'list',page:1,status:'ALL',query:''}],['payments',{action:'list',page:1,query:''}],['complaints',{action:'list',page:1,status:'ALL',query:''}],['finance',{from:new Date(now+19800000).toISOString().slice(0,10),to:new Date(now+19800000).toISOString().slice(0,10)}],['inventory',{action:'automation'}]]);
-for(const [code,reason,state] of [['DENIED','AUTHORIZATION','attention'],['CONFIG','CONFIG','attention'],['SCHEMA','REGISTER','attention'],['DISABLED','DISABLED','paused'],['PAY_TIMEOUT','TIMEOUT','unavailable'],[sensitive,'READ_FAILED','unavailable']]){results.orders={ok:false,code,private:sensitive};await expect('orders',state,reason);}
-results.finance.overview.paymentStatus='UNAVAILABLE';await expect('finance','attention','FINANCE_PARTIAL');results.finance.overview.paymentStatus='READY';results.finance.expensesStatus='UNAVAILABLE';await expect('finance','attention','EXPENSES_UNAVAILABLE');results.finance.expensesStatus='DISABLED';await expect('finance','healthy','FINANCE_EXPENSES_PAUSED');
-const a=results.inventory.automation;a.enabled=false;await expect('inventory','paused','AUTO_PAUSED');a.enabled=true;a.bound=false;await expect('inventory','attention','CONFIG');a.bound=true;const report=a.report;a.report=null;await expect('inventory','attention','NO_SCAN');a.report=report;report.at=new Date(now-3600001).toISOString();await expect('inventory','attention','SCAN_STALE');report.at=new Date(now+120000).toISOString();await expect('inventory','attention','SCAN_STALE');report.at=new Date(now).toISOString();report.error='SOURCE_SCHEMA';await expect('inventory','attention','SCAN_ERROR');report.error=null;report.pending=1;await expect('inventory','attention','SCAN_PENDING');report.pending=null;await expect('inventory','attention','SCAN_PENDING');report.pending=0;report.review=[{order:sensitive}];await expect('inventory','attention','SCAN_PENDING');
-await expect('billing','attention','CONFIG',createHealthHandler({...options,env:{...env,STAFF_PRICE_PROD_BRIDGE_KEY:env.STAFF_PRICE_PROD_CODE_KEY}}));await expect('billing','paused','DISABLED',createHealthHandler({...options,env:{...env,STAFF_PRICE_CODE_PROD_ENABLED:'false'}}));
-await expect('website','unavailable','WEBSITE_HTTP_ERROR',createHealthHandler({...options,fetcher:async()=>new Response('error',{status:503})}));
-await expect('website','unavailable','TIMEOUT',createHealthHandler({...options,fetcher:async()=>{throw new DOMException('private','TimeoutError')}}));
-// Integration: genuine signed admin/GitHub cookies and actual register handler; all upstream traffic mocked.
-process.env.ADMIN_PASSWORD='fictional-local-test-password';process.env.GITHUB_CLIENT_SECRET='fictional-local-test-secret';
-const base=new Request(site),cookie=(await makeAdminCookie(base,process.env.ADMIN_PASSWORD)).split(';')[0]+'; '+(await makeGithubCookie(base,owner)).split(';')[0];
-const orderURL='https://script.google.com/macros/s/'+'z'.repeat(40)+'/exec',orderKey='d'.repeat(64);
-let readCount=0;
-const integrated=createHealthHandler({env:{...env,ORDERS_PROD_REGISTER_URL:orderURL,ORDERS_PROD_API_KEY:orderKey},clock,fetcher:async(url,options)=>{readCount++;assert.equal(url,orderURL);const d=JSON.parse(options.body);assert.equal(d.mode,'PRODUCTION');assert.deepEqual(JSON.parse(d.payload),{action:'list',page:1,status:'ALL',query:''});assert.match(d.signature,/^[a-f0-9]{64}$/);return Response.json({ok:true,version:1,mode:'PRODUCTION',nonce:d.nonce,orders:[{buyer:sensitive}],total:1,page:1,pageSize:25,count:Object.fromEntries(['UNCONFIRMED','CONFIRMED','READY','OUT_FOR_DELIVERY','COMPLETED','CANCELLED'].map(k=>[k,0]))});}});
-const rr=await integrated(request({check:'orders'},{headers:{cookie}}),context);assert.equal(rr.status,200);assert.equal((await rr.json()).state,'healthy');assert.equal(readCount,1);assert.equal((await integrated(request(),context)).status,401);assert.equal(readCount,1);
-console.log('PASS: owner auth, preview isolation, fixed read-only actions, privacy, service classification and actual signed Orders handler (mock upstream).');
+import {createHandler} from '../netlify/functions/admin-environment.mjs';
+import {createProbes,publicServices} from '../netlify/functions/lib/health-probes.mjs';
+const prod='https://leafy-panda-558fad.netlify.app',test='https://ve-test-workspace--leafy-panda-558fad.netlify.app';
+const pctx={deploy:{context:'production'}},tctx={deploy:{context:'branch-deploy'}};
+const testEnv={VE_TEST_WORKSPACE_ENABLED:'true',CONTROLS_TEST_TOKEN:'github_pat_'+ 'x'.repeat(40)};
+const req=(origin,body,source=origin)=>new Request(origin+'/api/admin-environment',{method:'POST',headers:{'content-type':'application/json',origin:source,cookie:'private-cookie'},body:JSON.stringify(body)});
+let calls=[];
+const probe=async(service,request,mode)=>{calls.push([service,mode]);return 'CONNECTED'};
+const api=createHandler({env:testEnv,verify:async()=>true,probe});
+for(const svc of publicServices){
+ assert.deepEqual(await (await api(req(test,{service:svc}),tctx)).json(),{ok:true,mode:'TEST',code:'CONNECTED'});
+ assert.deepEqual(await (await api(req(prod,{service:svc}),pctx)).json(),{ok:true,mode:'PRODUCTION',code:'CONNECTED'});
+}
+assert.equal(calls.length,8);
+for(const s of ['https://evil.invalid','__proto__','publish','tracking?x=1'])assert.equal((await api(req(test,{service:s}),tctx)).status,400);
+for(const p of [{service:'catalogue',url:'https://evil.invalid'},{service:'github',mode:'PRODUCTION'},{service:'tracking',reference:'PRIVATE'}])assert.equal((await api(req(test,p),tctx)).status,400);
+assert.equal((await api(req(test,{service:'github'},'https://evil.invalid'),tctx)).status,403);
+assert.equal((await api(req(test,{service:'tracking'}),pctx)).status,403);
+assert.equal((await createHandler({env:{...testEnv,ORDERS_PROD_API_KEY:'x'},verify:async()=>true,probe})(req(test,{service:'catalogue'}),tctx)).status,403);
+assert.equal((await createHandler({env:testEnv,verify:async()=>false,probe})(req(test,{service:'catalogue'}),tctx)).status,401);
+assert.equal(calls.length,8);
+const hidden=await createHandler({env:testEnv,verify:async()=>true,probe:async()=>({token:'PRIVATE'})})(req(test,{service:'github'}),tctx);
+assert.deepEqual(await hidden.json(),{ok:false,mode:'TEST',code:'UNAVAILABLE'});
+let response,seen=[];
+const fetcher=async(url,opts)=>{seen.push({url,opts});return response()};
+const probes=createProbes({env:testEnv,fetcher,github:async()=>({login:'Amitbhai-2152',accessToken:'PROD_TOKEN',accessExpiresAt:9999999999999})});
+const run=(id,mode='TEST')=>probes(id,req(mode==='TEST'?test:prod,{service:id}),mode);
+response=()=>Response.json({full_name:'Amitbhai-2152/Vishwakarma-Enterprises'});
+assert.equal(await run('github'),'CONNECTED');
+assert.equal(seen.at(-1).opts.headers.Authorization,'Bearer '+testEnv.CONTROLS_TEST_TOKEN);
+assert.ok(seen.at(-1).url.endsWith('/Vishwakarma-Enterprises'));
+response=()=>Response.json({full_name:'Amitbhai-2152/Vishwakarma-Enterprises-Admin'});
+assert.equal(await run('github','PRODUCTION'),'CONNECTED');
+assert.equal(seen.at(-1).opts.headers.Authorization,'Bearer PROD_TOKEN');
+response=()=>new Response('',{status:401});assert.equal(await run('github'),'GITHUB_AUTH');
+response=()=>new Response('',{status:403,headers:{'x-ratelimit-remaining':'0'}});assert.equal(await run('github'),'RATE_LIMIT');
+assert.equal(await createProbes({env:{},fetcher})( 'github',req(test,{}),'TEST'),'CONFIGURATION');
+response=()=>Response.json([{id:'P1',sizes:[{name:'20mm',mrp:null}]}]);assert.equal(await run('catalogue'),'CONNECTED');
+response=()=>Response.json([]);assert.equal(await run('catalogue'),'CONNECTED');
+response=()=>Response.json({products:[]});assert.equal(await run('catalogue'),'SCHEMA');
+response=()=>Response.json([null]);assert.equal(await run('catalogue'),'SCHEMA');
+response=()=>Response.json({schemaVersion:1,offers:[]});assert.equal(await run('offers'),'CONNECTED');
+response=()=>Response.json({schemaVersion:2,offers:[]});assert.equal(await run('offers'),'SCHEMA');
+response=()=>new Response('<div id="saved-page"></div><script src="js/order-tracking.js"></script>');assert.equal(await run('tracking'),'CONNECTED');
+assert.equal(seen.at(-1).url,'https://vishwakarma-enterprises-test.netlify.app/track.html');
+assert.equal(await run('tracking','PRODUCTION'),'CONNECTED');
+assert.equal(seen.at(-1).url,'https://amitbhai-2152.github.io/Vishwakarma-Enterprises/track.html');
+response=()=>new Response('<h1>Not found</h1>');assert.equal(await run('tracking'),'SCHEMA');
+response=()=>new Response('',{status:503});assert.equal(await run('tracking'),'UNAVAILABLE');
+response=()=>new Response('x'.repeat(512001));assert.equal(await run('tracking'),'UNAVAILABLE');
+response=()=>{throw Error('upstream private secret')};assert.equal(await run('offers'),'UNAVAILABLE');
+for(const {url,opts} of seen){assert.equal(opts.method,'GET');assert.equal(opts.redirect,'error');assert.ok(opts.signal);if(!url.startsWith('https://api.github.com/'))assert.ok(!opts.headers.Authorization&&!opts.headers.Cookie);}
+console.log('PASS: eight-service routing, exact workspace, no request-controlled targets, read-only fetches, redaction, auth, validation, timeouts, public source and tracking page scope.');

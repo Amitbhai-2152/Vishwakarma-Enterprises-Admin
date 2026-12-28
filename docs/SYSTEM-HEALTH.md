@@ -1,5 +1,5 @@
 # Phase 30A — System health
-Admin-only, on-demand diagnostic at `/system-health.html` or `/system-health`. Open it from the admin home. Production scans require the existing admin password session and unexpired authorized GitHub owner session. No new environment variables, Apps Script changes or paid integrations. Standard preview shows labelled fictional results and makes no health requests.
+Admin-only, on-demand diagnostic at `/system-health.html` or `/system-health`. Open it from the admin home. Production scans require the existing admin password session and unexpired authorized GitHub owner session. No new environment variables, Apps Script changes or paid integrations. The existing Environment & System Health page retains its TEST/PRODUCTION checks for GitHub, catalogue, offers, restrictions and settings. The new dashboard links to it rather than replacing it. Standard preview shows labelled fictional results and makes no health requests.
 
 ## Check coverage
 - Customer website: fixed Cloudflare production homepage GET, HTML response only; no checkout or write test.
@@ -20,7 +20,7 @@ The endpoint permits only a fixed check identifier, exact production origin/depl
 5. Verify signed-out and cross-origin requests are denied; preview API is denied.
 6. Test physical mobile layout. A failing check should offer its existing manager and a concise reason, never raw record details or credentials.
 
-Automated checks: `node tests/system-health.mjs` and `node tests/system-health-preview.mjs`. These use mocked upstreams; genuine production availability remains for owner verification.
+Automated checks: `node tests/business-health.mjs` and `node tests/system-health-preview.mjs`. These use mocked upstreams; genuine production availability remains for owner verification.
 
 ## Rollback
 Revert the Phase 30A PR and redeploy Netlify. No schema, new secret, external trigger or data migration exists to undo. Existing manager pages and public website are unchanged.
