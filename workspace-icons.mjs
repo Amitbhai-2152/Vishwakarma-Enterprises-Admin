@@ -44,6 +44,9 @@ const sections=Object.freeze({'#catalogue':'products','#ordering':'delivery','#e
 export function routeIcon(href){
  if(typeof href!=='string')return '';
  if(Object.hasOwn(sections,href))return sections[href];
+ const locked=href.match(/^workspace-preview\.html\?tool=([a-z-]+)$/);
+ if(locked&&['products','billing','offers','setup'].includes(locked[1]))return locked[1];
+ href=href.replace(/\?sample=1$/,'');
  const match=href.match(/^\/?([a-z-]+)(?:\.html)?$/);
  return match&&Object.hasOwn(routes,match[1])?routes[match[1]]:'';
 }

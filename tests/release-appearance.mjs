@@ -21,7 +21,7 @@ for(const [file,paletteFn,scheduleFn,drawFn] of [
  assert.match(source,/attributeFilter:\['data-ve-theme'\]/);
 }
 assert.match(read('motion-system.mjs'),/ctx\.conditions\.fine&&'IntersectionObserver'in window\)observe\(hero/);
-assert.match(read('workspace-shell.mjs'),/preview&&t\.id!==dashboard\.id/);
+assert.match(read('workspace-shell.mjs'),/preview\?previewDestination\(t\.id,location\.hostname\)/);
 assert.match(read('admin-theme.css'),/touch-action:manipulation/);
 assert.match(read('admin-theme.css'),/@media\(hover:none\) and \(pointer:coarse\)/);
 const overview=read('financial-overview.mjs');
@@ -31,4 +31,4 @@ const presetVM=vm.createContext({$:()=>({querySelectorAll:()=>buttons})});
 vm.runInContext(overview.slice(start,end),presetVM);
 vm.runInContext("selectReportPreset('week')",presetVM);assert.deepEqual(buttons.map(b=>b.pressed),['false','true','false','false']);
 vm.runInContext('selectReportPreset(null)',presetVM);assert(buttons.every(b=>b.pressed==='false'&&!b.classList.active));
-console.log('PASS: theme-aware chart palettes, one redraw per frame, no-runtime fallback, touch motion budget, sample-only dashboard route and touch CSS.');
+console.log('PASS: theme-aware chart palettes, one redraw per frame, no-runtime fallback, touch motion budget, isolated review navigation and touch CSS.');

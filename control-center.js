@@ -1,7 +1,7 @@
 import {toPublic,toDraft,validSha} from './control-publish-model.mjs';
 import {DEFAULTS,LABELS,MODES,REASONS,fresh,newState,decode,validate,changes,restrict,unrestrict,activeRestriction,availability,applyDraft,restore} from './control-center-model.mjs';
 const $=id=>document.getElementById(id),copy=x=>structuredClone(x),key='ve-control-center-demo-v2';
-const live=location.protocol==='https:'&&(location.hostname==='leafy-panda-558fad.netlify.app'||location.hostname==='ve-test-workspace--leafy-panda-558fad.netlify.app'||/^deploy-preview-\d+--leafy-panda-558fad\.netlify\.app$/.test(location.hostname));
+const live=location.protocol==='https:'&&(location.hostname==='leafy-panda-558fad.netlify.app'||location.hostname==='ve-test-workspace--leafy-panda-558fad.netlify.app'||/^deploy-preview-\d+--leafy-panda-558fad\.netlify\.app$/.test(location.hostname))&&!(/^deploy-preview-\d+--leafy-panda-558fad\.netlify\.app$/.test(location.hostname)&&new URLSearchParams(location.search).get('sample')==='1');
 const mode=location.hostname==='leafy-panda-558fad.netlify.app'?'PRODUCTION':'TEST';
 let state=newState(),storage=true,toastTimer,busy=false,loaded=!live,baseSha=null,versions=[],blocked=false;
 if(!live)try{state=decode(localStorage.getItem(key));}catch{storage=false}

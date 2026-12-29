@@ -45,8 +45,8 @@ for(const page of [index,preview,dashboardHtml])assert(page.includes('src="works
 assert.equal(fs.readFileSync(new URL('../workspace-assets/business-logo.png',import.meta.url)).subarray(1,4).toString(),'PNG');
 const source=read('workspace-shell.mjs').replace(/^import .*;\n/m,'');
 assert(!/\bfetch\s*\(|XMLHttpRequest|sendBeacon|\.innerHTML\s*=\s*value/.test(source));
-function run({host='leafy-panda-558fad.netlify.app',isPreview=false,saved=null,page=''}={}){
- const ids=new Map(),events={},storage=new Map(saved===null?[]:[['ve-workspace-favorites-v1',JSON.stringify(saved)]]);let reads=0,writes=0;
+function run({host='leafy-panda-558fad.netlify.app',isPreview=false,saved=null,page='',search=''}={}){
+ const ids=new Map(),events={},storage=new Map(saved===null?[]:[['ve-workspace-favorites-v1',JSON.stringify(saved)]]);let reads=0,writes=0;const navigations=[];
  class El {
   constructor(id){this.id=id;this.html='';this.textContent='';this.dataset={};this.open=false;this.isConnected=true;this.attrs={};this.events={};this.firstElementChild={textContent:''}}
   set innerHTML(s){this.html=s}get innerHTML(){return this.html}
@@ -62,12 +62,12 @@ function run({host='leafy-panda-558fad.netlify.app',isPreview=false,saved=null,p
  const get=id=>{if(!ids.has(id))ids.set(id,new El(id));return ids.get(id)};
  const root=get('ve-workspace');
  const doc={body:{dataset:{workspacePreview:isPreview?'true':'false',workspacePage:page}},documentElement:{classList:{contains:()=>false}},querySelector:()=>root,getElementById:get,activeElement:get('focus'),createElement:()=>new El('new'),addEventListener:(n,fn)=>events[n]=fn};
- const env={...model,document:doc,location:{hostname:host},window:{matchMedia:()=>({addEventListener(){}})},Intl,Date,Set,Map,clearTimeout(){},setTimeout(){return 1},
+ const env={...model,document:doc,location:{hostname:host,search,assign:path=>navigations.push(path)},URLSearchParams,window:{matchMedia:()=>({addEventListener(){}})},Intl,Date,Set,Map,clearTimeout(){},setTimeout(){return 1},
  localStorage:{getItem(k){reads++;return storage.get(k)??null},setItem(k,v){writes++;storage.set(k,v)}},fetch(){throw Error('unexpected network')}};
  vm.runInNewContext(source,env);
  function click(dataset={},attrs={}){const button=new El('button');button.dataset=dataset;button.attrs=attrs;root.events.click({target:{closest:selector=>selector==='button'?button:null}})}
  function clickLink(href){let prevented=false;const link=new El('link');link.setAttribute('href',href);root.events.click({target:{closest:selector=>selector==='a[href]'?link:null},preventDefault(){prevented=true}});return prevented}
- return{root,get,click,clickLink,events,storage,get reads(){return reads},get writes(){return writes}};
+ return{root,get,click,clickLink,events,storage,navigations,get reads(){return reads},get writes(){return writes}};
 }
 const live=run({saved:['orders','orders','fake','inventory']});
 assert.equal(live.reads,1);assert.match(live.get('ve-pinned').html,/href="orders.html"/);assert(!live.get('ve-pinned').html.includes('fake'));
@@ -79,19 +79,38 @@ live.click({}, {'data-ve-close-search':''});assert(!live.get('ve-search-dialog')
 live.click({}, {'data-ve-menu':''});assert(live.get('ve-mobile-menu').open);live.click({}, {'data-ve-close-menu':''});assert(!live.get('ve-mobile-menu').open);
 const sample=run({host:'deploy-preview-44--leafy-panda-558fad.netlify.app',isPreview:true});
 assert.equal(sample.reads,0);assert.match(sample.get('ve-main').html,/Design preview only/);
-const sampleLinks=[...(sample.get('ve-main').html+sample.get('ve-side-nav').html+sample.get('ve-drawer-nav').html).matchAll(/href="([^#"]+\.html)"/g)].map(m=>m[1]);
-assert(sampleLinks.length>0);assert(sampleLinks.every(path=>path==='financial-overview.html'));
+const reviewHost='deploy-preview-44--leafy-panda-558fad.netlify.app';
+for(const t of model.tools){
+ const target=model.previewDestination(t.id,reviewHost);
+ assert(sample.get('ve-side-nav').html.includes('href="'+target+'"'),t.id);
+ assert(sample.get('ve-drawer-nav').html.includes('href="'+target+'"'),t.id);
+ assert(sample.get('ve-main').html.includes('href="'+target+'"'),t.id);
+ assert.equal(model.previewLinkTarget('/'+t.path.slice(0,-5),reviewHost),target);
+ assert.equal(model.previewDestination(t.id,'leafy-panda-558fad.netlify.app'),null);
+}
+for(const id of ['products','billing','offers','setup'])assert.equal(model.previewDestination(id,reviewHost),'workspace-preview.html?tool='+id);
+for(const id of ['orders','controls','restrictions'])assert.match(model.previewDestination(id,reviewHost),/\?sample=1$/);
+for(const h of ['https://evil.example/orders.html','//evil.example/orders','orders.html?test=1','workspace-preview.html?tool=products','javascript:alert(1)'])assert.equal(model.previewLinkTarget(h,reviewHost),null);
+assert.equal(model.previewLinkTarget('/index',reviewHost),'workspace-preview.html');
+assert.equal(model.previewDestination('inventory','localhost'),'workspace-preview.html?tool=inventory');
+assert.equal(model.previewDestination('unknown',reviewHost),null);
+const locked=run({host:reviewHost,isPreview:true,search:'?tool=products'});
+assert.match(locked.get('ve-main').html,/<h1>Manage products<\/h1>/);
+assert.match(locked.get('ve-main').html,/requires the authenticated admin workspace/);
+const links=['/index','orders.html','restriction-manager.html','products.html','https://example.com/'].map(h=>({href:h,getAttribute(){return this.href},setAttribute(k,v){this.href=v}}));
+model.mountPreviewNavigation({querySelectorAll:()=>links},reviewHost);
+assert.deepEqual(links.map(l=>l.href),['workspace-preview.html','orders.html?sample=1','restriction-manager.html?sample=1','workspace-preview.html?tool=products','https://example.com/']);
 sample.click({}, {'data-ve-search':''});sample.get('ve-search-input').value='dashboard';sample.get('ve-search-input').events.input();assert.match(sample.get('ve-search-results').html,/href="financial-overview.html"/);sample.click({}, {'data-ve-close-search':''});
 sample.click({vePin:'orders'});assert.equal(sample.writes,0);
-sample.click({veRoute:'billing'});assert.match(sample.get('ve-live').textContent,/No page opened/);
+sample.click({veRoute:'billing'});assert.equal(sample.navigations.at(-1),'workspace-preview.html?tool=billing');sample.click({veRoute:'orders'});assert.equal(sample.navigations.at(-1),'orders.html?sample=1');
 const dash=run({page:'dashboard'});
 assert.equal(dash.reads,0);assert.equal(dash.get('ve-main').html,'');assert.match(dash.get('ve-side-nav').html,/href="financial-overview.html" aria-current="page"/);
 assert.match(dash.get('ve-drawer-nav').html,/href="orders.html"/);
 dash.click({}, {'data-ve-search':''});assert(dash.get('ve-search-dialog').open);
 const dashReview=run({host:'deploy-preview-44--leafy-panda-558fad.netlify.app',page:'dashboard'});
-assert.equal(dashReview.reads,0);assert.equal(dashReview.get('ve-main').html,'');assert.match(dashReview.get('ve-side-nav').html,/href="workspace-preview.html"/);assert.match(dashReview.get('ve-side-nav').html,/data-ve-route="orders"/);
-assert(dashReview.clickLink('/orders'));assert(dashReview.clickLink('payments.html'));assert(!dashReview.clickLink('workspace-preview.html'));assert(!dash.clickLink('/orders'));
-dashReview.click({veRoute:'billing'});assert.match(dashReview.get('ve-live').textContent,/No page opened/);assert.equal(dashReview.writes,0);
+assert.equal(dashReview.reads,0);assert.equal(dashReview.get('ve-main').html,'');assert.match(dashReview.get('ve-side-nav').html,/href="workspace-preview.html"/);assert.match(dashReview.get('ve-side-nav').html,/href="orders.html\?sample=1"/);
+assert(!dashReview.clickLink('orders.html?sample=1'));assert(!dashReview.clickLink('payments.html'));assert(!dashReview.clickLink('workspace-preview.html'));assert(!dash.clickLink('/orders'));
+dashReview.click({veRoute:'billing'});assert.equal(dashReview.navigations.at(-1),'workspace-preview.html?tool=billing');assert.equal(dashReview.writes,0);
 const denied=run({host:'leafy-panda-558fad.netlify.app',isPreview:true});assert(denied.root.replaced);assert.equal(denied.reads,0);assert.equal(denied.writes,0);assert.match(denied.root.appended.textContent,/only available/);
 console.log('PASS: 20 fixed route links, localized search, favorites allowlist/cap, keyboard/modal contracts, navigation, preview no data/network/storage, production-preview denial, auth/Logout preservation and reduced-motion CSS.');
 
@@ -108,3 +127,12 @@ async function authRun(ok){
 }
 await authRun(true);await authRun(false);
 console.log('PASS: mocked real admin verification and logout remain unchanged; unauthorized home stays hidden.');
+
+// Execute the actual mode declarations to ensure sample opt-in cannot alter PROD or TEST.
+for(const file of ['control-center.js','restriction-manager.js']){
+ const declaration=read(file).split('\n').find(line=>line.startsWith(file==='control-center.js'?'const live=':'const host='));
+ for(const [hostname,search,expected] of [[reviewHost,'?sample=1',false],[reviewHost,'',true],['leafy-panda-558fad.netlify.app','?sample=1',true],['ve-test-workspace--leafy-panda-558fad.netlify.app','?sample=1',true],['evil.example','?sample=1',false]]){
+  assert.equal(vm.runInNewContext(declaration+';live',{location:{protocol:'https:',hostname,search},URLSearchParams}),expected,file+' '+hostname+search);
+ }
+}
+console.log('PASS: review sample-mode switches preserve production and dedicated TEST.');

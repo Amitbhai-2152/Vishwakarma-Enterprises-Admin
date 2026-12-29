@@ -51,3 +51,27 @@ export function contextFor(host){
  return 'Other environment';
 }
 export const previewAllowed=host=>['Review preview','Local preview'].includes(contextFor(host));
+
+// Review navigation opens only tools with isolated sample modes. Private-only
+// tools get an explanatory page; loopback only opens the audited dashboard.
+const privateTools=new Set(['products','billing','offers','setup']);
+const explicitSample=new Set(['orders','controls','restrictions']);
+export function previewDestination(id,host){
+ const t=byId(id);
+ if(!t||!previewAllowed(host))return null;
+ if(privateTools.has(id)||(contextFor(host)==='Local preview'&&id!=='dashboard'))return 'workspace-preview.html?tool='+id;
+ return t.path+(explicitSample.has(id)?'?sample=1':'');
+}
+export function previewLinkTarget(href,host){
+ if(!previewAllowed(host)||typeof href!=='string')return null;
+ if(/^(?:\/|\/?index(?:\.html)?|\/?workspace-preview(?:\.html)?)$/.test(href))return 'workspace-preview.html';
+ const t=tools.find(t=>[t.path,'/'+t.path,t.path.slice(0,-5),'/'+t.path.slice(0,-5)].some(p=>href===p||href===p+'?sample=1'));
+ return t?previewDestination(t.id,host):null;
+}
+export function mountPreviewNavigation(root,host){
+ if(!previewAllowed(host))return;
+ for(const link of root.querySelectorAll('a[href]')){
+  const target=previewLinkTarget(link.getAttribute('href'),host);
+  if(target)link.setAttribute('href',target);
+ }
+}

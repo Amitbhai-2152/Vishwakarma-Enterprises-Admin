@@ -2,6 +2,12 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-29 — Fix review sidebar navigation (PR #44)
+
+- Replace simulated sidebar, pinned and search selections with fixed same-origin links to 16 isolated sample pages. Mobile shortcuts navigate, and supported sample-page Home and cross-tool links return to the review workspace. Four private-only tools (Product Editor, staff billing code, offers, setup) show a clear access notice; no authorization bypass. Loopback retains dashboard-only scope.
+- Website controls and customer restrictions use their existing sample mode when explicitly requested on a deploy-preview host; default authorized TEST and production behavior unchanged. No changes to the protected editor, catalogue, backend, public site, dedicated TEST branch or real data. Workspace CSP unchanged.
+- Verification: local navigation, authentication, route-mode isolation, motion, icons, inventory, collections, theme and presentation checks passed; full regression/security CI and hosted navigation checks pending at commit time. Roll back this commit through review; no migrations or external state changes.
+
 ## Unreleased — 2026-12-29 — Final admin release candidate (PR #44)
 
 - **Scope:** Final mobile/touch accessibility polish, clearer hero overlays, chart label/track contrast and dark-theme redraw for the business dashboard and payments. Coalesce resize/theme chart drawing to one animation frame where available; skip the expensive desktop orbit scroll scrub on touch devices while retaining finite GSAP entrance motion. Existing totals, requests, form handlers and financial safeguards are unchanged.
