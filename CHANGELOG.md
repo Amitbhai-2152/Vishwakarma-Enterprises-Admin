@@ -2,6 +2,12 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-29 — Shared cross-tool navigation (PR #44)
+
+- Owner requested every subcategory navbar include direct links to all management tools. Add one shared navigation bar below each existing tool header: grouped quick menus on wide screens, an all-tools directory at every size, dashboard shortcut, active-tool label, keyboard Escape/outside close, light/dark styling, touch targets and print exclusion. Dashboard and workspace already have complete navigation and retain it.
+- The protected Product Editor receives only the new isolated navigation stylesheet/module references in its HTML, as requested for every tool. Original editor markup, scripts, filters, catalogue, auth and publishing/restore flow are otherwise unchanged. No backend, catalogue, public website, TEST branch or production changes. Existing page-specific links and handlers remain intact; sample context stays isolated.
+- Verification: independent all-route cross-navigation matrix in the existing motion test, exact editor markup comparison, local design and auth regressions; final CI/deploy and hosted desktop/mobile navigation smoke checks pending. Revert this commit to remove only the new navigation bar; no migration.
+
 ## Unreleased — 2026-12-29 — Remove remaining per-page demo redirects (PR #44)
 
 - Live authenticated review confirmed the original Product Editor loaded 177 products, and read-only testing of all 11 catalogue category filters accounted for all 177. The editor's Dashboard link returned to the authenticated home, and the independent main route map was present there. Financial Foundation opened correctly but its header was still being rewritten to the demo by a page-specific motion module.

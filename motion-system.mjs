@@ -1,3 +1,4 @@
+import './workspace-tool-nav.mjs';
 import {mountNavigationIcons} from './workspace-icons.mjs?v=33a1';
 import {mountPreviewNavigation,mountAdminHomeNavigation,sampleReviewContext} from './workspace-model.mjs';
 /* Phase 32H: finite, presentation-only motion shared by opted-in admin routes. */
