@@ -28,6 +28,18 @@ export function mountToolNavigation(doc,loc){
  }
  const nav=doc.createElement('nav');nav.className='ve-tool-nav';nav.setAttribute('aria-label','All management tools');nav.innerHTML=markup;
  header.after(nav);
+ // Older page headers used "All tools" or "Dashboard" for the workspace-home
+ // link. Keep the destination and icons, but avoid two misleading same labels.
+ for(const link of header.querySelectorAll('a[href]')){
+  if(!/^(?:\/|\/?index(?:\.html)?|\/?workspace-preview(?:\.html)?)$/.test(link.getAttribute('href')))continue;
+  const old=/^(?:←\s*)?(?:All tools|Dashboard)$/i;
+  if(!old.test(link.textContent.trim()))continue;
+  const textNode=[...link.childNodes].find(n=>n.nodeType===3&&old.test(n.textContent.trim()));
+  const textSpan=[...link.querySelectorAll('span')].find(n=>!n.children.length&&old.test(n.textContent.trim()));
+  if(textNode)textNode.textContent='Workspace home';
+  else if(textSpan)textSpan.textContent='Workspace home';
+ }
+
  const details=[...nav.querySelectorAll('details')];
  const close=except=>details.forEach(d=>{if(d!==except)d.open=false});
  for(const d of details)d.addEventListener('toggle',()=>{if(d.open)close(d)});
