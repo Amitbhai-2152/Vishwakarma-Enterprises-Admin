@@ -1,0 +1,63 @@
+/* Phase 32D stock studio. Isolated from the Product Editor. */
+@font-face{font-family:Manrope;src:url("workspace-fonts/manrope-regular.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Manrope;src:url("workspace-fonts/manrope-bold.woff") format("woff");font-weight:700;font-display:swap}
+@media screen{
+.ve-inventory{--ink:#203047;--muted:#56657b;--green:#22664f;--line:#e3dfd7;--stock-surface:#fdfbf7;--stock-ease:cubic-bezier(.22,1,.36,1);font:16px/1.55 Manrope,system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 85% 0,#e8dfd1,transparent 40rem),#f2efe9;min-height:100dvh}
+.ve-inventory header{width:min(1400px,calc(100% - 32px));margin:16px auto 0;background:#171d27;color:#f8f1e5;padding:12px 22px;border-radius:20px;border:1px solid #333944;gap:18px;flex-wrap:wrap}
+.ve-inventory .brand img{width:46px;height:46px;background:white;border-radius:12px;object-fit:contain;padding:3px;flex:none}
+.ve-inventory .brand small{color:#c1c6ce;font-size:13px}
+.ve-inventory header nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ve-inventory header nav a{color:#e4e7eb;padding:10px 12px;min-height:44px;border-radius:12px;font-size:14px}
+.ve-inventory header nav a:hover,.ve-inventory header nav a[aria-current]{background:#ffffff16;color:#f2d3a0}
+.ve-inventory main{max-width:1440px;padding:24px 24px 42px}
+.ve-inventory .title{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr);min-height:270px;align-items:center;gap:24px;border-radius:28px;padding:clamp(24px,4vw,52px);background:radial-gradient(ellipse at 78% 35%,#45454a,transparent 48%),#141922;color:#faf5ea;margin-bottom:18px}
+.ve-inventory .title h1{font-size:clamp(34px,5vw,66px);line-height:1.05;letter-spacing:-.055em;max-width:18ch}
+.ve-inventory .title p{color:#cbd0d8;font-size:17px;max-width:49ch;margin:14px 0 22px}
+.ve-inventory .ve-stock-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ve-inventory .title #reset{background:#e7caa1;color:#27251f;border-radius:999px}
+.ve-inventory .title #reset:hover:not(:disabled){background:#fff0d4}
+.ve-inventory .ve-stock-jump{display:inline-flex;align-items:center;color:#eee5d5;border:1px solid #ffffff38;border-radius:999px;padding:10px 16px;min-height:46px}
+.ve-stock-art{position:relative;isolation:isolate;min-width:0;min-height:216px;display:grid;place-items:center;perspective:650px;pointer-events:none}
+.ve-stock-art::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#e6d6b50c 0 1px,transparent 1px 38px),repeating-linear-gradient(0deg,#e6d6b50a 0 1px,transparent 1px 38px);mask-image:radial-gradient(ellipse,#000,transparent 74%)}
+.ve-stock-sculpture{position:relative;width:min(100%,340px);aspect-ratio:1.7;transform:rotateX(24deg) rotateZ(-12deg);transform-style:preserve-3d}
+.ve-stock-plate{position:absolute;inset:0 14%;border-radius:23px;border:1px solid #e7d2af88;background:linear-gradient(150deg,#f9e6c9 0%,#8a785f 24%,#2c3037 43%,#b4a38c 70%,#ead5b2 89%,#4a4240);box-shadow:0 13px 16px #06080b88,inset 0 2px 1px #fff6;transform:translateY(var(--plate-y)) translateX(var(--plate-x))}
+.ve-stock-plate::after{content:"";position:absolute;inset:11px;border-radius:15px;border:1px solid #fce9bd55;background:repeating-linear-gradient(90deg,#090e1740 0 1px,transparent 1px 30px),linear-gradient(140deg,#20242c,#4a4641)}
+.ve-stock-plate:nth-child(1){--plate-y:42px;--plate-x:24px}
+.ve-stock-plate:nth-child(2){--plate-y:21px;--plate-x:12px}
+.ve-stock-plate:nth-child(3){--plate-y:0px;--plate-x:0px}
+.ve-stock-plate:nth-child(4){--plate-y:-21px;--plate-x:-12px}
+.ve-stock-plate:nth-child(5){--plate-y:-42px;--plate-x:-24px}
+.ve-stock-plate:last-child::after{background:repeating-linear-gradient(90deg,#e3d5ad26 0 1px,transparent 1px 24px),linear-gradient(155deg,#444950,#181d24)}
+.ve-inventory .metrics{grid-auto-flow:dense;gap:12px}
+.ve-inventory .metrics article,.ve-inventory .panel{background:var(--stock-surface);border:1px solid var(--line);border-radius:22px;box-shadow:inset 0 0 0 5px #a7997a0c,0 6px 22px #1b25350a}
+.ve-inventory .metrics article{padding:21px;min-height:135px}
+.ve-inventory .metrics strong{font-size:clamp(28px,3vw,42px);letter-spacing:-.055em}
+.ve-inventory .metrics article:nth-child(1){background:#283c3c;color:#fff;border-color:#283c3c}
+.ve-inventory .metrics article:nth-child(1) strong,.ve-inventory .metrics article:nth-child(1) small{color:#e3f3e8}
+.ve-inventory .metrics article.amber{background:#fff6e6}.ve-inventory .metrics article.red{background:#fff1ef}
+.ve-inventory .autoStats>div{background:#f4f2ec;border-color:var(--line);border-radius:15px}
+.ve-inventory .panel{padding:24px;scroll-margin-top:18px}
+.ve-inventory .panel h2{font-size:22px;letter-spacing:-.035em}
+.ve-inventory .mainGrid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.ve-inventory .quick{align-self:start}
+.ve-inventory input,.ve-inventory select{min-height:46px;background:#f7f5f0;border-color:#d7d9d2;font-size:16px}
+.ve-inventory button{min-height:44px;border-radius:12px;transition:background .25s var(--stock-ease),transform .25s var(--stock-ease)}
+.ve-inventory .stock,.ve-inventory .movement{overflow-wrap:anywhere}
+.ve-inventory .stock{padding:16px 0}
+.ve-inventory .stock small,.ve-inventory .help,.ve-inventory .autoStats small{font-size:14px}
+.ve-inventory .stock button,.ve-inventory .pager button{font-size:13px}
+.ve-inventory .stockActions{min-width:0}
+.ve-inventory .stockActions button{white-space:normal}
+.ve-inventory .stock-focus{outline:2px solid #b18e53;outline-offset:3px}
+.ve-inventory.ve-stock-motion .panel,.ve-inventory.ve-stock-motion .metrics article{animation:none}
+@media(hover:hover){.ve-inventory .stock button:hover:not(:disabled){transform:translateY(-2px)}}
+@media(max-width:820px){.ve-inventory main{padding:14px 12px 32px}.ve-inventory header{width:calc(100% - 24px);padding:12px 13px;gap:8px}.ve-inventory header nav{width:100%;overflow-x:auto;flex-wrap:nowrap}.ve-inventory header nav a{white-space:nowrap}.ve-inventory .title{grid-template-columns:1fr;min-height:0;padding:27px 20px;gap:2px}.ve-stock-art{min-height:168px;max-height:200px}.ve-stock-sculpture{width:220px}.ve-inventory .mainGrid,.ve-inventory .bottomGrid{grid-template-columns:minmax(0,1fr)}.ve-inventory .panel{padding:16px}.ve-inventory .metrics article{padding:14px;min-height:116px}}
+@media(max-width:480px){.ve-inventory .stock{grid-template-columns:minmax(0,1fr) auto}.ve-inventory .stockActions{grid-column:1/-1;display:flex;flex-wrap:wrap}.ve-inventory .stockActions button{flex:1}.ve-inventory .stock .amount{min-width:0}.ve-inventory .filters{grid-template-columns:1fr}.ve-inventory .metrics{gap:8px}.ve-inventory .metrics article{padding:12px}.ve-inventory .title h1{font-size:40px}}
+@media(prefers-reduced-motion:reduce){.ve-inventory *, .ve-inventory *::before,.ve-inventory *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+@supports(animation-timeline:view()){
+.ve-stock-art::before{animation:stock-grid-drift both;animation-timeline:view();animation-range:entry 0% exit 100%}
+@keyframes stock-grid-drift{from{transform:translateY(-12px) scale(.95);opacity:.35}to{transform:translateY(16px) scale(1.05);opacity:.85}}
+}
+}

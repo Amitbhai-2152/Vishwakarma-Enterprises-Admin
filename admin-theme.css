@@ -1,0 +1,84 @@
+/* Shared only by reviewed admin pages. Print stays light, untouched by screen theme. */
+@media screen{
+[data-ve-theme-toggle]{width:44px;min-width:44px;height:44px;padding:0!important;display:inline-grid!important;place-items:center;border:1px solid #a9aebb66;border-radius:50%!important;background:transparent;color:inherit;cursor:pointer;position:relative;flex:none;overflow:hidden;transition:background .25s cubic-bezier(.22,1,.36,1),transform .25s cubic-bezier(.22,1,.36,1)}
+[data-ve-theme-toggle][hidden]{display:none!important}
+[data-ve-theme-toggle] svg{position:absolute;width:22px;height:22px;transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .3s cubic-bezier(.22,1,.36,1);stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+[data-ve-theme-toggle] .theme-sun{opacity:0;transform:rotate(-70deg) scale(.5)}
+[data-ve-theme-toggle][aria-pressed=true] .theme-moon{opacity:0;transform:rotate(70deg) scale(.5)}
+[data-ve-theme-toggle][aria-pressed=true] .theme-sun{opacity:1;transform:rotate(0) scale(1)}
+[data-ve-theme-toggle]:hover{background:#b48d5230}
+[data-ve-theme-toggle]:active{transform:scale(.9)}
+[data-ve-theme-toggle]:focus-visible{outline:3px solid #c6a06c;outline-offset:3px}
+.ve-operations .ve-ops-nav nav [data-ve-theme-toggle]{margin-left:3px}
+.ve-inventory header nav [data-ve-theme-toggle]{order:-1}
+@media(max-width:600px){.ve-top-actions{gap:5px}.ve-top-title{white-space:normal;line-height:1.2}.ve-top-left{flex-shrink:1}.ve-top-actions{flex-shrink:0}.ve-top .ve-logout{padding:7px 8px;font-size:13px}.ve-top .ve-mobile-logo{display:none}}
+@media(max-width:360px){.ve-top-title{display:none}}
+:root[data-ve-theme=dark]{color-scheme:dark;background:#10141b;color:#eae8e4;--theme-bg:#10141b;--theme-card:#191f28;--theme-raised:#232b35;--theme-border:#39424e;--theme-txt:#eae8e4;--theme-muted:#b7c0cb;--theme-gold:#e7c394;--theme-mint:#8dd6b8;--theme-red:#ffacaf}
+[data-ve-theme=dark] body{background:var(--theme-bg);color:var(--theme-txt)}
+[data-ve-theme=dark] .ve-workspace{--ve-ink:var(--theme-txt);--ve-muted:var(--theme-muted);--ve-line:var(--theme-border);--ve-bg:var(--theme-bg);--ve-white:var(--theme-card);--ve-shadow:0 8px 24px #0002;background:var(--theme-bg);color:var(--theme-txt)}
+[data-ve-theme=dark] .ve-top,[data-ve-theme=dark] .ve-bottom,[data-ve-theme=dark] .ve-search-dialog{background:var(--theme-card);color:var(--theme-txt);border-color:var(--theme-border)}
+[data-ve-theme=dark] .ve-search-trigger,[data-ve-theme=dark] .ve-outline,[data-ve-theme=dark] .ve-logout,[data-ve-theme=dark] .ve-menu-btn,[data-ve-theme=dark] .ve-dialog-head button,[data-ve-theme=dark] .ve-environment,[data-ve-theme=dark] .ve-search-dialog input{background:var(--theme-raised);border-color:var(--theme-border);color:var(--theme-txt)}
+[data-ve-theme=dark] .ve-drawer .ve-dialog-head button{background:#ffffff12;color:white}
+[data-ve-theme=dark] .ve-sidebar{background:linear-gradient(160deg,#101720,#1b202b)}
+[data-ve-theme=dark] .ve-tool-card,[data-ve-theme=dark] .ve-dashboard-row .ve-tool-card{background:var(--theme-card);border-color:var(--theme-border)}
+[data-ve-theme=dark] .ve-tool-card:hover,[data-ve-theme=dark] .ve-search-trigger:hover,[data-ve-theme=dark] .ve-search-dialog button:hover{border-color:#9f8260}
+[data-ve-theme=dark] .ve-text-link,[data-ve-theme=dark] .ve-arrow,[data-ve-theme=dark] .ve-preview-tag{color:var(--theme-gold)!important}
+[data-ve-theme=dark] .ve-pin{color:var(--theme-muted)}
+[data-ve-theme=dark] .ve-pin[aria-pressed=true],[data-ve-theme=dark] .ve-pin:hover{background:#3a3026;color:var(--theme-gold)}
+[data-ve-theme=dark] .ve-bottom>a,[data-ve-theme=dark] .ve-bottom>button{color:var(--theme-muted)}
+[data-ve-theme=dark] .ve-bottom>[aria-current=page]{background:#46313d;color:#ffd6e4}
+[data-ve-theme=dark] .ve-preview-note{background:#362d20;color:#f1d5a4;border-color:#695337}
+[data-ve-theme=dark] .ve-search-dialog :is(.ve-search-result,.ve-result){color:var(--theme-txt);background:var(--theme-card)}
+[data-ve-theme=dark] .ve-report{--report-ink:var(--theme-txt);--report-muted:var(--theme-muted);--report-line:var(--theme-border);--report-plum:#edb6ca;--report-green:var(--theme-mint);--report-amber:var(--theme-gold)}
+[data-ve-theme=dark] .ve-report :is(.quick a,.filters,.metric,.panel,.advanced){background:var(--theme-card);border-color:var(--theme-border);color:var(--theme-txt)}
+[data-ve-theme=dark] .ve-report .sales-card{background:#26394b;color:white}
+[data-ve-theme=dark] .ve-report .dues-card{background:#30291f;border-color:#655036}
+[data-ve-theme=dark] .ve-report :is(.presets,.paygrid>div,.expenseSummary>div,.stock-metrics>div,.presets button.active,input){background:var(--theme-raised);border-color:var(--theme-border);color:var(--theme-txt)}
+[data-ve-theme=dark] .ve-report .presets button{color:var(--theme-muted)}
+[data-ve-theme=dark] .ve-report .stock-metrics>div:nth-child(1){background:#362d20}
+[data-ve-theme=dark] .ve-report .stock-metrics>div:nth-child(2){background:#38292e}
+[data-ve-theme=dark] .ve-report :is(.notice,.sample,.netNote){background:#362d20;color:#f1d5a4;border-color:#695337}
+[data-ve-theme=dark] .ve-report :is(.metric strong.loss,.financialAmount.loss,.stock-row .stock-critical){color:var(--theme-red)}
+[data-ve-theme=dark] .ve-report .stock-row .stock-warning{color:var(--theme-gold)}
+[data-ve-theme=dark] .ve-report progress,[data-ve-theme=dark] .ve-report progress::-webkit-progress-bar{background:#38434f}
+[data-ve-theme=dark] .ve-report button:not(.welcome-actions button):not(.presets button){background:#553347;color:#ffe7ef}
+[data-ve-theme=dark] .ve-operations{--ops-ink:var(--theme-txt);--ops-muted:var(--theme-muted);--ops-navy:#bfcee0;--ops-surface:var(--theme-card);--ops-line:var(--theme-border);--ops-wine:#e8aebe;--green:#84d3b3;--amber:var(--theme-gold);--red:var(--theme-red);--bg:var(--theme-bg);--paper:var(--theme-bg);background:radial-gradient(ellipse at 80% 0,#302a35,transparent 36rem),var(--theme-bg)}
+[data-ve-theme=dark] .ve-operations :is(.metric,.panel,.order-row,.order,dialog,.loading,.progress-rail,.dialog-actions,.detail-toolbar){background:var(--theme-card);border-color:var(--theme-border);color:var(--theme-txt);box-shadow:none}
+[data-ve-theme=dark] .ve-operations :is(.detail-head,.totals,.balances div,.view-tabs,#entryForm,.note,.step-dot){background:var(--theme-raised);border-color:var(--theme-border);color:var(--theme-txt);box-shadow:none}
+[data-ve-theme=dark] .ve-operations :is(input:not([type=checkbox]),select,textarea,.secondary,.icon-button){background:var(--theme-raised);border-color:var(--theme-border);color:var(--theme-txt)}
+[data-ve-theme=dark] .ve-operations .metric strong{color:var(--theme-txt)}
+[data-ve-theme=dark] .ve-operations .metric.selected,[data-ve-theme=dark] .ve-operations .order-row[aria-current=true],[data-ve-theme=dark] .ve-operations .order-row:hover{background:#343344;border-color:#b097af}
+[data-ve-theme=dark] .ve-operations :is(.metric span,.metric small,.row-meta,.row-amount small,.order-title small,.val small,.panel-head p,.muted){color:var(--theme-muted)}
+[data-ve-theme=dark] .ve-payments .metric.amber{background:#362d20;border-color:#665137}
+[data-ve-theme=dark] .ve-payments .metric.coral{background:#39292e;border-color:#68434c}
+[data-ve-theme=dark] .ve-payments .metric.amber strong{color:var(--theme-gold)}
+[data-ve-theme=dark] .ve-payments .metric.coral strong{color:var(--theme-red)}
+[data-ve-theme=dark] .ve-payments .hero-metric{background:#254b40;color:white}
+[data-ve-theme=dark] .ve-operations button:not(.metric):not(.order-row):not(.primary):not(.danger):not(.row-actions button):not(.ve-ops-nav button):not(#refresh){color:var(--theme-txt);background-color:var(--theme-raised);border-color:var(--theme-border)}
+[data-ve-theme=dark] .ve-operations :is(.primary,.view-tabs button[aria-pressed=true]){background:#3a526c;color:#fff;border-color:#62758b}
+[data-ve-theme=dark] .ve-operations :is(.banner,.notice){background:#372d20;color:#f2d4a2;border-color:#675233}
+[data-ve-theme=dark] .ve-operations :is(.banner.error,.error,.inline-error){background:#432a30;color:#ffd0cf;border-color:#76434b}
+[data-ve-theme=dark] .ve-operations .progress-step.current .step-dot{background:#526b88;color:white}
+[data-ve-theme=dark] .ve-operations .progress-step.done .step-dot{background:#234a3c;color:#a7ecd2;border-color:#4c7e68;box-shadow:none}
+[data-ve-theme=dark] .ve-operations .skeleton-line{background:#34404e}
+[data-ve-theme=dark] .ve-operations .event .pos,[data-ve-theme=dark] .ve-operations #reminderLink,[data-ve-theme=dark] .ve-operations .row-reminder-feedback a{color:var(--theme-mint)}
+[data-ve-theme=dark] .ve-operations .event .neg{color:var(--theme-red)}
+[data-ve-theme=dark] .ve-operations .row-reminder-feedback,[data-ve-theme=dark] .ve-operations #reminderBox p{color:var(--theme-gold)}
+[data-ve-theme=dark] .ve-inventory{--ink:var(--theme-txt);--muted:var(--theme-muted);--green:var(--theme-mint);--line:var(--theme-border);--stock-surface:var(--theme-card);background:radial-gradient(ellipse at 82% 0,#302b28,transparent 40rem),var(--theme-bg)}
+[data-ve-theme=dark] .ve-inventory :is(.metrics article,.panel){background:var(--theme-card);border-color:var(--theme-border)}
+[data-ve-theme=dark] .ve-inventory .metrics article:nth-child(1){background:#253c38}
+[data-ve-theme=dark] .ve-inventory .metrics article.amber{background:#362d20}
+[data-ve-theme=dark] .ve-inventory .metrics article.red{background:#38292e}
+[data-ve-theme=dark] .ve-inventory .amber strong{color:var(--theme-gold)}
+[data-ve-theme=dark] .ve-inventory .red strong,[data-ve-theme=dark] .ve-inventory .message.error{color:var(--theme-red)}
+[data-ve-theme=dark] .ve-inventory :is(.autoStats>div,input,select,.quick #batchPanel,button.secondary){background:var(--theme-raised);color:var(--theme-txt);border-color:var(--theme-border)}
+[data-ve-theme=dark] .ve-inventory button:not(.secondary):not([data-ve-theme-toggle]){background:#285742;color:white}
+[data-ve-theme=dark] .ve-inventory .notice{background:#362d20;color:#f1d5a4;border-color:#695337}
+[data-ve-theme=dark] .ve-inventory .message{color:var(--theme-mint)}
+@media(prefers-reduced-motion:reduce){[data-ve-theme-toggle],[data-ve-theme-toggle] svg{transition:none!important}}
+}
+@media screen{
+[data-ve-theme=dark] .ve-search-row:hover,[data-ve-theme=dark] .ve-search-row:focus-visible{background:var(--theme-raised);color:var(--theme-txt)}
+[data-ve-theme=dark] .ve-footer{color:var(--theme-muted)}
+[data-ve-theme=dark] .ve-operations .metric.selected strong,[data-ve-theme=dark] .ve-operations .metric.selected span{color:#fff}
+}
