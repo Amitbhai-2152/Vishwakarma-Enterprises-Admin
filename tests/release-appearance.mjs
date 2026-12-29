@@ -24,4 +24,11 @@ assert.match(read('motion-system.mjs'),/ctx\.conditions\.fine&&'IntersectionObse
 assert.match(read('workspace-shell.mjs'),/preview&&t\.id!==dashboard\.id/);
 assert.match(read('admin-theme.css'),/touch-action:manipulation/);
 assert.match(read('admin-theme.css'),/@media\(hover:none\) and \(pointer:coarse\)/);
+const overview=read('financial-overview.mjs');
+const buttons=['today','week','month','year'].map(range=>({dataset:{range},classList:{toggle(name,active){assert.equal(name,'active');this.active=active;}},setAttribute(name,value){assert.equal(name,'aria-pressed');this.pressed=value;}}));
+const start=overview.indexOf('function selectReportPreset('),end=overview.indexOf('function preset(',start);
+const presetVM=vm.createContext({$:()=>({querySelectorAll:()=>buttons})});
+vm.runInContext(overview.slice(start,end),presetVM);
+vm.runInContext("selectReportPreset('week')",presetVM);assert.deepEqual(buttons.map(b=>b.pressed),['false','true','false','false']);
+vm.runInContext('selectReportPreset(null)',presetVM);assert(buttons.every(b=>b.pressed==='false'&&!b.classList.active));
 console.log('PASS: theme-aware chart palettes, one redraw per frame, no-runtime fallback, touch motion budget, sample-only dashboard route and touch CSS.');

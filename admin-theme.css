@@ -149,3 +149,5 @@
 }
 @media(hover:none) and (pointer:coarse){.ve-workspace .ve-tool-card{box-shadow:none}.ve-workspace .ve-hero .ve-motion-orbit{perspective:none}}
 }
+
+@media screen{[data-ve-theme=dark] .ve-report .presets button.active{background:#e7c394;color:#25201a;box-shadow:none}}
