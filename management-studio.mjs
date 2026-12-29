@@ -2,7 +2,7 @@ import {previewAllowed} from './workspace-model.mjs';
 
 // Review visitors return to the isolated sample workspace, not the login/editor.
 if (previewAllowed(location.hostname)) {
-  document.querySelectorAll('header a[href="index.html"]').forEach(link => {
+  document.querySelectorAll('header a[href="index.html"], header a[href="/index.html"], header a[href="/"]').forEach(link => {
     link.setAttribute('href', 'workspace-preview.html');
   });
 }

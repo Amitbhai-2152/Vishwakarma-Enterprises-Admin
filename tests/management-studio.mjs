@@ -25,6 +25,7 @@ assert.match(css,/prefers-reduced-motion:reduce/);
 assert.match(css,/max-width:570px/);
 assert.match(css,/pointer-events:none/);
 assert.match(js,/gsap\.timeline/);
+assert.ok(js.includes('header a[href="/"]'));
 assert.match(js,/gsap\.matchMedia/);
 assert.match(js,/prefers-reduced-motion: no-preference/);
 assert.match(js,/observer\.disconnect/);
