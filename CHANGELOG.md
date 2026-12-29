@@ -2,6 +2,10 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-29 — Phase 32A typography refinement (PR #44)
+- Self-host SIL OFL Manrope regular/bold WOFF subsets (~46 KB together, license included), with device font fallback; increase workspace text to 17px, card titles to 17px, descriptions to 15px and navigation to 16px. Adjust responsive grid, card height, mobile header/bottom nav and title sizes. Remove visible keyboard shortcut keycap; shortcut remains functional. Only design shell/home and isolated preview changed; same-origin font permission only on the two preview routes, no-connect restriction retained.
+- Local workspace and font/header assertions passed; hosted desktop and physical device checks pending for this revision. No data, product editor, service or auth changes. Revert this commit and redeploy to restore original typography.
+
 ## Unreleased — 2026-12-29 — Phase 32A: admin workspace design foundation
 - Replace only the admin home presentation with shared navy/burgundy design tokens, categorized sidebar, responsive five-item mobile navigation, searchable fixed tool directory, local pinned tools (up to six), accessible dialogs, finite transitions and reduced-motion handling. Preserve existing admin authentication/logout and every existing route; expose delivery, restrictions, environment and monitoring directly. Real financial data stays in existing Business Dashboard; no duplicate report requests or fabricated statistics.
 - Separate design-only `workspace-preview.html` runs on Netlify review host/loopback only, simulates links, uses no storage/API, and has a no-connect CSP. Product editor and its styles/scripts, other business pages, data, Apps Scripts, deployment switches and TEST branch unchanged. No paid dependency or new config value.

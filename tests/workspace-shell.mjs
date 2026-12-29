@@ -26,6 +26,18 @@ assert(!/href="(?:https?:|\/\/)/.test(preview));
 assert(!/animation:[^;{}]*infinite/.test(style));assert(style.includes('prefers-reduced-motion:reduce'));assert(style.includes('env(safe-area-inset-bottom'));
 assert(style.includes('@media(max-width:959px)'));assert(style.includes('@media(max-width:600px)'));
 assert.equal((config.match(/connect-src 'none'/g)||[]).length,2);
+assert.equal((config.match(/font-src 'self'; connect-src 'none'/g)||[]).length,2);
+assert.match(style,/font-family:Manrope/);
+for(const name of ['regular','bold']){
+  const font=fs.readFileSync(new URL('../workspace-fonts/manrope-'+name+'.woff',import.meta.url));
+  assert.equal(font.subarray(0,4).toString(),'wOFF');
+  assert(font.length<30000);
+}
+assert.match(read('workspace-fonts/OFL.txt'),/SIL OPEN FONT LICENSE/);
+assert.match(style,/\.ve-tool-copy strong\{font-size:17px/);
+assert.match(style,/\.ve-tool-copy small\{font-size:15px/);
+assert(!index.includes('<kbd>')&&!preview.includes('<kbd>'));
+
 const source=read('workspace-shell.mjs').replace(/^import .*;\n/m,'');
 assert(!/\bfetch\s*\(|XMLHttpRequest|sendBeacon|\.innerHTML\s*=\s*value/.test(source));
 function run({host='leafy-panda-558fad.netlify.app',isPreview=false,saved=null}={}){
