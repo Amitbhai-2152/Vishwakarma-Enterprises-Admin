@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import * as model from '../workspace-model.mjs';
+const read=path=>fs.readFileSync(new URL('../'+path,import.meta.url),'utf8');
+assert.equal(model.tools.length,20);
+assert.equal(new Set(model.tools.map(t=>t.path)).size,20);
+assert(model.tools.every(t=>/^[a-z-]+\.html$/.test(t.path)));
+assert.deepEqual(model.searchTools('बाकी भुगतान').map(t=>t.id),['payments']);
+assert.deepEqual(model.searchTools('stock count').map(t=>t.id),['inventory']);
+assert.deepEqual(model.searchTools('GitHub').map(t=>t.id),['setup']);
+assert.deepEqual(model.searchTools('नहीं मिला'),[]);
+assert.deepEqual(model.normalizeFavorites(['orders','orders','x','https://bad.example','inventory']),['orders','inventory']);
+assert.deepEqual(model.normalizeFavorites(null),model.defaults);
+assert.equal(model.normalizeFavorites(model.tools.map(t=>t.id)).length,6);
+assert(model.previewAllowed('deploy-preview-44--leafy-panda-558fad.netlify.app'));
+for(const host of ['leafy-panda-558fad.netlify.app','deploy-preview-44--leafy-panda-558fad.netlify.app.example.com','admin.example.com','ve-test-workspace--leafy-panda-558fad.netlify.app'])assert(!model.previewAllowed(host));
+const index=read('index.html'),preview=read('workspace-preview.html'),style=read('workspace-shell.css'),config=read('netlify.toml');
+assert.match(index,/<html lang="en" class="ve-auth-pending">/);
+assert.match(index,/html\.ve-auth-pending body\{visibility:hidden\}/);
+assert.match(index,/<script src="admin-auth\.js"><\/script>/);
+assert.equal((index.match(/id="logoutBtn"/g)||[]).length,1);
+assert(!preview.includes('admin-auth.js'));assert(!preview.includes('logoutBtn'));
+for(const t of model.tools)assert(index.includes('href="'+t.path+'"'),t.path+' fallback');
+assert(!/href="(?:https?:|\/\/)/.test(preview));
+assert(!/animation:[^;{}]*infinite/.test(style));assert(style.includes('prefers-reduced-motion:reduce'));assert(style.includes('env(safe-area-inset-bottom'));
+assert(style.includes('@media(max-width:959px)'));assert(style.includes('@media(max-width:600px)'));
+assert.equal((config.match(/connect-src 'none'/g)||[]).length,2);
+const source=read('workspace-shell.mjs').replace(/^import .*;\n/m,'');
+assert(!/\bfetch\s*\(|XMLHttpRequest|sendBeacon|\.innerHTML\s*=\s*value/.test(source));
+function run({host='leafy-panda-558fad.netlify.app',isPreview=false,saved=null}={}){
+ const ids=new Map(),events={},storage=new Map(saved===null?[]:[['ve-workspace-favorites-v1',JSON.stringify(saved)]]);let reads=0,writes=0;
+ class El {
+  constructor(id){this.id=id;this.html='';this.textContent='';this.dataset={};this.open=false;this.isConnected=true;this.attrs={};this.events={};this.firstElementChild={textContent:''}}
+  set innerHTML(s){this.html=s}get innerHTML(){return this.html}
+  querySelector(sel){return sel.includes('dashboard')?get('dashboard-pin'):get('focus')}
+  querySelectorAll(){return []}
+  addEventListener(k,fn){this.events[k]=fn}
+  setAttribute(k,v){this.attrs[k]=v}
+  hasAttribute(k){return this.attrs[k]!==undefined}
+  closest(){return null}
+  showModal(){this.open=true}close(){this.open=false;this.events.close?.()}
+  focus(){this.focused=true}remove(){this.removed=true}replaceChildren(){this.html='';this.replaced=true}append(el){this.appended=el}
+ }
+ const get=id=>{if(!ids.has(id))ids.set(id,new El(id));return ids.get(id)};
+ const root=get('ve-workspace');
+ const doc={body:{dataset:{workspacePreview:isPreview?'true':'false'}},documentElement:{classList:{contains:()=>false}},querySelector:()=>root,getElementById:get,activeElement:get('focus'),createElement:()=>new El('new'),addEventListener:(n,fn)=>events[n]=fn};
+ const env={...model,document:doc,location:{hostname:host},window:{matchMedia:()=>({addEventListener(){}})},Intl,Date,Set,Map,clearTimeout(){},setTimeout(){return 1},
+ localStorage:{getItem(k){reads++;return storage.get(k)??null},setItem(k,v){writes++;storage.set(k,v)}},fetch(){throw Error('unexpected network')}};
+ vm.runInNewContext(source,env);
+ function click(dataset={},attrs={}){const button=new El('button');button.dataset=dataset;button.attrs=attrs;root.events.click({target:{closest:()=>button}})}
+ return{root,get,click,events,storage,get reads(){return reads},get writes(){return writes}};
+}
+const live=run({saved:['orders','orders','fake','inventory']});
+assert.equal(live.reads,1);assert.match(live.get('ve-pinned').html,/href="orders.html"/);assert(!live.get('ve-pinned').html.includes('fake'));
+assert.match(live.get('ve-main').html,/href="financial-overview.html"/);assert.match(live.get('ve-side-nav').html,/href="delivery-manager.html"/);
+live.click({vePin:'payments'});assert.equal(live.writes,1);assert.deepEqual(JSON.parse(live.storage.get('ve-workspace-favorites-v1')),['orders','inventory','payments']);
+live.click({}, {'data-ve-search':''});assert(live.get('ve-search-dialog').open);
+live.get('ve-search-input').value='payments';live.get('ve-search-input').events.input();assert.match(live.get('ve-search-results').html,/payments.html/);
+live.click({}, {'data-ve-close-search':''});assert(!live.get('ve-search-dialog').open);
+live.click({}, {'data-ve-menu':''});assert(live.get('ve-mobile-menu').open);live.click({}, {'data-ve-close-menu':''});assert(!live.get('ve-mobile-menu').open);
+const sample=run({host:'deploy-preview-44--leafy-panda-558fad.netlify.app',isPreview:true});
+assert.equal(sample.reads,0);assert.match(sample.get('ve-main').html,/Design preview only/);
+assert(!/href="[^#"]+\.html"/.test(sample.get('ve-main').html+sample.get('ve-side-nav').html));
+sample.click({vePin:'orders'});assert.equal(sample.writes,0);
+sample.click({veRoute:'billing'});assert.match(sample.get('ve-live').textContent,/No page opened/);
+const denied=run({host:'leafy-panda-558fad.netlify.app',isPreview:true});assert(denied.root.replaced);assert.equal(denied.reads,0);assert.equal(denied.writes,0);assert.match(denied.root.appended.textContent,/only available/);
+console.log('PASS: 20 fixed route links, localized search, favorites allowlist/cap, keyboard/modal contracts, navigation, preview no data/network/storage, production-preview denial, auth/Logout preservation and reduced-motion CSS.');
+
+// Exercise the unchanged auth gate with a mocked server, including direct logout binding.
+async function authRun(ok){
+ const classes=new Set(['ve-auth-pending']),events={},calls=[],redirects=[],button={disabled:false,textContent:'Sign out',addEventListener(n,fn,opts){this.handler=fn;assert.equal(opts.capture,true)}};
+ const doc={readyState:'loading',body:{},documentElement:{classList:{add:k=>classes.add(k),remove:k=>classes.delete(k)}},getElementById:id=>id==='logoutBtn'?button:null,addEventListener:(n,fn)=>events[n]=fn};
+ vm.runInNewContext(read('admin-auth.js'),{location:{pathname:'/index.html',replace:url=>redirects.push(url)},document:doc,localStorage:{removeItem(){}},sessionStorage:{removeItem(){}},fetch:async(url,opts)=>{const action=JSON.parse(opts.body).action;calls.push({url,action});return {ok:action==='logout'||ok,json:async()=>({ok})}},alert(){throw Error('unexpected alert')}});
+ events.DOMContentLoaded();
+ await new Promise(r=>setImmediate(r));
+ if(ok){assert(!classes.has('ve-auth-pending'));button.handler({preventDefault(){}});await new Promise(r=>setImmediate(r));assert.equal(calls.at(-1).action,'logout');assert.equal(redirects.at(-1),'admin-login.html')}
+ else{assert(classes.has('ve-auth-pending'));assert.match(redirects[0],/admin-login.html\?return=index.html/)}
+ assert.equal(calls[0].action,'verify');assert.equal(calls[0].url,'/api/admin-auth');
+}
+await authRun(true);await authRun(false);
+console.log('PASS: mocked real admin verification and logout remain unchanged; unauthorized home stays hidden.');
