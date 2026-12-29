@@ -1,7 +1,9 @@
 import {groups,tools,dashboard,byId,defaults,normalizeFavorites,searchTools,contextFor,previewAllowed} from './workspace-model.mjs';
 
 const root=document.querySelector('#ve-workspace');
-const preview=document.body.dataset.workspacePreview==='true';
+const dashboardPage=document.body.dataset.workspacePage==='dashboard';
+const dashboardReview=dashboardPage&&previewAllowed(location.hostname);
+const preview=document.body.dataset.workspacePreview==='true'||dashboardReview;
 const allowed=!preview||previewAllowed(location.hostname);
 const $=id=>document.getElementById(id);
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11,10 +13,10 @@ const glyph=t=>'<span aria-hidden="true" class="ve-glyph ve-tone-'+t.tone+'">'+e
 const route=(t,content,cls='')=>preview
  ? '<button type="button" class="'+cls+'" data-ve-route="'+t.id+'">'+content+'</button>'
  : '<a class="'+cls+'" href="'+t.path+'">'+content+'</a>';
-const homeLink=content=>preview?'<button type="button" class="ve-nav-link ve-current" data-ve-home aria-current="page">'+content+'</button>':'<a class="ve-nav-link ve-current" href="index.html" aria-current="page">'+content+'</a>';
+const homeLink=content=>dashboardPage?'<a class="ve-nav-link" href="'+(dashboardReview?'workspace-preview.html':'index.html')+'">'+content+'</a>':preview?'<button type="button" class="ve-nav-link ve-current" data-ve-home aria-current="page">'+content+'</button>':'<a class="ve-nav-link ve-current" href="index.html" aria-current="page">'+content+'</a>';
 function navMarkup(){
  return homeLink('<span class="ve-nav-icon" aria-hidden="true">⌂</span><span>Workspace home</span>')+
- route(dashboard,'<span class="ve-nav-icon" aria-hidden="true">◫</span><span>Business dashboard</span>','ve-nav-link')+
+ (dashboardPage?'<a class="ve-nav-link ve-current" href="financial-overview.html" aria-current="page"><span class="ve-nav-icon" aria-hidden="true">◫</span><span>Business dashboard</span></a>':route(dashboard,'<span class="ve-nav-icon" aria-hidden="true">◫</span><span>Business dashboard</span>','ve-nav-link'))+
  groups.map((g,i)=>'<details class="ve-nav-group" '+(i<2?'open':'')+'><summary>'+esc(g.name)+'<span aria-hidden="true">⌄</span></summary><div>'+g.tools.map(t=>route(t,'<span class="ve-nav-icon" aria-hidden="true">'+esc(t.icon)+'</span><span>'+esc(t.name)+'</span>','ve-nav-link')).join('')+'</div></details>').join('');
 }
 function card(t){return '<article class="ve-tool-card">'+route(t,glyph(t)+'<span class="ve-tool-copy"><strong>'+esc(t.name)+'</strong><small>'+esc(t.description)+'</small></span><span class="ve-arrow" aria-hidden="true">↗</span>','ve-tool-link')+'<button type="button" class="ve-pin" data-ve-pin="'+t.id+'" aria-label="Pin '+esc(t.name)+'" aria-pressed="'+favorites.includes(t.id)+'" title="Pin or unpin '+esc(t.name)+'"><span aria-hidden="true">'+(favorites.includes(t.id)?'★':'☆')+'</span></button></article>'}
@@ -61,14 +63,23 @@ function shell(){
 }
 function mount(){
  if(!allowed){root.replaceChildren();const p=document.createElement('p');p.className='ve-unavailable';p.textContent='The design preview is only available on a review deployment.';root.append(p);return}
- readPins();shell();$('ve-fallback')?.remove();
+ if(dashboardPage){
+  $('ve-environment').textContent=contextFor(location.hostname);
+  if(dashboardReview)root.querySelectorAll('a[href="index.html"]').forEach(link=>link.setAttribute('href','workspace-preview.html'));
+  $('ve-side-nav').innerHTML=navMarkup();$('ve-drawer-nav').innerHTML=navMarkup();
+ }else{readPins();shell();$('ve-fallback')?.remove()}
  root.addEventListener('click',event=>{
+  if(dashboardReview){
+   const link=event.target.closest('a[href]');
+   const path=link?.getAttribute('href');
+   if(path&&tools.some(t=>t.path===path)&&path!==dashboard.path){event.preventDefault();announce('Preview: '+tools.find(t=>t.path===path).name+' selected. No page opened.');return}
+  }
   const btn=event.target.closest('button');if(!btn)return;
   if(btn.hasAttribute('data-ve-search')){if($('ve-mobile-menu').open)closeMenu();openSearch();return}
   if(btn.hasAttribute('data-ve-menu')){openMenu();return}
   if(btn.hasAttribute('data-ve-close-menu')){closeMenu();return}
   if(btn.hasAttribute('data-ve-close-search')){closeSearch();return}
-  const pin=btn.dataset.vePin;if(pin){togglePin(pin,btn);return}
+  const pin=btn.dataset.vePin;if(pin&&!dashboardPage){togglePin(pin,btn);return}
   if(preview&&(btn.dataset.veRoute||btn.hasAttribute('data-ve-home'))){
    const t=byId(btn.dataset.veRoute);announce(t?'Preview: '+t.name+' selected. No page opened.':'Preview: workspace home.');
    if($('ve-search-dialog').open)closeSearch();if($('ve-mobile-menu').open)closeMenu();

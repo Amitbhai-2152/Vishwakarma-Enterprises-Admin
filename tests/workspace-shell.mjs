@@ -38,9 +38,14 @@ assert.match(style,/\.ve-tool-copy strong\{font-size:17px/);
 assert.match(style,/\.ve-tool-copy small\{font-size:15px/);
 assert(!index.includes('<kbd>')&&!preview.includes('<kbd>'));
 
+const dashboardHtml=read('financial-overview.html');
+assert.match(dashboardHtml,/data-workspace-page="dashboard"/);
+assert.match(dashboardHtml,/id="ve-main" class="ve-report"/);
+for(const page of [index,preview,dashboardHtml])assert(page.includes('src="workspace-assets/business-logo.png"'));
+assert.equal(fs.readFileSync(new URL('../workspace-assets/business-logo.png',import.meta.url)).subarray(1,4).toString(),'PNG');
 const source=read('workspace-shell.mjs').replace(/^import .*;\n/m,'');
 assert(!/\bfetch\s*\(|XMLHttpRequest|sendBeacon|\.innerHTML\s*=\s*value/.test(source));
-function run({host='leafy-panda-558fad.netlify.app',isPreview=false,saved=null}={}){
+function run({host='leafy-panda-558fad.netlify.app',isPreview=false,saved=null,page=''}={}){
  const ids=new Map(),events={},storage=new Map(saved===null?[]:[['ve-workspace-favorites-v1',JSON.stringify(saved)]]);let reads=0,writes=0;
  class El {
   constructor(id){this.id=id;this.html='';this.textContent='';this.dataset={};this.open=false;this.isConnected=true;this.attrs={};this.events={};this.firstElementChild={textContent:''}}
@@ -49,18 +54,18 @@ function run({host='leafy-panda-558fad.netlify.app',isPreview=false,saved=null}=
   querySelectorAll(){return []}
   addEventListener(k,fn){this.events[k]=fn}
   setAttribute(k,v){this.attrs[k]=v}
-  hasAttribute(k){return this.attrs[k]!==undefined}
+  hasAttribute(k){return this.attrs[k]!==undefined}getAttribute(k){return this.attrs[k]??null}
   closest(){return null}
   showModal(){this.open=true}close(){this.open=false;this.events.close?.()}
   focus(){this.focused=true}remove(){this.removed=true}replaceChildren(){this.html='';this.replaced=true}append(el){this.appended=el}
  }
  const get=id=>{if(!ids.has(id))ids.set(id,new El(id));return ids.get(id)};
  const root=get('ve-workspace');
- const doc={body:{dataset:{workspacePreview:isPreview?'true':'false'}},documentElement:{classList:{contains:()=>false}},querySelector:()=>root,getElementById:get,activeElement:get('focus'),createElement:()=>new El('new'),addEventListener:(n,fn)=>events[n]=fn};
+ const doc={body:{dataset:{workspacePreview:isPreview?'true':'false',workspacePage:page}},documentElement:{classList:{contains:()=>false}},querySelector:()=>root,getElementById:get,activeElement:get('focus'),createElement:()=>new El('new'),addEventListener:(n,fn)=>events[n]=fn};
  const env={...model,document:doc,location:{hostname:host},window:{matchMedia:()=>({addEventListener(){}})},Intl,Date,Set,Map,clearTimeout(){},setTimeout(){return 1},
  localStorage:{getItem(k){reads++;return storage.get(k)??null},setItem(k,v){writes++;storage.set(k,v)}},fetch(){throw Error('unexpected network')}};
  vm.runInNewContext(source,env);
- function click(dataset={},attrs={}){const button=new El('button');button.dataset=dataset;button.attrs=attrs;root.events.click({target:{closest:()=>button}})}
+ function click(dataset={},attrs={}){const button=new El('button');button.dataset=dataset;button.attrs=attrs;root.events.click({target:{closest:selector=>selector==='button'?button:null}})}
  return{root,get,click,events,storage,get reads(){return reads},get writes(){return writes}};
 }
 const live=run({saved:['orders','orders','fake','inventory']});
@@ -76,6 +81,13 @@ assert.equal(sample.reads,0);assert.match(sample.get('ve-main').html,/Design pre
 assert(!/href="[^#"]+\.html"/.test(sample.get('ve-main').html+sample.get('ve-side-nav').html));
 sample.click({vePin:'orders'});assert.equal(sample.writes,0);
 sample.click({veRoute:'billing'});assert.match(sample.get('ve-live').textContent,/No page opened/);
+const dash=run({page:'dashboard'});
+assert.equal(dash.reads,0);assert.equal(dash.get('ve-main').html,'');assert.match(dash.get('ve-side-nav').html,/href="financial-overview.html" aria-current="page"/);
+assert.match(dash.get('ve-drawer-nav').html,/href="orders.html"/);
+dash.click({}, {'data-ve-search':''});assert(dash.get('ve-search-dialog').open);
+const dashReview=run({host:'deploy-preview-44--leafy-panda-558fad.netlify.app',page:'dashboard'});
+assert.equal(dashReview.reads,0);assert.equal(dashReview.get('ve-main').html,'');assert.match(dashReview.get('ve-side-nav').html,/href="workspace-preview.html"/);assert.match(dashReview.get('ve-side-nav').html,/data-ve-route="orders"/);
+dashReview.click({veRoute:'billing'});assert.match(dashReview.get('ve-live').textContent,/No page opened/);assert.equal(dashReview.writes,0);
 const denied=run({host:'leafy-panda-558fad.netlify.app',isPreview:true});assert(denied.root.replaced);assert.equal(denied.reads,0);assert.equal(denied.writes,0);assert.match(denied.root.appended.textContent,/only available/);
 console.log('PASS: 20 fixed route links, localized search, favorites allowlist/cap, keyboard/modal contracts, navigation, preview no data/network/storage, production-preview denial, auth/Logout preservation and reduced-motion CSS.');
 
