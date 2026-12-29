@@ -1,3 +1,4 @@
+import {hindiLabels} from './admin-language-dictionary.mjs';
 export {iconMarkup} from './workspace-icons.mjs?v=33a1';
 /* Fixed, same-origin navigation only. No private business data or service traffic. */
 export const groups=Object.freeze([
@@ -42,7 +43,7 @@ export function normalizeFavorites(value){
 export function searchTools(query){
  const words=value=>String(value??'').normalize('NFKC').toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
  const tokens=words(query).slice(0,12);
- return tools.filter(t=>{const hay=words([t.name,t.description,t.keywords,t.group].join(' '));return tokens.every(term=>hay.some(word=>word.startsWith(term)))});
+ return tools.filter(t=>{const hay=words([t.name,t.description,t.keywords,t.group,hindiLabels[t.name],hindiLabels[t.group]].join(' '));return tokens.every(term=>hay.some(word=>word.startsWith(term)))});
 }
 export function contextFor(host){
  if(host==='leafy-panda-558fad.netlify.app')return 'Production site';

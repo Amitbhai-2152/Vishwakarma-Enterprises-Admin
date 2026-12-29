@@ -1,3 +1,4 @@
+import {mountAdminLanguage} from './admin-language.mjs';
 import {groups,tools,dashboard,iconMarkup,previewDestination,sampleReviewContext} from './workspace-model.mjs';
 
 /* Presentation-only navigation, derived from the same groups as Workspace Home. */
@@ -64,7 +65,7 @@ export function mountToolNavigation(doc,loc){
  }
 }
 if(typeof document!=='undefined'){
- const start=()=>mountToolNavigation(document,location);
+ const start=()=>{mountToolNavigation(document,location);mountAdminLanguage(document,window,location);};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
  else start();
 }

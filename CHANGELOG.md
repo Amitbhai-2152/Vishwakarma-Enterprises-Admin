@@ -2,6 +2,12 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-29 — English / Hindi admin interface (PR #44)
+
+- Added a reversible हिंदी / EN control across workspace, dashboard and 19 tools. Exact, simple Hindi UI labels with familiar English technical terms, bilingual tool search, accessible language names, responsive control placement, dark-mode compatibility and no new network services/fonts. Regular admin language preference stays on the same browser/origin; fictional sample language uses a separate session-only preference.
+- Localize original presentation labels and known navigation/setting sections only; never change input/select values, product or customer records, action IDs, routes, amounts, code confirmation phrases, or service/authentication logic. Dynamic record-specific content and service messages intentionally retain their original language. Product Editor HTML/scripts and catalogue remain unmodified; existing shared presentation module adds language controls.
+- Verification: 17 locally available suites pass (including all route/context navigation, bilingual labels/search and safety contracts). Standalone sales report cannot run in the partial checkout due to absent server files. Local Chromium executable unavailable; full CI, hosted review and physical phone verification pending. Rollback via reviewed revert; no migrations, TEST/production merges or data changes.
+
 ## Unreleased — 2026-12-29 — Category-local navbar correction (PR #44)
 
 - Owner clarified that a tool page should link only to other tools in its own workspace category, not to every tool. Replace the global menu with a direct sibling-only bar derived from the original five groups, current-tool label, and Workspace home return. Responsive wrapping/two-column mobile links, semantic icons, light/dark contrast, keyboard focus and reduced-motion styling.

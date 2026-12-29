@@ -1,0 +1,930 @@
+// Exact UI labels only. Business values, user content and identifiers are not translated.
+// Simple everyday Hindi with familiar business terminology.
+const entries = `
+Workspace home|मुख्य पैनल
+Workspace|वर्कस्पेस
+Admin workspace|एडमिन पैनल
+Business workspace|व्यवसाय पैनल
+Private business workspace|निजी व्यवसाय पैनल
+Admin panel|एडमिन पैनल
+Daily operations|रोज़ के काम
+Products & stock|उत्पाद और स्टॉक
+Business finance|व्यवसाय का हिसाब
+Website management|वेबसाइट प्रबंधन
+System & maintenance|सिस्टम और रखरखाव
+Overview|एक नज़र में
+Smart Business Dashboard|बिज़नेस डैशबोर्ड
+Orders|ऑर्डर
+Payments & Collections|भुगतान और वसूली
+Payments & collections|भुगतान और वसूली
+Shop Price Code|दुकान का Price Code
+Shop price code|दुकान का Price Code
+Complaints|शिकायतें
+Manage Products|उत्पाद प्रबंधन
+Inventory|स्टॉक
+Purchase Price Manager|खरीद मूल्य
+Discounts & Offers|छूट और ऑफ़र
+Business Analytics|बिक्री रिपोर्ट
+Financial Foundation|ऑर्डर का मुनाफ़ा
+Expense Manager|खर्च का हिसाब
+Website Control Center|वेबसाइट कंट्रोल सेंटर
+Delivery Manager|डिलीवरी प्रबंधन
+Customer Restrictions|ग्राहक प्रतिबंध
+System Health|सिस्टम जाँच
+Automated Monitoring|ऑटोमैटिक निगरानी
+Backup & Recovery|बैकअप और रिकवरी
+Environment Manager|TEST / PRODUCTION
+Connection Setup|कनेक्शन सेटअप
+Review orders and fulfilment|ऑर्डर देखें और पूरा करें
+Receipts, refunds and outstanding balances|भुगतान, रिफंड और बाकी रकम
+Open the private rotating price code|निजी बदलता Price Code देखें
+Review customer concerns|ग्राहकों की शिकायतें देखें
+Add, edit and organize catalogue items|उत्पाद जोड़ें, बदलें और व्यवस्थित करें
+Stock counts, receipts and low-stock alerts|स्टॉक गिनती, नया माल और कम स्टॉक की सूचना
+Private buying rates and cost history|खरीद मूल्य और उनका इतिहास
+Manage coupon codes and promotions|कूपन और ऑफ़र संभालें
+Sales trends, performance and reports|बिक्री का रुझान और रिपोर्ट
+Historical buying costs and merchandise profit|पुराने खरीद मूल्य और उत्पादों का मुनाफ़ा
+Record and review operating expenses|दुकान के खर्च दर्ज करें और देखें
+Availability, ordering and customer experience|उपलब्धता, ऑर्डर और ग्राहक अनुभव
+Delivery fees, service areas and rules|डिलीवरी शुल्क, सेवा क्षेत्र और नियम
+Review order-access restrictions|नए ऑर्डर पर लगाए प्रतिबंध देखें
+Check services and identify problems|सेवाओं की जाँच और समस्याएँ पहचानें
+View public website monitoring results|ग्राहक वेबसाइट की निगरानी रिपोर्ट
+Private backup checklist and recovery guide|बैकअप सूची और रिकवरी गाइड
+Review test and production environments|TEST और PRODUCTION की जाँच
+Manage your authorized GitHub connection|अधिकृत GitHub कनेक्शन संभालें
+Sales, outstanding payments, profit and stock alerts|बिक्री, बाकी भुगतान, मुनाफ़ा और स्टॉक
+Business dashboard|बिज़नेस डैशबोर्ड
+Business at a glance|व्यवसाय एक नज़र में
+Manage your shop, customers and website from one place.|दुकान, ग्राहक और वेबसाइट एक ही जगह से संभालें।
+Open business dashboard|बिज़नेस डैशबोर्ड खोलें
+Find a tool|टूल खोजें
+Sales, payments & stock|बिक्री, भुगतान और स्टॉक
+Open your dashboard for verified business figures.|सही व्यावसायिक आँकड़ों के लिए डैशबोर्ड खोलें।
+Your pinned tools|आपके पसंदीदा टूल
+Star up to six tools for faster access.|जल्दी खोलने के लिए छह टूल तक पिन करें।
+All tools ↓|सभी टूल ↓
+All tools|सभी टूल
+All management tools|सभी मैनेजमेंट टूल
+Management tools|मैनेजमेंट टूल
+Find everything by business function.|हर काम के टूल अपनी श्रेणी में देखें।
+Search tools|टूल खोजें
+Search management tools|मैनेजमेंट टूल खोजें
+Find a management tool|मैनेजमेंट टूल खोजें
+Search orders, payments, stock…|ऑर्डर, भुगतान, स्टॉक खोजें…
+No matching tools. Try orders, stock or payments.|कोई टूल नहीं मिला। ऑर्डर, स्टॉक या भुगतान खोजें।
+Pin any tool with its star to keep it here.|टूल के स्टार पर क्लिक करके यहाँ रखें।
+You can pin up to six tools. Unpin one first.|छह टूल तक पिन कर सकते हैं। पहले एक हटाएँ।
+Vishwakarma Enterprises · Private management workspace|Vishwakarma Enterprises · निजी एडमिन पैनल
+Billing, publishing and configuration remain protected in their own tools.|बिलिंग, पब्लिश और सेटिंग अपने सुरक्षित टूल में रहेंगी।
+Workspace design preview|डिज़ाइन प्रीव्यू
+Review preview|रिव्यू प्रीव्यू
+Review only|केवल रिव्यू
+Production site|लाइव साइट
+Local preview|लोकल प्रीव्यू
+Other environment|दूसरा वातावरण
+This tool needs the hosted review or authenticated admin workspace.|इस टूल के लिए रिव्यू वेबसाइट या अधिकृत एडमिन पैनल चाहिए।
+Sign in to the full admin workspace|पूरे एडमिन पैनल में लॉगिन करें
+Design preview only. Sample tools use fictional records. Manage Products, Discounts & Offers and Connection Setup open their original authenticated pages. Shop Price Code opens its existing production-only access screen.|केवल डिज़ाइन प्रीव्यू। नमूना टूल में काल्पनिक डेटा है। उत्पाद, ऑफ़र और कनेक्शन के लिए अधिकृत पेज खुलेंगे। Price Code केवल PRODUCTION के सुरक्षित पेज में खुलेगा।
+The design preview is only available on a review deployment.|डिज़ाइन प्रीव्यू केवल रिव्यू वेबसाइट पर उपलब्ध है।
+Skip to content|मुख्य सामग्री पर जाएँ
+Open navigation|मेनू खोलें
+Open navigation menu|मेनू खोलें
+Close menu|मेनू बंद करें
+Close search|खोज बंद करें
+Quick navigation|त्वरित मेनू
+Home|होम
+Stock|स्टॉक
+More|और
+Menu|मेनू
+Dashboard|डैशबोर्ड
+Sign out|लॉगआउट
+Logout|लॉगआउट
+Sign in|लॉगिन
+Dark mode|डार्क मोड
+Switch to light mode|लाइट मोड करें
+Switch to dark mode|डार्क मोड करें
+Close|बंद करें
+Cancel|रद्द करें
+Back|वापस
+Retry|फिर कोशिश करें
+Try again|फिर कोशिश करें
+Refresh|रिफ्रेश
+↻ Refresh|↻ रिफ्रेश
+Search|खोजें
+Previous|पिछला
+Next|अगला
+Status|स्थिति
+All statuses|सभी स्थितियाँ
+All|सभी
+New|नया
+Active|चालू
+Inactive|बंद
+Enabled|चालू
+Disabled|बंद
+Pending|बाकी
+Completed|पूरा हुआ
+Cancelled|रद्द
+Ready|तैयार
+Available|उपलब्ध
+Unavailable|उपलब्ध नहीं
+Other|अन्य
+Category|श्रेणी
+Choose category|श्रेणी चुनें
+Amount (₹)|रकम (₹)
+Note (optional)|नोट (वैकल्पिक)
+Date paid|भुगतान की तारीख
+Cash|नकद
+Bank|बैंक
+Bank transfer|बैंक ट्रांसफर
+Payment method|भुगतान का तरीका
+Method|तरीका
+From|से
+To|तक
+Apply|लागू करें
+Today|आज
+This month|इस महीने
+This year|इस साल
+Custom dates|तारीख चुनें
+Month|महीना
+Day|दिन
+Week|सप्ताह
+Auto|ऑटो
+Confirm|पुष्टि करें
+Reason|कारण
+Duration|अवधि
+Quantity|मात्रा
+Action|कार्यवाही
+Preview|प्रीव्यू
+Preview only|केवल प्रीव्यू
+Preview only.|केवल प्रीव्यू।
+Loading…|लोड हो रहा है…
+Loading|लोड हो रहा है
+Checking access…|पहुँच की जाँच…
+Connecting…|कनेक्ट हो रहा है…
+Not connected|कनेक्ट नहीं है
+Not checked|जाँच नहीं हुई
+Need attention|ध्यान दें
+Needs attention|ध्यान दें
+Not recorded|दर्ज नहीं है
+Confirmed|पुष्ट
+Waiting|इंतज़ार में
+Paused|रुका हुआ
+Environment|वातावरण
+Review estimate requests, confirm totals and track fulfilment.|अनुमान वाले ऑर्डर देखें, कुल रकम पक्की करें और डिलीवरी की स्थिति देखें।
+Refresh orders|ऑर्डर रिफ्रेश करें
+Opening orders…|ऑर्डर खुल रहे हैं…
+Order status totals|ऑर्डर की स्थिति का सारांश
+Search orders|ऑर्डर खोजें
+Name, mobile or estimate no.|नाम, मोबाइल या अनुमान नंबर
+All orders|सभी ऑर्डर
+Awaiting confirmation|पुष्टि बाकी
+Ready for pickup|दुकान से लेने के लिए तैयार
+Out for delivery|डिलीवरी के लिए निकला
+Page 1|पेज 1
+Order details|ऑर्डर की जानकारी
+Select an order|ऑर्डर चुनें
+See customer details, items and fulfilment actions here.|ग्राहक, सामान और ऑर्डर की कार्यवाही यहाँ देखें।
+Vishwakarma Enterprises · Estimate requests are not paid receipts or confirmed sales.|Vishwakarma Enterprises · अनुमान अनुरोध भुगतान की रसीद या पक्की बिक्री नहीं है।
+REVIEW STATUS|स्थिति की जाँच
+Update order|ऑर्डर अपडेट करें
+Confirmed item total after discount (₹)|छूट के बाद पक्की सामान की रकम (₹)
+Enter verified fee|सही शुल्क भरें
+Check the original estimate and delivery location. You can adjust the proposed amount before confirming.|मूल अनुमान और डिलीवरी की जगह जाँचें। पुष्टि से पहले रकम बदल सकते हैं।
+Confirmed order total|पक्का ऑर्डर टोटल
+I verified availability, item prices and the delivery fee with the buyer.|मैंने ग्राहक से उपलब्धता, सामान के मूल्य और डिलीवरी शुल्क की पुष्टि कर ली है।
+Internal note (optional)|दुकान के लिए नोट (वैकल्पिक)
+Add a short note for the shop|छोटा नोट लिखें
+Confirm update|अपडेट पक्का करें
+Try the complete workflow. Changes reset when you reload; no real customer data or Google Sheets writes.|पूरा तरीका आज़माएँ। रिफ्रेश पर बदलाव मिटेंगे; असली ग्राहक डेटा या Google Sheets में कोई बदलाव नहीं होगा।
+Record actual receipts and refunds against confirmed orders. Track balances without changing fulfilment status.|पक्के ऑर्डर पर असली भुगतान और रिफंड दर्ज करें। ऑर्डर की स्थिति बदले बिना बाकी रकम देखें।
+Customer balances|ग्राहकों का बाकी हिसाब
+Preview only · fictional orders and payments. Changes reset on reload.|केवल प्रीव्यू · काल्पनिक ऑर्डर और भुगतान। रिफ्रेश पर बदलाव मिटेंगे।
+Opening secure payment workspace…|सुरक्षित भुगतान पैनल खुल रहा है…
+Net recorded collections|दर्ज शुद्ध वसूली
+All time · after refunds and corrections|अब तक · रिफंड और सुधार के बाद
+Outstanding balance|बाकी भुगतान
+Orders on this page|इस पेज के ऑर्डर
+Refund due|रिफंड बाकी
+Cancelled orders on this page|इस पेज के रद्द ऑर्डर
+Outstanding customers|बाकी भुगतान वाले ग्राहक
+Search by customer name, mobile, or order number|ग्राहक का नाम, मोबाइल या ऑर्डर नंबर खोजें
+Name, mobile or order number|नाम, मोबाइल या ऑर्डर नंबर
+Payment view|भुगतान का दृश्य
+Outstanding|बाकी
+Collection status|वसूली की स्थिति
+Displayed orders|दिखाए गए ऑर्डर
+Payment status distribution|भुगतान स्थिति का चार्ट
+Separate records|अलग रिकॉर्ड
+Completed does not mean paid. Record payments only after you receive or return money.|ऑर्डर पूरा होने का मतलब भुगतान होना नहीं है। पैसा मिलने या लौटाने के बाद ही दर्ज करें।
+Recorded collections are not bank reconciliation, revenue or profit. No online payment processing is performed.|दर्ज वसूली बैंक मिलान, बिक्री या मुनाफ़ा नहीं है। यहाँ ऑनलाइन भुगतान नहीं होता।
+Order payment|ऑर्डर का भुगतान
++ Record receipt|+ भुगतान दर्ज करें
+Record refund|रिफंड दर्ज करें
+Print / save PDF statement|स्टेटमेंट प्रिंट / PDF सेव करें
+WhatsApp reminder|WhatsApp रिमाइंडर
+Note / reason|नोट / कारण
+Required for refunds and corrections|रिफंड और सुधार के लिए ज़रूरी
+I have checked this amount and confirm the record.|मैंने रकम जाँच ली है और रिकॉर्ड की पुष्टि करता हूँ।
+Save record|रिकॉर्ड सेव करें
+Payment history|भुगतान इतिहास
+Payment statement|भुगतान स्टेटमेंट
+Record, respond and resolve customer concerns.|ग्राहकों की शिकायत दर्ज करें, जवाब दें और समाधान करें।
+＋ New complaint|＋ नई शिकायत
+Open complaints|खुली शिकायतें
+Overdue|समय सीमा पार
+Resolution not shared|समाधान नहीं भेजा
+New complaint|नई शिकायत
+Customer name|ग्राहक का नाम
+Mobile (+91)|मोबाइल (+91)
+10-digit mobile|10 अंकों का मोबाइल
+Received time (IST)|मिलने का समय (IST)
+Order reference (optional)|ऑर्डर रेफरेंस (वैकल्पिक)
+Complaint|शिकायत
+Save complaint|शिकायत सेव करें
+Inbox|इनबॉक्स
+Search complaints|शिकायत खोजें
+Search name, mobile or reference|नाम, मोबाइल या रेफरेंस खोजें
+Acknowledged|शिकायत स्वीकार हुई
+Resolved|समाधान हुआ
+Select a complaint to view its details.|जानकारी देखने के लिए शिकायत चुनें।
+Open customer WhatsApp|ग्राहक का WhatsApp खोलें
+Check that this is the correct customer before sharing private details. Press Send in WhatsApp.|निजी जानकारी भेजने से पहले सही ग्राहक की जाँच करें। WhatsApp में Send दबाएँ।
+Received|मिली
+Acknowledge by|स्वीकार करने की समय सीमा
+Resolve by|समाधान की समय सीमा
+1. Acknowledge complaint|1. शिकायत स्वीकार करें
+Send the complaint copy using WhatsApp, then mark it acknowledged.|WhatsApp से शिकायत की कॉपी भेजें, फिर स्वीकार की पुष्टि करें।
+Send acknowledgment ↗|स्वीकृति भेजें ↗
+Confirm acknowledgment sent|स्वीकृति भेजने की पुष्टि
+2. Record resolution|2. समाधान दर्ज करें
+Solution for the customer|ग्राहक के लिए समाधान
+Describe the action taken|की गई कार्यवाही लिखें
+Save resolution|समाधान सेव करें
+3. Send resolution|3. समाधान भेजें
+Send saved resolution ↗|सेव किया समाधान भेजें ↗
+Confirm resolution sent|समाधान भेजने की पुष्टि
+WhatsApp message preview|WhatsApp संदेश प्रीव्यू
+Demo and TEST never open a real customer chat.|Demo और TEST में असली ग्राहक की चैट नहीं खुलती।
+Private · Production admin|निजी · PRODUCTION एडमिन
+Checking your admin access…|एडमिन पहुँच की जाँच…
+Current code|मौजूदा कोड
+Current price editing code|मौजूदा मूल्य बदलने का कोड
+Copy code|कोड कॉपी करें
+Changes automatically in|अपने आप बदलेगा
+Code remaining time|कोड का बचा समय
+Use this code in the checkout offer-code field when authorized shop mode is enabled. The old code expires automatically.|अधिकृत दुकान मोड चालू हो तो checkout के offer-code में यह कोड डालें। पुराना कोड अपने आप समाप्त होगा।
+Connect authorized GitHub account|अधिकृत GitHub अकाउंट कनेक्ट करें
+No custom password. No password history. Never send this code to customers.|कोई अलग पासवर्ड या पासवर्ड इतिहास नहीं। यह कोड ग्राहक को कभी न भेजें।
+Stock management|स्टॉक प्रबंधन
+Inventory workspace|स्टॉक पैनल
+This website is disabled for now.|यह वेबसाइट अभी बंद है।
+स्टॉक की जानकारी · Track stock, purchases and sales.|स्टॉक की जानकारी · स्टॉक, खरीद और बिक्री देखें।
+Reset sample|नमूना रीसेट करें
+Stock list ↓|स्टॉक सूची ↓
+Review preview · Fictional stock only.|रिव्यू प्रीव्यू · केवल काल्पनिक स्टॉक।
+Automatic stock deduction|ऑटोमैटिक स्टॉक कटौती
+Waiting for connection…|कनेक्शन का इंतज़ार…
+Pending completed orders|कटौती बाकी वाले पूरे ऑर्डर
+Last scan deductions|पिछली स्कैन की कटौती
+Last scan|पिछली स्कैन
+Pause automatic deductions|ऑटो कटौती रोकें
+Tracked variants|दर्ज साइज़ / वेरिएंट
+Exact brand, size and unit|सटीक ब्रांड, साइज़ और इकाई
+Low / out of stock|कम / खत्म स्टॉक
+Replenishment list|माल मँगाने की सूची
+Unknown is not zero|अज्ञात स्टॉक का मतलब शून्य नहीं है
+Recorded balance is negative|दर्ज स्टॉक माइनस में है
+Stock list|स्टॉक सूची
+Product / brand / size|उत्पाद / ब्रांड / साइज़
+Show|दिखाएँ
+All stock|सभी स्टॉक
+Low / out|कम / खत्म
+Archived variants|पुराने वेरिएंट
+Quick stock update|जल्दी स्टॉक अपडेट
+Product variant|उत्पाद का वेरिएंट
+Physical stock count · गिनती|असली स्टॉक गिनती
+Stock received · माल आया|माल आया
+Unbilled counter sale · दुकान बिक्री|बिना बिल की दुकान बिक्री
+Set low stock alert|कम स्टॉक की सीमा तय करें
+Note / correction reason|नोट / सुधार का कारण
+Reason required when recounting|दोबारा गिनती में कारण ज़रूरी
+Supplier (optional)|सप्लायर (वैकल्पिक)
+Invoice reference (optional)|बिल रेफरेंस (वैकल्पिक)
+Save update|अपडेट सेव करें
+Add to bulk entry|एक साथ अपडेट में जोड़ें
+Bulk entry|एक साथ स्टॉक अपडेट
+Save batch|सभी अपडेट सेव करें
+Clear batch|सूची साफ़ करें
+Automatic order deduction|ऑटोमैटिक ऑर्डर कटौती
+Simulate one completed order. Repeating it must not deduct twice.|एक पूरा ऑर्डर आज़माएँ। दोबारा चलाने पर दो बार कटौती नहीं होनी चाहिए।
+Simulate completed order|पूरा ऑर्डर आज़माएँ
+Replenishment|माल मँगाएँ
+Based on recorded stock and the chosen minimum.|दर्ज स्टॉक और चुनी गई न्यूनतम सीमा के आधार पर।
+Recent stock movements|हाल के स्टॉक बदलाव
+Recent movements|हाल के बदलाव
+Purchase costs|खरीद मूल्य
+Purchase prices|खरीद मूल्य
+Record your current buying rate per brand and size. Every saved change keeps its own history.|हर ब्रांड और साइज़ का मौजूदा खरीद मूल्य दर्ज करें। हर सेव बदलाव का इतिहास रहेगा।
+Preview only · fictional sample rates. Changes reset when you reload.|प्रीव्यू · काल्पनिक खरीद मूल्य। रिफ्रेश पर बदलाव मिटेंगे।
+Loading private cost register…|निजी खरीद रजिस्टर लोड हो रहा है…
+Catalogue variants|कैटलॉग वेरिएंट
+Cost recorded|मूल्य दर्ज
+Missing cost|खरीद मूल्य बाकी
+Search product, brand or size|उत्पाद, ब्रांड या साइज़ खोजें
+e.g. Pipe, Astral, 25 mm|जैसे Pipe, Astral, 25 mm
+Cost status|खरीद मूल्य की स्थिति
+All variants|सभी वेरिएंट
+Purchase costs are private and never published with your catalogue. Saved rates apply from their recorded time; they do not automatically recalculate previous order profits.|खरीद मूल्य निजी हैं और कैटलॉग में पब्लिश नहीं होते। सेव मूल्य दर्ज समय से लागू हैं; पुराने ऑर्डर का मुनाफ़ा अपने आप नहीं बदलेगा।
+Current purchase cost|मौजूदा खरीद मूल्य
+New purchase cost per unit (₹)|नई प्रति इकाई खरीद कीमत (₹)
+Enter the actual cost of one listed unit. ₹0 is a recorded cost, not missing.|एक दी गई इकाई की असली खरीद कीमत भरें। ₹0 दर्ज मूल्य है, खाली नहीं।
+Mark cost as unknown|मूल्य अज्ञात रखें
+Save cost|खरीद मूल्य सेव करें
+Recent cost history|हाल का मूल्य इतिहास
+Expenses|खर्च
+Analytics|रिपोर्ट
+Order profit|ऑर्डर का मुनाफ़ा
+Business expenses|व्यवसाय के खर्च
+Record money actually spent on running the shop.|दुकान चलाने में वास्तव में हुए खर्च दर्ज करें।
+Preview · sample expenses only. Changes reset on reload.|प्रीव्यू · केवल नकली खर्च। रिफ्रेश पर बदलाव मिटेंगे।
+Loading expenses…|खर्च लोड हो रहे हैं…
+Monthly recorded expenses|महीने का दर्ज खर्च
+Expense entries|खर्च की एंट्री
+Excludes corrected entries|सुधारी गई एंट्री शामिल नहीं
+Largest expense category|सबसे ज़्यादा खर्च की श्रेणी
+Add expense|खर्च जोड़ें
+e.g. Shop electricity bill|जैसे दुकान का बिजली बिल
+Save expense|खर्च सेव करें
+Do not enter purchases of stock for resale, personal expenses or customer refunds here.|बेचने के लिए खरीदा स्टॉक, निजी खर्च या ग्राहक रिफंड यहाँ दर्ज न करें।
+Where money went|पैसा कहाँ खर्च हुआ
+Expense history|खर्च का इतिहास
+All entries for the selected month.|चुने गए महीने की सभी एंट्री।
+Recorded operating expenses paid only. This is not a full accounting or net-profit statement.|केवल चुकाए गए दर्ज दुकान के खर्च। यह पूरा लेखा या शुद्ध मुनाफ़े का स्टेटमेंट नहीं है।
+Correct an incorrect expense|गलत खर्च सुधारें
+The original stays in history but is removed from the monthly expense total. This does not refund money.|मूल एंट्री इतिहास में रहेगी, लेकिन महीने के खर्च से हट जाएगी। पैसा वापस नहीं होगा।
+Reverse entry|एंट्री रद्द करें
+Reports|रिपोर्ट
+See the estimated profit on completed orders.|पूरे किए गए ऑर्डर का अनुमानित मुनाफ़ा देखें।
+Preview · sample orders only|प्रीव्यू · केवल नमूना ऑर्डर
+Loading orders…|ऑर्डर लोड हो रहे हैं…
+Completed orders|पूरे ऑर्डर
+Search order|ऑर्डर खोजें
+Order number|ऑर्डर नंबर
+Selling amount|बिक्री रकम
+Buying cost|खरीद लागत
+Estimated profit|अनुमानित मुनाफ़ा
+Calculate now|अभी हिसाब करें
+More details & corrections|और जानकारी व सुधार
+Estimates use the recorded buying rates at the time of completion. They may differ from actual stock costs.|अनुमान ऑर्डर पूरा होने के समय दर्ज खरीद मूल्य पर आधारित है। असली स्टॉक लागत अलग हो सकती है।
+Enter verified actual costs|जाँची हुई असली लागत भरें
+Use the purchase bill or stock record. Enter the total cost of each line, not the price per piece. Leave unknown amounts blank.|खरीद बिल या स्टॉक रिकॉर्ड देखें। हर लाइन की कुल लागत भरें, प्रति पीस कीमत नहीं। अज्ञात रकम खाली छोड़ें।
+Purchase bill / record reference|खरीद बिल / रिकॉर्ड रेफरेंस
+I have checked these costs against the actual records.|मैंने असली रिकॉर्ड से इन लागतों की जाँच की है।
+Save correction|सुधार सेव करें
+Saved history|सेव इतिहास
+Product profit only. Delivery charges and expenses are not included. Estimated profit is not cash received.|केवल उत्पाद का मुनाफ़ा। डिलीवरी शुल्क और खर्च शामिल नहीं हैं। अनुमानित मुनाफ़ा प्राप्त नकद नहीं है।
+Business overview|व्यवसाय का सारांश
+Understand your sales activity, orders and most popular products.|बिक्री, ऑर्डर और सबसे लोकप्रिय उत्पाद देखें।
+↓ Export report|↓ रिपोर्ट डाउनलोड करें
+Preview · Illustrative sample figures only. No private records are accessed.|प्रीव्यू · केवल उदाहरण के आँकड़े। निजी रिकॉर्ड नहीं खोले जाते।
+90 days|90 दिन
+Loading business report…|बिज़नेस रिपोर्ट लोड हो रही है…
+Completed order value|पूरे ऑर्डर की रकम
+By completion date · IST|पूरा होने की तारीख के आधार पर · IST
+Group by|समूह बनाएँ
+Completed order value across the selected date range|चुनी तारीखों में पूरे ऑर्डर की रकम
+View values|आँकड़े देखें
+Order pipeline|ऑर्डर की प्रगति
+Current status of requests placed in this period|इस अवधि में आए ऑर्डर की मौजूदा स्थिति
+Order status distribution|ऑर्डर की स्थिति का चार्ट
+Sales channels|बिक्री के माध्यम
+Completed orders by checkout mode|checkout मोड के अनुसार पूरे ऑर्डर
+Standard checkout may include in-store sales without shop mode.|सामान्य checkout में दुकान मोड के बिना दुकान की बिक्री भी हो सकती है।
+Fulfilment mix|ऑर्डर पूरा करने के तरीके
+Completed orders by delivery method|डिलीवरी के तरीके के अनुसार पूरे ऑर्डर
+Most popular products|सबसे लोकप्रिय उत्पाद
+Ranked by number of completed orders containing the product · not units sold|उत्पाद वाले पूरे ऑर्डर की संख्या से क्रम · बेची इकाइयों से नहीं
+Completed order value is a fulfilment metric, not proof of payment or profit. Discounts reflect original recorded estimates. No customer details are included in this report.|पूरे ऑर्डर की रकम ऑर्डर पूरा होने का आँकड़ा है, भुगतान या मुनाफ़े का प्रमाण नहीं। छूट मूल दर्ज अनुमान की है। रिपोर्ट में ग्राहक की जानकारी नहीं है।
+Review preview · sample figures only. No connection to business records.|रिव्यू प्रीव्यू · केवल उदाहरण के आँकड़े। व्यवसाय रिकॉर्ड से कनेक्शन नहीं है।
+Checking records…|रिकॉर्ड की जाँच…
+Export CSV|CSV डाउनलोड करें
+Daily actions|रोज़ के काम
+Manage orders|ऑर्डर संभालें
+Collect payments|भुगतान वसूली
+Check stock|स्टॉक देखें
+Shop billing code|दुकान का Price Code
+Report period|रिपोर्ट की अवधि
+Loading financial report…|हिसाब की रिपोर्ट लोड हो रही है…
+Completed sales|पूरी बिक्री
+Selected dates · includes delivery|चुनी तारीखें · डिलीवरी समेत
+Net collections|शुद्ध वसूली
+Selected dates · net recorded collections|चुनी तारीखें · दर्ज शुद्ध वसूली
+Payments ↗|भुगतान ↗
+Outstanding payments|बाकी भुगतान
+All-time confirmed orders|अब तक के पक्के ऑर्डर
+Collect payment ↗|भुगतान वसूलें ↗
+Product profit|उत्पाद का मुनाफ़ा
+Cost details ↗|लागत का विवरण ↗
+Sales trend|बिक्री का रुझान
+Completed sales trend|पूरी बिक्री का रुझान
+Average daily sales|औसत रोज़ की बिक्री
+Best sales day|सबसे अच्छी बिक्री का दिन
+View chart data|चार्ट के आँकड़े देखें
+Order status|ऑर्डर की स्थिति
+Orders requested in selected dates|चुनी तारीखों में आए ऑर्डर
+Order requests|ऑर्डर अनुरोध
+Open Orders Manager ↗|ऑर्डर पैनल खोलें ↗
+Payments overview|भुगतान का सारांश
+All-time confirmed order balances|अब तक के पक्के ऑर्डर की बाकी रकम
+Manage ↗|संभालें ↗
+of confirmed amount collected|पक्की रकम में से वसूली
+Share of confirmed amount collected|पक्की रकम का वसूला प्रतिशत
+Net collections · all time|शुद्ध वसूली · अब तक
+Refunds due · all time|बाकी रिफंड · अब तक
+Popular products|लोकप्रिय उत्पाद
+By number of completed orders, not units|पूरे ऑर्डर की संख्या के आधार पर, इकाई नहीं
+Sales report ↗|बिक्री रिपोर्ट ↗
+Profit, costs & expenses|मुनाफ़ा, लागत और खर्च
+Detailed financial report|हिसाब की विस्तृत रिपोर्ट
+Buying cost coverage|खरीद लागत की जानकारी
+Orders with complete costs|पूरी लागत वाले ऑर्डर
+Review missing buying costs ↗|बाकी खरीद लागत देखें ↗
+Profit after recorded expenses|दर्ज खर्च के बाद मुनाफ़ा
+Actual net profit is not available|असली शुद्ध मुनाफ़ा उपलब्ध नहीं है
+Unrecorded expenses, delivery costs and other business activity are not included.|बिना दर्ज खर्च, डिलीवरी लागत और अन्य गतिविधियाँ शामिल नहीं हैं।
+Operating expenses|दुकान चलाने के खर्च
+Recorded paid expenses for selected dates|चुनी तारीखों में दर्ज चुकाए गए खर्च
+Expense Manager ↗|खर्च का हिसाब ↗
+Recorded total|दर्ज कुल रकम
+Entries|एंट्री
+By category|श्रेणी के अनुसार
+Monthly breakdown|महीने के हिसाब से
+Stock health|स्टॉक की स्थिति
+Current inventory · not affected by date filters|मौजूदा स्टॉक · तारीख से नहीं बदलता
+Inventory Manager ↗|स्टॉक पैनल ↗
+Checking inventory…|स्टॉक की जाँच…
+Low stock|कम स्टॉक
+Out of stock|स्टॉक खत्म
+Count required|गिनती ज़रूरी
+Recount needed|दोबारा गिनती ज़रूरी
+Recorded sales and payments are separate measures. Product profit excludes delivery costs and unrecorded expenses. Dashboard reads existing records only.|दर्ज बिक्री और भुगतान अलग आँकड़े हैं। उत्पाद के मुनाफ़े में डिलीवरी लागत और बिना दर्ज खर्च शामिल नहीं हैं। डैशबोर्ड केवल मौजूदा रिकॉर्ड पढ़ता है।
+Manage promotions and check exactly what customers will pay.|ऑफ़र संभालें और देखें कि ग्राहक कितनी रकम देगा।
+GitHub connection|GitHub कनेक्शन
+Verifying admin session…|एडमिन सेशन की जाँच…
+Reload live|लाइव डेटा रिफ्रेश करें
+Review & publish|जाँचें और पब्लिश करें
+Preview mode|प्रीव्यू मोड
+Try creating or editing offers here. Live publishing is disabled.|ऑफ़र बनाना या बदलना आज़माएँ। लाइव पब्लिश बंद है।
+Loading live offers…|लाइव ऑफ़र लोड हो रहे हैं…
+Active now|अभी चालू
+In your current draft|मौजूदा ड्राफ्ट में
+Scheduled|तय समय पर
+Upcoming promotions|आने वाले ऑफ़र
+Public codes|सार्वजनिक कोड
+Currently listed in checkout|अभी checkout में दिखते हैं
+Unpublished changes|पब्लिश नहीं हुए बदलाव
+Checking draft|ड्राफ्ट की जाँच
+Offer management|ऑफ़र प्रबंधन
+Create an offer|ऑफ़र बनाएँ
+Set the eligibility and discount amount.|ऑफ़र की पात्रता और छूट की रकम तय करें।
+How customers receive the offer|ग्राहक को ऑफ़र कैसे मिलेगा
+Enter a coupon code|कूपन कोड डालकर
+Automatically at checkout|checkout पर अपने आप
+Coupon code|कूपन कोड
+Letters, digits and hyphens.|अक्षर, अंक और हाइफ़न।
+Code visibility|कोड दिखाना
+Unlisted — enter code manually|नहीं दिखेगा — कोड खुद डालें
+Public — show in checkout|सार्वजनिक — checkout में दिखाएँ
+Unlisted codes are not displayed in checkout, but can be discovered in the public configuration. They are not secret or single-use.|छिपे कोड checkout में नहीं दिखते, लेकिन सार्वजनिक सेटिंग में मिल सकते हैं। ये गोपनीय या एक बार इस्तेमाल वाले नहीं हैं।
+Discount type|छूट का प्रकार
+Percentage (%)|प्रतिशत (%)
+Fixed amount (₹)|तय रकम (₹)
+Discount (%)|छूट (%)
+Minimum purchase (₹)|न्यूनतम खरीद (₹)
+Item subtotal before discount.|छूट से पहले सामान का कुल।
+Maximum discount (₹)|अधिकतम छूट (₹)
+No cap|कोई सीमा नहीं
+Leave blank for no cap.|सीमा नहीं हो तो खाली छोड़ें।
+Schedule|समय तय करें
+Starts|शुरू
+Ends|समाप्त
+Blank start means immediate availability. Blank end means no expiration.|शुरू समय खाली होने पर तुरंत लागू। समाप्ति खाली होने पर कोई समाप्ति नहीं।
+Enable offer|ऑफ़र चालू करें
+Eligible customers can use it after publishing.|पब्लिश होने के बाद पात्र ग्राहक इस्तेमाल कर सकेंगे।
+Add to draft|ड्राफ्ट में जोड़ें
+Clear form|फ़ॉर्म साफ़ करें
+Price simulator|मूल्य सिमुलेटर
+Test an order against your saved draft rules.|सेव ड्राफ्ट नियमों के अनुसार ऑर्डर आज़माएँ।
+Item subtotal (₹)|सामान का कुल (₹)
+Coupon code (optional)|कूपन कोड (वैकल्पिक)
+Item subtotal|सामान का कुल
+Discount|छूट
+Total after discount|छूट के बाद कुल
+No offers applied.|कोई ऑफ़र लागू नहीं।
+One discount per order|हर ऑर्डर पर एक छूट
+The best eligible automatic offer competes with the coupon entered by the customer. Delivery fees remain separate. Unknown or outdated product prices must be verified at checkout.|सबसे अच्छा पात्र ऑटो ऑफ़र ग्राहक के कूपन से तुलना करता है। डिलीवरी शुल्क अलग है। अज्ञात या पुराने मूल्य checkout पर जाँचना ज़रूरी है।
+Saved offers|सेव ऑफ़र
+Review and manage your draft before publishing.|पब्लिश करने से पहले ड्राफ्ट जाँचें और संभालें।
+Find offer|ऑफ़र खोजें
+Search code or ID|कोड या ID खोजें
+Filter offer status|ऑफ़र स्थिति फ़िल्टर
+Expired|समाप्त
+Filter code visibility|कोड दिखने का फ़िल्टर
+All visibility|सभी
+Unlisted codes|छिपे कोड
+Automatic offers|ऑटो ऑफ़र
+Download offer draft|ऑफ़र ड्राफ्ट डाउनलोड करें
+Download previous draft|पिछला ड्राफ्ट डाउनलोड करें
+Drafts stay on this device. Publishing updates the storefront and the estimate register uses the same rules.|ड्राफ्ट इस डिवाइस में रहते हैं। पब्लिश करने पर ग्राहक वेबसाइट अपडेट होगी और अनुमान रजिस्टर में वही नियम लगेंगे।
+Review publication|पब्लिश करने से पहले जाँच
+I have verified the discount amounts and eligibility.|मैंने छूट की रकम और पात्रता जाँच ली है।
+Publish live offers|लाइव ऑफ़र पब्लिश करें
+Catalogue Admin|कैटलॉग एडमिन
+PRODUCT CATALOGUE|उत्पाद कैटलॉग
+Add products, edit details, replace images, and manage features.|उत्पाद जोड़ें, जानकारी व फोटो बदलें और विशेषताएँ संभालें।
+＋ Add Product|＋ उत्पाद जोड़ें
+📄 Download Catalogue PDF|📄 कैटलॉग PDF डाउनलोड करें
+☁ Publish Changes|☁ बदलाव पब्लिश करें
+Search product, brand or category…|उत्पाद, ब्रांड या श्रेणी खोजें…
+All categories|सभी श्रेणियाँ
+Plumbing Pipes & Fittings|प्लंबिंग पाइप और फिटिंग
+Water Storage|पानी की टंकी
+Pumps & Motors|पंप और मोटर
+Sanitaryware|सैनिटरी सामान
+Bathroom Fittings|बाथरूम फिटिंग
+Valves & Taps|वाल्व और नल
+Hardware & Parts|हार्डवेयर और पार्ट्स
+Electrical|बिजली का सामान
+Agriculture & Irrigation|खेती और सिंचाई
+Adhesives & Sealants|चिपकाने और सील करने का सामान
+Popular only|केवल लोकप्रिय
+↓ Download Backup|↓ बैकअप डाउनलोड करें
+↑ Restore Backup|↑ बैकअप वापस लाएँ
+Total|कुल
+Popular|लोकप्रिय
+Plumbing|प्लंबिंग
+No products found|कोई उत्पाद नहीं मिला
+Try another search or add your first product.|दूसरा शब्द खोजें या उत्पाद जोड़ें।
+PRODUCT EDITOR|उत्पाद एडिटर
+Add Product|उत्पाद जोड़ें
+Product ID|उत्पाद ID
+Brand|ब्रांड
+Product Family ID (optional)|उत्पाद Family ID (वैकल्पिक)
+Create a new product family ID|नई उत्पाद Family ID बनाएँ
+＋ New family|＋ नई फैमिली
+Use the same Family ID for the same product across different brands. Leave blank for a separate product. Product ID remains unique.|अलग ब्रांड में एक जैसे उत्पाद के लिए वही Family ID रखें। अलग उत्पाद के लिए खाली छोड़ें। Product ID अलग रहेगी।
+Hindi name|हिंदी नाम
+Translate English name to Hindi|अंग्रेज़ी नाम का हिंदी अनुवाद करें
+↻ Auto Hindi|↻ अपने आप हिंदी
+English name|अंग्रेज़ी नाम
+Enter the English product name first.|पहले उत्पाद का अंग्रेज़ी नाम लिखें।
+Sizes / variants|साइज़ / वेरिएंट
+Hindi description|हिंदी विवरण
+English description|अंग्रेज़ी विवरण
+Write the product description...|उत्पाद का विवरण लिखें...
+Key Features — English|मुख्य विशेषताएँ — अंग्रेज़ी
+Add one feature per bullet|हर बिंदु में एक विशेषता लिखें
+Choose one image for this product. Selecting another image replaces the current one. Images are resized before upload.|उत्पाद के लिए एक फोटो चुनें। दूसरी फोटो चुनने पर पहली बदल जाएगी। अपलोड से पहले फोटो का साइज़ बदलेगा।
+Remove image|फोटो हटाएँ
+Show this product in|यह उत्पाद दिखाएँ
+Popular Products|लोकप्रिय उत्पाद
+Save Product|उत्पाद सेव करें
+GitHub Login|GitHub लॉगिन
+Payments|भुगतान
+Offers|ऑफ़र
+Workspace navigation|वर्कस्पेस नेविगेशन
+Management navigation|मैनेजमेंट नेविगेशन
+Operations navigation|रोज़ के काम का मेनू
+Financial navigation|हिसाब का मेनू
+Inventory navigation|स्टॉक मेनू
+Admin navigation|एडमिन मेनू
+Dismiss notification|सूचना बंद करें
+Back to admin dashboard|एडमिन पैनल पर लौटें
+This is shown on the public product page.|यह ग्राहक के उत्पाद पेज पर दिखता है।
+Business dashboard ↗|बिज़नेस डैशबोर्ड ↗
+System health ↗|सिस्टम जाँच ↗
+0 active|0 चालू
+2 active|2 चालू
+INTERACTIVE PREVIEW|इंटरैक्टिव प्रीव्यू
+Manage the customer experience from one place.|ग्राहक वेबसाइट का अनुभव एक जगह से संभालें।
+Restore defaults|मूल सेटिंग वापस लाएँ
+Preview only — no live changes|केवल प्रीव्यू — लाइव बदलाव नहीं
+Try the controls using sample data. Nothing here changes your website, order register or real customer accounts.|नमूना डेटा से सेटिंग आज़माएँ। वेबसाइट, ऑर्डर रजिस्टर या असली ग्राहक अकाउंट नहीं बदलेंगे।
+Reload saved settings|सेव सेटिंग रिफ्रेश करें
+Ordering|ऑर्डर लेना
+Delivery options|डिलीवरी विकल्प
+Sample restrictions|नमूना प्रतिबंध
+Draft status|ड्राफ्ट की स्थिति
+Up to date|अपडेट है
+Accept online orders|ऑनलाइन ऑर्डर लें
+Pause new order requests; browsing, estimates, tracking and complaints remain available.|नए ऑर्डर रोकें; ग्राहक उत्पाद, अनुमान, ट्रैकिंग और शिकायत देख सकते हैं।
+Offer delivery to the customer’s address.|ग्राहक के पते पर डिलीवरी दें।
+Let customers collect orders directly at the shop.|ग्राहक सीधे दुकान से ऑर्डर ले सकें।
+Show public offers|सार्वजनिक ऑफ़र दिखाएँ
+Show public offer cards; manual codes and eligible automatic discounts still work.|सार्वजनिक ऑफ़र दिखाएँ; मैनुअल कोड और पात्र ऑटो छूट काम करते रहेंगे।
+Show app installation|ऐप इंस्टॉल दिखाएँ
+Display the optional app install prompt.|वैकल्पिक ऐप इंस्टॉल विकल्प दिखाएँ।
+Show order tracking|ऑर्डर ट्रैकिंग दिखाएँ
+Control visibility of the tracking entry point; existing tracking access remains available.|ट्रैकिंग खोलने का विकल्प दिखाएँ या छिपाएँ; मौजूदा ट्रैकिंग उपलब्ध रहेगी।
+Store announcement|दुकान की सूचना
+Display a short notice, such as a holiday or closure.|छोटी सूचना दिखाएँ, जैसे छुट्टी या दुकान बंद।
+Control sections|सेटिंग की श्रेणियाँ
+Catalogue|कैटलॉग
+Orders & delivery|ऑर्डर और डिलीवरी
+Customer experience|ग्राहक अनुभव
+Restrictions|प्रतिबंध
+Preview history|प्रीव्यू इतिहास
+Catalogue availability|कैटलॉग उपलब्धता
+Decide what happens when a product size has no published MRP.|तय करें कि किसी साइज़ का MRP पब्लिश न होने पर क्या हो।
+Unpriced variants|बिना मूल्य के वेरिएंट
+Allow price inquiries|मूल्य पूछने दें
+Keep the product visible and let customers ask for a price.|उत्पाद दिखाएँ और ग्राहक को मूल्य पूछने दें।
+Disable ordering|ऑर्डर बंद करें
+Show the variant, but prevent adding it to the cart.|वेरिएंट दिखाएँ, लेकिन पर्ची में जोड़ने न दें।
+Recommended|सुझाव
+Hide unpriced variants|बिना मूल्य के वेरिएंट छिपाएँ
+Show only variants with a published price.|केवल पब्लिश मूल्य वाले वेरिएंट दिखाएँ।
+A missing price does not mean the product is out of stock.|मूल्य नहीं होने का मतलब स्टॉक खत्म नहीं है।
+Control when and how customers can place new requests.|ग्राहक कब और कैसे नए ऑर्डर कर सकते हैं, तय करें।
+Maximum quantity per line|हर लाइन की अधिकतम मात्रा
+Maximum number of units for one size or variant.|एक साइज़ या वेरिएंट की अधिकतम इकाइयाँ।
+Minimum home delivery order (₹)|होम डिलीवरी का न्यूनतम ऑर्डर (₹)
+After discounts, excluding delivery fees. Use 0 for no minimum.|छूट के बाद, डिलीवरी शुल्क के बिना। न्यूनतम सीमा नहीं हो तो 0 रखें।
+Open Delivery Manager →|डिलीवरी प्रबंधन खोलें →
+Prepare village charges and PIN codes in a separate local draft.|गाँव के शुल्क और PIN कोड अलग लोकल ड्राफ्ट में तैयार करें।
+Manage the public website features and announcements.|ग्राहक वेबसाइट की सुविधाएँ और सूचनाएँ संभालें।
+Announcement text|सूचना का संदेश
+Use a short, single-line message in simple Hindi.|सरल हिंदी में एक लाइन का छोटा संदेश लिखें।
+Customer restrictions|ग्राहक प्रतिबंध
+Simulate temporary or permanent restrictions on new orders.|नए ऑर्डर पर अस्थायी या स्थायी प्रतिबंध आज़माएँ।
+Only sample identifiers are allowed in this preview. No real mobile numbers. Existing order tracking and complaints stay available.|इस प्रीव्यू में केवल नमूना ID। असली मोबाइल नंबर नहीं। मौजूदा ऑर्डर ट्रैकिंग और शिकायत उपलब्ध रहेंगी।
+Sample customer|नमूना ग्राहक
+Repeated spam|बार-बार स्पैम
+Repeated fake orders|बार-बार नकली ऑर्डर
+Repeated cancellations|बार-बार ऑर्डर रद्द
+Other misuse|अन्य गलत इस्तेमाल
+24 hours|24 घंटे
+7 days|7 दिन
+30 days|30 दिन
+Until removed|हटाने तक
+Restrict sample customer|नमूना ग्राहक पर प्रतिबंध
+Open full restriction manager →|पूरा प्रतिबंध पैनल खोलें →
+Review applied snapshots and restore an older draft.|लागू सेटिंग का इतिहास देखें और पुराना ड्राफ्ट वापस लाएँ।
+Simulated customer preview|ग्राहक प्रीव्यू
+Customer view|ग्राहक का दृश्य
+Live draft simulation|ड्राफ्ट का लाइव उदाहरण
+PREVIEW|प्रीव्यू
+Sample sizes|नमूना साइज़
+This sample reflects your draft, not the live site.|यह आपके ड्राफ्ट का उदाहरण है, लाइव साइट नहीं।
+Pending changes|बाकी बदलाव
+No pending changes|कोई बदलाव बाकी नहीं
+Applied preview remains unchanged.|लागू प्रीव्यू नहीं बदलेगा।
+Discard draft|ड्राफ्ट छोड़ें
+Apply to preview|प्रीव्यू में लागू करें
+JavaScript is required for this interactive preview. No live settings are modified.|इस प्रीव्यू के लिए JavaScript ज़रूरी है। लाइव सेटिंग नहीं बदलेगी।
+DRAFT WORKSPACE|ड्राफ्ट पैनल
+Plan service areas, delivery fees and minimum orders.|सेवा क्षेत्र, डिलीवरी शुल्क और न्यूनतम ऑर्डर तय करें।
+Not verified|जाँच नहीं हुई
+Delivery pricing control|डिलीवरी मूल्य नियंत्रण
+Connect to verify the published settings. Drafts never change customer charges by themselves.|पब्लिश सेटिंग की जाँच के लिए कनेक्ट करें। ड्राफ्ट अपने आप ग्राहक का शुल्क नहीं बदलते।
+Draft overview|ड्राफ्ट सारांश
+Configured villages|सेट किए गए गाँव
+Available villages|उपलब्ध गाँव
+Fixed rates|तय दरें
+Draft|ड्राफ्ट
+Not saved|सेव नहीं हुआ
+Delivery rules|डिलीवरी नियम
+Prepare and simulate your delivery rules.|डिलीवरी नियम तैयार करें और आज़माएँ।
+Village-based pricing|गाँव के अनुसार शुल्क
+Enable calculation in the draft simulator.|ड्राफ्ट सिमुलेटर में हिसाब चालू करें।
+Enable village-based pricing in simulator|सिमुलेटर में गाँव के अनुसार मूल्य चालू करें
+Unlisted villages|सूची में नहीं रहे गाँव
+Allow request · shop confirms charge|अनुरोध दें · दुकान शुल्क की पुष्टि करेगी
+Do not offer home delivery|होम डिलीवरी न दें
+Free delivery threshold|मुफ़्त डिलीवरी की सीमा
+Applies only to eligible fixed-rate orders.|केवल पात्र तय-शुल्क वाले ऑर्डर पर लागू।
+Enable free delivery threshold|मुफ़्त डिलीवरी की सीमा चालू करें
+Free delivery above or at (₹)|इस रकम से मुफ़्त डिलीवरी (₹)
+Enter order amount|ऑर्डर रकम भरें
+After discounts; excludes delivery. Bulky or manually quoted orders still require shop confirmation.|छूट के बाद, डिलीवरी के बिना। भारी या अलग अनुमान वाले ऑर्डर पर दुकान की पुष्टि ज़रूरी है।
+Service areas|सेवा क्षेत्र
+Add only the villages you actually serve.|केवल वे गाँव जोड़ें जहाँ डिलीवरी करते हैं।
+＋ Add village|＋ गाँव जोड़ें
+Search villages|गाँव खोजें
+Search by name or PIN code|नाम या PIN कोड से खोजें
+Repository settings|Repository सेटिंग
+Saved settings load automatically. Local edits remain private until you explicitly publish.|सेव सेटिंग अपने आप लोड होंगी। लोकल बदलाव पब्लिश करने तक निजी हैं।
+Connect / refresh|कनेक्ट / रिफ्रेश
+Load saved copy|सेव कॉपी लोड करें
+Save inactive settings|बंद सेटिंग सेव करें
+Automatic delivery pricing|ऑटोमैटिक डिलीवरी शुल्क
+Draft edits never change published rates until you explicitly confirm.|आपकी स्पष्ट पुष्टि तक ड्राफ्ट बदलाव पब्लिश दरें नहीं बदलेंगे।
+Activate pricing|शुल्क चालू करें
+Disable pricing|शुल्क बंद करें
+Recent saved versions|हाल के सेव संस्करण
+Select a version|संस्करण चुनें
+Review version|संस्करण जाँचें
+Review a saved version in the draft before publishing it. GitHub records each confirmed update.|पब्लिश से पहले सेव संस्करण ड्राफ्ट में जाँचें। GitHub हर पक्के अपडेट का रिकॉर्ड रखता है।
+Draft backup|ड्राफ्ट बैकअप
+Export and restore this configuration without changing live settings.|लाइव सेटिंग बदले बिना कॉन्फ़िगरेशन डाउनलोड और वापस लाएँ।
+Export JSON|JSON डाउनलोड करें
+Import JSON|JSON इम्पोर्ट करें
+Exports contain village/rate configuration only, not customer details.|डाउनलोड में केवल गाँव और दरें हैं, ग्राहक की जानकारी नहीं।
+Delivery simulator|डिलीवरी सिमुलेटर
+Try a hypothetical order.|एक उदाहरण ऑर्डर आज़माएँ।
+Fulfilment|ऑर्डर पूरा करने का तरीका
+Home delivery|होम डिलीवरी
+Shop pickup|दुकान से लें
+Village|गाँव
+Unlisted village|सूची में नहीं है
+PIN code|PIN कोड
+6 digits|6 अंक
+Items after discount (₹)|छूट के बाद सामान (₹)
+Existing global delivery minimum (₹)|मौजूदा सामान्य डिलीवरी न्यूनतम (₹)
+Simulation only; your current Control Centre minimum is unchanged.|केवल सिमुलेशन; Control Centre की मौजूदा न्यूनतम रकम नहीं बदलेगी।
+Requires shop quotation (e.g. bulky items)|दुकान का अनुमान चाहिए (जैसे भारी सामान)
+Estimated delivery charge|अनुमानित डिलीवरी शुल्क
+Enable village pricing to try this draft.|ड्राफ्ट आज़माने के लिए गाँव आधारित शुल्क चालू करें।
+Estimated total|अनुमानित कुल
+Customer message (Hindi preview)|ग्राहक संदेश (हिंदी प्रीव्यू)
+Draft not saved|ड्राफ्ट सेव नहीं हुआ
+Local browser only · No live charges changed|केवल लोकल ब्राउज़र · लाइव शुल्क नहीं बदला
+Save draft|ड्राफ्ट सेव करें
+Add village|गाँव जोड़ें
+Use the correct names and postal code.|सही नाम और PIN कोड डालें।
+English village name|गाँव का अंग्रेज़ी नाम
+Village name|गाँव का नाम
+Hindi village name|गाँव का हिंदी नाम
+Availability|उपलब्धता
+Pricing|मूल्य निर्धारण
+Fixed delivery charge|तय डिलीवरी शुल्क
+Confirm charge manually|शुल्क की खुद पुष्टि करें
+Delivery fee (₹)|डिलीवरी शुल्क (₹)
+Enter charge|शुल्क भरें
+Village minimum order (₹)|गाँव का न्यूनतम ऑर्डर (₹)
+The higher of this and the global minimum applies.|इस और सामान्य न्यूनतम रकम में जो अधिक है वही लागू होगा।
+Save village|गाँव सेव करें
+Confirm change|बदलाव की पुष्टि करें
+Type|टाइप करें
+to confirm|पुष्टि के लिए
+JavaScript is required for this draft editor. No live settings are changed.|इस ड्राफ्ट एडिटर के लिए JavaScript ज़रूरी है। लाइव सेटिंग नहीं बदली जाएगी।
+CUSTOMER SAFETY|ग्राहक सुरक्षा
+Prevent repeated fake or misleading order requests.|बार-बार नकली या गलत ऑर्डर रोकें।
+Loading restriction manager…|प्रतिबंध पैनल लोड हो रहा है…
+Active restrictions|चालू प्रतिबंध
+New orders blocked|नए ऑर्डर बंद
+Access automatically restored|पहुँच अपने आप वापस मिली
+Removed|हटाया गया
+Access manually restored|पहुँच खुद वापस दी
+Restrict new orders|नए ऑर्डर पर प्रतिबंध
+Choose a number, reason and duration.|नंबर, कारण और अवधि चुनें।
+Customer mobile number|ग्राहक का मोबाइल नंबर
+10-digit mobile number|10 अंकों का मोबाइल नंबर
+Repeated misleading cancellations|बार-बार गलत तरीके से रद्द करना
+Restriction duration|प्रतिबंध की अवधि
+Existing order tracking and complaints remain available. A restriction applies only to new orders made using this number.|मौजूदा ऑर्डर ट्रैकिंग और शिकायत उपलब्ध रहेंगी। प्रतिबंध इस नंबर से किए नए ऑर्डर पर ही लागू है।
+Review restriction →|प्रतिबंध जाँचें →
+Restriction register|प्रतिबंध रजिस्टर
+Review, search, and restore access.|जाँचें, खोजें और पहुँच वापस दें।
+Search by number|नंबर से खोजें
+Last digits or full number|आखिरी अंक या पूरा नंबर
+Fair use|सही इस्तेमाल
+Use restrictions only for repeated misuse. A mobile number is not proof of identity; another number may bypass the restriction. Do not restrict customers simply because they complained or requested a return.|केवल बार-बार गलत इस्तेमाल पर प्रतिबंध लगाएँ। मोबाइल नंबर पहचान का प्रमाण नहीं; दूसरा नंबर प्रतिबंध से बच सकता है। शिकायत या सामान वापसी माँगने पर ग्राहक को प्रतिबंधित न करें।
+Review restriction|प्रतिबंध जाँचें
+JavaScript is required.|JavaScript ज़रूरी है।
+ADMIN WORKSPACE|एडमिन पैनल
+Environment & System Health|TEST / PRODUCTION और सिस्टम जाँच
+Manage your workspaces and check that the services your business relies on are responding.|वर्कस्पेस संभालें और ज़रूरी सेवाओं की जाँच करें।
+CURRENT DEPLOYMENT|मौजूदा डिप्लॉयमेंट
+Choose workspace|वर्कस्पेस चुनें
+Practice safely|सुरक्षित अभ्यास
+Real business|असली व्यवसाय
+Test workspace|TEST पैनल
+Use fictional orders and practice changes. Your live customers are not affected.|काल्पनिक ऑर्डर और अभ्यास के बदलाव करें। असली ग्राहक प्रभावित नहीं होंगे।
+Open TEST workspace|TEST पैनल खोलें
+Switching workspaces never reroutes public orders, complaints or tracking.|वर्कस्पेस बदलने से ग्राहक ऑर्डर, शिकायत या ट्रैकिंग का रास्ता नहीं बदलता।
+System Health Centre|सिस्टम जाँच केंद्र
+Read-only checks are available in the approved workspace.|अधिकृत पैनल में केवल पढ़ने वाली जाँच उपलब्ध है।
+Check all services|सभी सेवाएँ जाँचें
+TEST WORKSPACE|TEST पैनल
+Ready to check|जाँच के लिए तैयार
+No connections checked.|कोई कनेक्शन नहीं जाँचा गया।
+Checks completed|जाँच पूरी हुई
+Runs only when you request it. No records are created or edited.|आपके कहने पर ही चलता है। रिकॉर्ड बनता या बदलता नहीं है।
+Retry issues|समस्याएँ फिर जाँचें
+Sign in to this workspace|इस वर्कस्पेस में लॉगिन करें
+Tracking checks only the customer page; order lookups, WhatsApp delivery and publishing are not tested here. A green result confirms the specific check, not the entire service.|ट्रैकिंग केवल ग्राहक पेज जाँचती है। ऑर्डर खोज, WhatsApp डिलीवरी और पब्लिश यहाँ नहीं जाँचे जाते। हरा परिणाम सिर्फ उस जाँच की पुष्टि है, पूरी सेवा की नहीं।
+Customer & register destinations|ग्राहक और रजिस्टर के लिंक
+Open the destinations for the selected workspace.|चुने वर्कस्पेस के लिंक खोलें।
+Google Drive shortcuts search by register name; verify the spreadsheet title before editing.|Google Drive लिंक रजिस्टर के नाम से खोजते हैं; एडिट करने से पहले शीट का नाम जाँचें।
+Separate by design|जानबूझकर अलग
+Order tracking follows the environment of each order. This manager does not move existing records or alter invoice numbers, catalogue products or the public website.|हर ऑर्डर की ट्रैकिंग उसके वातावरण में होती है। यह पैनल रिकॉर्ड कहीं नहीं ले जाता और बिल नंबर, कैटलॉग या वेबसाइट नहीं बदलता।
+Open production?|PRODUCTION खोलें?
+You are entering the real business workspace. Any actions you take there may affect live customers and records.|आप असली व्यवसाय पैनल में जा रहे हैं। वहाँ किए काम असली ग्राहक और रिकॉर्ड पर असर डाल सकते हैं।
+Open production|PRODUCTION खोलें
+System health|सिस्टम जाँच
+Check connections without changing business records.|व्यवसाय के रिकॉर्ड बदले बिना कनेक्शन जाँचें।
+Run health check|सिस्टम जाँच चलाएँ
+Ready to check on demand.|आपके कहने पर जाँच के लिए तैयार।
+Services checked|जाँची गई सेवाएँ
+No checks run yet.|अभी कोई जाँच नहीं हुई।
+Automated public monitoring ↗|ऑटोमैटिक वेबसाइट निगरानी ↗
+Fictional results; no requests to production services.|काल्पनिक परिणाम; PRODUCTION पर कोई अनुरोध नहीं।
+Check summary|जाँच का सारांश
+Responding|सेवा चल रही है
+Configuration only|केवल सेटिंग
+Service checks|सेवा जाँच
+Choose a service or run all checks together.|सेवा चुनें या सभी जाँच एक साथ चलाएँ।
+Read only|केवल पढ़ें
+Additional checks|अतिरिक्त जाँच
+GitHub, catalogue, offers, restrictions and workspace settings are already available in|GitHub, कैटलॉग, ऑफ़र, प्रतिबंध और सेटिंग की जानकारी यहाँ उपलब्ध है:
+Environment & System Health ↗|TEST / PRODUCTION और सिस्टम जाँच ↗
+Still needs a manual check|अभी खुद जाँचें
+These cannot be confirmed by the admin connections alone.|केवल एडमिन कनेक्शन से इनकी पुष्टि नहीं हो सकती।
+Customer notifications|ग्राहक नोटिफिकेशन
+Verify recent dispatch and delivery in the Tracking Apps Script and OneSignal dashboard. No notification is sent here.|Tracking Apps Script और OneSignal डैशबोर्ड में हाल के भेजे संदेश जाँचें। यहाँ कोई नोटिफिकेशन नहीं भेजा जाता।
+Checkout & delivery|Checkout और डिलीवरी
+Check the TEST customer app for order placement and delivery pricing. The website check only confirms the homepage responds.|TEST ग्राहक ऐप में ऑर्डर और डिलीवरी शुल्क जाँचें। वेबसाइट जाँच केवल होमपेज का जवाब देखती है।
+Delivery settings ↗|डिलीवरी सेटिंग ↗
+Backups & recovery|बैकअप और रिकवरी
+Verify your private spreadsheet copies and restoration procedure. No backup or recovery is performed here.|निजी स्प्रेडशीट कॉपी और वापस लाने की प्रक्रिया जाँचें। यहाँ बैकअप या रिकवरी नहीं होती।
+Backup & Recovery Centre ↗|बैकअप और रिकवरी केंद्र ↗
+Results are a point-in-time diagnostic, not continuous monitoring or proof that every workflow works. No records, codes or keys are displayed. Automatic scans and backup management are not part of this phase.|परिणाम उस समय की जाँच है, लगातार निगरानी या हर कार्य के सफल होने का प्रमाण नहीं। रिकॉर्ड, कोड या कुंजी नहीं दिखाई जाती। ऑटो स्कैन और बैकअप प्रबंधन यहाँ नहीं होते।
+PUBLIC WEBSITE HEALTH|ग्राहक वेबसाइट की जाँच
+Automated monitoring|ऑटोमैटिक निगरानी
+Customer pages and public files checked every six hours. No customer records or messages are used.|ग्राहक पेज और सार्वजनिक फ़ाइल हर छह घंटे में जाँची जाती हैं। ग्राहक रिकॉर्ड या संदेश का इस्तेमाल नहीं होता।
+Refresh status ↻|स्थिति रिफ्रेश करें ↻
+Waiting for status|स्थिति का इंतज़ार
+Latest scheduled result will appear here.|हाल की तय जाँच का परिणाम यहाँ दिखेगा।
+Fictional GitHub run history and status. No live requests or scheduled jobs.|काल्पनिक GitHub इतिहास और स्थिति। लाइव अनुरोध या तय काम नहीं।
+Latest scheduled run|हाल की तय जाँच
+Latest check (any run)|हाल की जाँच
+Expected schedule (IST)|तय समय (IST)
+Every 6 hours|हर 6 घंटे
+Recent checks|हाल की जाँच
+Open the GitHub run summary to see individual checks.|हर जाँच देखने के लिए GitHub रन का सारांश खोलें।
+Open GitHub Actions ↗|GitHub Actions खोलें ↗
+What is monitored?|क्या जाँचा जाता है?
+Customer pages|ग्राहक पेज
+Homepage, products, parchi, My Orders, complaint form.|होमपेज, उत्पाद, पर्ची, मेरे ऑर्डर, शिकायत फ़ॉर्म।
+App and catalogue files|ऐप और कैटलॉग फ़ाइल
+App manifest, public catalogue data, public store settings.|ऐप manifest, सार्वजनिक कैटलॉग डेटा, दुकान की सार्वजनिक सेटिंग।
+Admin access page|एडमिन लॉगिन पेज
+Admin sign-in page availability, not login or credentials.|एडमिन लॉगिन पेज की उपलब्धता, लॉगिन या क्रेडेंशियल नहीं।
+Checks only verify public HTTP responses and basic content. No order is submitted; private finance, payments, notification delivery, and inventory still require the separate|जाँच केवल सार्वजनिक HTTP जवाब और मूल सामग्री देखती है। कोई ऑर्डर नहीं भेजा जाता; निजी हिसाब, भुगतान, नोटिफिकेशन और स्टॉक की अलग जाँच ज़रूरी है:
+checks. No customer alerts are sent.|जाँच। ग्राहक को कोई संदेश नहीं भेजा जाता।
+If there is a problem|समस्या होने पर
+Open the failing GitHub run summary, review the reason, and use System Health or the relevant provider dashboard to investigate. The monitor retries transient outages once; GitHub may delay scheduled runs or pause inactive workflows.|असफल GitHub रन खोलें, कारण देखें और सिस्टम जाँच या सेवा डैशबोर्ड में जाँचें। अस्थायी समस्या पर मॉनिटर एक बार फिर प्रयास करता है; GitHub तय रन में देरी या निष्क्रिय वर्कफ़्लो रोक सकता है।
+For owner-only failure alerts, configure GitHub Actions notifications in your existing account. No email, WhatsApp or OneSignal integration is added here.|केवल मालिक को असफलता की सूचना देने के लिए अपने GitHub Actions नोटिफिकेशन सेट करें। यहाँ ईमेल, WhatsApp या OneSignal कनेक्शन नहीं जोड़ा गया है।
+This report refreshes only when opened or requested. GitHub Actions runs independently, but it is not a guaranteed uptime service; the six-hour interval can miss brief outages.|रिपोर्ट खोलने या कहने पर ही रिफ्रेश होती है। GitHub Actions अलग चलता है, लेकिन सेवा लगातार उपलब्ध होने की गारंटी नहीं; छह घंटे के बीच छोटी रुकावट छूट सकती है।
+BUSINESS MAINTENANCE|व्यवसाय रखरखाव
+Backup & recovery|बैकअप और रिकवरी
+Make a private copy, verify it, then mark one task. No data is uploaded or restored here.|निजी कॉपी बनाएँ, जाँचें और फिर काम पूरा लिखें। यहाँ डेटा अपलोड या रिकवर नहीं होता।
+Recovery guide ↓|रिकवरी गाइड ↓
+Within suggested schedule|सुझाए समय में
+Backup checklist current|बैकअप सूची अपडेट है
+Example dates; actions are simulated and not saved. Production backup destinations are disabled.|नमूना तारीखें; काम केवल उदाहरण हैं और सेव नहीं होते। PRODUCTION बैकअप लिंक बंद हैं।
+Connection setup|कनेक्शन सेटअप
+Manual checklist · this device only.|हाथ से भरी सूची · केवल इस डिवाइस में।
+Dates are your own confirmation, not proof of a backup. No shared history or automated backups. Use the recommended schedule below, and back up after important changes.|तारीख आपकी पुष्टि है, बैकअप का प्रमाण नहीं। साझा इतिहास या ऑटो बैकअप नहीं। सुझाए समय के अनुसार और महत्वपूर्ण बदलाव के बाद बैकअप लें।
+Backup summary|बैकअप सारांश
+Within schedule|समय के अंदर
+Due now|अभी करना है
+Private business records|निजी व्यवसाय रिकॉर्ड
+Copy the whole workbook, not just one visible tab.|पूरी वर्कबुक कॉपी करें, केवल एक दिख रहे टैब को नहीं।
+Show due / unverified|बाकी / बिना जाँचे दिखाएँ
+Service recovery|सेवा रिकवरी
+Keep these copies and notes separate from your live systems.|ये कॉपी और नोट लाइव सिस्टम से अलग रखें।
+How to back up and recover safely|सुरक्षित बैकअप और रिकवरी कैसे करें
+1. Make a backup|1. बैकअप बनाएँ
+Open the original, confirm its exact production title and make a dated private copy in Drive. Keep all tabs, including hidden tabs. For independent protection, download a separate encrypted offline copy where possible. Never use a public link.|मूल फ़ाइल खोलें, PRODUCTION का सही नाम जाँचें और Drive में तारीख वाली निजी कॉपी बनाएँ। छिपे टैब समेत सभी टैब रखें। संभव हो तो अलग एन्क्रिप्टेड ऑफ़लाइन कॉपी डाउनलोड करें। सार्वजनिक लिंक न बनाएँ।
+2. Check the copy|2. कॉपी जाँचें
+Open the copy, check the tabs, header rows and recent records against the original. Confirm its sharing is restricted. Keep older copies; do not mark a task until you have checked a current dated backup.|कॉपी खोलकर टैब, हेडर और हाल के रिकॉर्ड मूल फ़ाइल से मिलाएँ। निजी शेयरिंग की पुष्टि करें। पुरानी कॉपी सँभालें; वर्तमान तारीख की कॉपी जाँचने के बाद ही काम पूरा लिखें।
+3. Recover only after review|3. जाँच के बाद ही रिकवर करें
+Pause affected writes and triggers with the owner. Preserve the current damaged/live copy, compare backup and live records in an isolated workspace, reconcile later orders and payments, then plan a reviewed recovery. Never point production scripts at an old copy or overwrite the live workbook.|मालिक के साथ प्रभावित लिखने वाले काम और ट्रिगर रोकें। मौजूदा खराब/लाइव कॉपी बचाएँ, अलग वर्कस्पेस में बैकअप व लाइव रिकॉर्ड मिलाएँ, बाद के ऑर्डर और भुगतान मिलाकर जाँची हुई रिकवरी की योजना बनाएँ। PRODUCTION स्क्रिप्ट पुरानी कॉपी से न जोड़ें और लाइव वर्कबुक ओवरराइट न करें।
+Important:|ज़रूरी:
+A spreadsheet copy does not preserve standalone Apps Script deployments, Script Properties, bindings, triggers or external service settings. Keep recovery notes separately in a secure place. Never export or paste credentials into this centre.|स्प्रेडशीट कॉपी अलग Apps Script डिप्लॉयमेंट, Script Properties, bindings, ट्रिगर या बाहरी सेवा सेटिंग नहीं बचाती। रिकवरी नोट सुरक्षित अलग जगह रखें। यहाँ क्रेडेंशियल कभी डाउनलोड या पेस्ट न करें।
+For code, retain private full Git backups of both repositories and the deployment configuration. Avoid relying solely on a ZIP or GitHub history. Use the existing product editor's approved backup workflow as needed; it is not modified here.|कोड के लिए दोनों repository और डिप्लॉयमेंट सेटिंग के पूरे निजी Git बैकअप रखें। केवल ZIP या GitHub इतिहास पर निर्भर न हों। ज़रूरत पर उत्पाद एडिटर का अधिकृत बैकअप तरीका इस्तेमाल करें; वह यहाँ नहीं बदला गया है।
+Suggested intervals are operational reminders, not guarantees. Keep TEST copies separate from PRODUCTION.|सुझाया समय केवल याद दिलाने के लिए है, गारंटी नहीं। TEST और PRODUCTION की कॉपी अलग रखें।
+Verify backup|बैकअप जाँचें
+I made or updated a dated backup today, opened it, checked its contents and confirmed that access is private.|मैंने आज तारीख वाला बैकअप बनाया या अपडेट किया, खोला, सामग्री जाँची और निजी पहुँच की पुष्टि की।
+Record verification|जाँच दर्ज करें
+GITHUB LOGIN|GITHUB लॉगिन
+Connect your GitHub account|अपना GitHub अकाउंट कनेक्ट करें
+Sign in with GitHub to publish products to|उत्पाद पब्लिश करने के लिए GitHub से लॉगिन करें:
+No Personal Access Token.|Personal Access Token की ज़रूरत नहीं।
+You will authorize the GitHub App once. Your App secret stays on the server and is never stored in this public repository.|GitHub App को एक बार अनुमति दें। App secret सर्वर पर रहता है, सार्वजनिक repository में कभी सेव नहीं होता।
+Continue with GitHub|GitHub से जारी रखें
+Back to Products|उत्पाद पर वापस जाएँ
+One-time setup:|एक बार का सेटअप:
+the Admin site must be deployed on the configured serverless host before the login can complete.|लॉगिन पूरा होने से पहले एडमिन साइट सही serverless host पर डिप्लॉय होनी चाहिए।
+`;
+export const hindiLabels = Object.freeze(Object.fromEntries(entries.trim().split('\n').map(line=>line.split('|'))));
+export function translateLabel(value,lang='hi'){
+ if(lang!=='hi'||typeof value!=='string')return value;
+ const key=value.trim().replace(/\s+/g,' ');
+ if(Object.hasOwn(hindiLabels,key))return value.match(/^\s*/)[0]+hindiLabels[key]+value.match(/\s*$/)[0];
+ return value;
+}

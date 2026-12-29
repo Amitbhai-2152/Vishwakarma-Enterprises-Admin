@@ -1,0 +1,15 @@
+/* Local language control; no extra fonts, requests or animation runtime. */
+button.ve-language-toggle{min-width:64px;min-height:44px;display:inline-flex!important;align-items:center;justify-content:center;gap:4px;flex:none;padding:7px 9px!important;border:1px solid #939ba866!important;border-radius:10px!important;background:transparent!important;color:inherit!important;font:inherit;font-size:13px!important;font-weight:750!important;line-height:1.25;cursor:pointer;white-space:nowrap;transition:background .18s ease,transform .18s ease}
+.ve-language-toggle svg{width:17px;height:17px;flex:none}
+.ve-language-toggle:hover{background:#b48d521a!important}
+.ve-language-toggle:active{transform:scale(.96)}
+.ve-language-toggle:focus-visible{outline:2px solid #b48d52;outline-offset:2px}
+html[data-ve-language=hi] body{font-family:Manrope,"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif}
+html[data-ve-language=hi] .ve-tool-nav .ve-tn-location strong{line-height:1.45}
+html[data-ve-language=hi] .ve-tool-copy strong,html[data-ve-language=hi] .ve-tool-copy small{line-height:1.5}
+.ve-tool-nav .ve-language-toggle{margin-left:auto}
+@media(max-width:630px){.ve-tool-nav .ve-tn-context{flex-wrap:wrap}.ve-tool-nav .ve-tn-location{flex:1;min-width:100px}}
+@media(max-width:600px){.ve-top-actions .ve-language-toggle{min-width:44px;padding:7px 5px!important}.ve-top-actions .ve-language-toggle svg{display:none}.ve-top .ve-top-title{display:none}.ve-top{flex-wrap:wrap}.ve-top-actions{flex-wrap:wrap}}
+@media(max-width:340px){.ve-tool-nav .ve-language-toggle{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.ve-language-toggle{transition:none}.ve-language-toggle:active{transform:none}}
+@media print{.ve-language-toggle{display:none!important}}
