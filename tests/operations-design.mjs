@@ -10,8 +10,8 @@ for(const [name,ids] of Object.entries(contracts)){
  assert.equal(found.length,new Set(found).size);
  for(const id of ids)assert(found.includes(id),name+' missing '+id);
  assert.match(html,/workspace-assets\/business-logo\.png/);
- assert.match(html,/operations-design\.css\?v=32c1/);
- assert.match(html,/operations-motion\.mjs\?v=32c1/);
+ assert.match(html,/operations-design\.css\?v=32c2/);
+ assert.match(html,/operations-motion\.mjs\?v=32c2/);
  assert.match(html,/vendor\/gsap-3\.13\.0\.min\.js/);
  assert.equal((html.match(/aria-current="page"/g)||[]).length,1);
 }
@@ -21,6 +21,13 @@ assert.match(css,/prefers-reduced-motion:reduce/);
 assert.match(css,/max-width:420px/);
 assert.match(css,/overflow-x:auto/);
 assert.match(motion,/window\.gsap\.fromTo/);
+assert.match(motion,/gsap\.timeline/);
+assert.match(motion,/gsap\.quickTo/);
+assert.match(motion,/IntersectionObserver/);
+assert.match(motion,/controller\.abort/);
+assert.match(css,/animation-timeline:view/);
+assert.match(css,/grid-template-columns:repeat\(12,minmax\(0,1fr\)\)/);
+assert.match(css,/ve-gallery-hero/);
 assert.match(motion,/preference\.matches/);
 assert.match(motion,/previewAllowed\(location\.hostname\)/);
 assert.doesNotMatch(motion,/\b(?:fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/);

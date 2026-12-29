@@ -6,13 +6,13 @@
 <link rel="stylesheet" href="orders.css?v=4">
 <script defer src="vendor/gsap-3.13.0.min.js"></script>
 <script type="module" src="orders.js?v=24e1"></script>
-<link rel="stylesheet" href="operations-design.css?v=32c1">
-<script type="module" src="operations-motion.mjs?v=32c1"></script>
+<link rel="stylesheet" href="operations-design.css?v=32c2">
+<script type="module" src="operations-motion.mjs?v=32c2"></script>
 </head>
 <body class="ve-operations ve-orders">
 <header class="top ve-ops-nav"><div class="top-inner"><a href="index.html" class="brand ve-ops-home"><img src="workspace-assets/business-logo.png" width="42" height="42" alt=""><span><strong>Vishwakarma Enterprises</strong><small>Admin workspace</small></span></a><nav aria-label="Operations navigation"><a class="ve-ops-home" href="index.html">All tools</a><a href="financial-overview.html">Dashboard</a><a href="orders.html" aria-current="page">Orders</a><a href="payments.html">Payments</a><a href="offers.html">Offers</a><button id="logout" type="button" hidden>Sign out</button></nav></div></header>
 <main class="shell">
- <div class="hero"><div><p class="ve-ops-kicker">Daily operations</p><h1>Orders</h1><p class="lead">Review estimate requests, confirm totals and track fulfilment.</p></div><button type="button" class="secondary" id="refresh" disabled><span class="refresh-icon" aria-hidden="true">↻</span> Refresh orders</button></div>
+ <div class="hero ve-gallery-hero"><div class="ve-hero-copy"><h1>Orders</h1><p class="lead">Review estimate requests, confirm totals and track fulfilment.</p><div class="ve-hero-actions"><button type="button" class="secondary" id="refresh" disabled><span class="refresh-icon" aria-hidden="true">↻</span> Refresh orders</button><a class="ve-jump" href="#inboxPanel">Order requests <span aria-hidden="true">↓</span></a></div></div><div class="ve-gallery" aria-hidden="true"><div class="ve-art-grid"></div><div class="ve-art-light"></div><div class="ve-art-object"><i class="ve-ring ve-ring-one"></i><i class="ve-ring ve-ring-two"></i><i class="ve-ring ve-ring-three"></i><i class="ve-art-core"></i></div></div></div>
  <div class="banner" id="previewBanner" hidden><strong>Preview · sample orders only</strong><span>Try the complete workflow. Changes reset when you reload; no real customer data or Google Sheets writes.</span></div>
  <div class="banner error" id="error" role="alert" hidden></div>
  <div class="notice-toast" id="notice" hidden><span class="toast-check" aria-hidden="true">✓</span><span id="noticeText" role="status" aria-live="polite"></span><button id="dismissNotice" type="button" aria-label="Dismiss notification">×</button></div>
