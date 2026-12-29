@@ -6,11 +6,13 @@
 <link rel="stylesheet" href="orders.css?v=4">
 <script defer src="vendor/gsap-3.13.0.min.js"></script>
 <script type="module" src="orders.js?v=24e1"></script>
+<link rel="stylesheet" href="operations-design.css?v=32c1">
+<script type="module" src="operations-motion.mjs?v=32c1"></script>
 </head>
-<body>
-<header class="top"><div class="top-inner"><a href="index.html" class="brand"><span class="brandmark">VE</span><span><strong>Vishwakarma Enterprises</strong><small>Admin workspace</small></span></a><nav><a href="index.html">Dashboard</a><a href="payments.html">Payments</a><a href="offers.html">Offers</a><button id="logout" type="button" hidden>Sign out</button></nav></div></header>
+<body class="ve-operations ve-orders">
+<header class="top ve-ops-nav"><div class="top-inner"><a href="index.html" class="brand ve-ops-home"><img src="workspace-assets/business-logo.png" width="42" height="42" alt=""><span><strong>Vishwakarma Enterprises</strong><small>Admin workspace</small></span></a><nav aria-label="Operations navigation"><a class="ve-ops-home" href="index.html">All tools</a><a href="financial-overview.html">Dashboard</a><a href="orders.html" aria-current="page">Orders</a><a href="payments.html">Payments</a><a href="offers.html">Offers</a><button id="logout" type="button" hidden>Sign out</button></nav></div></header>
 <main class="shell">
- <div class="hero"><div><p class="eyebrow">ORDER MANAGEMENT</p><h1>Orders</h1><p class="lead">Review estimate requests, confirm totals and track fulfilment.</p></div><button type="button" class="secondary" id="refresh" disabled><span class="refresh-icon" aria-hidden="true">↻</span> Refresh orders</button></div>
+ <div class="hero"><div><p class="ve-ops-kicker">Daily operations</p><h1>Orders</h1><p class="lead">Review estimate requests, confirm totals and track fulfilment.</p></div><button type="button" class="secondary" id="refresh" disabled><span class="refresh-icon" aria-hidden="true">↻</span> Refresh orders</button></div>
  <div class="banner" id="previewBanner" hidden><strong>Preview · sample orders only</strong><span>Try the complete workflow. Changes reset when you reload; no real customer data or Google Sheets writes.</span></div>
  <div class="banner error" id="error" role="alert" hidden></div>
  <div class="notice-toast" id="notice" hidden><span class="toast-check" aria-hidden="true">✓</span><span id="noticeText" role="status" aria-live="polite"></span><button id="dismissNotice" type="button" aria-label="Dismiss notification">×</button></div>
@@ -26,7 +28,7 @@
    <div class="pagination"><button class="secondary" id="prev" type="button" disabled>Previous</button><span id="pageLabel">Page 1</span><button class="secondary" id="next" type="button" disabled>Next</button></div>
   </section>
   <section class="panel detail" id="detailPanel" aria-label="Order details">
-    <div id="details" aria-busy="false"><div class="empty"><div class="empty-symbol" aria-hidden="true">VE</div><h2>Select an order</h2><p>See customer details, items and fulfilment actions here.</p></div></div>
+    <div id="details" aria-busy="false"><div class="empty"><div class="empty-symbol" aria-hidden="true">▤</div><h2>Select an order</h2><p>See customer details, items and fulfilment actions here.</p></div></div>
   </section>
  </div>
  </section>
