@@ -2,6 +2,12 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-29 — Phase 34 final admin release audit (PR #44)
+
+- Audited baseline fa69078986 against current main and TEST separately; verified 20 hosted desktop routes, exact contextual navigation, Hindi preference, original 177 products across all 11 filters after a transient catalogue-source failure recovered via Refresh, sample route isolation and sample dashboard period/theme/language controls. Full baseline CI run 215 (53 offline scripts plus security-smoke) and Netlify were green.
+- Fix repeated Hindi Finance/Foundation and Expenses headings, singular Hindi search count and contextual label wording. Resynchronize cosmetic theme and language preferences after back/forward cache restoration, keeping existing sample isolation. No catalogue, Product Editor code/HTML, financial calculation, service, publishing, public site, TEST or production changes.
+- Detailed evidence and owner device/production acceptance gates in [Final Admin Audit](docs/FINAL-ADMIN-AUDIT.md). Targeted local regression tests passed; final complete CI, review deployment and hosted correction check pending. The local browser engine is unavailable for simulated mobile testing; physical mobile/tablet and live ledger acceptance are still pending. Revert this audit correction only for rollback; no migration.
+
 ## Unreleased — 2026-12-29 — English / Hindi admin interface (PR #44)
 
 - Added a reversible हिंदी / EN control across workspace, dashboard and 19 tools. Exact, simple Hindi UI labels with familiar English technical terms, bilingual tool search, accessible language names, responsive control placement, dark-mode compatibility and no new network services/fonts. Regular admin language preference stays on the same browser/origin; fictional sample language uses a separate session-only preference.

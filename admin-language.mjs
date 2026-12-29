@@ -14,14 +14,14 @@ export function presentationLabel(value,lang){
  if(direct!==value)return direct;
  const normalized=normalize(value);
  for(const [pattern,prefix,suffix] of [
- [/^Other (.+) tools$/,'अन्य ',' टूल'],[/^(.+) navigation$/,'',' नेविगेशन'],
+ [/^Other (.+) tools$/,'',' के अन्य टूल'],[/^(.+) navigation$/,'',' नेविगेशन'],
  [/^Pin or unpin (.+)$/,'पिन करें या हटाएँ: ',''],[/^Pin (.+)$/,'पिन करें: ','']
  ]){
   const match=normalized.match(pattern);
   if(match&&translateLabel(match[1],lang)!==match[1])return prefix+translateLabel(match[1],lang)+suffix;
  }
  const found=normalized.match(/^(\d+) tools? found$/);
- if(found)return found[1]+' टूल मिले';
+ if(found)return found[1]+(found[1]==='1'?' टूल मिला':' टूल मिले');
  const pinned=normalized.match(/^(.+) (unpinned|pinned)\.$/);
  if(pinned&&translateLabel(pinned[1],lang)!==pinned[1])return translateLabel(pinned[1],lang)+(pinned[2]==='pinned'?' पिन किया गया।':' पिन हटाया गया।');
  const parts=normalized.split(' · ');
@@ -110,8 +110,17 @@ export function mountAdminLanguage(doc=document,win=window,loc=location){
   // Only workspace navigation/search regions are dynamic; private records are not observed.
   dynamic.forEach(collect);render();watch();
  });
+ function synchronize(next){
+  observer?.disconnect();lang=validLanguage(next);dynamic.forEach(collect);render();watch();
+ }
  win.addEventListener('storage',event=>{
   if(sample||event.key!==key)return;
-  observer?.disconnect();lang=validLanguage(event.newValue);dynamic.forEach(collect);render();watch();
+  synchronize(event.newValue);
+ });
+ // Back/forward cache can restore an older language in the same tab; storage
+ // events do not reliably reach a frozen document. Never reset on storage denial.
+ win.addEventListener('pageshow',event=>{
+  if(!event.persisted)return;
+  try{synchronize(storage().getItem(preferenceKey));}catch{}
  });
 }

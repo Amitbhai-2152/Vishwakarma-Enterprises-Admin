@@ -29,10 +29,12 @@ function mount({path='/inventory',saved=null,system=false,blocked=false}={}){
   location:{pathname:path},window:{matchMedia:()=>media,addEventListener:(k,v)=>winHandlers[k]=v},
   localStorage:{getItem:()=>{gets++;if(blocked)throw Error('blocked');return stored},setItem:(k,v)=>{sets++;if(blocked)throw Error('blocked');stored=v}}
  });
- return {root,attrs,btn,click:()=>handlers.click(),get stored(){return stored},get gets(){return gets},get sets(){return sets},system:(value)=>{media.matches=value;mediaHandlers.change()},storage:value=>winHandlers.storage({key:'ve-admin-theme-v1',newValue:value})};
+ return {root,attrs,btn,click:()=>handlers.click(),get stored(){return stored},get gets(){return gets},get sets(){return sets},system:(value)=>{media.matches=value;mediaHandlers.change()},storage:value=>winHandlers.storage({key:'ve-admin-theme-v1',newValue:value}),resume:(value,persisted=true)=>{stored=value;winHandlers.pageshow?.({persisted})}};
 }
 let a=mount();assert.equal(a.root.dataset.veTheme,'light');assert.equal(a.btn.hidden,false);a.system(true);assert.equal(a.root.dataset.veTheme,'dark');a.click();assert.equal(a.stored,'light');assert.equal(a.attrs['aria-pressed'],'false');a.system(true);assert.equal(a.root.dataset.veTheme,'light');a.storage('dark');assert.equal(a.root.dataset.veTheme,'dark');
 let b=mount({saved:'dark'});assert.equal(b.root.dataset.veTheme,'dark');b.click();assert.equal(b.stored,'light');
 let c=mount({path:'/workspace-preview.html',saved:'dark'});c.click();assert.equal(c.gets,0);assert.equal(c.sets,0);assert.equal(c.root.dataset.veTheme,'dark');
-let d=mount({blocked:true,system:true});d.click();assert.equal(d.root.dataset.veTheme,'light');
+let d=mount({blocked:true,system:true});d.click();assert.equal(d.root.dataset.veTheme,'light');d.resume('dark');assert.equal(d.root.dataset.veTheme,'light');
+let e=mount({saved:'light'});e.resume('dark',false);assert.equal(e.root.dataset.veTheme,'light');e.resume('dark');assert.equal(e.root.dataset.veTheme,'dark');assert.equal(e.sets,0);
+c.resume('light');assert.equal(c.gets,0);assert.equal(c.root.dataset.veTheme,'dark');
 console.log('PASS: six opt-in pages, stock form contracts, GSAP motion isolation, system preference, persistent theme, storage sync, blocked storage and storage-free home sample.');
