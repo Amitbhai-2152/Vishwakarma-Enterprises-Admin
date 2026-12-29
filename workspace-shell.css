@@ -226,3 +226,15 @@ body{margin:0;background:#f3f5f8;color:#1c2837}
  .ve-top .ve-logout{min-height:44px}
  .ve-bottom>a,.ve-bottom>button{font-size:12px}
 }
+
+/* Balanced rows on wider screens: four tools stay in pairs; an odd last card spans
+   the row. Three- and six-tool groups use three columns only when space permits. */
+@media(min-width:601px){
+ .ve-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ve-tool-grid>.ve-tool-card:nth-child(odd):last-child{grid-column:1/-1}
+}
+@media(min-width:1260px){
+ .ve-tool-grid:has(>.ve-tool-card:nth-child(3):last-child),
+ .ve-tool-grid:has(>.ve-tool-card:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ve-tool-grid:has(>.ve-tool-card:nth-child(3):last-child)>.ve-tool-card:last-child{grid-column:auto}
+}
