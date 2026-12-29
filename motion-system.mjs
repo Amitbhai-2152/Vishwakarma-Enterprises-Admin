@@ -1,3 +1,4 @@
+import {mountNavigationIcons} from './workspace-icons.mjs?v=33a1';
 /* Phase 32H: finite, presentation-only motion shared by opted-in admin routes. */
 const boot=()=>{
  const root=document.documentElement,gsap=window.gsap;
@@ -116,4 +117,5 @@ const boot=()=>{
  // matchMedia owns every GSAP context and reverts them when reduced motion changes.
  // Browsers may restore this page from bfcache; leave the context alive to preserve preferences.
 };
-if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+const startPresentation=()=>{mountNavigationIcons();boot();};
+if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',startPresentation,{once:true});else startPresentation();

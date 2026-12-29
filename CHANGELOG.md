@@ -2,6 +2,13 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-29 — Phase 33A: semantic icons and mobile navigation (PR #44)
+
+- **Scope:** Original local 24-unit line icons for all 20 workspace tools, five groups, mobile shortcuts, search, pinned cards and dashboard actions; known route links on opted-in admin headers/section navigation receive matching decorative icons without changing their destinations or handlers. Product Editor files, credentials, business scripts and public site are untouched.
+- **Responsive:** Flexible card grids; 44px pin/touch targets, full-width compact hero actions, safe-area navigation, readable mobile card labels, dashboard report presets/date inputs and dark-mode icon contrast. Existing GSAP timelines remain optional with reduced-motion support. No remote assets, runtime dependencies or migration.
+- **Verification:** Existing 10 Node test suites and new semantic-icon test passed, including fixed routes, preview isolation, auth and motion contracts. Local viewport automation could not start because the Chromium executable is absent; live review and physical-device/authenticated smoke checks remain separate release checks. Rollback: revert this commit on a review branch; no external data or settings to restore.
+- **Review:** [PR #44](https://github.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/pull/44), [workspace preview](https://deploy-preview-44--leafy-panda-558fad.netlify.app/workspace-preview.html). Owner merges only.
+
 ## Unreleased — 2026-12-29 — Phase 32H: coordinated motion and final design consistency (PR #44)
 - Add one optional shared GSAP presentation module to the 19 eligible admin tool routes and workspace home/sample. Workspace hero sculpture, finite heading/icon reveals, reversible viewport-ratio scrub, lightweight navigation accents and search/drawer icon choreography. The existing local GSAP runtime is reused; reduced-motion, keyboard focus, no-runtime fallback, bounded observer batches and cleanup remain supported.
 - Existing tool-specific motion, layout and all business scripts, authentication, data and controls are unchanged. Only imports, three workspace script tags, screen-only appearance styles and motion tests are added. No new external dependency or deployment permission. Keep the protected Product Editor and public website unchanged.

@@ -25,6 +25,6 @@ assert.match(css,/ve-motion-orbit/);assert.match(css,/prefers-reduced-motion:red
 for(const reduced of [true,false]){
  let changes=0,mediaCalls=0;
  const context={document:{readyState:'complete',documentElement:{classList:{contains:()=>false}},body:{querySelector:()=>({})},querySelector:()=>null,createElement:()=>{changes++;throw Error('unexpected DOM write')},addEventListener:()=>{changes++;throw Error('unexpected listener')}},window:{gsap:reduced?{matchMedia:()=>({add:(conditions,fn)=>{mediaCalls++;fn({conditions:{motion:false,fine:false}})}})}:null}};
- vm.runInNewContext(script,context);assert.equal(changes,0);assert.equal(mediaCalls,reduced?1:0);
+ vm.runInNewContext(script.replace(/^import .*;\n/m,''),{...context,mountNavigationIcons(){}});assert.equal(changes,0);assert.equal(mediaCalls,reduced?1:0);
 }
 console.log('PASS: shared GSAP coverage of 19 eligible routes plus workspace home/sample; no extra runtime copies, optional motion, reduced-motion fallback, scroll scrub and cleanup contracts.');

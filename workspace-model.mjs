@@ -1,36 +1,37 @@
+export {iconMarkup} from './workspace-icons.mjs?v=33a1';
 /* Fixed, same-origin navigation only. No private business data or service traffic. */
 export const groups=Object.freeze([
  {id:'daily',name:'Daily operations',tools:[
-  ['orders','Orders','Review orders and fulfilment','orders.html','▤','blue','order ऑर्डर'],
-  ['payments','Payments & collections','Receipts, refunds and outstanding balances','payments.html','₹','mint','payment dues बाकी भुगतान'],
-  ['billing','Shop billing code','Open the private rotating price code','staff-price-code.html','⌁','gold','billing code bill पर्ची'],
-  ['complaints','Complaints','Review customer concerns','complaints.html','◇','rose','help शिकायत']
+  ['orders','Orders','Review orders and fulfilment','orders.html','orders','blue','order ऑर्डर'],
+  ['payments','Payments & collections','Receipts, refunds and outstanding balances','payments.html','payments','mint','payment dues बाकी भुगतान'],
+  ['billing','Shop billing code','Open the private rotating price code','staff-price-code.html','billing','gold','billing code bill पर्ची'],
+  ['complaints','Complaints','Review customer concerns','complaints.html','complaints','rose','help शिकायत']
  ]},
  {id:'products',name:'Products & stock',tools:[
-  ['products','Manage products','Add, edit and organize catalogue items','products.html','▦','blue','catalogue product उत्पाद'],
-  ['inventory','Inventory','Stock counts, receipts and low-stock alerts','inventory.html','▧','mint','stock inventory स्टॉक'],
-  ['costs','Purchase prices','Private buying rates and cost history','costs.html','₹','gold','purchase costs खरीद'],
-  ['offers','Discounts & offers','Manage coupon codes and promotions','offers.html','%','rose','coupon offer छूट']
+  ['products','Manage products','Add, edit and organize catalogue items','products.html','products','blue','catalogue product उत्पाद'],
+  ['inventory','Inventory','Stock counts, receipts and low-stock alerts','inventory.html','inventory','mint','stock inventory स्टॉक'],
+  ['costs','Purchase prices','Private buying rates and cost history','costs.html','costs','gold','purchase costs खरीद'],
+  ['offers','Discounts & offers','Manage coupon codes and promotions','offers.html','offers','rose','coupon offer छूट']
  ]},
  {id:'finance',name:'Business finance',tools:[
-  ['sales','Business analytics','Sales trends, performance and reports','sales.html','◫','blue','sales analytics report बिक्री'],
-  ['profit','Order profitability','Historical buying costs and merchandise profit','finance.html','◉','mint','profit finance मुनाफा'],
-  ['expenses','Expense manager','Record and review operating expenses','expenses.html','≋','gold','expense खर्च']
+  ['sales','Business analytics','Sales trends, performance and reports','sales.html','sales','blue','sales analytics report बिक्री'],
+  ['profit','Order profitability','Historical buying costs and merchandise profit','finance.html','profit','mint','profit finance मुनाफा'],
+  ['expenses','Expense manager','Record and review operating expenses','expenses.html','expenses','gold','expense खर्च']
  ]},
  {id:'website',name:'Website management',tools:[
-  ['controls','Website controls','Availability, ordering and customer experience','control-center.html','☷','blue','website controls'],
-  ['delivery','Delivery manager','Delivery fees, service areas and rules','delivery-manager.html','↗','mint','delivery डिलीवरी'],
-  ['restrictions','Customer restrictions','Review order-access restrictions','restriction-manager.html','⊘','rose','restriction customer']
+  ['controls','Website controls','Availability, ordering and customer experience','control-center.html','controls','blue','website controls'],
+  ['delivery','Delivery manager','Delivery fees, service areas and rules','delivery-manager.html','delivery','mint','delivery डिलीवरी'],
+  ['restrictions','Customer restrictions','Review order-access restrictions','restriction-manager.html','restrictions','rose','restriction customer']
  ]},
  {id:'system',name:'System & maintenance',tools:[
-  ['health','System health','Check services and identify problems','system-health.html','♡','mint','health system'],
-  ['monitoring','Automated monitoring','View public website monitoring results','monitoring.html','⌇','blue','monitor uptime'],
-  ['backup','Backup & recovery','Private backup checklist and recovery guide','backup-center.html','▣','gold','backup recovery'],
-  ['environment','Environment manager','Review test and production environments','environment-manager.html','◎','rose','test production environment'],
-  ['setup','Connection setup','Manage your authorized GitHub connection','setup.html','⚙','blue','github settings connection']
+  ['health','System health','Check services and identify problems','system-health.html','health','mint','health system'],
+  ['monitoring','Automated monitoring','View public website monitoring results','monitoring.html','monitoring','blue','monitor uptime'],
+  ['backup','Backup & recovery','Private backup checklist and recovery guide','backup-center.html','backup','gold','backup recovery'],
+  ['environment','Environment manager','Review test and production environments','environment-manager.html','environment','rose','test production environment'],
+  ['setup','Connection setup','Manage your authorized GitHub connection','setup.html','setup','blue','github settings connection']
  ]}
 ].map(g=>Object.freeze({...g,tools:Object.freeze(g.tools.map(([id,name,description,path,icon,tone,keywords])=>Object.freeze({id,name,description,path,icon,tone,keywords,group:g.name})))})));
-export const dashboard=Object.freeze({id:'dashboard',name:'Business dashboard',description:'Sales, outstanding payments, profit and stock alerts',path:'financial-overview.html',icon:'◫',tone:'mint',keywords:'dashboard statistics overview व्यवसाय',group:'Overview'});
+export const dashboard=Object.freeze({id:'dashboard',name:'Business dashboard',description:'Sales, outstanding payments, profit and stock alerts',path:'financial-overview.html',icon:'dashboard',tone:'mint',keywords:'dashboard statistics overview व्यवसाय',group:'Overview'});
 export const tools=Object.freeze([dashboard,...groups.flatMap(g=>g.tools)]);
 export const defaults=Object.freeze(['orders','payments','inventory','billing']);
 export const byId=id=>tools.find(t=>t.id===id);

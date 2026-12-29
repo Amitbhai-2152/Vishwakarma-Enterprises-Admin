@@ -164,3 +164,65 @@ body{margin:0;background:#f3f5f8;color:#1c2837}
 .ve-brand .ve-mark{background:#fff;border-color:#e8d7bd;width:52px;height:52px;flex-basis:52px;padding:4px;overflow:hidden;box-shadow:0 4px 14px #111b2a33}.ve-brand .ve-mark img{height:100%;width:100%;object-fit:contain;display:block}.ve-brand strong{font-size:19px}.ve-brand small{font-size:15px;letter-spacing:0}
 
 .ve-mobile-logo{display:none}@media(max-width:959px){.ve-mobile-logo{display:block;width:34px;height:34px;object-fit:contain;flex:none;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:2px}}@media(max-width:380px){.ve-top-title{font-size:15px;white-space:normal;line-height:1.2}.ve-top-left{min-width:0}.ve-top-actions{flex-shrink:0}.ve-mobile-logo{width:30px;height:30px}}
+
+/* Phase 33A: mobile-first navigation, consistent icon grammar and comfortable touch targets. */
+.ve-workspace .ve-line-icon{width:22px;height:22px;display:block;flex:none}
+.ve-workspace .ve-glyph .ve-line-icon{width:25px;height:25px}
+.ve-workspace .ve-nav-icon .ve-line-icon{width:21px;height:21px}
+.ve-workspace .ve-group-icon{display:grid;place-items:center;color:#deb783;flex:0 0 22px}
+.ve-workspace .ve-group-icon .ve-line-icon{width:18px;height:18px}
+.ve-nav-group summary{justify-content:flex-start;gap:10px;min-height:48px}
+.ve-nav-group summary b{flex:1;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.ve-nav-group summary>span{margin-left:auto}
+.ve-nav-group summary>span .ve-line-icon{width:17px;height:17px}
+.ve-group h3{display:flex;align-items:center;gap:9px}
+.ve-group h3>.ve-line-icon{color:#916b3f}
+.ve-tool-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.ve-pin{min-width:44px;min-height:44px}
+.ve-pin span{display:grid;place-items:center}
+.ve-pin[aria-pressed=true] .ve-line-icon{fill:currentColor}
+.ve-hero .ve-date>span:first-child,.ve-summary-icon,.ve-arrow{display:inline-grid;place-items:center}
+.ve-tool-link>.ve-arrow{display:none}
+.ve-dashboard-row .ve-tool-link>.ve-arrow{display:inline-grid}
+.ve-workspace .ve-nav-link:focus-visible,.ve-workspace .ve-pin:focus-visible{outline-offset:-3px}
+.ve-workspace dialog{overscroll-behavior:contain}
+.ve-drawer nav{scroll-padding:8px 0 24px}
+.ve-workspace #ve-main{min-width:0}
+@media(max-width:959px){
+ .ve-top{padding-top:max(9px,env(safe-area-inset-top,0px))}
+ .ve-top-left,.ve-top-actions{gap:7px}
+ .ve-top .ve-mobile-logo{display:block}
+ .ve-top-title{overflow-wrap:anywhere;white-space:normal;line-height:1.2}
+ .ve-bottom{gap:3px;padding-inline:max(7px,env(safe-area-inset-left,0px))}
+ .ve-bottom>a,.ve-bottom>button{min-height:62px;gap:5px}
+ .ve-bottom [aria-hidden]{display:grid;place-items:center}
+ .ve-bottom .ve-line-icon{width:23px;height:23px}
+ .ve-drawer nav{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:600px){
+ .ve-tool-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .ve-top{gap:6px;padding-inline:10px}
+ .ve-top-left,.ve-top-actions{gap:5px}
+ .ve-top .ve-mobile-logo{width:34px;height:34px}
+ .ve-top-title{font-size:15px}
+ .ve-hero h1{font-size:clamp(29px,8vw,35px);line-height:1.12}
+ .ve-hero-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+ .ve-hero-actions>button,.ve-hero-actions>a{justify-content:space-between;min-height:48px;text-align:left}
+ .ve-tool-link{gap:12px;padding:14px 54px 14px 12px}
+ .ve-glyph{width:44px;height:44px;flex-basis:44px}
+ .ve-tool-copy strong{font-size:17px;line-height:1.35}
+ .ve-tool-copy small{font-size:15px;line-height:1.5}
+ .ve-pin{right:5px;top:8px}
+ .ve-section-heading{flex-wrap:wrap;align-items:center;row-gap:6px}
+ .ve-section-heading p{max-width:100%}
+ .ve-search-dialog{width:calc(100% - 20px);max-height:calc(100dvh - 24px);margin:10px auto auto}
+ #ve-search-results{max-height:min(58dvh,480px)}
+ .ve-drawer .ve-dialog-head{min-height:64px}
+ .ve-drawer .ve-nav-link{min-height:50px}
+}
+@media(max-width:380px){
+ .ve-top .ve-mobile-logo{width:30px;height:30px}
+ .ve-top .ve-top-title{display:none}
+ .ve-top .ve-logout{min-height:44px}
+ .ve-bottom>a,.ve-bottom>button{font-size:12px}
+}

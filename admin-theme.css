@@ -102,3 +102,30 @@
 .ve-motion-underline{position:absolute;bottom:5px;left:12px;right:12px;height:2px;border-radius:2px;background:#c6a06c;pointer-events:none;transform-origin:left center}
 }
 @media print{.ve-motion-underline{display:none!important}}
+
+/* Phase 33A: selected route icons and touch-friendly navigation; no product editor styles. */
+@media screen{
+.ve-line-icon{width:20px;height:20px;display:inline-block;vertical-align:middle;flex:none;pointer-events:none}
+.ve-icon-link{display:inline-flex!important;align-items:center;gap:7px}
+.ve-report :is(.quick-icon,.metric-icon)>.ve-line-icon{width:24px;height:24px}
+[data-ve-theme=dark] .ve-workspace .ve-group h3{color:var(--theme-muted)}
+[data-ve-theme=dark] .ve-workspace .ve-group h3>.ve-line-icon{color:var(--theme-gold)}
+[data-ve-theme=dark] .ve-workspace .ve-search-row:is(:hover,:focus-visible){background:var(--theme-raised)}
+[data-ve-theme=dark] .ve-workspace .ve-tone-blue{background:#25374e;color:#a9c8f4}
+[data-ve-theme=dark] .ve-workspace .ve-tone-mint{background:#203c32;color:#9be2c0}
+[data-ve-theme=dark] .ve-workspace .ve-tone-gold{background:#423427;color:#f1cc91}
+[data-ve-theme=dark] .ve-workspace .ve-tone-rose{background:#422d3a;color:#f3b7d1}
+@media(max-width:959px){.ve-workspace .ve-top .ve-mobile-logo{display:block}}
+@media(max-width:600px){
+ :is(.ve-operations,.ve-inventory,.ve-finance-studio,.ve-management,.ve-maintenance) header .ve-icon-link{min-height:44px;white-space:nowrap;font-size:14px}
+ :is(.ve-operations,.ve-inventory,.ve-finance-studio,.ve-management,.ve-maintenance) header nav{max-width:100%;min-width:0;scroll-padding-inline:8px}
+ .ve-control-center .section-nav .ve-icon-link{min-height:44px;white-space:normal}
+ .ve-report .welcome-actions{width:100%}
+ .ve-report .welcome-actions button{flex:1 1 125px}
+ .ve-report .quick a{min-height:76px;padding:13px 12px}
+ .ve-report .presets{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ve-report .presets button{white-space:normal;min-height:46px}
+ .ve-report .custom-date,.ve-report #dates label{width:100%;min-width:0}
+ .ve-report #dates input{width:100%}
+}
+}
