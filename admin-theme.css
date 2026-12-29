@@ -186,3 +186,39 @@
 [data-ve-theme=dark] .ve-operations #dismissNotice:hover{background:#315748}
 @media(max-width:860px){.ve-operations .ve-ops-nav .top-inner{flex-direction:row;align-items:center;flex-wrap:wrap}.ve-operations .ve-ops-nav nav{width:auto;max-width:100%;padding:3px;flex-wrap:wrap;overflow:visible}}
 }
+
+/* Further desktop scan — retain meaning of success, warning and error badges. */
+@media screen{
+[data-ve-theme=dark] .ve-payments .row-actions button:not(.wa-reminder){background:#244437;color:#b6eed4;border-color:#476d59}
+[data-ve-theme=dark] .ve-payments .row-actions button:not(.wa-reminder):hover:not(:disabled){background:#345d4c}
+[data-ve-theme=dark] .ve-inventory .pill{background:#1d3b33;color:#a8e4ca}
+[data-ve-theme=dark] .ve-inventory .pill.LOW{background:#3d3020;color:#f5d39a}
+[data-ve-theme=dark] .ve-inventory :is(.pill.OUT,.pill.RECOUNT){background:#482b32;color:#ffbfc3}
+[data-ve-theme=dark] .ve-inventory .pill.UNKNOWN{background:#303d4a;color:#c3d0df}
+[data-ve-theme=dark] .ve-complaints :is(.title-row,.filters,.paging) button{background:var(--theme-raised);border-color:var(--theme-border);color:var(--theme-txt)}
+[data-ve-theme=dark] .ve-complaints :is(.title-row,.filters,.paging) button:hover:not(:disabled){background:#354450}
+[data-ve-theme=dark] .ve-complaints .tag{background:#253c57;color:#bbd8ff}
+[data-ve-theme=dark] .ve-complaints .tag.resolved{background:#1d3b33;color:#a8e4ca}
+[data-ve-theme=dark] .ve-complaints .tag.late{background:#482b32;color:#ffbfc3}
+[data-ve-theme=dark] .ve-delivery-manager .draft-badge{background:#3d3020;color:#f5d39a;border-color:#785d34}
+[data-ve-theme=dark] .ve-delivery-manager .pill{background:#1d3b33;color:#a8e4ca}
+[data-ve-theme=dark] .ve-delivery-manager .pill.off{background:#482b32;color:#ffbfc3}
+[data-ve-theme=dark] .ve-maintenance :is(.tag,.status.healthy,.status.current,.monitor-badge.healthy){background:#1d3b33;color:#a8e4ca;border-color:#426658}
+[data-ve-theme=dark] .ve-maintenance :is(.status.attention,.status.due,.status.warn,.monitor-badge.attention){background:#3d3020;color:#f5d39a;border-color:#785d34}
+[data-ve-theme=dark] .ve-maintenance :is(.status.unknown,.monitor-badge.paused,.monitor-badge.waiting){background:#303d4a;color:#c3d0df;border-color:#435a73}
+[data-ve-theme=dark] .ve-maintenance .status.unavailable{background:#482b32;color:#ffbfc3;border-color:#784952}
+[data-ve-theme=dark] .ve-maintenance :is(.status.configured,.status.checking){background:#253c57;color:#bbd8ff;border-color:#456a90}
+[data-ve-theme=dark] .ve-finance .status{background:#1d3b33;color:#a8e4ca}
+[data-ve-theme=dark] .ve-finance .status.warn,[data-ve-theme=dark] .ve-finance .queue>div:last-child{background:#3d3020;color:#f5d39a;border-color:#785d34}
+[data-ve-theme=dark] .ve-finance .queue>div:last-child strong{color:#f5d39a}
+[data-ve-theme=dark] .ve-backup-center .recovery-warning{background:#3d3020;color:#f5d39a!important;border-color:#785d34}
+[data-ve-theme=dark] .ve-environment-manager .pill{background:#303d4a;color:#c3d0df}
+[data-ve-theme=dark] .ve-environment-manager .pill.test{background:#253c57;color:#bbd8ff}
+[data-ve-theme=dark] .ve-environment-manager .pill.prod{background:#3d3020;color:#f5d39a}
+[data-ve-theme=dark] .ve-environment-manager .health-card .connection{background:#303d4a;color:#c3d0df}
+[data-ve-theme=dark] .ve-environment-manager .health-card .connection.good{background:#1d3b33;color:#a8e4ca}
+[data-ve-theme=dark] .ve-environment-manager .health-card .connection.bad{background:#482b32;color:#ffbfc3}
+[data-ve-theme=dark] .ve-environment-manager .health-card .connection.working{background:#253c57;color:#bbd8ff}
+[data-ve-theme=dark] .ve-report .stock-chip{background:#1d3b33;color:#a8e4ca}
+}
+@media screen{[data-ve-theme=dark] .ve-delivery-manager .draft-badge[data-active="true"]{background:#1d3b33;color:#a8e4ca;border-color:#426658}}

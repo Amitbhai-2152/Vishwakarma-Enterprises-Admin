@@ -122,3 +122,7 @@ for(const selector of ['.ve-ops-nav','.chip.unconfirmed','.chip.confirmed','.chi
  assert.ok(css.includes(selector),'Missing dark-mode surface '+selector);
 }
 console.log('PASS: first-paint legacy navigation suppression on 18 tool pages, responsive aligned category nav, and dark order state surface rules.');
+for(const selector of ['.ve-payments .row-actions button:not(.wa-reminder)','.ve-inventory .pill.LOW','.ve-complaints :is(.title-row,.filters,.paging) button','.ve-delivery-manager .draft-badge','.status.healthy','.monitor-badge.attention','.ve-backup-center .recovery-warning','.ve-environment-manager .health-card .connection','.ve-report .stock-chip']){
+ assert.ok(css.includes(selector),'Missing audited dark surface '+selector);
+}
+console.log('PASS: additional audited dark state surfaces in inventory, complaints, monitoring, delivery, finance, backups, environment and dashboard.');
