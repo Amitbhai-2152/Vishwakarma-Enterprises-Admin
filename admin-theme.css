@@ -151,3 +151,38 @@
 }
 
 @media screen{[data-ve-theme=dark] .ve-report .presets button.active{background:#e7c394;color:#25201a;box-shadow:none}}
+
+/* Order/collection screen theme completion: screen only, without global inversion.
+   State colors remain semantically distinct; brand image and print colors stay original. */
+@media screen{
+[data-ve-theme=dark] .ve-operations{--surface:var(--theme-card);--navy:#a9c6e6;--teal:var(--theme-mint);--green:var(--theme-mint)}
+[data-ve-theme=dark] .ve-operations .ve-ops-nav{background:var(--theme-card);border-color:var(--theme-border);color:var(--theme-txt);box-shadow:none}
+[data-ve-theme=dark] .ve-operations .ve-ops-nav nav{background:var(--theme-raised);color:var(--theme-txt);border:1px solid var(--theme-border)}
+[data-ve-theme=dark] .ve-operations .ve-ops-nav nav :is(a,button){color:var(--theme-txt)}
+[data-ve-theme=dark] .ve-operations .ve-ops-nav nav button:hover:not(:disabled){background:#394552}
+[data-ve-theme=dark] .ve-operations .brand{color:var(--theme-txt)}
+[data-ve-theme=dark] .ve-operations .brand small{color:var(--theme-muted)}
+[data-ve-theme=dark] .ve-operations :is(h2,h3,.row-amount strong,.empty h2){color:var(--theme-txt)}
+[data-ve-theme=dark] .ve-operations :is(.live-dot,.contact,.success-text,.notice-toast,.total-preview,.banner.success){background:#1d3b33;color:#a8e4ca;border-color:#426658}
+[data-ve-theme=dark] .ve-operations :is(.total-line.main strong,.total-preview strong,.eyebrow,.contact a){color:var(--theme-mint)}
+[data-ve-theme=dark] .ve-operations .detail .empty-symbol{background:#293a4b;color:#b4d3ef}
+[data-ve-theme=dark] .ve-operations :is(.badge,.chip){background:#2c3b4d;color:#c3daef;border-color:#435a73}
+[data-ve-theme=dark] .ve-orders .chip.unconfirmed{background:#3d3020;color:#f5d39a;border-color:#785d34}
+[data-ve-theme=dark] .ve-orders .chip.confirmed{background:#253c57;color:#bbd8ff;border-color:#456a90}
+[data-ve-theme=dark] .ve-orders .chip.ready{background:#392c50;color:#e2ceff;border-color:#6c548b}
+[data-ve-theme=dark] .ve-orders .chip.out_for_delivery{background:#223b49;color:#b1e4f5;border-color:#426779}
+[data-ve-theme=dark] .ve-orders .chip.completed{background:#1d3b33;color:#a8e4ca;border-color:#426658}
+[data-ve-theme=dark] .ve-orders .chip.cancelled,[data-ve-theme=dark] .ve-operations .danger{background:#482b32;color:#ffbfc3;border-color:#784952}
+[data-ve-theme=dark] .ve-operations .danger:hover{background:#5b333d;color:#ffe1e3}
+[data-ve-theme=dark] .ve-operations :is(input:not([type=checkbox]),select,textarea):focus{background:var(--theme-raised);color:var(--theme-txt);border-color:#819eb9}
+[data-ve-theme=dark] .ve-operations :is(input,textarea)::placeholder{color:#a5b0be}
+[data-ve-theme=dark] .ve-operations .progress-step{color:var(--theme-muted)}
+[data-ve-theme=dark] .ve-operations .progress-step.current{color:#bcd9f5}
+[data-ve-theme=dark] .ve-operations .progress-step.current.done .step-dot{background:#234a3c;color:#a7ecd2;border-color:#4c7e68;box-shadow:none}
+[data-ve-theme=dark] .ve-operations .event:before{box-shadow:0 0 0 4px #2b3a49}
+[data-ve-theme=dark] .ve-operations .metric:not(:disabled):hover{box-shadow:inset 0 0 0 2px #52616e;border-color:#717e8b}
+[data-ve-theme=dark] .ve-operations .order-row:not([aria-current=true]):hover,[data-ve-theme=dark] .ve-payments .order:hover{background:#25323e;border-color:#546576;box-shadow:none}
+[data-ve-theme=dark] .ve-payments .row-actions .wa-reminder{background:#244437;color:#b6eed4;border-color:#476d59}
+[data-ve-theme=dark] .ve-operations #dismissNotice:hover{background:#315748}
+@media(max-width:860px){.ve-operations .ve-ops-nav .top-inner{flex-direction:row;align-items:center;flex-wrap:wrap}.ve-operations .ve-ops-nav nav{width:auto;max-width:100%;padding:3px;flex-wrap:wrap;overflow:visible}}
+}

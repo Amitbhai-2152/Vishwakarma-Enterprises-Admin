@@ -2,6 +2,10 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-29 — Phase 34: dark mode and first-paint navigation fixes
+- PR #44: Load contextual navigation and language presentation directly in 18 non-protected tool pages. Mark only previously audited legacy header shortcut anchors hidden in source, preserving original hrefs, workflow actions, brand, sign-out, and GitHub access. CSS grid aligns category links with the existing desktop header and wraps predictably at tablet/mobile widths; suppress obsolete animated header indicator. No protected Product Editor source or transaction logic modified.
+- Correct dark Orders/Payments header, status chips, empty/detail/success surfaces, focus/hover, danger actions, progress and collection reminder styles using scoped screen-only theme colors. Keep print and semantic state meanings unchanged. Hosted baseline inspection reproduced pale header/status/danger surfaces and delayed shortcut removal; targeted regression and hosted recheck required. No data migration, notification send, public-site or backend changes. Roll back by reverting this review commit.
+
 ## Unreleased — 2026-12-29 — Phase 34 final admin release audit (PR #44)
 
 - Audited baseline fa69078986 against current main and TEST separately; verified 20 hosted desktop routes, exact contextual navigation, Hindi preference, original 177 products across all 11 filters after a transient catalogue-source failure recovered via Refresh, sample route isolation and sample dashboard period/theme/language controls. Full baseline CI run 215 (53 offline scripts plus security-smoke) and Netlify were green.

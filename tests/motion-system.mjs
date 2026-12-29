@@ -96,3 +96,29 @@ assert.match(inserted.innerHTML,/href="payments.html"/);assert.doesNotMatch(inse
 assert.equal(isLegacyNavigation('control-center.html','← Controls'),true);
 assert.equal(isLegacyNavigation('/system-health?sample=1','System health ↗'),true);
 console.log('PASS: exact original category siblings only (current tool excluded), 342 route/context cases, protected editor integration, legacy shortcut suppression, GitHub action preservation, mobile and print rules.');
+
+// The reviewed non-protected tool pages suppress legacy links in the source,
+// before JavaScript, GSAP, data requests, or translated labels can affect them.
+for(const tool of tools.filter(t=>!['dashboard','products'].includes(t.id))){
+ const html=read(tool.path);
+ const head=html.slice(0,html.indexOf('</head>'));
+ assert.match(head,/<link rel="stylesheet" href="workspace-tool-nav\.css">/);
+ assert.match(head,/<link rel="stylesheet" href="admin-language\.css">/);
+ assert.match(head,/<script type="module" src="workspace-tool-nav\.mjs"><\/script>/);
+ const header=html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0]||'';
+ for(const a of header.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)){
+  const attrs=a[1],href=attrs.match(/\bhref="([^"]+)"/)?.[1];
+  const label=a[2].replace(/<[^>]+>/g,'').trim();
+  const legacy=!/\bid="/.test(attrs)&&isLegacyNavigation(href,label);
+  assert.equal(/\bve-tn-superseded\b/.test(attrs),legacy,tool.path+' '+label);
+  if(legacy)assert.match(attrs,/\bhidden\b/,tool.path+' '+label);
+ }
+}
+const stableCSS=read('workspace-tool-nav.css');
+assert.match(stableCSS,/body>header a\.ve-tn-superseded\[hidden\]\{display:none!important\}/);
+assert.match(stableCSS,/grid-auto-columns:minmax\(0,1fr\)/);
+assert.match(stableCSS,/@media\(max-width:1179px\)/);
+for(const selector of ['.ve-ops-nav','.chip.unconfirmed','.chip.confirmed','.chip.ready','.chip.out_for_delivery','.chip.completed','.chip.cancelled','.notice-toast','.total-preview','.empty-symbol','.wa-reminder']){
+ assert.ok(css.includes(selector),'Missing dark-mode surface '+selector);
+}
+console.log('PASS: first-paint legacy navigation suppression on 18 tool pages, responsive aligned category nav, and dark order state surface rules.');
