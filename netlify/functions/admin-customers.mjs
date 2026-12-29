@@ -1,0 +1,33 @@
+import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
+import {sendPaymentBridge} from './admin-payments.mjs';
+import {customerAction,checkedDirectory,checkedProfile} from './lib/customer-model.mjs';
+const SITE='https://leafy-panda-558fad.netlify.app';
+const TEST_ENDPOINT='https://script.google.com/macros/s/AKfycbzPoQSJDzkrcrDnpO90JtMvnkXqSm_SfaiSk7nYtqlt2HYllYfF1L2kxe-PutTGfz5xxg/exec';
+const URL_PATTERN=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{30,200}\/exec$/;
+export const config={path:'/api/admin-customers',method:['POST'],rateLimit:{windowLimit:24,windowSize:60,aggregateBy:['ip','domain']}};
+const reply=(status,data)=>jsonResponse(data,status,{'Cache-Control':'no-store, private','Vary':'Cookie, Origin','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});
+const fail=(status,code)=>reply(status,{ok:false,code});
+async function body(req){
+ const reader=req.body?.getReader();if(!reader)throw Error();let raw='',size=0;const decoder=new TextDecoder('utf-8',{fatal:true});
+ try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>1500){await reader.cancel();throw Error();}raw+=decoder.decode(value,{stream:true});}return customerAction(JSON.parse(raw+decoder.decode()));}finally{reader.releaseLock();}
+}
+export function createCustomerHandler({env=process.env,verifyAdmin=validAdminSession,readOwner=readGithubSession,bridge=sendPaymentBridge,fetcher=fetch,clock=Date.now}={}){
+ return async(req,context)=>{
+  if(req.method!=='POST')return fail(405,'METHOD');
+  if(new URL(req.url).origin!==SITE||context?.deploy?.context!=='production'||(env.CONTEXT&&env.CONTEXT!=='production'))return fail(403,'PREVIEW');
+  if(!sameOrigin(req)||!['','same-origin'].includes(req.headers.get('sec-fetch-site')||''))return fail(403,'ORIGIN');
+  if(!await verifyAdmin(req))return fail(401,'AUTH');
+  const owner=await readOwner(req),now=clock();if(!owner||owner.login!==REPO_OWNER||!Number.isFinite(owner.sessionExp)||owner.sessionExp<=now||!(owner.accessExpiresAt===0||Number.isFinite(owner.accessExpiresAt)&&owner.accessExpiresAt>now))return fail(403,'OWNER');
+  // No access until owner deliberately enables this read-only feature in production.
+  if(env.CUSTOMERS_PROD_ENABLED!=='true')return fail(403,'DISABLED');
+  const url=env.ORDERS_PROD_REGISTER_URL,key=env.ORDERS_PROD_API_KEY;
+  if(!URL_PATTERN.test(url||'')||!/^[a-f0-9]{64}$/.test(key||'')||env.ORDERS_TEST_API_KEY||url===TEST_ENDPOINT||url===env.ORDERS_TEST_REGISTER_URL||key===env.PAYMENTS_PROD_KEY||url===env.PAYMENTS_PROD_URL)return fail(503,'CONFIG');
+  if(req.headers.get('content-type')?.split(';')[0].trim()!=='application/json'||req.headers.has('content-encoding'))return fail(415,'TYPE');
+  let p;try{p=await body(req);}catch{return fail(400,'BAD_REQUEST');}
+  try{
+    const d=await bridge(fetcher,url,key,'PRODUCTION',p,clock,AbortSignal.timeout(22000));
+    return p.action==='customerDirectory'?reply(200,{ok:true,directory:checkedDirectory(d.directory,p)}):reply(200,{ok:true,profile:checkedProfile(d.profile,p)});
+  }catch(e){return fail(e?.message==='BAD_REQUEST'?503:e?.message==='NOT_FOUND'?404:502,e?.message==='BAD_REQUEST'?'BRIDGE_UPGRADE_REQUIRED':e?.message==='NOT_FOUND'?'NOT_FOUND':'READ_FAILED');}
+ };
+}
+export default createCustomerHandler();

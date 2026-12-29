@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Customers &amp; Marketing · Vishwakarma Enterprises</title>
+<link rel="stylesheet" href="workspace-tool-nav.css"><link rel="stylesheet" href="admin-language.css"><script type="module" src="workspace-tool-nav.mjs"></script>
+<link rel="stylesheet" href="customers.css"><link rel="stylesheet" href="admin-theme.css?v=32d1"><script src="admin-theme.js?v=32d1"></script><script defer src="vendor/gsap-3.13.0.min.js"></script><script type="module" src="motion-system.mjs?v=32h1"></script><script type="module" src="customers.mjs"></script>
+</head>
+<body class="ve-management ve-customers">
+<header class="crm-head"><a href="index.html" class="brand"><img src="workspace-assets/business-logo.png" alt="" width="46" height="46"><span><strong>Vishwakarma Enterprises</strong><small>Admin workspace</small></span></a><button type="button" data-ve-theme-toggle hidden aria-pressed="false" aria-label="Dark mode"><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a8.5 8.5 0 1 1-11-11 8.8 8.8 0 1 0 11 11Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4 4l2 2m12 12 2 2M2 12h2m16 0h2M4 20l2-2M18 6l2-2"/></svg></button></header>
+<main class="crm-shell">
+<section class="crm-hero"><div><p class="crm-kicker">CUSTOMER RELATIONSHIPS</p><h1>Customers &amp; Marketing</h1><p>Understand your registered customers, purchase patterns and follow-up opportunities.</p><button id="refresh" type="button">Refresh customers</button></div><div class="crm-orbit" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 80 80" fill="none"><circle cx="40" cy="28" r="12"/><path d="M17 65v-8c0-15 46-15 46 0v8M12 22a9 9 0 1 0 0 18m56-18a9 9 0 1 1 0 18"/></svg></div></section>
+<p id="sample" class="crm-note" hidden>Preview only. Fictional customer records. No live customer data or messages.</p>
+<p id="message" class="crm-note" role="status">Checking access…</p>
+<div id="access" class="crm-note" hidden><a href="admin-login.html">Sign in</a> · <a href="setup.html">Connection setup</a></div>
+<section id="crmContent" hidden>
+<div id="metrics" class="crm-metrics" aria-label="Customer summary"></div>
+<section class="crm-panel">
+<div class="crm-section-head"><div><h2>Customer directory</h2><p>Customers with registered orders. Shared mobile numbers may represent a household.</p></div><span id="asOf"></span></div>
+<form id="searchForm" class="crm-filter"><label><span>Search customers</span><input type="search" id="search" maxlength="80" placeholder="Name, mobile or order reference" autocomplete="off"></label><label><span>Customer segment</span><select id="segment"><option value="ALL">All customers</option><option value="REPEAT">Repeat buyers</option><option value="ONE_REQUEST">One request</option><option value="INACTIVE">Inactive 90+ days</option><option value="NO_COMPLETED">No completed orders</option><option value="NO_VALID_MOBILE">Unverified mobile</option></select></label><button type="submit">Search</button></form>
+<p id="count" class="crm-muted" role="status"></p>
+<div id="list" class="crm-list"></div>
+<div class="crm-pager"><button type="button" id="prev">Previous</button><span id="page"></span><button type="button" id="next">Next</button></div>
+</section>
+<section class="crm-panel crm-marketing"><div class="crm-section-head"><div><h2>Marketing planner</h2><p>Choose an audience, prepare a message and review consent before any marketing.</p></div><span class="crm-pill">Draft only</span></div>
+<div class="crm-marketing-grid"><div><label for="audience">Campaign audience</label><select id="audience"><option value="ALL">All customers</option><option value="REPEAT">Repeat buyers</option><option value="ONE_REQUEST">One request</option><option value="INACTIVE">Inactive 90+ days</option><option value="NO_COMPLETED">No completed orders</option></select><div id="audienceInfo" class="crm-audience"></div><p class="crm-note">Marketing consent is not verified in this directory. Order contact details are not marketing permission. Sending and contact export are disabled.</p></div><div><label for="draft">Message draft</label><textarea id="draft" maxlength="500" rows="6" placeholder="Write a promotional message without customer details"></textarea><div class="crm-actions"><button type="button" id="template">Use suggested draft</button><button type="button" id="copy">Copy draft</button></div><p id="draftFeedback" role="status"></p></div></div></section>
+<p class="crm-foot">Completed order value is not verified payments or profit. The directory does not include people who have never registered an order. No customer data is saved in this page's browser storage.</p>
+</section>
+</main>
+<dialog id="profileDialog" aria-labelledby="profileTitle"><div class="crm-dialog-head"><h2 id="profileTitle">Customer profile</h2><button id="close" type="button" aria-label="Close">×</button></div><div id="details" class="crm-details"></div><div class="crm-pager" id="historyPager" hidden><button type="button" id="historyPrev">Previous</button><span id="historyPage"></span><button type="button" id="historyNext">Next</button></div></dialog>
+</body></html>

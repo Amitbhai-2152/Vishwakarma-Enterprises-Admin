@@ -49,6 +49,7 @@ function verifiedEnvelope(e,now){
   let diff=0;for(let i=0;i<64;i++)diff|=expected.charCodeAt(i)^e.signature.charCodeAt(i);return diff===0;
 }
 function cleanAction(p){
+  if(typeof crmCleanAction==='function'&&crmCleanAction(p))return p;
   if(p?.action==='analytics'&&typeof analyticsRange==='function'&&typeof analyticsReport==='function'&&analyticsRange(p))return p;
   if(keys(p,['action','page','status','query'])&&p.action==='list'&&integer(p.page,1,1000)&&(p.status==='ALL'||STATUS.includes(p.status))&&textValue(p.query,80))return p;
   if(keys(p,['action','id','reference'])&&p.action==='detail'&&validId(p.id)&&validRef(p.reference))return p;
@@ -111,6 +112,7 @@ function detail(source,history,register){
 }
 function processAction(p,tables){
   const {register,activity}=tables,{orders,history}=readState(register,activity);
+  if(p.action==='customerDirectory'||p.action==='customerProfile')return crmProcess(p,orders,history);
   if(p.action==='analytics')return analyticsReport(p,register,orders,history);
   if(p.action==='list'){
     const count=Object.fromEntries(STATUS.map(s=>[s,0])),search=p.query.trim().toLowerCase();let matches=[];

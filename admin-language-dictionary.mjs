@@ -920,6 +920,63 @@ Continue with GitHub|GitHub से जारी रखें
 Back to Products|उत्पाद पर वापस जाएँ
 One-time setup:|एक बार का सेटअप:
 the Admin site must be deployed on the configured serverless host before the login can complete.|लॉगिन पूरा होने से पहले एडमिन साइट सही serverless host पर डिप्लॉय होनी चाहिए।
+Customers & Marketing|ग्राहक और मार्केटिंग
+Customer directory, purchase history and campaign drafts|ग्राहकों की सूची, खरीद का इतिहास और प्रचार संदेश
+CUSTOMER RELATIONSHIPS|ग्राहक से संबंध
+Understand your registered customers, purchase patterns and follow-up opportunities.|दर्ज ग्राहकों, उनकी खरीद और दोबारा संपर्क की जानकारी देखें।
+Refresh customers|ग्राहक सूची रिफ्रेश करें
+Preview only. Fictional customer records. No live customer data or messages.|प्रीव्यू · काल्पनिक ग्राहक। असली ग्राहक डेटा या संदेश नहीं।
+Customer summary|ग्राहकों का सार
+Customer directory|ग्राहक सूची
+Customers with registered orders. Shared mobile numbers may represent a household.|दर्ज ऑर्डर वाले ग्राहक। एक मोबाइल नंबर परिवार के कई लोगों का हो सकता है।
+Search customers|ग्राहक खोजें
+Name, mobile or order reference|नाम, मोबाइल या ऑर्डर नंबर
+Customer segment|ग्राहक समूह
+All customers|सभी ग्राहक
+Repeat buyers|दोबारा खरीदने वाले
+One request|एक ऑर्डर अनुरोध
+Inactive 90+ days|90 दिन से नया ऑर्डर नहीं
+No completed orders|कोई पूरा ऑर्डर नहीं
+Unverified mobile|मोबाइल की पुष्टि बाकी
+Marketing planner|मार्केटिंग प्लान
+Choose an audience, prepare a message and review consent before any marketing.|ग्राहक समूह चुनें, संदेश तैयार करें और प्रचार से पहले अनुमति जाँचें।
+Draft only|केवल ड्राफ्ट
+Campaign audience|प्रचार का ग्राहक समूह
+Marketing consent is not verified in this directory. Order contact details are not marketing permission. Sending and contact export are disabled.|इस सूची में प्रचार की अनुमति की पुष्टि नहीं है। ऑर्डर के लिए दिया नंबर प्रचार की अनुमति नहीं है। संदेश भेजना और नंबर एक्सपोर्ट बंद हैं।
+Message draft|संदेश का ड्राफ्ट
+Write a promotional message without customer details|ग्राहक की निजी जानकारी के बिना प्रचार संदेश लिखें
+Use suggested draft|सुझाया संदेश इस्तेमाल करें
+Copy draft|ड्राफ्ट कॉपी करें
+Completed order value is not verified payments or profit. The directory does not include people who have never registered an order. No customer data is saved in this page's browser storage.|पूरे ऑर्डर की रकम भुगतान या मुनाफ़ा नहीं है। बिना दर्ज ऑर्डर वाले लोग सूची में नहीं हैं। ग्राहक डेटा इस पेज के ब्राउज़र स्टोरेज में सेव नहीं होता।
+Customer profile|ग्राहक की जानकारी
+Registered customers|दर्ज ग्राहक
+As of|जानकारी की तारीख
+Matching customer groups|मिलने वाले ग्राहक समूह
+Consent not verified|प्रचार की अनुमति की पुष्टि नहीं
+matching customer groups|ग्राहक समूह मिले
+Unnamed customer|नाम दर्ज नहीं
+View profile|ग्राहक की जानकारी देखें
+No matching customers|कोई ग्राहक नहीं मिला
+Latest recorded address|आखिरी दर्ज पता
+Address recorded|पता दर्ज करने की तारीख
+First request|पहला ऑर्डर अनुरोध
+Latest request|आखिरी ऑर्डर अनुरोध
+Recorded names|दर्ज नाम
+Order history|ऑर्डर का इतिहास
+Loading customers…|ग्राहक सूची खुल रही है…
+Loading customer profile…|ग्राहक की जानकारी खुल रही है…
+Sign in again to view customers.|ग्राहक देखने के लिए फिर से लॉगिन करें।
+Connect your authorized GitHub account to view customers.|ग्राहक देखने के लिए अधिकृत GitHub खाता जोड़ें।
+Customer management is not activated yet.|ग्राहक प्रबंधन अभी चालू नहीं है।
+The owner must update the private Orders bridge before customer records can load.|ग्राहक रिकॉर्ड खोलने के लिए मालिक को निजी Orders bridge अपडेट करना होगा।
+Customer service configuration needs attention.|ग्राहक सेवा की सेटिंग जाँचें।
+Could not read customers. Please retry.|ग्राहक सूची नहीं खुली। फिर कोशिश करें।
+Customer record has changed. Refresh customers.|ग्राहक रिकॉर्ड बदल गया है। सूची रिफ्रेश करें।
+Draft prepared. No message sent.|ड्राफ्ट तैयार है। कोई संदेश नहीं भेजा गया।
+Write a draft first.|पहले संदेश लिखें।
+Draft copied. No message sent.|ड्राफ्ट कॉपी हुआ। कोई संदेश नहीं भेजा गया।
+Select and copy the draft manually.|ड्राफ्ट चुनकर खुद कॉपी करें।
+
 `;
 export const hindiLabels = Object.freeze(Object.fromEntries(entries.trim().split('\n').map(line=>line.split('|'))));
 export function translateLabel(value,lang='hi'){
