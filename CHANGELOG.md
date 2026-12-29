@@ -2,6 +2,12 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-29 — Remove remaining per-page demo redirects (PR #44)
+
+- Live authenticated review confirmed the original Product Editor loaded 177 products, and read-only testing of all 11 catalogue category filters accounted for all 177. The editor's Dashboard link returned to the authenticated home, and the independent main route map was present there. Financial Foundation opened correctly but its header was still being rewritten to the demo by a page-specific motion module.
+- Remove all five redundant host-only link rewrites from operations, inventory, finance, management and maintenance presentation modules. Shared navigation handles only explicit sample context; direct home anchors normalize to the authenticated index, preserving original sub-tool routes and existing auth. No editor, catalogue, data, underlying financial logic, API or production changes.
+- Verification: prior full CI and deploy green; targeted startup/navigation, design and regression tests rerun before review deployment. Recheck the authenticated Financial Foundation return link and sample navigation after deployment. Roll back this commit via review only.
+
 ## Unreleased — 2026-12-29 — Restore original admin destination parity (PR #44)
 
 - Audit the 16 original main home links and four existing nested tools; restore their original names and targets across desktop, drawer, search and pinned tools. Hosted review opens the original Product Editor, Shop Price Code, Discounts & Offers and Connection Setup instead of placeholder pages; legacy preview bookmarks redirect only to fixed known destinations. The editor HTML, shared editor scripts and styles are unchanged versus main; existing auth and preview publish denial remain in force.

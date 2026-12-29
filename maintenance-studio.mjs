@@ -1,9 +1,4 @@
 import './motion-system.mjs?v=32h1';
-import {previewAllowed} from './workspace-model.mjs';
-// Only existing dashboard links in the isolated review environment.
-if(previewAllowed(location.hostname)){
- document.querySelectorAll('header a[href="index.html"],header a[href="/index.html"],header a[href="/"],main>a.back[href="index.html"],main>a.back[href="/"]').forEach(a=>a.setAttribute('href','workspace-preview.html'));
-}
 const art=document.querySelector('.maint-art');
 const object=art?.querySelector('.maint-object');
 const gsap=window.gsap;

@@ -86,3 +86,11 @@ export function sampleReviewContext(host,pathname,search=''){
  const query=new URLSearchParams(search);
  return !!tool&&sampleTools.has(tool.id)&&query.get('sample')==='1'&&query.get('test')!=='1'&&(contextFor(host)!=='Local preview'||tool.id==='dashboard');
 }
+
+// Netlify pretty URLs may rewrite an index anchor to root (the login rewrite).
+// Normalize only existing internal home anchors, never tools or external links.
+export function mountAdminHomeNavigation(root){
+ for(const link of root.querySelectorAll('header a[href],main>a.back[href]')){
+  if(/^(?:\/|\/?index(?:\.html)?)$/.test(link.getAttribute('href')))link.setAttribute('href','index.html');
+ }
+}

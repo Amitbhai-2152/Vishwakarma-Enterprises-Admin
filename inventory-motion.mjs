@@ -4,7 +4,6 @@ const pref=matchMedia('(prefers-reduced-motion: reduce)');
 const workspace=document.getElementById('workspace');
 const art=document.querySelector('.ve-stock-art');
 const sculpture=document.querySelector('.ve-stock-sculpture');
-if(/^https:\/\/deploy-preview-\d+--leafy-panda-558fad\.netlify\.app$/.test(location.origin))document.querySelector('.ve-stock-home').href='workspace-preview.html';
 let dispose=()=>{};
 function init(){
   dispose();

@@ -23,7 +23,7 @@ for(const [page,[art,script,...ids]] of Object.entries(pages)){
 }
 const css=read('maintenance-studio.css'),js=read('maintenance-studio.mjs'),toml=read('netlify.toml');
 assert.match(css,/data-ve-theme=dark/);assert.match(css,/prefers-reduced-motion:reduce/);assert.match(css,/max-width:480px/);assert.match(css,/@media print/);assert.match(css,/pointer-events:none/);
-assert.match(js,/gsap\.timeline/);assert.match(js,/gsap\.matchMedia/);assert.match(js,/observer\.disconnect/);assert.match(js,/controller\.abort/);assert.match(js,/previewAllowed/);assert.doesNotMatch(js,/\b(fetch|localStorage|sessionStorage|XMLHttpRequest|clipboard)\b/);
+assert.match(js,/gsap\.timeline/);assert.match(js,/gsap\.matchMedia/);assert.match(js,/observer\.disconnect/);assert.match(js,/controller\.abort/);assert.doesNotMatch(js,/workspace-preview\.html/);assert.doesNotMatch(js,/\b(fetch|localStorage|sessionStorage|XMLHttpRequest|clipboard)\b/);
 for(const page of Object.keys(pages).filter(p=>p!=='setup'))for(const suffix of ['.html','']){
  const block=toml.split('for = "/'+page+suffix+'"')[1].split('[[headers]]')[0];
  assert.match(block,/font-src 'self'/);assert.match(block,/form-action 'none'/);

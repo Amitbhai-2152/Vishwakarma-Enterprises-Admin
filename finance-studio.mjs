@@ -1,7 +1,5 @@
 import './motion-system.mjs?v=32h1';
 /* Finite presentation motion only; never changes a field, financial value or request. */
-import {previewAllowed} from './workspace-model.mjs';
-if(previewAllowed(location.hostname))for(const link of document.querySelectorAll('.studio-home'))link.href='workspace-preview.html';
 const pref=matchMedia('(prefers-reduced-motion: reduce)');
 const body=document.body,hero=document.querySelector('.studio-hero'),sculpture=document.querySelector('.studio-sculpture');
 const region=document.querySelector('#workspace,#report');

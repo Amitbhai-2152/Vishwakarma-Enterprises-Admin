@@ -1,13 +1,4 @@
 import './motion-system.mjs?v=32h1';
-import {previewAllowed} from './workspace-model.mjs';
-
-// Review visitors return to the isolated sample workspace, not the login/editor.
-if (previewAllowed(location.hostname)) {
-  document.querySelectorAll('header a[href="index.html"], header a[href="/index.html"], header a[href="/"]').forEach(link => {
-    link.setAttribute('href', 'workspace-preview.html');
-  });
-}
-
 // Decorative motion only. Never hide, move or intercept a real form/control.
 const body = document.body;
 const hero = document.querySelector('.studio-heading');

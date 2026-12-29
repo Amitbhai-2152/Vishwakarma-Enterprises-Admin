@@ -1,5 +1,5 @@
 import {mountNavigationIcons} from './workspace-icons.mjs?v=33a1';
-import {mountPreviewNavigation,sampleReviewContext} from './workspace-model.mjs';
+import {mountPreviewNavigation,mountAdminHomeNavigation,sampleReviewContext} from './workspace-model.mjs';
 /* Phase 32H: finite, presentation-only motion shared by opted-in admin routes. */
 const boot=()=>{
  const root=document.documentElement,gsap=window.gsap;
@@ -123,6 +123,7 @@ const startPresentation=()=>{
  // Only the explicit public sample flow gets sample return links.
  if(sampleReviewContext(location.hostname,location.pathname,location.search))
   mountPreviewNavigation(document,location.hostname);
+ else mountAdminHomeNavigation(document);
  boot();
 };
 if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',startPresentation,{once:true});else startPresentation();

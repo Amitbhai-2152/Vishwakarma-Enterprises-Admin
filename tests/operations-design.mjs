@@ -29,7 +29,7 @@ assert.match(css,/animation-timeline:view/);
 assert.match(css,/grid-template-columns:repeat\(12,minmax\(0,1fr\)\)/);
 assert.match(css,/ve-gallery-hero/);
 assert.match(motion,/preference\.matches/);
-assert.match(motion,/previewAllowed\(location\.hostname\)/);
+assert.doesNotMatch(motion,/workspace-preview\.html/);
 assert.doesNotMatch(motion,/\b(?:fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/);
 for(const route of ['/orders.html','/orders','/payments.html','/payments']){
  const block=toml.split('for = "'+route+'"')[1].split('[[headers]]')[0];

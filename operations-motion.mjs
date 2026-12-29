@@ -1,11 +1,6 @@
 import './motion-system.mjs?v=32h1';
 // Presentation only: no transaction handlers, persistence, value animation or service access.
-import {previewAllowed} from './workspace-model.mjs';
 const body=document.body;
-const preview=previewAllowed(location.hostname);
-if(preview){
-  for(const link of document.querySelectorAll('.ve-ops-home')) link.setAttribute('href','workspace-preview.html');
-}
 
 const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
 const pointer=window.matchMedia('(hover: hover) and (pointer: fine)');
