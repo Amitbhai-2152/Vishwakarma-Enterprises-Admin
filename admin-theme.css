@@ -82,3 +82,23 @@
 [data-ve-theme=dark] .ve-footer{color:var(--theme-muted)}
 [data-ve-theme=dark] .ve-operations .metric.selected strong,[data-ve-theme=dark] .ve-operations .metric.selected span{color:#fff}
 }
+
+/* Phase 32H: workspace sculpture and alignment, no changes to transaction controls. */
+@media screen{
+.ve-workspace .ve-hero .ve-motion-orbit{position:absolute;z-index:-1;right:1%;top:50%;width:clamp(200px,28vw,390px);aspect-ratio:1;translate:0 -50%;pointer-events:none;isolation:isolate;opacity:.85;perspective:700px}
+.ve-motion-orbit i{position:absolute;display:block;border-radius:50%;aspect-ratio:1;box-sizing:border-box;pointer-events:none}
+.ve-motion-orbit .ve-orbit-outer{inset:8%;border:1px solid #e3c49b51;background:repeating-conic-gradient(from 20deg,#e5c39218 0deg 2deg,transparent 2deg 14deg);mask-image:radial-gradient(circle,transparent 59%,#000 60%);transform:rotate(-12deg)}
+.ve-motion-orbit .ve-orbit-middle{inset:15%;border:1px solid #d3b58a94;background:conic-gradient(from 25deg,#e9ca9960,#18223228,#ecd5aa70,#1c263642,#e9ca9960);box-shadow:inset 0 0 0 10px #1722374a,0 0 0 5px #d9c6a01b;mask-image:radial-gradient(circle,transparent 48%,#000 49%);transform:rotateX(18deg)}
+.ve-motion-orbit .ve-orbit-inner{inset:28%;border:1px solid #f2d0a180;background:repeating-conic-gradient(#f4d7a04a 0 12deg,#1b243a32 12deg 24deg);mask-image:radial-gradient(circle,transparent 55%,#000 56%);transform:rotate(14deg)}
+.ve-motion-orbit .ve-orbit-core{inset:39%;border:1px solid #edd5b262;background:radial-gradient(circle at 28% 20%,#e6c69e66,#30394a45 65%);box-shadow:inset 0 0 0 3px #d3b48a20}
+.ve-workspace .ve-hero-content,.ve-workspace .ve-hero-side{position:relative;z-index:1}
+.ve-maintenance>header>.brand{margin-right:auto}
+@media(max-width:600px){.ve-workspace .ve-hero .ve-motion-orbit{width:230px;right:-70px;top:26%;opacity:.45}.ve-maintenance>header>.brand{margin-right:0}}
+@media(prefers-reduced-motion:reduce){.ve-motion-orbit{display:none!important}}
+}
+@media print{.ve-motion-orbit{display:none!important}}
+@media screen and (prefers-reduced-motion:no-preference){
+.ve-motion-navlink{position:relative}
+.ve-motion-underline{position:absolute;bottom:5px;left:12px;right:12px;height:2px;border-radius:2px;background:#c6a06c;pointer-events:none;transform-origin:left center}
+}
+@media print{.ve-motion-underline{display:none!important}}

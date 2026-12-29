@@ -1,3 +1,4 @@
+import './motion-system.mjs?v=32h1';
 import {previewAllowed} from './workspace-model.mjs';
 // Only existing dashboard links in the isolated review environment.
 if(previewAllowed(location.hostname)){

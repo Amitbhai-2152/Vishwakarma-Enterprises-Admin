@@ -1,3 +1,4 @@
+import './motion-system.mjs?v=32h1';
 // Presentation only: no transaction handlers, persistence, value animation or service access.
 import {previewAllowed} from './workspace-model.mjs';
 const body=document.body;

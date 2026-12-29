@@ -2,6 +2,11 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-29 — Phase 32H: coordinated motion and final design consistency (PR #44)
+- Add one optional shared GSAP presentation module to the 19 eligible admin tool routes and workspace home/sample. Workspace hero sculpture, finite heading/icon reveals, reversible viewport-ratio scrub, lightweight navigation accents and search/drawer icon choreography. The existing local GSAP runtime is reused; reduced-motion, keyboard focus, no-runtime fallback, bounded observer batches and cleanup remain supported.
+- Existing tool-specific motion, layout and all business scripts, authentication, data and controls are unchanged. Only imports, three workspace script tags, screen-only appearance styles and motion tests are added. No new external dependency or deployment permission. Keep the protected Product Editor and public website unchanged.
+- Local syntax, motion contracts, 20-route consistency audit, source/ID/control comparison, reduced-motion/missing-runtime mock checks and prior regression suites passed. Hosted desktop visual and performance review, authenticated workflows and physical mobile testing pending. Revert this commit and redeploy earlier appearance; no data migration.
+ 
 ## Unreleased — 2026-12-29 — Phase 32G: maintenance and remaining admin design (PR #44)
 - Extend the reviewed appearance to Backup & Recovery, Environment Manager, System Health, Monitoring, Order Profit, Shop Price Code and Connection Setup. Original logo, local Manrope, purpose-specific decorative artwork, finite self-hosted GSAP, shared light/dark setting, smaller-screen layouts and preview navigation. Existing customer-notification manual-check guidance remains intact; no standalone notification tool was added.
 - Existing form/control attributes, IDs, inline authorization code, business scripts and recovery/publishing behaviour are unchanged. Twelve existing routes allow the local font only. No data migration, new external dependency, protected editor or public site change.

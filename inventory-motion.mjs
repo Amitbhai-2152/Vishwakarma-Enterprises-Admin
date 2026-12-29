@@ -1,3 +1,4 @@
+import './motion-system.mjs?v=32h1';
 /* Presentation only. Changes no inventory state, API or numerical values. */
 const pref=matchMedia('(prefers-reduced-motion: reduce)');
 const workspace=document.getElementById('workspace');

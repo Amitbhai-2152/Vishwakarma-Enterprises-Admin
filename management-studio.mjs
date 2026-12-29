@@ -1,3 +1,4 @@
+import './motion-system.mjs?v=32h1';
 import {previewAllowed} from './workspace-model.mjs';
 
 // Review visitors return to the isolated sample workspace, not the login/editor.
