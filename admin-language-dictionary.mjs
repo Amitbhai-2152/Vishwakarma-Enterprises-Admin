@@ -954,6 +954,8 @@ As of|जानकारी की तारीख
 Matching customer groups|मिलने वाले ग्राहक समूह
 Consent not verified|प्रचार की अनुमति की पुष्टि नहीं
 matching customer groups|ग्राहक समूह मिले
+matching customer group|ग्राहक समूह मिला
+Customer|ग्राहक
 Unnamed customer|नाम दर्ज नहीं
 View profile|ग्राहक की जानकारी देखें
 No matching customers|कोई ग्राहक नहीं मिला

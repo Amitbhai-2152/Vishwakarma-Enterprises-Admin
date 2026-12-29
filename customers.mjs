@@ -34,11 +34,11 @@ function renderAudience(){
 function renderList(){
  if(!directory)return;
  const d=directory;
- $('count').textContent=d.total+' '+label('matching customer groups');$('page').textContent=label('Page')+' '+d.page+' / '+Math.max(1,Math.ceil(d.total/25));
+ $('count').textContent=d.total+' '+label(d.total===1?'matching customer group':'matching customer groups');$('page').textContent=label('Page')+' '+d.page+' / '+Math.max(1,Math.ceil(d.total/25));
  $('prev').disabled=busy||d.page<=1;$('next').disabled=busy||d.page*25>=d.total;
  const rows=d.rows.map(c=>{
   const a=el('article','','crm-row'),person=el('div','','crm-person'),initial=el('span',(c.buyer.trim().slice(0,1)||'V').toUpperCase(),'crm-avatar');initial.setAttribute('aria-hidden','true');
-  person.append(initial,field('Customer',c.buyer||label('Unnamed customer')));person.lastChild.append(el('small',c.mobileMasked||label('Unverified mobile')));
+  const identity=el('div','','crm-cell');identity.append(el('strong',c.buyer||label('Unnamed customer')),el('small',c.mobileMasked||label('Unverified mobile')));person.append(initial,identity);
   const order=field('Completed orders',String(c.completed)+' / '+String(c.requests),'crm-last');
   const value=field('Completed order value',inr(c.completedValuePaise),'crm-value');value.append(el('small',date(c.lastAt)));
   a.append(person,order,value,button('View profile',()=>openProfile(c)));return a;

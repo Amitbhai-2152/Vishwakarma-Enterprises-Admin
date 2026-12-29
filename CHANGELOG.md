@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-29 — Phase 35A preview polish
+- PR #45 initial full regression/security CI and Netlify review passed. Hosted fictional directory, repeat filter, name search, profile history, Hindi/dark modes and inactive audience draft verified, no sending. Remove redundant row label, fix singular count and align sample dates with history. No data or bridge changes. Physical mobile and owner activation remain pending; revert polish commit if needed.
+
 ## Unreleased — 2026-12-29 — Phase 35A: customer intelligence and marketing planner
 - Add private Customers & Marketing tool to Daily Operations, original workspace icon, bilingual navigation, responsive dark/light customer directory, profile and order history, deduplicate by normalized valid mobile with invalid numbers kept separate, search, 25-row pagination, customer segments and consent-aware campaign drafts. No contact export or marketing delivery; completed order value is not verified cash. Existing Orders register remains the source; no new database or schema, no public website/Product Editor change.
 - Production-only owner/admin gateway, exact origin/context, no-store, bounded read-only signed CRM actions using the existing Orders Production bridge. Separate disabled-by-default flag; existing TEST and production writes unaffected. Private Apps Script companion file and two additive dispatcher guards require owner deployment, then explicit production-only activation. Preview fictional, no customer requests to backend. Local regression and review deployment required. [Activation, verification and rollback](docs/CUSTOMER-MANAGEMENT.md); disable flag before reverting if activated.
