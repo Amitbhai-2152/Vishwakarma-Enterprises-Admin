@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-30 — Phase 35C: walk-in customers and smart segments
+- Add separately gated, owner-only private contact registration and revision-safe identity edits, canonical-mobile duplicate prevention, masked search/type/village filters, unique registered + walk-in count, automatic linkage to later orders and shared private metadata/consent. Add transparent VIP and new customer filters; bilingual responsive UI and fictional preview only. No transactions, sending, catalogue, protected Product Editor, public site or TEST changes. Setup/activation and rollback in [Customer Management](docs/CUSTOMER-MANAGEMENT.md); physical mobile and real production acceptance pending. Local mocked regression and quote tests pass; full CI/hosted review pending.
+
 ## Unreleased — 2026-12-29 — Phase 35B: customer rankings and private records
 - Extend PR #45 with global top-ten completed order count/value, rolling completion-date periods, average value and responsive bilingual leaderboard. Add separately gated private CRM metadata for registered groups: notes, tags, permission with affirmative evidence, revision-safe writes. Dedicated tab setup only by owner; no order, payment, catalogue, protected Product Editor, public website or TEST changes. No messages or contact export. Manual offline contacts and verified payment-based ranking remain pending. Local mocked tests and hosted review checks below; production activation and physical mobile acceptance pending. See [setup and rollback](docs/CUSTOMER-MANAGEMENT.md).
 

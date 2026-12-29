@@ -13,6 +13,13 @@
 <div id="access" class="crm-note" hidden><a href="admin-login.html">Sign in</a> · <a href="setup.html">Connection setup</a></div>
 <section id="crmContent" hidden>
 <div id="metrics" class="crm-metrics" aria-label="Customer summary"></div>
+<section class="crm-panel crm-contacts">
+<div class="crm-section-head"><div><h2>Walk-in customers</h2><p>Register shop visitors, plumbers and contractors without creating an order.</p></div><button type="button" id="contactAdd" disabled class="crm-primary"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M19 8v6m-3-3h6"/><circle cx="10" cy="7" r="4"/></svg><span>Add customer</span></button></div>
+<p id="contactMessage" class="crm-muted" role="status"></p>
+<div id="contactStats" class="crm-contact-stats"></div>
+<form id="contactSearchForm" class="crm-filter"><label><span>Search contacts</span><input type="search" id="contactSearch" maxlength="80" placeholder="Name, mobile or village" autocomplete="off"></label><label><span>Contact type</span><select id="contactFilter"><option value="ALL">All saved contacts</option><option value="OFFLINE">No registered orders</option><option value="LINKED">Linked to orders</option><option value="HOUSEHOLD">Household</option><option value="PLUMBER">Plumber</option><option value="CONTRACTOR">Contractor</option><option value="RETAILER">Retailer</option><option value="OTHER">Other</option></select></label><button type="submit">Search</button></form>
+<div id="contactList" class="crm-list" aria-live="polite"></div><div id="contactPager" class="crm-pager" hidden><button id="contactPrev" type="button">Previous</button><span id="contactPage"></span><button id="contactNext" type="button">Next</button></div>
+</section>
 <section class="crm-panel crm-leaderboard">
 <div class="crm-section-head"><div><h2>Top customers</h2><p>Rank the entire register by completed purchase frequency or highest completed order value.</p></div><span id="rankCount" role="status"></span></div>
 <div class="crm-rank-controls"><label><span>Rank by</span><select id="rankMode"><option value="VALUE">Highest spending (order value)</option><option value="ORDERS">Most completed orders</option></select></label><label><span>Time period</span><select id="rankPeriod"><option value="ALL">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 365 days</option></select></label></div>
@@ -20,14 +27,14 @@
 </section>
 <section class="crm-panel">
 <div class="crm-section-head"><div><h2>Customer directory</h2><p>Customers with registered orders. Shared mobile numbers may represent a household.</p></div><span id="asOf"></span></div>
-<form id="searchForm" class="crm-filter"><label><span>Search customers</span><input type="search" id="search" maxlength="80" placeholder="Name, mobile or order reference" autocomplete="off"></label><label><span>Customer segment</span><select id="segment"><option value="ALL">All customers</option><option value="REPEAT">Repeat buyers</option><option value="ONE_REQUEST">One request</option><option value="INACTIVE">Inactive 90+ days</option><option value="NO_COMPLETED">No completed orders</option><option value="NO_VALID_MOBILE">Unverified mobile</option></select></label><button type="submit">Search</button></form>
-<p id="count" class="crm-muted" role="status"></p>
+<form id="searchForm" class="crm-filter"><label><span>Search customers</span><input type="search" id="search" maxlength="80" placeholder="Name, mobile or order reference" autocomplete="off"></label><label><span>Customer segment</span><select id="segment"><option value="ALL">All customers</option><option value="REPEAT">Repeat buyers</option><option value="VIP">VIP buyers</option><option value="NEW">New customers (30 days)</option><option value="ONE_REQUEST">One request</option><option value="INACTIVE">Inactive 90+ days</option><option value="NO_COMPLETED">No completed orders</option><option value="NO_VALID_MOBILE">Unverified mobile</option></select></label><button type="submit">Search</button></form>
+<p id="segmentHint" class="crm-muted" hidden>VIP: five completed orders or at least ₹25,000 in completed order value. New: first request in the last 30 days.</p><p id="count" class="crm-muted" role="status"></p>
 <div id="list" class="crm-list"></div>
 <div class="crm-pager"><button type="button" id="prev">Previous</button><span id="page"></span><button type="button" id="next">Next</button></div>
 </section>
 <section class="crm-panel crm-marketing"><div class="crm-section-head"><div><h2>Marketing planner</h2><p>Choose an audience, prepare a message and review consent before any marketing.</p></div><span class="crm-pill">Draft only</span></div>
 <div class="crm-marketing-grid"><div><label for="audience">Campaign audience</label><select id="audience"><option value="ALL">All customers</option><option value="REPEAT">Repeat buyers</option><option value="ONE_REQUEST">One request</option><option value="INACTIVE">Inactive 90+ days</option><option value="NO_COMPLETED">No completed orders</option></select><div id="audienceInfo" class="crm-audience"></div><p class="crm-note">Marketing consent is not verified in this directory. Order contact details are not marketing permission. Sending and contact export are disabled.</p></div><div><label for="draft">Message draft</label><textarea id="draft" maxlength="500" rows="6" placeholder="Write a promotional message without customer details"></textarea><div class="crm-actions"><button type="button" id="template">Use suggested draft</button><button type="button" id="copy">Copy draft</button></div><p id="draftFeedback" role="status"></p></div></div></section>
-<p class="crm-foot">Completed order value is not verified payments or profit. The directory does not include people who have never registered an order. No customer data is saved in this page's browser storage.</p>
+<p class="crm-foot">Completed order value is not verified payments or profit. Walk-in contacts do not contribute to sales or order rankings until they register an order. No customer data is saved in this page's browser storage.</p>
 </section>
 </main>
 <dialog id="profileDialog" aria-labelledby="profileTitle"><div class="crm-dialog-head"><h2 id="profileTitle">Customer profile</h2><button id="close" type="button" aria-label="Close">×</button></div><div id="details" class="crm-details"></div><section id="recordPanel" class="crm-record" hidden><h3>Private relationship record</h3><p class="crm-muted">Notes and consent stay private. A phone number is not marketing permission.</p><p id="recordStatus" role="status"></p><form id="recordForm" hidden>
@@ -37,4 +44,13 @@
 <label><span>Consent evidence / source</span><input id="recordSource" maxlength="120" placeholder="Where and how permission was recorded" autocomplete="off"></label>
 <label class="crm-check"><input id="recordAttest" type="checkbox"><span>I confirm the customer explicitly agreed to marketing.</span></label>
 <button id="recordSave" type="submit">Save private record</button></form></section><div class="crm-pager" id="historyPager" hidden><button type="button" id="historyPrev">Previous</button><span id="historyPage"></span><button type="button" id="historyNext">Next</button></div></dialog>
+<dialog id="contactDialog" aria-labelledby="contactTitle"><div class="crm-dialog-head"><h2 id="contactTitle">Add customer</h2><button id="contactClose" type="button" aria-label="Close">×</button></div>
+<p id="contactFormMessage" class="crm-muted" role="status"></p><form id="contactForm" class="crm-contact-form">
+<label><span>Customer name</span><input id="contactName" maxlength="72" required autocomplete="off"></label>
+<label><span>Mobile number</span><input id="contactMobile" type="tel" inputmode="numeric" maxlength="18" required autocomplete="off" placeholder="10-digit Indian mobile"></label>
+<label><span>Village or locality</span><input id="contactVillage" maxlength="80" autocomplete="off"></label>
+<label><span>Customer type</span><select id="contactRole"><option value="HOUSEHOLD">Household</option><option value="PLUMBER">Plumber</option><option value="CONTRACTOR">Contractor</option><option value="RETAILER">Retailer</option><option value="OTHER">Other</option></select></label>
+<label class="crm-contact-wide"><span>Address (optional)</span><textarea id="contactAddress" maxlength="280" rows="3"></textarea></label>
+<p class="crm-muted crm-contact-wide">Use the customer's actual mobile. Existing numbers cannot be changed here; search the registered directory if the number already exists. Marketing permission is separate.</p>
+<button type="submit" id="contactSave" class="crm-primary crm-contact-wide">Save customer</button></form></dialog>
 </body></html>

@@ -1,4 +1,4 @@
-export const SEGMENTS=Object.freeze(['ALL','REPEAT','ONE_REQUEST','INACTIVE','NO_COMPLETED','NO_VALID_MOBILE']);
+export const SEGMENTS=Object.freeze(['ALL','REPEAT','ONE_REQUEST','INACTIVE','NO_COMPLETED','NO_VALID_MOBILE','VIP','NEW']);
 export const STATUSES=Object.freeze(['UNCONFIRMED','CONFIRMED','READY','OUT_FOR_DELIVERY','COMPLETED','CANCELLED']);
 const keys=(o,ks)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k));
 const int=(n,min=0,max=10000)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
@@ -9,7 +9,17 @@ const date=s=>typeof s==='string'&&s.length===24&&Number.isFinite(Date.parse(s))
 const ensure=v=>{if(!v)throw Error('RESPONSE');};
 const money=(v,max=1e15)=>int(v,0,max);
 export const PERIODS=['ALL','7','30','90','365'];
+export const CONTACT_ROLES=['HOUSEHOLD','PLUMBER','CONTRACTOR','RETAILER','OTHER'];
+export const CONTACT_FILTERS=['ALL','OFFLINE','LINKED',...CONTACT_ROLES];
+const contactId=s=>typeof s==='string'&&/^CC-[a-f0-9]{32}$/.test(s);
+const mobile=s=>typeof s==='string'&&/^[6-9]\d{9}$/.test(s);
+const contactIdentity=p=>text(p.name,72)&&p.name.trim().length>0&&text(p.village,80)&&text(p.address,280)&&CONTACT_ROLES.includes(p.role);
 export function customerAction(p){
+  if(keys(p,['action','page','query','filter'])&&p.action==='customerContacts'&&int(p.page,1,1000)&&text(p.query,80)&&CONTACT_FILTERS.includes(p.filter))return p;
+  if(keys(p,['action','id'])&&['customerContact','contactRecord'].includes(p.action)&&contactId(p.id))return p;
+  if(keys(p,['action','name','mobile','village','address','role'])&&p.action==='createCustomerContact'&&contactIdentity(p)&&mobile(p.mobile))return p;
+  if(keys(p,['action','id','revision','name','village','address','role'])&&p.action==='updateCustomerContact'&&contactId(p.id)&&int(p.revision,1,1e9)&&contactIdentity(p))return p;
+  if(keys(p,['action','id','revision','tags','notes','consent','source','attested'])&&p.action==='saveContactRecord'&&contactId(p.id)&&int(p.revision,0,1e9)&&text(p.tags,120)&&text(p.notes,500)&&['UNKNOWN','OPT_IN','OPT_OUT'].includes(p.consent)&&text(p.source,120)&&typeof p.attested==='boolean'&&(p.consent!=='OPT_IN'||p.attested&&p.source.trim()))return p;
   if(keys(p,['action','mode','period'])&&p.action==='customerLeaderboard'&&['ORDERS','VALUE'].includes(p.mode)&&PERIODS.includes(p.period))return p;
   if(keys(p,['action','id','reference'])&&p.action==='customerRecord'&&id(p.id)&&ref(p.reference))return p;
   if(keys(p,['action','id','reference','revision','tags','notes','consent','source','attested'])&&p.action==='saveCustomerRecord'&&id(p.id)&&ref(p.reference)&&int(p.revision,0,1e9)&&text(p.tags,120)&&text(p.notes,500)&&['UNKNOWN','OPT_IN','OPT_OUT'].includes(p.consent)&&text(p.source,120)&&typeof p.attested==='boolean'&&(p.consent!=='OPT_IN'||p.attested&&p.source.trim()))return p;
@@ -49,7 +59,27 @@ export function checkedLeaderboard(d,p){
   ensure(rows.every((r,i)=>!i||compare(rows[i-1],r)<=0));return {...d,rows};
 }
 export function checkedRecord(d,p){
-  ensure(keys(d,['id','reference','revision','tags','notes','consent','source','consentAt','writable'])&&d.id===p.id&&d.reference===p.reference&&int(d.revision,0,1e9)&&text(d.tags,120)&&text(d.notes,500)&&['UNKNOWN','OPT_IN','OPT_OUT'].includes(d.consent)&&text(d.source,120)&&(d.consentAt===null||date(d.consentAt))&&typeof d.writable==='boolean'&&(d.consent==='UNKNOWN'?d.source===''&&d.consentAt===null:d.consentAt!==null)&&(d.consent!=='OPT_IN'||d.source.trim()));
-  if(p.action==='saveCustomerRecord')ensure(d.revision===p.revision+1&&d.tags===p.tags.trim()&&d.notes===p.notes.trim()&&d.consent===p.consent);
+  ensure(keys(d,['id','reference','revision','tags','notes','consent','source','consentAt','writable'])&&d.id===p.id&&d.reference===(p.reference??null)&&int(d.revision,0,1e9)&&text(d.tags,120)&&text(d.notes,500)&&['UNKNOWN','OPT_IN','OPT_OUT'].includes(d.consent)&&text(d.source,120)&&(d.consentAt===null||date(d.consentAt))&&typeof d.writable==='boolean'&&(d.consent==='UNKNOWN'?d.source===''&&d.consentAt===null:d.consentAt!==null)&&(d.consent!=='OPT_IN'||d.source.trim()));
+  if(['saveCustomerRecord','saveContactRecord'].includes(p.action))ensure(d.revision===p.revision+1&&d.tags===p.tags.trim()&&d.notes===p.notes.trim()&&d.consent===p.consent);
   return {...d};
+}
+
+function contactRow(c){
+ ensure(keys(c,['id','name','mobileMasked','village','role','createdAt','linked'])&&contactId(c.id)&&text(c.name,72)&&c.name.trim()&&typeof c.mobileMasked==='string'&&/^•••• \d{4}$/.test(c.mobileMasked)&&text(c.village,80)&&CONTACT_ROLES.includes(c.role)&&date(c.createdAt)&&(c.linked===null||keys(c.linked,['id','reference'])&&id(c.linked.id)&&ref(c.linked.reference)));
+ return {...c};
+}
+export function checkedContacts(d,p){
+ ensure(keys(d,['total','page','pageSize','rows','saved','offlineOnly','linkedCount','registered','writable'])&&int(d.saved)&&int(d.offlineOnly,0,d.saved)&&int(d.linkedCount,0,d.saved)&&d.offlineOnly+d.linkedCount===d.saved&&int(d.registered)&&d.linkedCount<=d.registered&&d.total<=d.saved&&typeof d.writable==='boolean');
+ const result=page(d,p.page,contactRow);
+ ensure(result.rows.every(c=>p.filter==='ALL'||p.filter==='OFFLINE'&&!c.linked||p.filter==='LINKED'&&c.linked||p.filter===c.role));
+ return {...d,...result};
+}
+export function checkedContact(d,p){
+ ensure(keys(d,['id','name','mobileMasked','village','role','createdAt','linked','mobile','address','revision','writable'])&&mobile(d.mobile)&&d.mobileMasked==='•••• '+d.mobile.slice(-4)&&text(d.address,280)&&int(d.revision,1,1e9)&&typeof d.writable==='boolean');
+ const {mobile:phone,address,revision,writable,...r}=d;contactRow(r);
+ if(p.id)ensure(p.id===d.id);
+ if(p.action==='createCustomerContact')ensure(d.revision===1&&phone===p.mobile&&d.linked===null);
+ if(p.action==='updateCustomerContact')ensure(d.revision===p.revision+1);
+ if(['createCustomerContact','updateCustomerContact'].includes(p.action))ensure(d.name===p.name.trim()&&d.village===p.village.trim()&&address===p.address.trim()&&d.role===p.role);
+ return {...d};
 }

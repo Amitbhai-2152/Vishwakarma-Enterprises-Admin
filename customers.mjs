@@ -6,7 +6,7 @@ const label=s=>translateLabel(s,document.documentElement.lang);
 const inr=n=>n==null?'—':new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(n/100);
 const date=s=>s?new Intl.DateTimeFormat(document.documentElement.lang==='hi'?'hi-IN':'en-IN',{dateStyle:'medium',timeZone:'Asia/Kolkata'}).format(new Date(s)):'—';
 const statusLabels={UNCONFIRMED:'Awaiting confirmation',CONFIRMED:'Confirmed',READY:'Ready for pickup',OUT_FOR_DELIVERY:'Out for delivery',COMPLETED:'Completed',CANCELLED:'Cancelled'};
-const message={AUTH:'Sign in again to view customers.',OWNER:'Connect your authorized GitHub account to view customers.',DISABLED:'Customer management is not activated yet.',BRIDGE_UPGRADE_REQUIRED:'The owner must update the private Orders bridge before customer records can load.',CONFIG:'Customer service configuration needs attention.',READ_FAILED:'Could not read customers. Please retry.',NOT_FOUND:'Customer record has changed. Refresh customers.',STALE:'Customer record changed. Reopen the profile before saving.',WRITE_DISABLED:'Private record editing is not activated.',RECORD_FAILED:'Private record storage is not available. Ask the owner to configure it.'};
+const message={AUTH:'Sign in again to view customers.',OWNER:'Connect your authorized GitHub account to view customers.',DISABLED:'Customer management is not activated yet.',BRIDGE_UPGRADE_REQUIRED:'The owner must update the private Orders bridge before customer records can load.',CONFIG:'Customer service configuration needs attention.',READ_FAILED:'Could not read customers. Please retry.',NOT_FOUND:'Customer record has changed. Refresh customers.',STALE:'Customer record changed. Reopen the profile before saving.',WRITE_DISABLED:'Private record editing is not activated.',RECORD_FAILED:'Private record storage is not available. Ask the owner to configure it.',DUPLICATE_CONTACT:'This mobile already exists. Search the customer directories instead.'};
 let directory=null,profile=null,selected=null,page=1,historyPage=1,query='',segment='ALL',listToken=0,detailToken=0,controller=null,detailController=null,lastError='',busy=false,lastLang=document.documentElement.lang;
 const el=(tag,value='',className='')=>{const node=document.createElement(tag);if(value!==null)node.textContent=value;if(className)node.className=className;return node;};
 const button=(text,fn)=>{const b=el('button',label(text));b.type='button';b.addEventListener('click',fn);return b;};
@@ -17,7 +17,7 @@ async function api(p,signal){
  const r=await fetch('/api/admin-customers',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(p),signal});
  const d=await r.json().catch(()=>({}));
  if(!r.ok||!d.ok)throw Error(message[d.code]||message.READ_FAILED);
- return d.directory||d.profile||d.leaderboard||d.record;
+ return d.directory||d.profile||d.leaderboard||d.record||d.contacts||d.contact;
 }
 function renderMetrics(){
  if(!directory)return;
@@ -33,7 +33,7 @@ function renderAudience(){
 }
 function renderList(){
  if(!directory)return;
- const d=directory;
+ const d=directory;$('segmentHint').hidden=!['VIP','NEW'].includes(segment);
  $('count').textContent=d.total+' '+label(d.total===1?'matching customer group':'matching customer groups');$('page').textContent=label('Page')+' '+d.page+' / '+Math.max(1,Math.ceil(d.total/25));
  $('prev').disabled=busy||d.page<=1;$('next').disabled=busy||d.page*25>=d.total;
  const rows=d.rows.map(c=>{
@@ -56,7 +56,7 @@ async function load(next=1){
  $('crmContent').hidden=true;directory=null;$('list').replaceChildren();$('metrics').replaceChildren();$('audienceInfo').replaceChildren();
  try{
   const d=await api({action:'customerDirectory',page:next,query,segment},signal);if(token!==listToken)return;
-  directory=d;page=d.page;busy=false;renderMetrics();renderList();renderAudience();$('crmContent').hidden=false;setMessage('');animateMetrics();loadRank();
+  directory=d;page=d.page;busy=false;renderMetrics();renderList();renderAudience();$('crmContent').hidden=false;setMessage('');animateMetrics();if(!ranking)loadRank();if(!contacts)loadContacts();
  }catch(e){if(token!==listToken||signal.aborted)return;busy=false;setMessage(e.message||message.READ_FAILED);$('access').hidden=!live;}
  finally{if(token===listToken){busy=false;$('refresh').disabled=false;}}
 }
@@ -72,17 +72,17 @@ function renderProfile(){
  $('historyPage').textContent=label('Page')+' '+p.history.page+' / '+Math.max(1,Math.ceil(p.history.total/25));$('historyPrev').disabled=p.history.page<=1;$('historyNext').disabled=p.history.page*25>=p.history.total;$('historyPager').hidden=false;
 }
 async function openProfile(c,next=1){
- const token=++detailToken;detailController?.abort();detailController=new AbortController();const signal=detailController.signal;selected=c;profile=null;clearRecord();
+ const token=++detailToken;detailController?.abort();detailController=new AbortController();const signal=detailController.signal;selected=c;profile=null;contactProfile=null;clearRecord();
  $('details').replaceChildren(el('p',label('Loading customer profile…')));$('historyPager').hidden=true;if(!$('profileDialog').open)$('profileDialog').showModal();
- try{const p=await api({action:'customerProfile',id:c.id,reference:c.reference,page:next},signal);if(token!==detailToken||!$('profileDialog').open)return;profile=p;historyPage=p.history.page;renderProfile();loadRecord(c);}
+ try{const p=await api({action:'customerProfile',id:c.id,reference:c.reference,page:next},signal);if(token!==detailToken||!$('profileDialog').open)return;profile=p;selected=p.customer;historyPage=p.history.page;renderProfile();loadRecord(c);}
  catch(e){if(token===detailToken&&!signal.aborted)$('details').replaceChildren(el('p',label(e.message||message.READ_FAILED),'crm-note'));}
 }
-function clearProfile(){clearRecord();++detailToken;detailController?.abort();profile=null;selected=null;$('details').replaceChildren();$('historyPager').hidden=true;}
+function clearProfile(){contactProfile=null;clearRecord();++detailToken;detailController?.abort();profile=null;selected=null;$('details').replaceChildren();$('historyPager').hidden=true;}
 $('close').addEventListener('click',()=>$('profileDialog').close());$('profileDialog').addEventListener('close',clearProfile);
 $('historyPrev').addEventListener('click',()=>selected&&openProfile(selected,historyPage-1));$('historyNext').addEventListener('click',()=>selected&&openProfile(selected,historyPage+1));
 $('searchForm').addEventListener('submit',e=>{e.preventDefault();query=$('search').value.trim().slice(0,80);segment=$('segment').value;load(1);});
 $('segment').addEventListener('change',()=>{segment=$('segment').value;query=$('search').value.trim().slice(0,80);load(1);});
-$('prev').addEventListener('click',()=>load(page-1));$('next').addEventListener('click',()=>load(page+1));$('refresh').addEventListener('click',()=>load(page));
+$('prev').addEventListener('click',()=>load(page-1));$('next').addEventListener('click',()=>load(page+1));$('refresh').addEventListener('click',()=>{ranking=null;contacts=null;load(page);});
 $('audience').addEventListener('change',renderAudience);
 const templates={
  ALL:['Hello! Vishwakarma Enterprises has hardware, pipes and fittings for your next project. Contact our shop for availability and prices. If you prefer not to receive offers, let us know.','नमस्ते! विश्वकर्मा एंटरप्राइजेज में पाइप, फिटिंग और हार्डवेयर उपलब्ध हैं। कीमत और उपलब्धता के लिए दुकान से संपर्क करें। ऑफ़र नहीं चाहिए तो हमें बताएं।'],
@@ -91,9 +91,9 @@ const templates={
 };
 $('template').addEventListener('click',()=>{$('draft').value=(templates[$('audience').value]||templates.ALL)[document.documentElement.lang==='hi'?1:0];$('draftFeedback').textContent=label('Draft prepared. No message sent.');});
 $('copy').addEventListener('click',async()=>{const draft=$('draft').value.trim();if(!draft){$('draftFeedback').textContent=label('Write a draft first.');return;}try{await navigator.clipboard.writeText(draft);$('draftFeedback').textContent=label('Draft copied. No message sent.');}catch{$('draft').focus();$('draft').select();$('draftFeedback').textContent=label('Select and copy the draft manually.');}});
-const observer=new MutationObserver(()=>{const lang=document.documentElement.lang;if(lang===lastLang)return;lastLang=lang;renderMetrics();renderList();renderAudience();renderProfile();renderRank();if(lastError)setMessage(lastError);});
+const observer=new MutationObserver(()=>{const lang=document.documentElement.lang;if(lang===lastLang)return;lastLang=lang;renderMetrics();renderList();renderAudience();renderProfile();renderRank();renderContacts();if(contactProfile)renderContactProfile();if(lastError)setMessage(lastError);});
 observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-window.addEventListener('pagehide',()=>{clearSampleRecords();clearRecord();++rankToken;rankController?.abort();ranking=null;$('rankRows').replaceChildren();++listToken;++detailToken;controller?.abort();detailController?.abort();directory=profile=selected=null;$('list').replaceChildren();$('details').replaceChildren();$('metrics').replaceChildren();$('audienceInfo').replaceChildren();$('draft').value='';$('search').value='';query='';$('count').textContent='';$('asOf').textContent='';$('page').textContent='';$('crmContent').hidden=true;});
+window.addEventListener('pagehide',()=>{clearContacts();clearSampleRecords();clearRecord();++rankToken;rankController?.abort();ranking=null;$('rankRows').replaceChildren();++listToken;++detailToken;controller?.abort();detailController?.abort();directory=profile=selected=null;$('list').replaceChildren();$('details').replaceChildren();$('metrics').replaceChildren();$('audienceInfo').replaceChildren();$('draft').value='';$('search').value='';query='';$('count').textContent='';$('asOf').textContent='';$('page').textContent='';$('crmContent').hidden=true;});
 window.addEventListener('pageshow',e=>{if(e.persisted){if($('profileDialog').open)$('profileDialog').close();load(1);}});
 
 let ranking=null,rankToken=0,rankController=null,record=null,recordToken=0,recordController=null;
@@ -123,7 +123,7 @@ function showRecord(r){
 }
 async function loadRecord(c){
  const token=++recordToken;recordController?.abort();recordController=new AbortController();const signal=recordController.signal;$('recordPanel').hidden=false;recordStatus('Loading private record…');
- try{const r=await api({action:'customerRecord',id:c.id,reference:c.reference},signal);if(token===recordToken&&$('profileDialog').open)showRecord(r);}
+ try{const r=await api(c.offline?{action:'contactRecord',id:c.id}:{action:'customerRecord',id:c.id,reference:c.reference},signal);if(token===recordToken&&$('profileDialog').open)showRecord(r);}
  catch{if(token===recordToken&&!signal.aborted)recordStatus(message.RECORD_FAILED);}
 }
 $('recordForm').addEventListener('submit',async e=>{
@@ -132,9 +132,72 @@ $('recordForm').addEventListener('submit',async e=>{
  if(consent==='OPT_IN'&&(!attested||!source)){recordStatus('Opt-in requires explicit permission and evidence.');return;}
  if(consent==='OPT_IN'&&!selected.mobileMasked){recordStatus('A valid mobile is required for opt-in.');return;}
  const token=++recordToken;recordController?.abort();recordController=new AbortController();const signal=recordController.signal;
- const p={action:'saveCustomerRecord',id:selected.id,reference:selected.reference,revision:record.revision,tags:$('recordTags').value.trim(),notes:$('recordNotes').value.replace(/[\x00-\x1f\x7f]/g,' ').trim(),consent,source,attested};
+ const p={action:selected.offline?'saveContactRecord':'saveCustomerRecord',id:selected.id,...(selected.offline?{}:{reference:selected.reference}),revision:record.revision,tags:$('recordTags').value.trim(),notes:$('recordNotes').value.replace(/[\x00-\x1f\x7f]/g,' ').trim(),consent,source,attested};
  for(const item of $('recordForm').elements)item.disabled=true;recordStatus('Saving private record…');
  try{const r=await api(p,signal);if(token===recordToken&&$('profileDialog').open){showRecord(r);recordStatus(live?'Private record saved. No message sent.':'Sample record saved for this visit only.');}}
  catch(e){if(token===recordToken&&!signal.aborted){for(const item of $('recordForm').elements)item.disabled=false;recordStatus(e.message||message.READ_FAILED);}}
 });
+
+let contacts=null,contactToken=0,contactController=null,contactProfile=null,contactEdit=null,formToken=0,formController=null,contactNotice='';
+const roleLabel={HOUSEHOLD:'Household',PLUMBER:'Plumber',CONTRACTOR:'Contractor',RETAILER:'Retailer',OTHER:'Other'};
+const tidy=(value,max)=>value.replace(/[\x00-\x1f\x7f]/g,' ').trim().slice(0,max);
+function contactMessage(s){contactNotice=s;$('contactMessage').textContent=label(s);}
+function renderContacts(){
+ if(contactNotice)$('contactMessage').textContent=label(contactNotice);
+ if(!contacts)return;
+ const stats=[['Total unique customer groups',contacts.registered+contacts.offlineOnly],['Walk-in only',contacts.offlineOnly],['Linked to orders',contacts.linkedCount]];
+ $('contactStats').replaceChildren(...stats.map(([k,v])=>{const a=el('div','','crm-contact-stat');a.append(el('strong',String(v)),el('span',label(k)));return a;}));
+ $('contactAdd').disabled=!contacts.writable;$('contactPager').hidden=false;$('contactPage').textContent=label('Page')+' '+contacts.page+' / '+Math.max(1,Math.ceil(contacts.total/25));
+ $('contactPrev').disabled=contacts.page<=1;$('contactNext').disabled=contacts.page*25>=contacts.total;
+ $('contactList').replaceChildren(...(contacts.rows.length?contacts.rows.map(c=>{
+ const a=el('article','','crm-contact-row'),person=el('div','','crm-person');person.append(el('span',c.name.slice(0,1).toUpperCase(),'crm-avatar'),field(c.mobileMasked,c.name));
+ a.append(person,field(roleLabel[c.role],c.village||'—','crm-contact-location'),el('span',label(c.linked?'Linked to orders':'Walk-in only'),'crm-pill'),button('View profile',()=>openContact(c)));return a;
+ }):[el('p',label('No matching contacts'),'crm-note')]));
+}
+async function loadContacts(next=1,notice=''){
+ const token=++contactToken;contactController?.abort();contactController=new AbortController();const signal=contactController.signal;
+ contacts=null;$('contactStats').replaceChildren();$('contactList').replaceChildren();$('contactPager').hidden=true;$('contactAdd').disabled=true;contactMessage('Loading contacts…');
+ try{const d=await api({action:'customerContacts',page:next,query:tidy($('contactSearch').value,80),filter:$('contactFilter').value},signal);if(token!==contactToken)return;contacts=d;contactMessage(notice||(!d.writable?'Contact editing is not activated.':''));renderContacts();}
+ catch(e){if(token===contactToken&&!signal.aborted){contactMessage('Walk-in storage is not available. Ask the owner to configure it.');$('contactList').replaceChildren(button('Retry',()=>loadContacts()));}}
+}
+function renderContactProfile(){
+ if(!contactProfile)return;const c=contactProfile;
+ const grid=el('div','','crm-profile-grid');grid.append(field('Customer',c.name),field('Mobile',live?c.mobile:c.mobileMasked),field('Customer type',label(roleLabel[c.role])),field('Village or locality',c.village),field('Latest recorded address',c.address),field('Contact added',date(c.createdAt)));
+ const actions=el('div','','crm-contact-actions');if(c.writable)actions.append(button('Edit customer',()=>{$('profileDialog').close();openContactForm(c);}));
+ if(c.linked)actions.append(button('Open order profile',()=>openProfile(c.linked)));
+ $('details').replaceChildren(grid,el('p',label(c.linked?'This contact is linked to the same mobile in the order register.':'No registered orders. Contact details do not create a sale.'),'crm-note'),actions);
+}
+async function openContact(c){
+ const token=++detailToken;detailController?.abort();detailController=new AbortController();const signal=detailController.signal;selected=null;profile=null;contactProfile=null;clearRecord();
+ $('details').replaceChildren(el('p',label('Loading customer profile…')));$('historyPager').hidden=true;if(!$('profileDialog').open)$('profileDialog').showModal();
+ try{const d=await api({action:'customerContact',id:c.id},signal);if(token!==detailToken||!$('profileDialog').open)return;contactProfile=d;selected={...d,offline:true};renderContactProfile();loadRecord(selected);}
+ catch(e){if(token===detailToken&&!signal.aborted)$('details').replaceChildren(el('p',label(e.message||message.READ_FAILED),'crm-note'));}
+}
+function formFeedback(s){$('contactFormMessage').textContent=label(s);}
+function openContactForm(c=null){
+ ++formToken;formController?.abort();contactEdit=c;$('contactForm').reset();for(const item of $('contactForm').elements)item.disabled=false;
+ $('contactTitle').textContent=label(c?'Edit customer':'Add customer');$('contactMobile').disabled=!!c;
+ if(c){$('contactName').value=c.name;$('contactMobile').value=live?c.mobile:c.mobileMasked;$('contactVillage').value=c.village;$('contactAddress').value=c.address;$('contactRole').value=c.role;}
+ formFeedback('');$('contactDialog').showModal();
+}
+$('contactAdd').addEventListener('click',()=>openContactForm());
+$('contactClose').addEventListener('click',()=>$('contactDialog').close());
+$('contactDialog').addEventListener('close',()=>{++formToken;formController?.abort();contactEdit=null;$('contactForm').reset();formFeedback('');});
+$('contactForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const name=tidy($('contactName').value,72),village=tidy($('contactVillage').value,80),address=tidy($('contactAddress').value,280),role=$('contactRole').value;
+ if(!name){formFeedback('Enter a customer name.');return;}
+ const mobile=$('contactMobile').value.trim().replace(/[\s()-]/g,'').replace(/^(?:\+91|91)(?=[6-9]\d{9}$)/,'');
+ if(!contactEdit&&!/^[6-9]\d{9}$/.test(mobile)){formFeedback('Enter a valid 10-digit Indian mobile.');return;}
+ const p=contactEdit?{action:'updateCustomerContact',id:contactEdit.id,revision:contactEdit.revision,name,village,address,role}:{action:'createCustomerContact',name,mobile,village,address,role};
+ const token=++formToken;formController?.abort();formController=new AbortController();const signal=formController.signal;
+ for(const item of $('contactForm').elements)item.disabled=true;formFeedback('Saving customer…');
+ try{await api(p,signal);if(token!==formToken)return;$('contactDialog').close();$('contactSearch').value='';$('contactFilter').value='ALL';loadContacts(1,live?'Customer saved. No order or message created.':'Sample contact saved for this visit only.');}
+ catch(e){if(token===formToken&&!signal.aborted){for(const item of $('contactForm').elements)item.disabled=false;$('contactMobile').disabled=!!contactEdit;formFeedback(e.message||message.READ_FAILED);}}
+});
+$('contactSearchForm').addEventListener('submit',e=>{e.preventDefault();loadContacts();});
+$('contactFilter').addEventListener('change',()=>loadContacts());
+$('contactPrev').addEventListener('click',()=>contacts&&loadContacts(contacts.page-1));
+$('contactNext').addEventListener('click',()=>contacts&&loadContacts(contacts.page+1));
+function clearContacts(){++contactToken;++formToken;contactController?.abort();formController?.abort();contacts=contactProfile=contactEdit=null;contactNotice='';$('contactStats').replaceChildren();$('contactList').replaceChildren();$('contactSearch').value='';$('contactForm').reset();if($('contactDialog').open)$('contactDialog').close();contactMessage('');}
 $('sample').hidden=live;load();

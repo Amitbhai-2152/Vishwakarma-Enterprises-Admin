@@ -1,10 +1,11 @@
 // Read-only production CRM helpers, invoked only after OrdersProduction's signed/replay guard.
 // No writes, consent inference, contact exports, or messages.
-const CRM_SEGMENTS=['ALL','REPEAT','ONE_REQUEST','INACTIVE','NO_COMPLETED','NO_VALID_MOBILE'];
+const CRM_SEGMENTS=['ALL','REPEAT','ONE_REQUEST','INACTIVE','NO_COMPLETED','NO_VALID_MOBILE','VIP','NEW'];
 const CRM_PAGE_SIZE=25;
 const CRM_PERIODS=["ALL","7","30","90","365"];
 function crmCleanAction(p){
   return keys(p,['action','mode','period'])&&p.action==='customerLeaderboard'&&['ORDERS','VALUE'].includes(p.mode)&&CRM_PERIODS.includes(p.period) ||
+    (typeof crmContactAction==='function'&&crmContactAction(p)) ||
     (typeof crmRecordAction==='function'&&crmRecordAction(p)) ||
     keys(p,['action','page','query','segment'])&&p.action==='customerDirectory'&&integer(p.page,1,1000)&&textValue(p.query,80)&&CRM_SEGMENTS.includes(p.segment) ||
     keys(p,['action','id','reference','page'])&&p.action==='customerProfile'&&validId(p.id)&&validRef(p.reference)&&integer(p.page,1,1000);
@@ -34,12 +35,13 @@ function crmGroups(orders,history){
 }
 function crmMatches(g,segment,now){
   const s=g.summary;
-  return segment==='ALL'||segment==='REPEAT'&&s.completed>=2||segment==='ONE_REQUEST'&&s.requests===1||segment==='INACTIVE'&&now-Date.parse(s.lastAt)>=90*86400000||segment==='NO_COMPLETED'&&s.completed===0||segment==='NO_VALID_MOBILE'&&!g.mobile;
+  return segment==='ALL'||segment==='REPEAT'&&s.completed>=2||segment==='ONE_REQUEST'&&s.requests===1||segment==='INACTIVE'&&now-Date.parse(s.lastAt)>=90*86400000||segment==='NO_COMPLETED'&&s.completed===0||segment==='NO_VALID_MOBILE'&&!g.mobile||segment==='VIP'&&(s.completed>=5||s.completedValuePaise>=2500000)||segment==='NEW'&&now-Date.parse(s.firstAt)<=30*86400000;
 }
 function crmPage(rows,page){const total=rows.length,actual=Math.min(page,Math.max(1,Math.ceil(total/CRM_PAGE_SIZE)));return {total,page:actual,pageSize:CRM_PAGE_SIZE,rows:rows.slice((actual-1)*CRM_PAGE_SIZE,actual*CRM_PAGE_SIZE)};}
 function crmProcess(p,orders,history,now=Date.now()){
   if(!crmCleanAction(p))fail('BAD_REQUEST');
   const groups=crmGroups(orders,history);
+  if(typeof crmContactAction==='function'&&crmContactAction(p))return crmContactProcess(p,groups,now);
   if(p.action==='customerLeaderboard'){
     const cutoff=p.period==='ALL'?-Infinity:now-Number(p.period)*86400000;
     const rows=groups.map(g=>{const completed=g.entries.filter(e=>e.status==='COMPLETED'&&(p.period==='ALL'||Date.parse(e.completedAt)>=cutoff&&Date.parse(e.completedAt)<=now));

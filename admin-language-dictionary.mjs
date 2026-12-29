@@ -1020,6 +1020,47 @@ A valid mobile is required for opt-in.|सहमति के लिए सह�
 Saving private record…|निजी रिकॉर्ड सहेजा जा रहा है…
 Private record saved. No message sent.|निजी रिकॉर्ड सहेजा गया। संदेश नहीं भेजा गया।
 Sample record saved for this visit only.|नमूना रिकॉर्ड केवल इस बार के लिए सहेजा गया।
+Walk-in customers|दुकान पर आने वाले ग्राहक
+Register shop visitors, plumbers and contractors without creating an order.|बिना ऑर्डर बनाए दुकान के ग्राहक, प्लंबर और ठेकेदार जोड़ें।
+Add customer|ग्राहक जोड़ें
+Search contacts|ग्राहक खोजें
+Name, mobile or village|नाम, मोबाइल या गाँव
+Contact type|ग्राहक प्रकार
+All saved contacts|सभी सहेजे ग्राहक
+No registered orders|कोई दर्ज ऑर्डर नहीं
+Linked to orders|ऑर्डर से जुड़े
+Household|घरेलू ग्राहक
+Plumber|प्लंबर
+Contractor|ठेकेदार
+Retailer|खुदरा विक्रेता
+VIP buyers|VIP ग्राहक
+New customers (30 days)|नए ग्राहक (30 दिन)
+VIP: five completed orders or at least ₹25,000 in completed order value. New: first request in the last 30 days.|VIP: पाँच पूरे ऑर्डर या कम से कम ₹25,000 का पूरा ऑर्डर मूल्य। नए: पिछले 30 दिनों में पहली रिक्वेस्ट।
+Completed order value is not verified payments or profit. Walk-in contacts do not contribute to sales or order rankings until they register an order. No customer data is saved in this page's browser storage.|ऑर्डर मूल्य प्राप्त भुगतान या लाभ नहीं है। दुकान के ग्राहक ऑर्डर दर्ज करने तक बिक्री या रैंकिंग में नहीं जुड़ते। ब्राउज़र में ग्राहक डेटा सहेजा नहीं जाता।
+Mobile number|मोबाइल नंबर
+10-digit Indian mobile|10 अंकों का भारतीय मोबाइल
+Village or locality|गाँव या इलाका
+Customer type|ग्राहक का प्रकार
+Address (optional)|पता (वैकल्पिक)
+Use the customer's actual mobile. Existing numbers cannot be changed here; search the registered directory if the number already exists. Marketing permission is separate.|ग्राहक का सही मोबाइल दर्ज करें। मौजूदा नंबर यहाँ बदल नहीं सकते। नंबर पहले से है तो ग्राहक सूची में खोजें। प्रचार की अनुमति अलग है।
+Save customer|ग्राहक सहेजें
+Total unique customer groups|कुल अलग ग्राहक समूह
+Walk-in only|केवल दुकान के ग्राहक
+No matching contacts|कोई ग्राहक नहीं मिला
+Loading contacts…|ग्राहक लोड हो रहे हैं…
+Contact editing is not activated.|ग्राहक संपादन अभी सक्रिय नहीं है।
+Walk-in storage is not available. Ask the owner to configure it.|दुकान के ग्राहकों का रिकॉर्ड उपलब्ध नहीं है। मालिक से सेटअप कराएं।
+Contact added|ग्राहक जोड़ा गया
+Edit customer|ग्राहक संपादित करें
+Open order profile|ऑर्डर प्रोफाइल खोलें
+This contact is linked to the same mobile in the order register.|यह ग्राहक ऑर्डर रजिस्टर में उसी मोबाइल से जुड़ा है।
+No registered orders. Contact details do not create a sale.|कोई दर्ज ऑर्डर नहीं। संपर्क दर्ज करने से बिक्री नहीं बनती।
+Enter a customer name.|ग्राहक का नाम दर्ज करें।
+Enter a valid 10-digit Indian mobile.|सही 10 अंकों का मोबाइल दर्ज करें।
+Saving customer…|ग्राहक सहेजा जा रहा है…
+Customer saved. No order or message created.|ग्राहक सहेजा गया। कोई ऑर्डर या संदेश नहीं बना।
+Sample contact saved for this visit only.|नमूना ग्राहक केवल इस बार के लिए सहेजा गया।
+This mobile already exists. Search the customer directories instead.|यह मोबाइल पहले से दर्ज है। ग्राहक सूची में खोजें।
 `;
 export const hindiLabels = Object.freeze(Object.fromEntries(entries.trim().split('\n').map(line=>line.split('|'))));
 export function translateLabel(value,lang='hi'){

@@ -10,10 +10,40 @@ const input=[
 ];
 const day=(n)=>new Date(Date.UTC(2026,11,29)-86400000*n).toISOString();
 const rows=input.map(([buyer,mask,requests,completed,cancelled,completedValuePaise,days],i)=>({id:'VE-'+String(i+1).padStart(6,'0'),reference:'VE-0000000'+(i+1),buyer,mobileMasked:mask?'•••• '+mask:null,firstAt:day(days+(requests-1)*3),lastAt:day(days),requests,completed,cancelled,completedValuePaise}));
-const segments=['ALL','REPEAT','ONE_REQUEST','INACTIVE','NO_COMPLETED','NO_VALID_MOBILE'];
-function match(r,s){return s==='ALL'||s==='REPEAT'&&r.completed>=2||s==='ONE_REQUEST'&&r.requests===1||s==='INACTIVE'&&Date.parse(day(0))-Date.parse(r.lastAt)>=90*86400000||s==='NO_COMPLETED'&&r.completed===0||s==='NO_VALID_MOBILE'&&!r.mobileMasked;}
+const segments=['ALL','REPEAT','ONE_REQUEST','INACTIVE','NO_COMPLETED','NO_VALID_MOBILE','VIP','NEW'];
+function match(r,s){return s==='ALL'||s==='REPEAT'&&r.completed>=2||s==='ONE_REQUEST'&&r.requests===1||s==='INACTIVE'&&Date.parse(day(0))-Date.parse(r.lastAt)>=90*86400000||s==='NO_COMPLETED'&&r.completed===0||s==='NO_VALID_MOBILE'&&!r.mobileMasked||s==='VIP'&&(r.completed>=5||r.completedValuePaise>=2500000)||s==='NEW'&&Date.parse(day(0))-Date.parse(r.firstAt)<=30*86400000;}
 const sampleRecords=new Map();
+const makeContact=(n,name,mask,village,role,linked=null)=>({id:'CC-'+String(n).padStart(32,'0'),name,mobile:'000000'+mask,mobileMasked:'•••• '+mask,village,role,createdAt:day(n),linked,address:'Sample address',revision:1,writable:true});
+const initialContacts=()=>[makeContact(1,'Sample plumber','1101','Sample village A','PLUMBER'),makeContact(2,'Sample contractor','1102','Sample village B','CONTRACTOR'),makeContact(3,'Sample household A','0001','Sample village A','HOUSEHOLD',{id:rows[0].id,reference:rows[0].reference})];
+let sampleContacts=initialContacts();
+function sampleContactRow(c){const {mobile,address,revision,writable,...r}=c;return r;}
+function sampleContactAction(p){
+ if(p.action==='customerContacts'){
+ const q=p.query.trim().toLowerCase(),found=sampleContacts.filter(c=>(p.filter==='ALL'||p.filter==='OFFLINE'&&!c.linked||p.filter==='LINKED'&&c.linked||p.filter===c.role)&&(!q||[c.name,c.mobile,c.village].some(v=>v.toLowerCase().includes(q)))).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)||a.id.localeCompare(b.id));
+ const total=found.length,page=Math.min(p.page,Math.max(1,Math.ceil(total/25))),offlineOnly=sampleContacts.filter(c=>!c.linked).length;
+ return {total,page,pageSize:25,rows:found.slice((page-1)*25,page*25).map(sampleContactRow),saved:sampleContacts.length,offlineOnly,linkedCount:sampleContacts.length-offlineOnly,registered:rows.length,writable:true};
+ }
+ if(p.action==='createCustomerContact'){
+ if(sampleContacts.some(c=>c.mobile===p.mobile))throw Error('This mobile already exists. Search the customer directories instead.');
+ const c={id:'CC-'+String(sampleContacts.length+1).padStart(32,'0'),name:p.name,mobile:p.mobile,mobileMasked:'•••• '+p.mobile.slice(-4),village:p.village,address:p.address,role:p.role,createdAt:day(0),linked:null,revision:1,writable:true};sampleContacts.push(c);return {...c};
+ }
+ const c=sampleContacts.find(c=>c.id===p.id);if(!c)throw Error('Customer record has changed. Refresh customers.');
+ if(p.action==='customerContact')return {...c};
+ if(p.action==='updateCustomerContact'){
+ if(c.revision!==p.revision)throw Error('Customer record changed. Reopen the profile before saving.');
+ Object.assign(c,{name:p.name,village:p.village,address:p.address,role:p.role,revision:c.revision+1});return {...c};
+ }
+ const key=c.linked?.id||c.id;let r=sampleRecords.get(key)||{revision:0,tags:'',notes:'',consent:'UNKNOWN',source:'',consentAt:null,writable:true};
+ if(p.action==='saveContactRecord'){
+ if(r.revision!==p.revision)throw Error('Customer record changed. Reopen the profile before saving.');
+ if(p.consent==='OPT_IN'&&(!p.attested||!p.source.trim()))throw Error('Opt-in requires explicit permission and evidence.');
+ r={...r,revision:r.revision+1,tags:p.tags.trim(),notes:p.notes.trim(),consent:p.consent,source:p.consent==='UNKNOWN'?'':p.source.trim(),consentAt:p.consent==='UNKNOWN'?null:day(0)};sampleRecords.set(key,r);
+ }
+ return {...r,id:c.id,reference:null};
+}
+
 export function sampleCustomers(p){
+ if(['customerContacts','customerContact','createCustomerContact','updateCustomerContact','contactRecord','saveContactRecord'].includes(p.action))return sampleContactAction(p);
  if(p.action==='customerLeaderboard'){
  const cutoff=p.period==='ALL'?-Infinity:Date.parse(day(0))-Number(p.period)*86400000;
  const ranked=rows.map(r=>{
@@ -24,12 +54,12 @@ export function sampleCustomers(p){
  }
  if(['customerRecord','saveCustomerRecord'].includes(p.action)){
  const c=rows.find(r=>r.id===p.id&&r.reference===p.reference);if(!c)throw Error('NOT_FOUND');
- let r=sampleRecords.get(p.id)||{id:p.id,reference:p.reference,revision:0,tags:'',notes:'',consent:'UNKNOWN',source:'',consentAt:null,writable:true};
+ let r=sampleRecords.get(p.id)||{revision:0,tags:'',notes:'',consent:'UNKNOWN',source:'',consentAt:null,writable:true};
  if(p.action==='saveCustomerRecord'){
  if(r.revision!==p.revision)throw Error('Customer record changed. Reopen the profile before saving.');
  if(p.consent==='OPT_IN'&&(!c.mobileMasked||!p.attested||!p.source.trim()))throw Error('Opt-in requires explicit permission and evidence.');
  r={...r,revision:r.revision+1,tags:p.tags.trim(),notes:p.notes.trim(),consent:p.consent,source:p.consent==='UNKNOWN'?'':p.source.trim(),consentAt:p.consent==='UNKNOWN'?null:day(0)};sampleRecords.set(p.id,r);
- }return {...r};
+ }return {...r,id:p.id,reference:p.reference};
  }
 
  if(p.action==='customerDirectory'){
@@ -41,4 +71,4 @@ export function sampleCustomers(p){
  return {customer,mobile:null,address:'Sample delivery address',addressAt:customer.lastAt,aliases:[customer.buyer],history:{total:orders.length,page:1,pageSize:25,rows:orders}};
 }
 
-export function clearSampleRecords(){sampleRecords.clear();}
+export function clearSampleRecords(){sampleRecords.clear();sampleContacts=initialContacts();}

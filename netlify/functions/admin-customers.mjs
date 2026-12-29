@@ -1,6 +1,6 @@
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
 import {sendPaymentBridge} from './admin-payments.mjs';
-import {customerAction,checkedDirectory,checkedProfile,checkedLeaderboard,checkedRecord} from './lib/customer-model.mjs';
+import {customerAction,checkedDirectory,checkedProfile,checkedLeaderboard,checkedRecord,checkedContacts,checkedContact} from './lib/customer-model.mjs';
 const SITE='https://leafy-panda-558fad.netlify.app';
 const TEST_ENDPOINT='https://script.google.com/macros/s/AKfycbzPoQSJDzkrcrDnpO90JtMvnkXqSm_SfaiSk7nYtqlt2HYllYfF1L2kxe-PutTGfz5xxg/exec';
 const URL_PATTERN=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{30,200}\/exec$/;
@@ -24,13 +24,15 @@ export function createCustomerHandler({env=process.env,verifyAdmin=validAdminSes
   if(!URL_PATTERN.test(url||'')||!/^[a-f0-9]{64}$/.test(key||'')||env.ORDERS_TEST_API_KEY||url===TEST_ENDPOINT||url===env.ORDERS_TEST_REGISTER_URL||key===env.PAYMENTS_PROD_KEY||url===env.PAYMENTS_PROD_URL)return fail(503,'CONFIG');
   if(req.headers.get('content-type')?.split(';')[0].trim()!=='application/json'||req.headers.has('content-encoding'))return fail(415,'TYPE');
   let p;try{p=await body(req);}catch{return fail(400,'BAD_REQUEST');}
-  if(p.action==='saveCustomerRecord'&&env.CUSTOMERS_PROFILE_WRITE_ENABLED!=='true')return fail(403,'WRITE_DISABLED');
+  if((['createCustomerContact','updateCustomerContact','saveContactRecord'].includes(p.action)&&env.CUSTOMERS_CONTACT_WRITE_ENABLED!=='true')||(['saveCustomerRecord','saveContactRecord'].includes(p.action)&&env.CUSTOMERS_PROFILE_WRITE_ENABLED!=='true'))return fail(403,'WRITE_DISABLED');
   try{
     const d=await bridge(fetcher,url,key,'PRODUCTION',p,clock,AbortSignal.timeout(22000));
+    if(p.action==='customerContacts'){const contacts=checkedContacts(d.contacts,p);return reply(200,{ok:true,contacts:{...contacts,writable:contacts.writable&&env.CUSTOMERS_CONTACT_WRITE_ENABLED==='true'}});}
+    if(['customerContact','createCustomerContact','updateCustomerContact'].includes(p.action)){const contact=checkedContact(d.contact,p);return reply(200,{ok:true,contact:{...contact,writable:contact.writable&&env.CUSTOMERS_CONTACT_WRITE_ENABLED==='true'}});}
     if(p.action==='customerLeaderboard')return reply(200,{ok:true,leaderboard:checkedLeaderboard(d.leaderboard,p)});
-    if(['customerRecord','saveCustomerRecord'].includes(p.action)){const record=checkedRecord(d.record,p);return reply(200,{ok:true,record:{...record,writable:record.writable&&env.CUSTOMERS_PROFILE_WRITE_ENABLED==='true'}});}
+    if(['customerRecord','saveCustomerRecord','contactRecord','saveContactRecord'].includes(p.action)){const record=checkedRecord(d.record,p);return reply(200,{ok:true,record:{...record,writable:record.writable&&env.CUSTOMERS_PROFILE_WRITE_ENABLED==='true'&&(!['contactRecord','saveContactRecord'].includes(p.action)||env.CUSTOMERS_CONTACT_WRITE_ENABLED==='true')}});}
     return p.action==='customerDirectory'?reply(200,{ok:true,directory:checkedDirectory(d.directory,p)}):reply(200,{ok:true,profile:checkedProfile(d.profile,p)});
-  }catch(e){if(e?.message==='STALE')return fail(409,'STALE');return fail(e?.message==='BAD_REQUEST'?503:e?.message==='NOT_FOUND'?404:502,e?.message==='BAD_REQUEST'?'BRIDGE_UPGRADE_REQUIRED':e?.message==='NOT_FOUND'?'NOT_FOUND':'READ_FAILED');}
+  }catch(e){if(e?.message==='CONFLICT')return fail(409,'DUPLICATE_CONTACT');if(e?.message==='STALE')return fail(409,'STALE');return fail(e?.message==='BAD_REQUEST'?503:e?.message==='NOT_FOUND'?404:502,e?.message==='BAD_REQUEST'?'BRIDGE_UPGRADE_REQUIRED':e?.message==='NOT_FOUND'?'NOT_FOUND':'READ_FAILED');}
  };
 }
 export default createCustomerHandler();

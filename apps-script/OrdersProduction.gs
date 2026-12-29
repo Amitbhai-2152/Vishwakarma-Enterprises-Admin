@@ -112,7 +112,7 @@ function detail(source,history,register){
 }
 function processAction(p,tables){
   const {register,activity}=tables,{orders,history}=readState(register,activity);
-  if(['customerDirectory','customerProfile','customerLeaderboard','customerRecord','saveCustomerRecord'].includes(p.action))return crmProcess(p,orders,history);
+  if(['customerDirectory','customerProfile','customerLeaderboard','customerRecord','saveCustomerRecord','customerContacts','customerContact','createCustomerContact','updateCustomerContact','contactRecord','saveContactRecord'].includes(p.action))return crmProcess(p,orders,history);
   if(p.action==='analytics')return analyticsReport(p,register,orders,history);
   if(p.action==='list'){
     const count=Object.fromEntries(STATUS.map(s=>[s,0])),search=p.query.trim().toLowerCase();let matches=[];
@@ -163,7 +163,7 @@ function doPost(event){
       const data=processAction(p,openOrders());return output({ok:true,version:1,mode:ORDERS_MODE,nonce,...data});
     }finally{lock.releaseLock();}
   }catch(err){
-    const codes=['UNCONFIGURED','SCHEMA','CAPACITY','BAD_REQUEST','NOT_FOUND','STALE','INVALID_TRANSITION','INVALID_AMOUNT','NOTE_REQUIRED','BUSY','REPLAY'];
+    const codes=['UNCONFIGURED','SCHEMA','CAPACITY','BAD_REQUEST','NOT_FOUND','STALE','INVALID_TRANSITION','INVALID_AMOUNT','NOTE_REQUIRED','BUSY','REPLAY','CONFLICT'];
     return output({ok:false,version:1,mode:ORDERS_MODE,nonce,code:codes.includes(err?.code)?err.code:'UNAVAILABLE'});
   }
 }

@@ -17,6 +17,9 @@ function setupCustomerRecords(){
 }
 function crmRecordProcess(p,g,now){
   if(!crmRecordAction(p))fail('BAD_REQUEST');
+  return crmRecordForKey(p,g,now);
+}
+function crmRecordForKey(p,g,now){
   const sheet=productionBook().getSheetByName(CRM_TAB);
   const writable=!!sheet&&prop('CRM_WRITE_ENABLED')==='true';
   const key=g.mobile?'M:'+g.mobile:'O:'+g.summary.id;
