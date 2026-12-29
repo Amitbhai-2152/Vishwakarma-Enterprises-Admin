@@ -2,6 +2,11 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-29 — Phase 32G: maintenance and remaining admin design (PR #44)
+- Extend the reviewed appearance to Backup & Recovery, Environment Manager, System Health, Monitoring, Order Profit, Shop Price Code and Connection Setup. Original logo, local Manrope, purpose-specific decorative artwork, finite self-hosted GSAP, shared light/dark setting, smaller-screen layouts and preview navigation. Existing customer-notification manual-check guidance remains intact; no standalone notification tool was added.
+- Existing form/control attributes, IDs, inline authorization code, business scripts and recovery/publishing behaviour are unchanged. Twelve existing routes allow the local font only. No data migration, new external dependency, protected editor or public site change.
+- Local HTML/control comparison, route-policy comparison, JS syntax, maintenance contracts and prior regressions passed. Hosted visual review, authenticated workflows, and physical mobile testing pending. Revert Phase 32G and redeploy to restore earlier appearance.
+ 
 ## Unreleased — 2026-12-29 — Phase 32F: management studio (PR #44)
 - Apply the reviewed design system to Complaints, Offers, Delivery Manager, Customer Restrictions and Website Control Center. Reuse the original logo and local Manrope; add purpose-specific CSS artwork, responsive hero layouts, readable controls and shared light/dark appearance. Local GSAP animates decoration only, with finite entrances, pointer response and reduced-motion cleanup. Preserve status semantics and the original customer preview.
 - Existing business scripts, form attributes, control IDs, validation, access checks and publishing workflows are unchanged. Ten route policies and the Offers meta policy add same-origin fonts only. No new external dependencies, no production configuration, protected editor or public site change.
