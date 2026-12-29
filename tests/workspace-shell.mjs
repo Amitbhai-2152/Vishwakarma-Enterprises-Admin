@@ -66,7 +66,8 @@ function run({host='leafy-panda-558fad.netlify.app',isPreview=false,saved=null,p
  localStorage:{getItem(k){reads++;return storage.get(k)??null},setItem(k,v){writes++;storage.set(k,v)}},fetch(){throw Error('unexpected network')}};
  vm.runInNewContext(source,env);
  function click(dataset={},attrs={}){const button=new El('button');button.dataset=dataset;button.attrs=attrs;root.events.click({target:{closest:selector=>selector==='button'?button:null}})}
- return{root,get,click,events,storage,get reads(){return reads},get writes(){return writes}};
+ function clickLink(href){let prevented=false;const link=new El('link');link.setAttribute('href',href);root.events.click({target:{closest:selector=>selector==='a[href]'?link:null},preventDefault(){prevented=true}});return prevented}
+ return{root,get,click,clickLink,events,storage,get reads(){return reads},get writes(){return writes}};
 }
 const live=run({saved:['orders','orders','fake','inventory']});
 assert.equal(live.reads,1);assert.match(live.get('ve-pinned').html,/href="orders.html"/);assert(!live.get('ve-pinned').html.includes('fake'));
@@ -87,6 +88,7 @@ assert.match(dash.get('ve-drawer-nav').html,/href="orders.html"/);
 dash.click({}, {'data-ve-search':''});assert(dash.get('ve-search-dialog').open);
 const dashReview=run({host:'deploy-preview-44--leafy-panda-558fad.netlify.app',page:'dashboard'});
 assert.equal(dashReview.reads,0);assert.equal(dashReview.get('ve-main').html,'');assert.match(dashReview.get('ve-side-nav').html,/href="workspace-preview.html"/);assert.match(dashReview.get('ve-side-nav').html,/data-ve-route="orders"/);
+assert(dashReview.clickLink('/orders'));assert(dashReview.clickLink('payments.html'));assert(!dashReview.clickLink('workspace-preview.html'));assert(!dash.clickLink('/orders'));
 dashReview.click({veRoute:'billing'});assert.match(dashReview.get('ve-live').textContent,/No page opened/);assert.equal(dashReview.writes,0);
 const denied=run({host:'leafy-panda-558fad.netlify.app',isPreview:true});assert(denied.root.replaced);assert.equal(denied.reads,0);assert.equal(denied.writes,0);assert.match(denied.root.appended.textContent,/only available/);
 console.log('PASS: 20 fixed route links, localized search, favorites allowlist/cap, keyboard/modal contracts, navigation, preview no data/network/storage, production-preview denial, auth/Logout preservation and reduced-motion CSS.');

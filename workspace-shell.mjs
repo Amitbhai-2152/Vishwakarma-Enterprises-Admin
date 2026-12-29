@@ -65,14 +65,15 @@ function mount(){
  if(!allowed){root.replaceChildren();const p=document.createElement('p');p.className='ve-unavailable';p.textContent='The design preview is only available on a review deployment.';root.append(p);return}
  if(dashboardPage){
   $('ve-environment').textContent=contextFor(location.hostname);
-  if(dashboardReview)root.querySelectorAll('a[href="index.html"]').forEach(link=>link.setAttribute('href','workspace-preview.html'));
+  root.querySelectorAll('a[href="index.html"],a[href="/index.html"],a[href="/index"],a[href="/"]').forEach(link=>link.setAttribute('href',dashboardReview?'workspace-preview.html':'index.html'));
   $('ve-side-nav').innerHTML=navMarkup();$('ve-drawer-nav').innerHTML=navMarkup();
- }else{readPins();shell();$('ve-fallback')?.remove()}
+ }else{readPins();shell();$('ve-fallback')?.remove();if(!preview)root.querySelectorAll('a[href="/"]').forEach(link=>link.setAttribute('href','index.html'))}
  root.addEventListener('click',event=>{
   if(dashboardReview){
    const link=event.target.closest('a[href]');
    const path=link?.getAttribute('href');
-   if(path&&tools.some(t=>t.path===path)&&path!==dashboard.path){event.preventDefault();announce('Preview: '+tools.find(t=>t.path===path).name+' selected. No page opened.');return}
+   const target=tools.find(t=>[t.path,'/'+t.path,'/'+t.path.replace(/\.html$/,'')].includes(path));
+   if(target&&target.id!==dashboard.id){event.preventDefault();announce('Preview: '+target.name+' selected. No page opened.');return}
   }
   const btn=event.target.closest('button');if(!btn)return;
   if(btn.hasAttribute('data-ve-search')){if($('ve-mobile-menu').open)closeMenu();openSearch();return}
