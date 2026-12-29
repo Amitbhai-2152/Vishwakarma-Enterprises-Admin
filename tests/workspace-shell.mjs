@@ -62,7 +62,7 @@ function run({host='leafy-panda-558fad.netlify.app',isPreview=false,saved=null,p
  const get=id=>{if(!ids.has(id))ids.set(id,new El(id));return ids.get(id)};
  const root=get('ve-workspace');
  const doc={body:{dataset:{workspacePreview:isPreview?'true':'false',workspacePage:page}},documentElement:{classList:{contains:()=>false}},querySelector:()=>root,getElementById:get,activeElement:get('focus'),createElement:()=>new El('new'),addEventListener:(n,fn)=>events[n]=fn};
- const env={...model,document:doc,location:{hostname:host,search,assign:path=>navigations.push(path)},URLSearchParams,window:{matchMedia:()=>({addEventListener(){}})},Intl,Date,Set,Map,clearTimeout(){},setTimeout(){return 1},
+ const env={...model,document:doc,location:{hostname:host,search,assign:path=>navigations.push(path),replace:path=>navigations.push(path)},URLSearchParams,window:{matchMedia:()=>({addEventListener(){}})},Intl,Date,Set,Map,clearTimeout(){},setTimeout(){return 1},
  localStorage:{getItem(k){reads++;return storage.get(k)??null},setItem(k,v){writes++;storage.set(k,v)}},fetch(){throw Error('unexpected network')}};
  vm.runInNewContext(source,env);
  function click(dataset={},attrs={}){const button=new El('button');button.dataset=dataset;button.attrs=attrs;root.events.click({target:{closest:selector=>selector==='button'?button:null}})}
@@ -88,29 +88,65 @@ for(const t of model.tools){
  assert.equal(model.previewLinkTarget('/'+t.path.slice(0,-5),reviewHost),target);
  assert.equal(model.previewDestination(t.id,'leafy-panda-558fad.netlify.app'),null);
 }
-for(const id of ['products','billing','offers','setup'])assert.equal(model.previewDestination(id,reviewHost),'workspace-preview.html?tool='+id);
+for(const id of ['products','billing','offers','setup'])assert.equal(model.previewDestination(id,reviewHost),model.byId(id).path);
 for(const id of ['orders','controls','restrictions'])assert.match(model.previewDestination(id,reviewHost),/\?sample=1$/);
 for(const h of ['https://evil.example/orders.html','//evil.example/orders','orders.html?test=1','workspace-preview.html?tool=products','javascript:alert(1)'])assert.equal(model.previewLinkTarget(h,reviewHost),null);
 assert.equal(model.previewLinkTarget('/index',reviewHost),'workspace-preview.html');
 assert.equal(model.previewDestination('inventory','localhost'),'workspace-preview.html?tool=inventory');
 assert.equal(model.previewDestination('unknown',reviewHost),null);
 const locked=run({host:reviewHost,isPreview:true,search:'?tool=products'});
-assert.match(locked.get('ve-main').html,/<h1>Manage products<\/h1>/);
-assert.match(locked.get('ve-main').html,/requires the authenticated admin workspace/);
+assert.equal(locked.navigations.at(-1),'products.html');
 const links=['/index','orders.html','restriction-manager.html','products.html','https://example.com/'].map(h=>({href:h,getAttribute(){return this.href},setAttribute(k,v){this.href=v}}));
 model.mountPreviewNavigation({querySelectorAll:()=>links},reviewHost);
-assert.deepEqual(links.map(l=>l.href),['workspace-preview.html','orders.html?sample=1','restriction-manager.html?sample=1','workspace-preview.html?tool=products','https://example.com/']);
-sample.click({}, {'data-ve-search':''});sample.get('ve-search-input').value='dashboard';sample.get('ve-search-input').events.input();assert.match(sample.get('ve-search-results').html,/href="financial-overview.html"/);sample.click({}, {'data-ve-close-search':''});
+assert.deepEqual(links.map(l=>l.href),['workspace-preview.html','orders.html?sample=1','restriction-manager.html?sample=1','products.html','https://example.com/']);
+sample.click({}, {'data-ve-search':''});sample.get('ve-search-input').value='dashboard';sample.get('ve-search-input').events.input();assert.match(sample.get('ve-search-results').html,/href="financial-overview.html\?sample=1"/);sample.click({}, {'data-ve-close-search':''});
 sample.click({vePin:'orders'});assert.equal(sample.writes,0);
-sample.click({veRoute:'billing'});assert.equal(sample.navigations.at(-1),'workspace-preview.html?tool=billing');sample.click({veRoute:'orders'});assert.equal(sample.navigations.at(-1),'orders.html?sample=1');
+sample.click({veRoute:'billing'});assert.equal(sample.navigations.at(-1),'staff-price-code.html');sample.click({veRoute:'orders'});assert.equal(sample.navigations.at(-1),'orders.html?sample=1');
 const dash=run({page:'dashboard'});
 assert.equal(dash.reads,0);assert.equal(dash.get('ve-main').html,'');assert.match(dash.get('ve-side-nav').html,/href="financial-overview.html" aria-current="page"/);
 assert.match(dash.get('ve-drawer-nav').html,/href="orders.html"/);
 dash.click({}, {'data-ve-search':''});assert(dash.get('ve-search-dialog').open);
-const dashReview=run({host:'deploy-preview-44--leafy-panda-558fad.netlify.app',page:'dashboard'});
+const dashReview=run({host:reviewHost,page:'dashboard',search:'?sample=1'});
 assert.equal(dashReview.reads,0);assert.equal(dashReview.get('ve-main').html,'');assert.match(dashReview.get('ve-side-nav').html,/href="workspace-preview.html"/);assert.match(dashReview.get('ve-side-nav').html,/href="orders.html\?sample=1"/);
 assert(!dashReview.clickLink('orders.html?sample=1'));assert(!dashReview.clickLink('payments.html'));assert(!dashReview.clickLink('workspace-preview.html'));assert(!dash.clickLink('/orders'));
-dashReview.click({veRoute:'billing'});assert.equal(dashReview.navigations.at(-1),'workspace-preview.html?tool=billing');assert.equal(dashReview.writes,0);
+dashReview.click({veRoute:'billing'});assert.equal(dashReview.navigations.at(-1),'staff-price-code.html');assert.equal(dashReview.writes,0);
+// Independent baseline transcribed from the original main index and its linked
+// control/maintenance tools; verify actual names and destinations, not only self-consistency.
+const expected={
+ dashboard:['Smart Business Dashboard','financial-overview.html'],
+ orders:['Orders','orders.html'],payments:['Payments & Collections','payments.html'],
+ products:['Manage Products','products.html'],costs:['Purchase Price Manager','costs.html'],
+ expenses:['Expense Manager','expenses.html'],inventory:['Inventory','inventory.html'],
+ profit:['Financial Foundation','finance.html'],sales:['Business Analytics','sales.html'],
+ complaints:['Complaints','complaints.html'],offers:['Discounts & Offers','offers.html'],
+ controls:['Website Control Center','control-center.html'],billing:['Shop Price Code','staff-price-code.html'],
+ setup:['Connection Setup','setup.html'],health:['System Health','system-health.html'],
+ backup:['Backup & Recovery','backup-center.html'],delivery:['Delivery Manager','delivery-manager.html'],
+ restrictions:['Customer Restrictions','restriction-manager.html'],monitoring:['Automated Monitoring','monitoring.html'],
+ environment:['Environment Manager','environment-manager.html']
+};
+const authenticatedReview=run({host:reviewHost});
+const directDashboard=run({host:reviewHost,page:'dashboard'});
+const protectedIds=['products','billing','offers','setup'];
+for(const [id,[name,path]] of Object.entries(expected)){
+ const t=model.byId(id);assert.equal(t.name,name);assert.equal(t.path,path);
+ const samplePath=path+(protectedIds.includes(id)?'':'?sample=1');
+ assert.equal(model.previewDestination(id,reviewHost),samplePath);
+ for(const view of [live,authenticatedReview,directDashboard]){
+  assert(view.get('ve-side-nav').html.includes('href="'+path+'"'),id);
+  assert(view.get('ve-drawer-nav').html.includes('href="'+path+'"'),id);
+ }
+ for(const view of [sample,dashReview]){
+  assert(view.get('ve-side-nav').html.includes('href="'+(view===dashReview&&id==='dashboard'?path:samplePath)+'"'),id);
+ }
+ assert.equal(model.sampleReviewContext(reviewHost,'/'+path,'?sample=1'),!protectedIds.includes(id));
+ assert.equal(model.sampleReviewContext(reviewHost,'/'+path,''),false);
+ assert.equal(model.sampleReviewContext('leafy-panda-558fad.netlify.app','/'+path,'?sample=1'),false);
+}
+for(const path of ['/','/index','/index.html','/products.html','/setup.html','/offers.html','/staff-price-code.html'])assert.equal(model.sampleReviewContext(reviewHost,path,'?sample=1'),false);
+assert.equal(model.sampleReviewContext(reviewHost,'/complaints','?sample=1&test=1'),false);
+assert.equal(model.sampleReviewContext(reviewHost,'/workspace-preview.html',''),true);
+console.log('PASS: original main navigation labels/targets, all 20 authenticated and sample routes, protected pages direct, explicit sample-only routing.');
 const denied=run({host:'leafy-panda-558fad.netlify.app',isPreview:true});assert(denied.root.replaced);assert.equal(denied.reads,0);assert.equal(denied.writes,0);assert.match(denied.root.appended.textContent,/only available/);
 console.log('PASS: 20 fixed route links, localized search, favorites allowlist/cap, keyboard/modal contracts, navigation, preview no data/network/storage, production-preview denial, auth/Logout preservation and reduced-motion CSS.');
 

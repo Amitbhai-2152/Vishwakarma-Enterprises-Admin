@@ -2,6 +2,12 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-29 — Restore original admin destination parity (PR #44)
+
+- Audit the 16 original main home links and four existing nested tools; restore their original names and targets across desktop, drawer, search and pinned tools. Hosted review opens the original Product Editor, Shop Price Code, Discounts & Offers and Connection Setup instead of placeholder pages; legacy preview bookmarks redirect only to fixed known destinations. The editor HTML, shared editor scripts and styles are unchanged versus main; existing auth and preview publish denial remain in force.
+- Scope demo route rewriting to the explicitly entered sample workspace or sample tool query. Authenticated admin home and direct protected pages no longer inherit demo navigation. No changes to catalogue, production or TEST branch, backend functions or public website. Local loopback remains dashboard-only.
+- Verification: independent original-main route/name matrix and DOM-mocked authenticated/sample navigation, authentication and motion startup checks pass; hosted link/auth-gate smoke test and full CI pending at commit time. Owner login and catalogue view must be verified in the hosted authenticated review before merge. Revert this commit via review to roll back; no migration.
+
 ## Unreleased — 2026-12-29 — Fix review sidebar navigation (PR #44)
 
 - Replace simulated sidebar, pinned and search selections with fixed same-origin links to 16 isolated sample pages. Mobile shortcuts navigate, and supported sample-page Home and cross-tool links return to the review workspace. Four private-only tools (Product Editor, staff billing code, offers, setup) show a clear access notice; no authorization bypass. Loopback retains dashboard-only scope.

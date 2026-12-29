@@ -1,5 +1,5 @@
 import {mountNavigationIcons} from './workspace-icons.mjs?v=33a1';
-import {mountPreviewNavigation,contextFor} from './workspace-model.mjs';
+import {mountPreviewNavigation,sampleReviewContext} from './workspace-model.mjs';
 /* Phase 32H: finite, presentation-only motion shared by opted-in admin routes. */
 const boot=()=>{
  const root=document.documentElement,gsap=window.gsap;
@@ -120,16 +120,9 @@ const boot=()=>{
 };
 const startPresentation=()=>{
  mountNavigationIcons();
- // Do not change navigation in authenticated TEST sessions or private tools.
- if(contextFor(location.hostname)==='Review preview'){
-  const path=location.pathname.replace(/\.html$/,'');
-  const query=new URLSearchParams(location.search);
-  const privatePath=/^\/(?:products|staff-price-code|offers|setup)$/.test(path);
-  const liveTest=/^\/(?:control-center|restriction-manager)$/.test(path)&&query.get('sample')!=='1'
-   ||path==='/complaints'&&query.get('test')==='1'
-   ||path==='/orders'&&location.hostname==='deploy-preview-12--leafy-panda-558fad.netlify.app'&&query.get('sample')!=='1';
-  if(!privatePath&&!liveTest)mountPreviewNavigation(document,location.hostname);
- }
+ // Only the explicit public sample flow gets sample return links.
+ if(sampleReviewContext(location.hostname,location.pathname,location.search))
+  mountPreviewNavigation(document,location.hostname);
  boot();
 };
 if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',startPresentation,{once:true});else startPresentation();

@@ -1,8 +1,8 @@
-import {groups,tools,dashboard,byId,defaults,normalizeFavorites,searchTools,contextFor,previewAllowed,previewDestination,mountPreviewNavigation,iconMarkup} from './workspace-model.mjs';
+import {groups,tools,dashboard,byId,defaults,normalizeFavorites,searchTools,contextFor,previewAllowed,previewDestination,mountPreviewNavigation,sampleReviewContext,iconMarkup} from './workspace-model.mjs';
 
 const root=document.querySelector('#ve-workspace');
 const dashboardPage=document.body.dataset.workspacePage==='dashboard';
-const dashboardReview=dashboardPage&&previewAllowed(location.hostname);
+const dashboardReview=dashboardPage&&sampleReviewContext(location.hostname,'/financial-overview.html',location.search||'');
 const preview=document.body.dataset.workspacePreview==='true'||dashboardReview;
 const allowed=!preview||previewAllowed(location.hostname);
 const $=id=>document.getElementById(id);
@@ -14,7 +14,7 @@ const route=(t,content,cls='')=>'<a class="'+cls+'" href="'+(preview?previewDest
 const homeLink=content=>'<a class="ve-nav-link'+(dashboardPage?'':' ve-current')+'" href="'+(preview?'workspace-preview.html':'index.html')+'"'+(dashboardPage?'':' aria-current="page"')+'>'+content+'</a>';
 function navMarkup(){
  return homeLink('<span class="ve-nav-icon" aria-hidden="true">'+iconMarkup('home')+'</span><span>Workspace home</span>')+
- (dashboardPage?'<a class="ve-nav-link ve-current" href="financial-overview.html" aria-current="page"><span class="ve-nav-icon" aria-hidden="true">'+iconMarkup('dashboard')+'</span><span>Business dashboard</span></a>':route(dashboard,'<span class="ve-nav-icon" aria-hidden="true">'+iconMarkup('dashboard')+'</span><span>Business dashboard</span>','ve-nav-link'))+
+ (dashboardPage?'<a class="ve-nav-link ve-current" href="financial-overview.html" aria-current="page"><span class="ve-nav-icon" aria-hidden="true">'+iconMarkup('dashboard')+'</span><span>Smart Business Dashboard</span></a>':route(dashboard,'<span class="ve-nav-icon" aria-hidden="true">'+iconMarkup('dashboard')+'</span><span>Smart Business Dashboard</span>','ve-nav-link'))+
  groups.map((g,i)=>'<details class="ve-nav-group" '+(i<2?'open':'')+'><summary>'+'<i class="ve-group-icon" aria-hidden="true">'+iconMarkup(g.id)+'</i><b>'+esc(g.name)+'</b><span aria-hidden="true">'+iconMarkup('chevron')+'</span></summary><div>'+g.tools.map(t=>route(t,'<span class="ve-nav-icon" aria-hidden="true">'+iconMarkup(t.icon)+'</span><span>'+esc(t.name)+'</span>','ve-nav-link')).join('')+'</div></details>').join('');
 }
 function card(t){return '<article class="ve-tool-card">'+route(t,glyph(t)+'<span class="ve-tool-copy"><strong>'+esc(t.name)+'</strong><small>'+esc(t.description)+'</small></span><span class="ve-arrow" aria-hidden="true">'+iconMarkup('arrow')+'</span>','ve-tool-link')+'<button type="button" class="ve-pin" data-ve-pin="'+t.id+'" aria-label="Pin '+esc(t.name)+'" aria-pressed="'+favorites.includes(t.id)+'" title="Pin or unpin '+esc(t.name)+'"><span aria-hidden="true">'+iconMarkup('star')+'</span></button></article>'}
@@ -51,8 +51,8 @@ function shell(){
  const restricted=requested&&previewDestination(requested.id,location.hostname)==='workspace-preview.html?tool='+requested.id;
  const heading=restricted?esc(requested.name):preview?'Workspace design preview':'Business workspace';
  $('ve-environment').textContent=preview?'Review only':contextFor(location.hostname);
- $('ve-main').innerHTML='<section class="ve-hero"><div class="ve-hero-content"><p class="ve-kicker">Vishwakarma Enterprises</p><h1>'+heading+'</h1><p>'+ (restricted?'This tool requires the authenticated admin workspace. Private data and settings are not available in this review.':'Manage your shop, customers and website from one place.') +'</p><div class="ve-hero-actions">'+route(dashboard,'Open business dashboard <span aria-hidden="true">'+iconMarkup('arrow')+'</span>','ve-primary')+'<button type="button" class="ve-secondary" data-ve-search>Find a tool <span aria-hidden="true">'+iconMarkup('search')+'</span></button></div></div><div class="ve-hero-side"><div class="ve-date"><span aria-hidden="true">'+iconMarkup('clock')+'</span><span id="ve-date"></span></div><div class="ve-hero-summary"><span class="ve-summary-icon" aria-hidden="true">'+iconMarkup('dashboard')+'</span><div><strong>Sales, payments & stock</strong><small>Open your dashboard for verified business figures.</small></div></div>'+route(byId('billing'),'Shop billing code <span aria-hidden="true">'+iconMarkup('arrow')+'</span>','ve-hero-shortcut')+'</div></section>'+
- (preview?'<p class="ve-preview-note">Design preview only. Open supported tools with fictional sample data. Private-only tools show an access notice; no real business records or production actions are used.</p>':'')+
+ $('ve-main').innerHTML='<section class="ve-hero"><div class="ve-hero-content"><p class="ve-kicker">Vishwakarma Enterprises</p><h1>'+heading+'</h1><p>'+ (restricted?'This tool needs the hosted review or authenticated admin workspace.':'Manage your shop, customers and website from one place.') +'</p><div class="ve-hero-actions">'+route(dashboard,'Open business dashboard <span aria-hidden="true">'+iconMarkup('arrow')+'</span>','ve-primary')+'<button type="button" class="ve-secondary" data-ve-search>Find a tool <span aria-hidden="true">'+iconMarkup('search')+'</span></button></div></div><div class="ve-hero-side"><div class="ve-date"><span aria-hidden="true">'+iconMarkup('clock')+'</span><span id="ve-date"></span></div><div class="ve-hero-summary"><span class="ve-summary-icon" aria-hidden="true">'+iconMarkup('dashboard')+'</span><div><strong>Sales, payments & stock</strong><small>Open your dashboard for verified business figures.</small></div></div>'+route(byId('billing'),'Shop Price Code <span aria-hidden="true">'+iconMarkup('arrow')+'</span>','ve-hero-shortcut')+'</div></section>'+
+ (preview?'<p class="ve-preview-note">Design preview only. Sample tools use fictional records. Manage Products, Discounts &amp; Offers and Connection Setup open their original authenticated pages. Shop Price Code opens its existing production-only access screen. <a href="admin-login.html?return=index.html">Sign in to the full admin workspace</a>.</p>':'')+
  '<section class="ve-section"><div class="ve-section-heading"><div><h2>Your pinned tools</h2><p>Star up to six tools for faster access.</p></div><a class="ve-text-link" href="#ve-directory">All tools ↓</a></div><div id="ve-pinned" class="ve-tool-grid"></div></section>'+
  '<section class="ve-section" id="ve-directory"><div class="ve-section-heading"><div><h2>All management tools</h2><p>Find everything by business function.</p></div><button type="button" class="ve-outline" data-ve-search>Search tools</button></div><div class="ve-dashboard-row">'+card(dashboard)+'</div>'+groups.map(g=>'<section class="ve-group" aria-label="'+esc(g.name)+'"><h3>'+iconMarkup(g.id)+'<span>'+esc(g.name)+'</span></h3><div class="ve-tool-grid">'+g.tools.map(card).join('')+'</div></section>').join('')+'</section>'+
  '<footer class="ve-footer"><span>Vishwakarma Enterprises · Private management workspace</span><span>Billing, publishing and configuration remain protected in their own tools.</span></footer>';
@@ -62,6 +62,11 @@ function shell(){
  renderPins();
 }
 function mount(){
+ // Repair old bookmarked review-placeholder links without changing the editor.
+ if(preview&&!dashboardPage&&contextFor(location.hostname)==='Review preview'){
+  const oldTool=byId(new URLSearchParams(location.search||'').get('tool'));
+  if(oldTool){location.replace(previewDestination(oldTool.id,location.hostname));return;}
+ }
  if(!allowed){root.replaceChildren();const p=document.createElement('p');p.className='ve-unavailable';p.textContent='The design preview is only available on a review deployment.';root.append(p);return}
  if(dashboardPage){
   $('ve-environment').textContent=contextFor(location.hostname);

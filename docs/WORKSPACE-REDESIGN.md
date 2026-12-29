@@ -4,18 +4,18 @@ The redesigned admin covers the workspace, business dashboard and 19 eligible ma
 
 ## Review before merge
 
-Use the [workspace design preview](https://deploy-preview-44--leafy-panda-558fad.netlify.app/workspace-preview.html). It is allowed only on the exact review host pattern or loopback, has a no-connect CSP, stores no workspace preferences and opens 16 existing sample pages, including the dashboard, orders, payments, inventory, finance, controls and maintenance. Product Editor, shop billing code, offers and connection setup show a private-access notice instead of accessing authenticated tools. The dashboard shows fictional figures, performs no business requests on review hosts and returns to the workspace preview. Do not enter real customer details or send real reminders using sample tools.
+Use the [workspace design preview](https://deploy-preview-44--leafy-panda-558fad.netlify.app/workspace-preview.html). It is allowed only on the exact review host pattern or loopback, has a no-connect CSP, stores no workspace preferences and opens 16 existing sample pages, including the dashboard, orders, payments, inventory, finance, controls and maintenance. The hosted preview links to the original Product Editor, Shop Price Code, Discounts & Offers and Connection Setup pages, with their existing authentication and production-only guards. Sign in to the full review admin using the existing login; do not publish from a preview. The original Product Editor loads its catalogue through its existing authorized workflow, and its server rejects preview publishing. The dashboard shows fictional figures, performs no business requests on review hosts and returns to the workspace preview. Do not enter real customer details or send real reminders using sample tools.
 
-- [Business dashboard sample](https://deploy-preview-44--leafy-panda-558fad.netlify.app/financial-overview.html)
+- [Business dashboard sample](https://deploy-preview-44--leafy-panda-558fad.netlify.app/financial-overview.html?sample=1)
 - [Order management sample (PR #44)](https://deploy-preview-44--leafy-panda-558fad.netlify.app/orders.html?sample=1)
-- [Payment collection sample](https://deploy-preview-44--leafy-panda-558fad.netlify.app/payments.html)
-- [Inventory sample](https://deploy-preview-44--leafy-panda-558fad.netlify.app/inventory.html)
+- [Payment collection sample](https://deploy-preview-44--leafy-panda-558fad.netlify.app/payments.html?sample=1)
+- [Inventory sample](https://deploy-preview-44--leafy-panda-558fad.netlify.app/inventory.html?sample=1)
 
 ### Owner acceptance checklist
 
 - **Phone:** At 320–430 CSS pixels, verify readable text, single-column tools, thumb-sized controls, bottom navigation, menu and search dialog. Rotate once; no page-wide horizontal scrolling, clipped button or overlapping fixed controls. Test on the actual shop phone.
 - **Desktop/tablet:** At 768, 1024 and 1440 CSS pixels, verify card alignment, sidebar groups, accessible focus and dashboard charts. Switch light/dark and reload the real authenticated workspace; preference is browser-local. Workspace sample intentionally does not persist preferences.
-- **Navigation:** Search English/Hindi terms, e.g. payments, stock, बाकी भुगतान, डिलीवरी; use keyboard Ctrl/Cmd+K and Escape. Pin/unpin up to six tools. In the hosted design preview, 16 supported tools open sample pages and their Home links return to the workspace. Four private-only tools show an access notice. Dedicated TEST and production routes remain unchanged.
+- **Navigation:** Search English/Hindi terms, e.g. payments, stock, बाकी भुगतान, डिलीवरी; use keyboard Ctrl/Cmd+K and Escape. Pin/unpin up to six tools. In the hosted design preview, 16 supported tools open sample pages and their Home links return to the workspace. Four protected tools open their exact original destinations; owner sign-in is required where applicable. The authenticated review home uses the original main routes without sample URL rewriting. Dedicated TEST and production routes remain unchanged.
 - **Motion:** Enable the operating system's reduced-motion preference and confirm the interface remains usable with no motion dependency. On touch, the hero entrance remains finite and the desktop scroll scrub is skipped.
 - **Sample workflows:** Review order status/detail, payment balance and sample reminder, inventory filter and entry, dashboard period selection and sample CSV. No real transactions or WhatsApp reminders should be sent from a review.
 - **Before merging:** Require Netlify deploy-preview success and the existing GitHub security/full offline regression workflow success. Verify the changed-file list excludes Product Editor files, catalogue data, backend functions and customer/public repository changes.
