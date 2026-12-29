@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import {tools,sampleReviewContext,mountPreviewNavigation,mountAdminHomeNavigation} from '../workspace-model.mjs';
+import {groups,tools,sampleReviewContext,mountPreviewNavigation,mountAdminHomeNavigation} from '../workspace-model.mjs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const script=read('motion-system.mjs');
 const shared=['operations-motion','inventory-motion','finance-studio','management-studio','maintenance-studio'];
@@ -43,23 +43,32 @@ for(const [pathname,search,expected] of [
 }
 console.log('PASS: actual motion startup never redirects authenticated home/private pages; explicit sample flow preserves original tools.');
 
-// Shared nav: all 20 original tool links on every tool route, not merely the
-// workspace. The dashboard keeps its full existing sidebar/drawer.
-const {toolNavigationMarkup,toolForPath,mountToolNavigation}=await import('../workspace-tool-nav.mjs');
+// Exact sibling route parity from the original workspace categories.
+const {toolNavigationMarkup,toolForPath,mountToolNavigation,isLegacyNavigation}=await import('../workspace-tool-nav.mjs');
+const expectedGroups=[
+ ['orders','payments','billing','complaints'],
+ ['products','inventory','costs','offers'],
+ ['sales','profit','expenses'],
+ ['controls','delivery','restrictions'],
+ ['health','monitoring','backup','environment','setup']
+];
+assert.deepEqual(groups.map(g=>g.tools.map(t=>t.id)),expectedGroups);
 for(const current of tools){
  for(const hostname of ['leafy-panda-558fad.netlify.app','deploy-preview-44--leafy-panda-558fad.netlify.app','ve-test-workspace--leafy-panda-558fad.netlify.app']){
-  for(const search of ['', '?sample=1']){
-   const pathname='/'+current.path,html=toolNavigationMarkup({hostname,pathname,search});
-   assert.equal(toolForPath('/'+current.path.slice(0,-5))?.id,current.id);
-   if(current.id==='dashboard'){assert.equal(html,'');continue;}
-   const all=html.slice(0,html.indexOf('class="ve-tn-dashboard"'));
-   for(const t of tools){
-    const target=sampleReviewContext(hostname,pathname,search)&&!['products','billing','offers','setup'].includes(t.id)?t.path+'?sample=1':t.path;
-    assert(all.includes('href="'+target+'"'),current.id+' -> '+t.id+' '+hostname+search);
+  for(const search of ['', '?sample=1','?sample=1&test=1']){
+   for(const pathname of ['/'+current.path,'/'+current.path.slice(0,-5)]){
+    const html=toolNavigationMarkup({hostname,pathname,search});
+    assert.equal(toolForPath(pathname)?.id,current.id);
+    if(current.id==='dashboard'){assert.equal(html,'');continue;}
+    const sample=sampleReviewContext(hostname,pathname,search);
+    const expected=expectedGroups.find(g=>g.includes(current.id)).filter(id=>id!==current.id).map(id=>{
+     const t=tools.find(t=>t.id===id);
+     return sample&&!['products','billing','offers','setup'].includes(id)?t.path+'?sample=1':t.path;
+    });
+    assert.deepEqual([...html.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),[sample?'workspace-preview.html':'index.html',...expected],current.id+' '+hostname+search);
+    assert.equal((html.match(/aria-current="page"/g)||[]).length,1);
+    assert.doesNotMatch(html,/All tools|ve-tn-groups|<details|workspace-preview\.html\?tool=/);
    }
-   assert.match(all,/aria-current="page"/);assert.equal((all.match(/aria-current="page"/g)||[]).length,1);
-   assert(!all.includes('workspace-preview.html?tool='));
-   assert.match(html,/All tools/);assert.match(html,/ve-tn-groups/);
   }
  }
 }
@@ -73,11 +82,17 @@ assert.match(read('workspace-tool-nav.css'),/@media print/);
 assert.match(read('workspace-tool-nav.css'),/prefers-reduced-motion:reduce/);
 assert.match(script,/import '\.\/workspace-tool-nav\.mjs'/);
 assert.doesNotMatch(read('workspace-tool-nav.mjs'),/\b(fetch|XMLHttpRequest|localStorage|sessionStorage|preventDefault|sendBeacon)\b/);
-let inserted,style,events={};
-const doc={querySelector:()=>null,head:{append(el){style=el}},createElement(tag){return {tag,setAttribute(k,v){this[k]=v},querySelectorAll(){return []}}},addEventListener(k,v){events[k]=v}};
-const oldText={nodeType:3,textContent:'All tools'},oldHome={textContent:'All tools',getAttribute(){return 'index.html'},childNodes:[oldText],querySelectorAll(){return []}};
-const header={after(el){inserted=el},querySelectorAll(){return [oldHome]}};
+let inserted,style;
+const doc={querySelector:()=>null,head:{append(el){style=el}},createElement(tag){return {tag,setAttribute(k,v){this[k]=v}}}};
+const makeLink=(href,text,id='')=>({href,textContent:text,id,hidden:false,classes:[],getAttribute(){return this.href},classList:{contains(){return false},add(c){this.owner.classes.push(c)} }});
+const links=[makeLink('index.html','All tools'),makeLink('offers.html','Offers'),makeLink('payments.html','Payments'),makeLink('setup.html','GitHub Login','setupLink'),makeLink('setup.html','GitHub connection'),makeLink('https://example.com','Orders'),makeLink('orders.html','Orders','workflowAction'),makeLink('index.html','Vishwakarma Enterprises Admin workspace')];
+for(const link of links)link.classList.owner=link;
+const header={after(el){inserted=el},querySelectorAll(){return links}};
 doc.querySelector=selector=>selector==='body > header'?header:null;
-mountToolNavigation(doc,{hostname:'leafy-panda-558fad.netlify.app',pathname:'/products.html',search:''});
-assert.equal(oldText.textContent,'Workspace home');assert.equal(inserted.tag,'nav');assert.equal(inserted['aria-label'],'All management tools');assert.equal(style.href,'workspace-tool-nav.css');assert.match(inserted.innerHTML,/href="products.html" aria-current="page"/);assert.match(inserted.innerHTML,/href="finance.html"/);
-console.log('PASS: every tool has complete same-origin navigation, active state, all groups, safe sample/auth contexts, protected editor integration, mobile and print rules.');
+mountToolNavigation(doc,{hostname:'leafy-panda-558fad.netlify.app',pathname:'/orders.html',search:''});
+assert.deepEqual(links.map(l=>l.hidden),[true,true,true,false,false,false,false,false]);
+assert.equal(inserted.tag,'nav');assert.equal(inserted['aria-label'],'Daily operations navigation');assert.equal(style.href,'workspace-tool-nav.css');
+assert.match(inserted.innerHTML,/href="payments.html"/);assert.doesNotMatch(inserted.innerHTML,/href="(?:orders|offers|finance)\.html"/);
+assert.equal(isLegacyNavigation('control-center.html','← Controls'),true);
+assert.equal(isLegacyNavigation('/system-health?sample=1','System health ↗'),true);
+console.log('PASS: exact original category siblings only (current tool excluded), 342 route/context cases, protected editor integration, legacy shortcut suppression, GitHub action preservation, mobile and print rules.');

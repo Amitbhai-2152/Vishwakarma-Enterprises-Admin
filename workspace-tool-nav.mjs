@@ -1,7 +1,6 @@
 import {groups,tools,dashboard,iconMarkup,previewDestination,sampleReviewContext} from './workspace-model.mjs';
 
-/* Shared, presentation-only navigation. Does not intercept business controls,
-   read records, change authentication, or send service requests. */
+/* Presentation-only navigation, derived from the same groups as Workspace Home. */
 export function toolForPath(pathname){
  const path=String(pathname).replace(/^\//,'').replace(/\/$/,'').replace(/\.html$/,'');
  return tools.find(t=>t.path.slice(0,-5)===path)||null;
@@ -9,14 +8,32 @@ export function toolForPath(pathname){
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function toolNavigationMarkup({hostname,pathname,search=''}){
  const current=toolForPath(pathname);
- if(!current||current.id===dashboard.id)return '';
+ const group=groups.find(g=>g.tools.some(t=>t.id===current?.id));
+ if(!group||current.id===dashboard.id)return '';
  const sample=sampleReviewContext(hostname,pathname,search);
- const dest=t=>sample?previewDestination(t.id,hostname):t.path;
- const link=t=>'<a class="ve-tn-link" href="'+dest(t)+'"'+(t.id===current.id?' aria-current="page"':'')+'>'+iconMarkup(t.icon)+'<span>'+esc(t.name)+'</span></a>';
- const heading=g=>'<h3>'+iconMarkup(g.id)+'<span>'+esc(g.name)+'</span></h3>';
- const allGroups=groups.map(g=>'<section class="ve-tn-section">'+heading(g)+g.tools.map(link).join('')+'</section>').join('');
- const groupMenu=g=>'<details class="ve-tn-group"><summary>'+iconMarkup(g.id)+'<span>'+esc(g.name)+'</span>'+iconMarkup('chevron')+'</summary><div class="ve-tn-dropdown">'+g.tools.map(link).join('')+'</div></details>';
- return '<div class="ve-tn-inner"><details class="ve-tn-all"><summary>'+iconMarkup('menu')+'<span>All tools</span>'+iconMarkup('chevron')+'</summary><div class="ve-tn-panel"><div class="ve-tn-panel-title"><strong>Management tools</strong><span>Current: '+esc(current.name)+'</span></div><div class="ve-tn-grid"><section class="ve-tn-section ve-tn-overview"><h3>Overview</h3><a class="ve-tn-link" href="'+(sample?'workspace-preview.html':'index.html')+'">'+iconMarkup('home')+'<span>Workspace home</span></a>'+link(dashboard)+'</section>'+allGroups+'</div></div></details><a class="ve-tn-dashboard" href="'+dest(dashboard)+'">'+iconMarkup('dashboard')+'<span>Dashboard</span></a><div class="ve-tn-groups">'+groups.map(groupMenu).join('')+'</div><span class="ve-tn-current" title="'+esc(current.name)+'">'+iconMarkup(current.icon)+'<span>'+esc(current.name)+'</span></span></div>';
+ const home=sample?'workspace-preview.html':'index.html';
+ const siblings=group.tools.filter(t=>t.id!==current.id);
+ const link=t=>'<a class="ve-tn-link" href="'+(sample?previewDestination(t.id,hostname):t.path)+'">'+iconMarkup(t.icon)+'<span>'+esc(t.name)+'</span></a>';
+ return '<div class="ve-tn-inner"><div class="ve-tn-context"><a class="ve-tn-home" href="'+home+'">'+iconMarkup('home')+'<span>Workspace home</span></a><div class="ve-tn-location">'+iconMarkup(group.id)+'<div><span class="ve-tn-category">'+esc(group.name)+'</span><strong aria-current="page">'+esc(current.name)+'</strong></div></div></div><div class="ve-tn-links" aria-label="Other '+esc(group.name)+' tools">'+siblings.map(link).join('')+'</div></div>';
+}
+
+// Supersede the original header's management shortcuts, not workflow actions.
+// Explicit route + label pairs limit this to the legacy navigation we audited.
+const legacyLabels={
+ dashboard:['dashboard','business dashboard'],
+ orders:['orders'],payments:['payments'],inventory:['inventory'],offers:['offers'],
+ costs:['purchase costs','purchase prices'],expenses:['expenses'],sales:['analytics','reports'],
+ profit:['order profit'],controls:['controls','control center'],environment:['environment'],
+ health:['system health']
+};
+export function isLegacyNavigation(href,label){
+ if(typeof href!=='string')return false;
+ const clean=href.replace(/\?sample=1$/,'');
+ const name=String(label).trim().replace(/^←\s*|\s*↗$/g,'').toLowerCase();
+ if(/^(?:\/|\/?index(?:\.html)?|\/?workspace-preview(?:\.html)?)$/.test(clean))
+  return ['all tools','dashboard','workspace home'].includes(name);
+ const target=toolForPath(clean);
+ return !!target&&!!legacyLabels[target.id]?.includes(name);
 }
 export function mountToolNavigation(doc,loc){
  const markup=toolNavigationMarkup(loc);
@@ -26,29 +43,25 @@ export function mountToolNavigation(doc,loc){
  if(!doc.querySelector('link[href="workspace-tool-nav.css"]')){
   const style=doc.createElement('link');style.rel='stylesheet';style.href='workspace-tool-nav.css';doc.head.append(style);
  }
- const nav=doc.createElement('nav');nav.className='ve-tool-nav';nav.setAttribute('aria-label','All management tools');nav.innerHTML=markup;
+ const current=toolForPath(loc.pathname);
+ const sample=sampleReviewContext(loc.hostname,loc.pathname,loc.search);
+ const group=groups.find(g=>g.tools.some(t=>t.id===current.id));
+ const nav=doc.createElement('nav');nav.className='ve-tool-nav';nav.setAttribute('aria-label',group.name+' navigation');nav.innerHTML=markup;
  header.after(nav);
- // Older page headers used "All tools" or "Dashboard" for the workspace-home
- // link. Keep the destination and icons, but avoid two misleading same labels.
  for(const link of header.querySelectorAll('a[href]')){
-  if(!/^(?:\/|\/?index(?:\.html)?|\/?workspace-preview(?:\.html)?)$/.test(link.getAttribute('href')))continue;
-  const old=/^(?:←\s*)?(?:All tools|Dashboard)$/i;
-  if(!old.test(link.textContent.trim()))continue;
-  const textNode=[...link.childNodes].find(n=>n.nodeType===3&&old.test(n.textContent.trim()));
-  const textSpan=[...link.querySelectorAll('span')].find(n=>!n.children.length&&old.test(n.textContent.trim()));
-  if(textNode)textNode.textContent='Workspace home';
-  else if(textSpan)textSpan.textContent='Workspace home';
+  const href=link.getAttribute('href');
+  // Brand links on the former Control Center child pages now return to the workspace.
+  // Other brand links and every identified action (e.g. GitHub Login) stay intact.
+  if(['delivery','restrictions','environment'].includes(current.id)&&link.classList.contains('brand')&&toolForPath(href.replace(/\?sample=1$/,''))?.id==='controls'){
+   link.setAttribute('href',sample?'workspace-preview.html':'index.html');
+   link.setAttribute('aria-label','Vishwakarma Enterprises — workspace home');
+   const subtitle=link.querySelector('small');if(subtitle)subtitle.textContent='Admin workspace';
+   continue;
+  }
+  if(link.id||!isLegacyNavigation(href,link.textContent))continue;
+  link.hidden=true;
+  link.classList.add('ve-tn-superseded');
  }
-
- const details=[...nav.querySelectorAll('details')];
- const close=except=>details.forEach(d=>{if(d!==except)d.open=false});
- for(const d of details)d.addEventListener('toggle',()=>{if(d.open)close(d)});
- doc.addEventListener('click',event=>{if(!nav.contains(event.target))close()});
- doc.addEventListener('keydown',event=>{
-  if(event.key!=='Escape')return;
-  const open=details.find(d=>d.open);
-  if(open){close();open.querySelector('summary')?.focus();}
- });
 }
 if(typeof document!=='undefined'){
  const start=()=>mountToolNavigation(document,location);

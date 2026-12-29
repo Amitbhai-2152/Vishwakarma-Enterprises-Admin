@@ -2,6 +2,12 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-29 — Category-local navbar correction (PR #44)
+
+- Owner clarified that a tool page should link only to other tools in its own workspace category, not to every tool. Replace the global menu with a direct sibling-only bar derived from the original five groups, current-tool label, and Workspace home return. Responsive wrapping/two-column mobile links, semantic icons, light/dark contrast, keyboard focus and reduced-motion styling.
+- Hide only audited legacy header navigation shortcuts superseded by the new bar; retain GitHub connection/login actions, identified workflow controls and all business handlers. Normalize the three former Control Center child brand links to Workspace home. Workspace and overview dashboard retain their original complete navigation. No edits to Product Editor HTML/scripts/data, business logic, security, public repository or dedicated TEST branch.
+- Verification: 342 exact category/context/route cases and 16 available local design, preview and regression suites passed; standalone sales-report test could not run in the partial checkout because server files are absent. Complete GitHub CI, Netlify review deployment and hosted/mobile acceptance pending. Revert this commit for rollback; no migration or data changes.
+
 ## Unreleased — 2026-12-29 — Shared cross-tool navigation (PR #44)
 
 - Owner requested every subcategory navbar include direct links to all management tools. Add one shared navigation bar below each existing tool header: grouped quick menus on wide screens, an all-tools directory at every size, dashboard shortcut, active-tool label, keyboard Escape/outside close, light/dark styling, touch targets and print exclusion. Dashboard and workspace already have complete navigation and retain it.
