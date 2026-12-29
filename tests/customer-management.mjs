@@ -59,3 +59,29 @@ assert.match(read('customers.html'),/Sending and contact export are disabled/);
 assert.match(read('netlify.toml'),/for = "\/customers\.html"[\s\S]*?Cache-Control = "no-store"/);
 assert.match(read('apps-script/OrdersProduction.gs'),/crmCleanAction\(p\)/);assert.match(read('apps-script/OrdersProduction.gs'),/return crmProcess\(p,orders,history\)/);
 console.log('PASS: read-only grouping, shared/invalid phone handling, address/history, segments, signed owner production gate, preview denial, bounded inputs, no marketing send, masked directory and private no-store.');
+
+// Global rankings use actual completion dates and do not depend on the directory page.
+const rankReq={action:'customerLeaderboard',mode:'VALUE',period:'ALL'};
+const {checkedLeaderboard,checkedRecord}=await import('../netlify/functions/lib/customer-model.mjs');
+history.get(sources[0].row[0])[0]={...done,at:at(100).toISOString()};history.get(sources[1].row[0])[0]={...done,at:at(1).toISOString()};
+assert.equal(checkedLeaderboard(evaluate(rankReq).leaderboard,rankReq).rows[0].completed,2);
+assert.equal(evaluate({...rankReq,period:'7'}).leaderboard.rows[0].completed,1);
+for(let i=10;i<40;i++){const r=row(i,'Fixture '+i,'90000000'+String(i).padStart(2,'0'),2);r.row[2]='VE-000000'+String(i).padStart(2,'0');orders.set(r.row[0],r);history.set(r.row[0],[{...done,at:at(1).toISOString(),totalPaise:i*10000}]);}
+const global=evaluate(rankReq).leaderboard;assert.equal(global.total,31);assert.equal(global.rows[0].id,'VE-000039');assert.equal(global.rows.length,10);assert.equal(evaluate({...rankReq,mode:'ORDERS'}).leaderboard.rows[0].id,'VE-000002');
+assert.throws(()=>checkedLeaderboard({...global,rows:[...global.rows].reverse()},rankReq));assert.throws(()=>customerAction({...rankReq,period:'FOREVER'}));
+assert.equal((await handler(req(rankReq),validContext)).status,200);
+// Mock dedicated sheet only; registered order fixtures are not written.
+const cells=[['Customer key','Record JSON','Revision','Updated at']];let writes=0;
+const sheet={getLastRow:()=>cells.length,getRange:(r,c,n,w)=>({getValues:()=>cells.slice(r-1,r-1+n).map(row=>row.slice(c-1,c-1+w)),setValues:v=>{writes++;cells[r-1]=v[0];}})};
+ctx.SpreadsheetApp={flush:()=>{}};ctx.sheet=sheet;ctx.enabled=true;
+vm.runInContext(read('apps-script/CustomerRecords.gs')+'\nproductionBook=()=>({getSheetByName:()=>sheet});prop=()=>enabled?"true":"";',ctx);
+const recordReq={action:'customerRecord',id:profileReq.id,reference:profileReq.reference};
+const initial=evaluate(recordReq).record;assert.equal(initial.revision,0);assert.equal(initial.consent,'UNKNOWN');
+const save={...recordReq,action:'saveCustomerRecord',revision:0,tags:'=fixture',notes:'@fixture',consent:'OPT_IN',source:'Fictional explicit consent',attested:true};
+const saved=checkedRecord(evaluate(save).record,save);assert.equal(saved.revision,1);assert.equal(writes,1);assert(cells[1][1].startsWith('{'));assert.equal(evaluate(recordReq).record.notes,'@fixture');
+assert.throws(()=>evaluate(save),/STALE/);assert.throws(()=>evaluate({...save,revision:1,attested:false}),/BAD_REQUEST/);assert.equal(writes,1);
+ctx.enabled=false;assert.throws(()=>evaluate({...save,revision:1}),/UNCONFIGURED/);assert.equal(writes,1);
+assert.equal((await handler(req({...save,revision:1}),validContext)).status,403);
+assert.equal((await handler(req(recordReq),validContext)).status,200);
+assert.equal(sampleCustomers(rankReq).rows[0].buyer,'Sample household A');
+console.log('PASS: global rank beyond 25, period, frequency/value tie order, strict rank response, dedicated metadata, revision conflict, formula-safe JSON, explicit opt-in and disabled write gates.');

@@ -2,8 +2,11 @@
 // No writes, consent inference, contact exports, or messages.
 const CRM_SEGMENTS=['ALL','REPEAT','ONE_REQUEST','INACTIVE','NO_COMPLETED','NO_VALID_MOBILE'];
 const CRM_PAGE_SIZE=25;
+const CRM_PERIODS=["ALL","7","30","90","365"];
 function crmCleanAction(p){
-  return keys(p,['action','page','query','segment'])&&p.action==='customerDirectory'&&integer(p.page,1,1000)&&textValue(p.query,80)&&CRM_SEGMENTS.includes(p.segment) ||
+  return keys(p,['action','mode','period'])&&p.action==='customerLeaderboard'&&['ORDERS','VALUE'].includes(p.mode)&&CRM_PERIODS.includes(p.period) ||
+    (typeof crmRecordAction==='function'&&crmRecordAction(p)) ||
+    keys(p,['action','page','query','segment'])&&p.action==='customerDirectory'&&integer(p.page,1,1000)&&textValue(p.query,80)&&CRM_SEGMENTS.includes(p.segment) ||
     keys(p,['action','id','reference','page'])&&p.action==='customerProfile'&&validId(p.id)&&validRef(p.reference)&&integer(p.page,1,1000);
 }
 function crmMobile(raw){
@@ -16,7 +19,7 @@ function crmGroups(orders,history){
   const groups=new Map();
   for(const source of orders.values()){
     const r=source.row,mobile=crmMobile(r[6]),groupKey=mobile?'m:'+mobile:'o:'+r[0],s=summary(source,history.get(r[0])||[]);
-    const entry={id:s.id,reference:s.reference,created:s.created,status:s.status,totalPaise:s.totalPaise,method:s.method,buyer:crmText(r[5],72),address:crmText(r[8],280)};
+    const entry={id:s.id,reference:s.reference,created:s.created,status:s.status,completedAt:s.status==='COMPLETED'?currentState(history.get(r[0])||[]).at:null,totalPaise:s.totalPaise,method:s.method,buyer:crmText(r[5],72),address:crmText(r[8],280)};
     if(!groups.has(groupKey))groups.set(groupKey,{mobile,entries:[]});
     groups.get(groupKey).entries.push(entry);
   }
@@ -37,6 +40,13 @@ function crmPage(rows,page){const total=rows.length,actual=Math.min(page,Math.ma
 function crmProcess(p,orders,history,now=Date.now()){
   if(!crmCleanAction(p))fail('BAD_REQUEST');
   const groups=crmGroups(orders,history);
+  if(p.action==='customerLeaderboard'){
+    const cutoff=p.period==='ALL'?-Infinity:now-Number(p.period)*86400000;
+    const rows=groups.map(g=>{const completed=g.entries.filter(e=>e.status==='COMPLETED'&&(p.period==='ALL'||Date.parse(e.completedAt)>=cutoff&&Date.parse(e.completedAt)<=now));
+      const {id,reference,buyer,mobileMasked}=g.summary;return {id,reference,buyer,mobileMasked,completed:completed.length,completedValuePaise:completed.reduce((n,e)=>n+e.totalPaise,0)};}).filter(r=>r.completed>0);
+    rows.sort((a,b)=>p.mode==='VALUE'?b.completedValuePaise-a.completedValuePaise||b.completed-a.completed||a.id.localeCompare(b.id):b.completed-a.completed||b.completedValuePaise-a.completedValuePaise||a.id.localeCompare(b.id));
+    return {leaderboard:{mode:p.mode,period:p.period,total:rows.length,rows:rows.slice(0,10),asOf:new Date(now).toISOString()}};
+  }
   if(p.action==='customerDirectory'){
     const counts=Object.fromEntries(CRM_SEGMENTS.map(seg=>[seg,groups.filter(g=>crmMatches(g,seg,now)).length]));
     const query=p.query.trim().toLowerCase(),digits=crmMobile(query)||query.replace(/[\s()+-]/g,'');
@@ -47,6 +57,7 @@ function crmProcess(p,orders,history,now=Date.now()){
   if(!source||source.row[2]!==p.reference)fail('NOT_FOUND');
   const mobile=crmMobile(source.row[6]),g=groups.find(x=>mobile?x.mobile===mobile:x.entries.some(e=>e.id===p.id&&e.reference===p.reference));
   if(!g)fail('NOT_FOUND');
+  if(p.action==='customerRecord'||p.action==='saveCustomerRecord'){if(g.summary.id!==p.id||g.summary.reference!==p.reference)fail('STALE');return crmRecordProcess(p,g,now);}
   const location=g.entries.find(e=>e.address);
   const rows=g.entries.map(({id,reference,created,status,totalPaise,method})=>({id,reference,created,status,totalPaise,method}));
   return {profile:{customer:g.summary,mobile:g.mobile,address:location?.address||'',addressAt:location?.created||null,aliases:[...new Set(g.entries.map(e=>e.buyer).filter(Boolean))].slice(0,10),history:crmPage(rows,p.page)}};

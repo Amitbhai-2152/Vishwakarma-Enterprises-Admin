@@ -1,12 +1,12 @@
 import {translateLabel} from './admin-language-dictionary.mjs';
-import {sampleCustomers} from './customers-demo.mjs';
+import {sampleCustomers,clearSampleRecords} from './customers-demo.mjs';
 const $=id=>document.getElementById(id);
 const live=location.origin==='https://leafy-panda-558fad.netlify.app';
 const label=s=>translateLabel(s,document.documentElement.lang);
 const inr=n=>n==null?'—':new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(n/100);
 const date=s=>s?new Intl.DateTimeFormat(document.documentElement.lang==='hi'?'hi-IN':'en-IN',{dateStyle:'medium',timeZone:'Asia/Kolkata'}).format(new Date(s)):'—';
 const statusLabels={UNCONFIRMED:'Awaiting confirmation',CONFIRMED:'Confirmed',READY:'Ready for pickup',OUT_FOR_DELIVERY:'Out for delivery',COMPLETED:'Completed',CANCELLED:'Cancelled'};
-const message={AUTH:'Sign in again to view customers.',OWNER:'Connect your authorized GitHub account to view customers.',DISABLED:'Customer management is not activated yet.',BRIDGE_UPGRADE_REQUIRED:'The owner must update the private Orders bridge before customer records can load.',CONFIG:'Customer service configuration needs attention.',READ_FAILED:'Could not read customers. Please retry.',NOT_FOUND:'Customer record has changed. Refresh customers.'};
+const message={AUTH:'Sign in again to view customers.',OWNER:'Connect your authorized GitHub account to view customers.',DISABLED:'Customer management is not activated yet.',BRIDGE_UPGRADE_REQUIRED:'The owner must update the private Orders bridge before customer records can load.',CONFIG:'Customer service configuration needs attention.',READ_FAILED:'Could not read customers. Please retry.',NOT_FOUND:'Customer record has changed. Refresh customers.',STALE:'Customer record changed. Reopen the profile before saving.',WRITE_DISABLED:'Private record editing is not activated.',RECORD_FAILED:'Private record storage is not available. Ask the owner to configure it.'};
 let directory=null,profile=null,selected=null,page=1,historyPage=1,query='',segment='ALL',listToken=0,detailToken=0,controller=null,detailController=null,lastError='',busy=false,lastLang=document.documentElement.lang;
 const el=(tag,value='',className='')=>{const node=document.createElement(tag);if(value!==null)node.textContent=value;if(className)node.className=className;return node;};
 const button=(text,fn)=>{const b=el('button',label(text));b.type='button';b.addEventListener('click',fn);return b;};
@@ -17,7 +17,7 @@ async function api(p,signal){
  const r=await fetch('/api/admin-customers',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(p),signal});
  const d=await r.json().catch(()=>({}));
  if(!r.ok||!d.ok)throw Error(message[d.code]||message.READ_FAILED);
- return p.action==='customerDirectory'?d.directory:d.profile;
+ return d.directory||d.profile||d.leaderboard||d.record;
 }
 function renderMetrics(){
  if(!directory)return;
@@ -56,7 +56,7 @@ async function load(next=1){
  $('crmContent').hidden=true;directory=null;$('list').replaceChildren();$('metrics').replaceChildren();$('audienceInfo').replaceChildren();
  try{
   const d=await api({action:'customerDirectory',page:next,query,segment},signal);if(token!==listToken)return;
-  directory=d;page=d.page;busy=false;renderMetrics();renderList();renderAudience();$('crmContent').hidden=false;setMessage('');animateMetrics();
+  directory=d;page=d.page;busy=false;renderMetrics();renderList();renderAudience();$('crmContent').hidden=false;setMessage('');animateMetrics();loadRank();
  }catch(e){if(token!==listToken||signal.aborted)return;busy=false;setMessage(e.message||message.READ_FAILED);$('access').hidden=!live;}
  finally{if(token===listToken){busy=false;$('refresh').disabled=false;}}
 }
@@ -72,12 +72,12 @@ function renderProfile(){
  $('historyPage').textContent=label('Page')+' '+p.history.page+' / '+Math.max(1,Math.ceil(p.history.total/25));$('historyPrev').disabled=p.history.page<=1;$('historyNext').disabled=p.history.page*25>=p.history.total;$('historyPager').hidden=false;
 }
 async function openProfile(c,next=1){
- const token=++detailToken;detailController?.abort();detailController=new AbortController();const signal=detailController.signal;selected=c;profile=null;
+ const token=++detailToken;detailController?.abort();detailController=new AbortController();const signal=detailController.signal;selected=c;profile=null;clearRecord();
  $('details').replaceChildren(el('p',label('Loading customer profile…')));$('historyPager').hidden=true;if(!$('profileDialog').open)$('profileDialog').showModal();
- try{const p=await api({action:'customerProfile',id:c.id,reference:c.reference,page:next},signal);if(token!==detailToken||!$('profileDialog').open)return;profile=p;historyPage=p.history.page;renderProfile();}
+ try{const p=await api({action:'customerProfile',id:c.id,reference:c.reference,page:next},signal);if(token!==detailToken||!$('profileDialog').open)return;profile=p;historyPage=p.history.page;renderProfile();loadRecord(c);}
  catch(e){if(token===detailToken&&!signal.aborted)$('details').replaceChildren(el('p',label(e.message||message.READ_FAILED),'crm-note'));}
 }
-function clearProfile(){++detailToken;detailController?.abort();profile=null;selected=null;$('details').replaceChildren();$('historyPager').hidden=true;}
+function clearProfile(){clearRecord();++detailToken;detailController?.abort();profile=null;selected=null;$('details').replaceChildren();$('historyPager').hidden=true;}
 $('close').addEventListener('click',()=>$('profileDialog').close());$('profileDialog').addEventListener('close',clearProfile);
 $('historyPrev').addEventListener('click',()=>selected&&openProfile(selected,historyPage-1));$('historyNext').addEventListener('click',()=>selected&&openProfile(selected,historyPage+1));
 $('searchForm').addEventListener('submit',e=>{e.preventDefault();query=$('search').value.trim().slice(0,80);segment=$('segment').value;load(1);});
@@ -91,8 +91,50 @@ const templates={
 };
 $('template').addEventListener('click',()=>{$('draft').value=(templates[$('audience').value]||templates.ALL)[document.documentElement.lang==='hi'?1:0];$('draftFeedback').textContent=label('Draft prepared. No message sent.');});
 $('copy').addEventListener('click',async()=>{const draft=$('draft').value.trim();if(!draft){$('draftFeedback').textContent=label('Write a draft first.');return;}try{await navigator.clipboard.writeText(draft);$('draftFeedback').textContent=label('Draft copied. No message sent.');}catch{$('draft').focus();$('draft').select();$('draftFeedback').textContent=label('Select and copy the draft manually.');}});
-const observer=new MutationObserver(()=>{const lang=document.documentElement.lang;if(lang===lastLang)return;lastLang=lang;renderMetrics();renderList();renderAudience();renderProfile();if(lastError)setMessage(lastError);});
+const observer=new MutationObserver(()=>{const lang=document.documentElement.lang;if(lang===lastLang)return;lastLang=lang;renderMetrics();renderList();renderAudience();renderProfile();renderRank();if(lastError)setMessage(lastError);});
 observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-window.addEventListener('pagehide',()=>{++listToken;++detailToken;controller?.abort();detailController?.abort();directory=profile=selected=null;$('list').replaceChildren();$('details').replaceChildren();$('metrics').replaceChildren();$('audienceInfo').replaceChildren();$('draft').value='';$('search').value='';query='';$('count').textContent='';$('asOf').textContent='';$('page').textContent='';$('crmContent').hidden=true;});
+window.addEventListener('pagehide',()=>{clearSampleRecords();clearRecord();++rankToken;rankController?.abort();ranking=null;$('rankRows').replaceChildren();++listToken;++detailToken;controller?.abort();detailController?.abort();directory=profile=selected=null;$('list').replaceChildren();$('details').replaceChildren();$('metrics').replaceChildren();$('audienceInfo').replaceChildren();$('draft').value='';$('search').value='';query='';$('count').textContent='';$('asOf').textContent='';$('page').textContent='';$('crmContent').hidden=true;});
 window.addEventListener('pageshow',e=>{if(e.persisted){if($('profileDialog').open)$('profileDialog').close();load(1);}});
+
+let ranking=null,rankToken=0,rankController=null,record=null,recordToken=0,recordController=null;
+function renderRank(){
+ if(!ranking)return;
+ $('rankCount').textContent=ranking.total+' '+label('Customers with completed orders');
+ const max=Math.max(1,...ranking.rows.map(r=>ranking.mode==='VALUE'?r.completedValuePaise:r.completed));
+ $('rankRows').replaceChildren(...(ranking.rows.length?ranking.rows.map((r,i)=>{
+ const a=el('article','','crm-rank-row'),number=el('span',String(i+1),'crm-rank-number'),person=field(r.mobileMasked||'Unverified mobile',r.buyer||label('Unnamed customer')),stat=el('div','','crm-cell crm-rank-stat');
+ stat.append(el('strong',ranking.mode==='VALUE'?inr(r.completedValuePaise):String(r.completed)+' '+label('Completed orders')),el('small',ranking.mode==='VALUE'?String(r.completed)+' '+label('Completed orders'):inr(r.completedValuePaise)),el('small',label('Average order value')+' · '+inr(Math.round(r.completedValuePaise/r.completed))));
+ const bar=el('progress',null);bar.max=max;bar.value=ranking.mode==='VALUE'?r.completedValuePaise:r.completed;bar.setAttribute('aria-label',label('Relative rank value'));stat.append(bar);
+ a.append(number,person,stat,button('View profile',()=>openProfile(r)));return a;
+ }):[el('p',label('No completed orders in this period'),'crm-note')]));
+}
+async function loadRank(){
+ const token=++rankToken;rankController?.abort();rankController=new AbortController();const signal=rankController.signal;ranking=null;$('rankCount').textContent='';$('rankRows').replaceChildren(el('p',label('Loading rankings…')));
+ try{const r=await api({action:'customerLeaderboard',mode:$('rankMode').value,period:$('rankPeriod').value},signal);if(token!==rankToken)return;ranking=r;renderRank();if(window.gsap&&matchMedia('(prefers-reduced-motion: no-preference)').matches)window.gsap.fromTo('#rankRows .crm-rank-row',{y:6,opacity:.8},{y:0,opacity:1,stagger:.045,duration:.25,clearProps:'transform,opacity',overwrite:true});}
+ catch(e){if(token===rankToken&&!signal.aborted)$('rankRows').replaceChildren(el('p',label(e.message||message.READ_FAILED),'crm-note'),button('Retry',loadRank));}
+}
+$('rankMode').addEventListener('change',loadRank);$('rankPeriod').addEventListener('change',loadRank);
+function recordStatus(s){$('recordStatus').textContent=label(s);}
+function clearRecord(){++recordToken;recordController?.abort();record=null;$('recordForm').reset();$('recordForm').hidden=true;$('recordPanel').hidden=true;recordStatus('');}
+function showRecord(r){
+ record=r;$('recordTags').value=r.tags;$('recordNotes').value=r.notes;$('recordConsent').value=r.consent;$('recordSource').value=r.source;$('recordAttest').checked=false;
+ for(const item of $('recordForm').elements)item.disabled=!r.writable;
+ $('recordForm').hidden=false;recordStatus(r.writable?(r.consentAt?label('Consent recorded')+' '+date(r.consentAt):'Private record ready.'):message.WRITE_DISABLED);
+}
+async function loadRecord(c){
+ const token=++recordToken;recordController?.abort();recordController=new AbortController();const signal=recordController.signal;$('recordPanel').hidden=false;recordStatus('Loading private record…');
+ try{const r=await api({action:'customerRecord',id:c.id,reference:c.reference},signal);if(token===recordToken&&$('profileDialog').open)showRecord(r);}
+ catch{if(token===recordToken&&!signal.aborted)recordStatus(message.RECORD_FAILED);}
+}
+$('recordForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!record?.writable||!selected)return;
+ const consent=$('recordConsent').value,source=$('recordSource').value.trim(),attested=$('recordAttest').checked;
+ if(consent==='OPT_IN'&&(!attested||!source)){recordStatus('Opt-in requires explicit permission and evidence.');return;}
+ if(consent==='OPT_IN'&&!selected.mobileMasked){recordStatus('A valid mobile is required for opt-in.');return;}
+ const token=++recordToken;recordController?.abort();recordController=new AbortController();const signal=recordController.signal;
+ const p={action:'saveCustomerRecord',id:selected.id,reference:selected.reference,revision:record.revision,tags:$('recordTags').value.trim(),notes:$('recordNotes').value.replace(/[\x00-\x1f\x7f]/g,' ').trim(),consent,source,attested};
+ for(const item of $('recordForm').elements)item.disabled=true;recordStatus('Saving private record…');
+ try{const r=await api(p,signal);if(token===recordToken&&$('profileDialog').open){showRecord(r);recordStatus(live?'Private record saved. No message sent.':'Sample record saved for this visit only.');}}
+ catch(e){if(token===recordToken&&!signal.aborted){for(const item of $('recordForm').elements)item.disabled=false;recordStatus(e.message||message.READ_FAILED);}}
+});
 $('sample').hidden=live;load();

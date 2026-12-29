@@ -979,6 +979,47 @@ Write a draft first.|पहले संदेश लिखें।
 Draft copied. No message sent.|ड्राफ्ट कॉपी हुआ। कोई संदेश नहीं भेजा गया।
 Select and copy the draft manually.|ड्राफ्ट चुनकर खुद कॉपी करें।
 
+Top customers|प्रमुख ग्राहक
+Rank the entire register by completed purchase frequency or highest completed order value.|पूरे रजिस्टर में पूरी हुई खरीद की संख्या या ऑर्डर मूल्य से रैंक देखें।
+Rank by|रैंक का आधार
+Highest spending (order value)|सबसे अधिक खरीद मूल्य
+Most completed orders|सबसे अधिक पूरे ऑर्डर
+Time period|समय अवधि
+All time|अब तक
+Last 7 days|पिछले 7 दिन
+Last 30 days|पिछले 30 दिन
+Last 90 days|पिछले 90 दिन
+Last 365 days|पिछले 365 दिन
+Completed order value is not verified payments or profit. Time filters use completion dates.|ऑर्डर मूल्य प्राप्त भुगतान या लाभ नहीं है। अवधि पूरी होने की तारीख पर आधारित है।
+Customers with completed orders|पूरे ऑर्डर वाले ग्राहक
+Average order value|औसत ऑर्डर मूल्य
+Relative rank value|तुलनात्मक रैंक मूल्य
+No completed orders in this period|इस अवधि में कोई पूरा ऑर्डर नहीं
+Loading rankings…|रैंक लोड हो रही है…
+Private relationship record|निजी ग्राहक रिकॉर्ड
+Notes and consent stay private. A phone number is not marketing permission.|नोट्स और सहमति निजी हैं। फोन नंबर प्रचार की अनुमति नहीं है।
+Customer tags|ग्राहक टैग
+Plumber, contractor, repeat buyer|प्लंबर, ठेकेदार, नियमित ग्राहक
+Private notes|निजी नोट्स
+Business preferences or follow-up notes|ग्राहक की पसंद या फॉलो-अप नोट्स
+Marketing permission|प्रचार की अनुमति
+Explicit opt-in|स्पष्ट सहमति
+Do not contact|संपर्क न करें
+Consent evidence / source|सहमति का प्रमाण / स्रोत
+Where and how permission was recorded|अनुमति कहाँ और कैसे मिली
+I confirm the customer explicitly agreed to marketing.|मैं पुष्टि करता हूँ कि ग्राहक ने प्रचार की स्पष्ट अनुमति दी है।
+Save private record|निजी रिकॉर्ड सहेजें
+Private record editing is not activated.|निजी रिकॉर्ड संपादन अभी सक्रिय नहीं है।
+Private record storage is not available. Ask the owner to configure it.|निजी रिकॉर्ड उपलब्ध नहीं है। मालिक से सेटअप कराएं।
+Customer record changed. Reopen the profile before saving.|ग्राहक रिकॉर्ड बदल गया है। सहेजने से पहले प्रोफाइल फिर खोलें।
+Consent recorded|सहमति दर्ज
+Private record ready.|निजी रिकॉर्ड तैयार है।
+Loading private record…|निजी रिकॉर्ड लोड हो रहा है…
+Opt-in requires explicit permission and evidence.|सहमति के लिए स्पष्ट अनुमति और प्रमाण चाहिए।
+A valid mobile is required for opt-in.|सहमति के लिए सही मोबाइल चाहिए।
+Saving private record…|निजी रिकॉर्ड सहेजा जा रहा है…
+Private record saved. No message sent.|निजी रिकॉर्ड सहेजा गया। संदेश नहीं भेजा गया।
+Sample record saved for this visit only.|नमूना रिकॉर्ड केवल इस बार के लिए सहेजा गया।
 `;
 export const hindiLabels = Object.freeze(Object.fromEntries(entries.trim().split('\n').map(line=>line.split('|'))));
 export function translateLabel(value,lang='hi'){

@@ -1,6 +1,6 @@
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
 import {sendPaymentBridge} from './admin-payments.mjs';
-import {customerAction,checkedDirectory,checkedProfile} from './lib/customer-model.mjs';
+import {customerAction,checkedDirectory,checkedProfile,checkedLeaderboard,checkedRecord} from './lib/customer-model.mjs';
 const SITE='https://leafy-panda-558fad.netlify.app';
 const TEST_ENDPOINT='https://script.google.com/macros/s/AKfycbzPoQSJDzkrcrDnpO90JtMvnkXqSm_SfaiSk7nYtqlt2HYllYfF1L2kxe-PutTGfz5xxg/exec';
 const URL_PATTERN=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{30,200}\/exec$/;
@@ -9,7 +9,7 @@ const reply=(status,data)=>jsonResponse(data,status,{'Cache-Control':'no-store, 
 const fail=(status,code)=>reply(status,{ok:false,code});
 async function body(req){
  const reader=req.body?.getReader();if(!reader)throw Error();let raw='',size=0;const decoder=new TextDecoder('utf-8',{fatal:true});
- try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>1500){await reader.cancel();throw Error();}raw+=decoder.decode(value,{stream:true});}return customerAction(JSON.parse(raw+decoder.decode()));}finally{reader.releaseLock();}
+ try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>5000){await reader.cancel();throw Error();}raw+=decoder.decode(value,{stream:true});}return customerAction(JSON.parse(raw+decoder.decode()));}finally{reader.releaseLock();}
 }
 export function createCustomerHandler({env=process.env,verifyAdmin=validAdminSession,readOwner=readGithubSession,bridge=sendPaymentBridge,fetcher=fetch,clock=Date.now}={}){
  return async(req,context)=>{
@@ -24,10 +24,13 @@ export function createCustomerHandler({env=process.env,verifyAdmin=validAdminSes
   if(!URL_PATTERN.test(url||'')||!/^[a-f0-9]{64}$/.test(key||'')||env.ORDERS_TEST_API_KEY||url===TEST_ENDPOINT||url===env.ORDERS_TEST_REGISTER_URL||key===env.PAYMENTS_PROD_KEY||url===env.PAYMENTS_PROD_URL)return fail(503,'CONFIG');
   if(req.headers.get('content-type')?.split(';')[0].trim()!=='application/json'||req.headers.has('content-encoding'))return fail(415,'TYPE');
   let p;try{p=await body(req);}catch{return fail(400,'BAD_REQUEST');}
+  if(p.action==='saveCustomerRecord'&&env.CUSTOMERS_PROFILE_WRITE_ENABLED!=='true')return fail(403,'WRITE_DISABLED');
   try{
     const d=await bridge(fetcher,url,key,'PRODUCTION',p,clock,AbortSignal.timeout(22000));
+    if(p.action==='customerLeaderboard')return reply(200,{ok:true,leaderboard:checkedLeaderboard(d.leaderboard,p)});
+    if(['customerRecord','saveCustomerRecord'].includes(p.action)){const record=checkedRecord(d.record,p);return reply(200,{ok:true,record:{...record,writable:record.writable&&env.CUSTOMERS_PROFILE_WRITE_ENABLED==='true'}});}
     return p.action==='customerDirectory'?reply(200,{ok:true,directory:checkedDirectory(d.directory,p)}):reply(200,{ok:true,profile:checkedProfile(d.profile,p)});
-  }catch(e){return fail(e?.message==='BAD_REQUEST'?503:e?.message==='NOT_FOUND'?404:502,e?.message==='BAD_REQUEST'?'BRIDGE_UPGRADE_REQUIRED':e?.message==='NOT_FOUND'?'NOT_FOUND':'READ_FAILED');}
+  }catch(e){if(e?.message==='STALE')return fail(409,'STALE');return fail(e?.message==='BAD_REQUEST'?503:e?.message==='NOT_FOUND'?404:502,e?.message==='BAD_REQUEST'?'BRIDGE_UPGRADE_REQUIRED':e?.message==='NOT_FOUND'?'NOT_FOUND':'READ_FAILED');}
  };
 }
 export default createCustomerHandler();

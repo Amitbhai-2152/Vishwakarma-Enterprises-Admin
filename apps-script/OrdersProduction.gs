@@ -112,7 +112,7 @@ function detail(source,history,register){
 }
 function processAction(p,tables){
   const {register,activity}=tables,{orders,history}=readState(register,activity);
-  if(p.action==='customerDirectory'||p.action==='customerProfile')return crmProcess(p,orders,history);
+  if(['customerDirectory','customerProfile','customerLeaderboard','customerRecord','saveCustomerRecord'].includes(p.action))return crmProcess(p,orders,history);
   if(p.action==='analytics')return analyticsReport(p,register,orders,history);
   if(p.action==='list'){
     const count=Object.fromEntries(STATUS.map(s=>[s,0])),search=p.query.trim().toLowerCase();let matches=[];

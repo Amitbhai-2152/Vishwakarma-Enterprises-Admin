@@ -13,6 +13,11 @@
 <div id="access" class="crm-note" hidden><a href="admin-login.html">Sign in</a> · <a href="setup.html">Connection setup</a></div>
 <section id="crmContent" hidden>
 <div id="metrics" class="crm-metrics" aria-label="Customer summary"></div>
+<section class="crm-panel crm-leaderboard">
+<div class="crm-section-head"><div><h2>Top customers</h2><p>Rank the entire register by completed purchase frequency or highest completed order value.</p></div><span id="rankCount" role="status"></span></div>
+<div class="crm-rank-controls"><label><span>Rank by</span><select id="rankMode"><option value="VALUE">Highest spending (order value)</option><option value="ORDERS">Most completed orders</option></select></label><label><span>Time period</span><select id="rankPeriod"><option value="ALL">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 365 days</option></select></label></div>
+<div id="rankRows" class="crm-rank-rows" aria-live="polite"></div><p class="crm-muted">Completed order value is not verified payments or profit. Time filters use completion dates.</p>
+</section>
 <section class="crm-panel">
 <div class="crm-section-head"><div><h2>Customer directory</h2><p>Customers with registered orders. Shared mobile numbers may represent a household.</p></div><span id="asOf"></span></div>
 <form id="searchForm" class="crm-filter"><label><span>Search customers</span><input type="search" id="search" maxlength="80" placeholder="Name, mobile or order reference" autocomplete="off"></label><label><span>Customer segment</span><select id="segment"><option value="ALL">All customers</option><option value="REPEAT">Repeat buyers</option><option value="ONE_REQUEST">One request</option><option value="INACTIVE">Inactive 90+ days</option><option value="NO_COMPLETED">No completed orders</option><option value="NO_VALID_MOBILE">Unverified mobile</option></select></label><button type="submit">Search</button></form>
@@ -25,5 +30,11 @@
 <p class="crm-foot">Completed order value is not verified payments or profit. The directory does not include people who have never registered an order. No customer data is saved in this page's browser storage.</p>
 </section>
 </main>
-<dialog id="profileDialog" aria-labelledby="profileTitle"><div class="crm-dialog-head"><h2 id="profileTitle">Customer profile</h2><button id="close" type="button" aria-label="Close">×</button></div><div id="details" class="crm-details"></div><div class="crm-pager" id="historyPager" hidden><button type="button" id="historyPrev">Previous</button><span id="historyPage"></span><button type="button" id="historyNext">Next</button></div></dialog>
+<dialog id="profileDialog" aria-labelledby="profileTitle"><div class="crm-dialog-head"><h2 id="profileTitle">Customer profile</h2><button id="close" type="button" aria-label="Close">×</button></div><div id="details" class="crm-details"></div><section id="recordPanel" class="crm-record" hidden><h3>Private relationship record</h3><p class="crm-muted">Notes and consent stay private. A phone number is not marketing permission.</p><p id="recordStatus" role="status"></p><form id="recordForm" hidden>
+<label><span>Customer tags</span><input id="recordTags" maxlength="120" placeholder="Plumber, contractor, repeat buyer" autocomplete="off"></label>
+<label><span>Private notes</span><textarea id="recordNotes" maxlength="500" rows="3" placeholder="Business preferences or follow-up notes"></textarea></label>
+<label><span>Marketing permission</span><select id="recordConsent"><option value="UNKNOWN">Not verified</option><option value="OPT_IN">Explicit opt-in</option><option value="OPT_OUT">Do not contact</option></select></label>
+<label><span>Consent evidence / source</span><input id="recordSource" maxlength="120" placeholder="Where and how permission was recorded" autocomplete="off"></label>
+<label class="crm-check"><input id="recordAttest" type="checkbox"><span>I confirm the customer explicitly agreed to marketing.</span></label>
+<button id="recordSave" type="submit">Save private record</button></form></section><div class="crm-pager" id="historyPager" hidden><button type="button" id="historyPrev">Previous</button><span id="historyPage"></span><button type="button" id="historyNext">Next</button></div></dialog>
 </body></html>

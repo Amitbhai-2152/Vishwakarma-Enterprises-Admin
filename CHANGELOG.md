@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-29 — Phase 35B: customer rankings and private records
+- Extend PR #45 with global top-ten completed order count/value, rolling completion-date periods, average value and responsive bilingual leaderboard. Add separately gated private CRM metadata for registered groups: notes, tags, permission with affirmative evidence, revision-safe writes. Dedicated tab setup only by owner; no order, payment, catalogue, protected Product Editor, public website or TEST changes. No messages or contact export. Manual offline contacts and verified payment-based ranking remain pending. Local mocked tests and hosted review checks below; production activation and physical mobile acceptance pending. See [setup and rollback](docs/CUSTOMER-MANAGEMENT.md).
+
 ## Unreleased — 2026-12-29 — Phase 35A preview polish
 - PR #45 initial full regression/security CI and Netlify review passed. Hosted fictional directory, repeat filter, name search, profile history, Hindi/dark modes and inactive audience draft verified, no sending. Remove redundant row label, fix singular count and align sample dates with history. No data or bridge changes. Physical mobile and owner activation remain pending; revert polish commit if needed.
 
