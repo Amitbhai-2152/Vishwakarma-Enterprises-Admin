@@ -129,3 +129,23 @@
  .ve-report #dates input{width:100%}
 }
 }
+
+/* Final release polish: screen-only accessibility and comfortable touch work. */
+@media screen{
+.ve-workspace .ve-hero-summary{background:#172638b8}
+.ve-workspace .ve-hero-shortcut{background:#1726389c}
+[data-ve-theme=dark] .ve-report :is(.legend,.fresh,.stock-chip,.report-muted){color:var(--theme-muted)}
+[data-ve-theme=dark] .ve-report .legend i{background:#d49db1}
+[data-ve-theme=dark] .ve-report .quick :is(.blue,.gold,.green,.violet),[data-ve-theme=dark] .ve-report .metric-icon{border:1px solid #ffffff16}
+@media(max-width:600px){
+ .ve-workspace .ve-hero .ve-motion-orbit{opacity:.3}
+ .ve-workspace .ve-hero-summary{background:#172638db}
+ .ve-workspace .ve-hero-shortcut{background:#172638c9}
+ .ve-workspace .ve-report .quick a{min-height:116px}
+ :is(.ve-operations,.ve-inventory,.ve-finance-studio,.ve-management,.ve-maintenance) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),select,textarea){max-width:100%;font-size:16px}
+ :is(.ve-operations,.ve-inventory,.ve-finance-studio,.ve-management,.ve-maintenance) :is(button,a.ve-icon-link){touch-action:manipulation}
+ :is(.ve-operations,.ve-inventory,.ve-finance-studio,.ve-management,.ve-maintenance) [id]{scroll-margin-top:20px}
+ .ve-workspace .ve-search-row{min-height:76px}
+}
+@media(hover:none) and (pointer:coarse){.ve-workspace .ve-tool-card{box-shadow:none}.ve-workspace .ve-hero .ve-motion-orbit{perspective:none}}
+}

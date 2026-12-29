@@ -1,13 +1,28 @@
-# Phase 32A — Admin workspace design foundation
+# Admin workspace redesign — final release candidate (PR #44)
 
-Review the new shell at `/workspace-preview.html` on the Netlify PR deploy preview. The design-only page contains static navigation labels, uses no private records, sends no API requests, has a no-connect CSP, simulates every route, stores no preferences, and refuses non-review hosts (except loopback development). The real `/index.html` retains the existing admin-auth verification and direct logout handler, and all existing links. Financial figures remain in the existing Smart Business Dashboard: the home is a navigation workspace, not a new reporting backend.
+The redesigned admin covers the workspace, business dashboard and 19 eligible management tools. The protected Product Editor is a navigation entry only; its files, publishing flow and data are outside the redesign. The local logo and Manrope typography, light/dark theme, role-specific navigation symbols and finite GSAP motion are shared across the reviewed pages. No business calculations, API endpoints, credentials, Apps Script deployments or production data migrations are required by this final pass.
 
-## Review checklist
-1. At desktop widths (1440, 1024), check sidebar groups, collapses, global search, pinned tools, focus and card alignment. At phone widths (360, 390 and 430) check five-tab navigation, scrollable menu, safe-area space and search dialog.
-2. Search partial tool names in English and Hindi, e.g. payments, stock, बाकी भुगतान, डिलीवरी. Ctrl/Cmd+K opens search; Escape closes dialogs. Pin/unpin tools; six is the maximum. Preview changes are temporary.
-3. Use reduced-motion preference to confirm no entrance or drawer motion. Check that no tool opens live data from the design preview.
-4. After merge, sign in to the real admin, follow all management links, sign out, verify protected home is hidden on unauthorized access. Pin preferences persist in this browser only; no business data stored or synced.
-5. Existing pages, including protected Product Editor, retain their current styles and functionality until a later reviewed phase. The new shell is scoped to admin home and the design preview. No paid dependency, new environment variable or Apps Script deployment.
+## Review before merge
+
+Use the [workspace design preview](https://deploy-preview-44--leafy-panda-558fad.netlify.app/workspace-preview.html). It is allowed only on the exact review host pattern or loopback, has a no-connect CSP, stores no workspace preferences and opens only the existing sample business dashboard. All other tool choices on this page are simulated. The dashboard shows fictional figures, performs no business requests on review hosts and returns to the workspace preview. Do not enter real customer details or send real reminders using sample tools.
+
+- [Business dashboard sample](https://deploy-preview-44--leafy-panda-558fad.netlify.app/financial-overview.html)
+- [Order management sample (PR #44)](https://deploy-preview-44--leafy-panda-558fad.netlify.app/orders.html)
+- [Payment collection sample](https://deploy-preview-44--leafy-panda-558fad.netlify.app/payments.html)
+- [Inventory sample](https://deploy-preview-44--leafy-panda-558fad.netlify.app/inventory.html)
+
+### Owner acceptance checklist
+
+- **Phone:** At 320–430 CSS pixels, verify readable text, single-column tools, thumb-sized controls, bottom navigation, menu and search dialog. Rotate once; no page-wide horizontal scrolling, clipped button or overlapping fixed controls. Test on the actual shop phone.
+- **Desktop/tablet:** At 768, 1024 and 1440 CSS pixels, verify card alignment, sidebar groups, accessible focus and dashboard charts. Switch light/dark and reload the real authenticated workspace; preference is browser-local. Workspace sample intentionally does not persist preferences.
+- **Navigation:** Search English/Hindi terms, e.g. payments, stock, बाकी भुगतान, डिलीवरी; use keyboard Ctrl/Cmd+K and Escape. Pin/unpin up to six tools. In the design preview only the sample dashboard opens; other selections must remain simulated.
+- **Motion:** Enable the operating system's reduced-motion preference and confirm the interface remains usable with no motion dependency. On touch, the hero entrance remains finite and the desktop scroll scrub is skipped.
+- **Sample workflows:** Review order status/detail, payment balance and sample reminder, inventory filter and entry, dashboard period selection and sample CSV. No real transactions or WhatsApp reminders should be sent from a review.
+- **Before merging:** Require Netlify deploy-preview success and the existing GitHub security/full offline regression workflow success. Verify the changed-file list excludes Product Editor files, catalogue data, backend functions and customer/public repository changes.
+- **After owner merge:** Sign in on the production admin and check authenticated read-only views, existing navigation, sign-out and unauthorized home denial. Verify the production environment and expected existing records. Do not create fictional production sales, invent payment receipts, publish configuration or change stock just for testing. Use actual authorized business work. Dedicated TEST branches remain separate.
 
 ## Rollback
-Revert the reviewed PR and allow Netlify to redeploy. Existing operational pages, all data, sessions and product publishing remain untouched. Local navigation preferences can remain stored; removing them does not affect business records.
+
+If a visual or workflow regression is found before merging, leave production unchanged and revert the relevant review commit(s). After owner merge, revert the merged PR using a new reviewed rollback branch and redeploy; avoid rolling back unrelated owner catalogue commits. No external configuration, data, auth secret or migration was changed by the redesign. Local theme and pin preferences are cosmetic and do not affect business records.
+
+The design and scripted tests are not a substitute for authenticated and physical-device acceptance. Keep the checklist open until those checks are actually performed.

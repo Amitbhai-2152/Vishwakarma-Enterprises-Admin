@@ -2,6 +2,12 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-29 — Final admin release candidate (PR #44)
+
+- **Scope:** Final mobile/touch accessibility polish, clearer hero overlays, chart label/track contrast and dark-theme redraw for the business dashboard and payments. Coalesce resize/theme chart drawing to one animation frame where available; skip the expensive desktop orbit scroll scrub on touch devices while retaining finite GSAP entrance motion. Existing totals, requests, form handlers and financial safeguards are unchanged.
+- **Review:** Workspace preview can now open the existing fictional dashboard directly; all other tool routes remain simulated. The exact review-host restriction and no-connect CSP remain unchanged. Updated [owner acceptance and rollback checklist](docs/WORKSPACE-REDESIGN.md) with phone, desktop, sample and authenticated checks. No product editor, catalogue, backend function, public repository, dedicated TEST branch, live record or dependency changes.
+- **Verification:** 15 targeted local Node suites passed (including local mock samples, dashboard live-origin read-only contract, reminders, icons, motion, theme redraw coalescing and auth). Netlify TOML parsed. Existing full-regression/security CI passed on Phase 33A; rerun for this final commit. Hosted review, final CI/deployment and physical phone/authenticated acceptance are distinct checks; no production merge by the assistant. Rollback via reviewed revert; no migration.
+
 ## Unreleased — 2026-12-29 — Phase 33A: semantic icons and mobile navigation (PR #44)
 
 - **Scope:** Original local 24-unit line icons for all 20 workspace tools, five groups, mobile shortcuts, search, pinned cards and dashboard actions; known route links on opted-in admin headers/section navigation receive matching decorative icons without changing their destinations or handlers. Product Editor files, credentials, business scripts and public site are untouched.

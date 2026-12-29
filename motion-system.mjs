@@ -32,11 +32,11 @@ const boot=()=>{
     const entrance=gsap.timeline({defaults:{ease:'power3.out'}})
      .fromTo(art,{opacity:.15,scale:.88},{opacity:1,scale:1,duration:.95,clearProps:'opacity,transform'})
      .fromTo(rings,{opacity:.3,y:14},{opacity:1,y:0,duration:.65,stagger:.08,clearProps:'opacity,transform'},.1);
-    // Reversible viewport scrub: discrete observer thresholds, no scroll handlers or permanent tickers.
+    // Reversible desktop viewport scrub; touch retains a finite entrance, with no scroll scrub work.
     const outer=rings[0],inner=rings[2];
     orbScrub=gsap.timeline({paused:true}).fromTo(outer,{rotationZ:-12},{rotationZ:22,duration:1,ease:'none',immediateRender:false},0)
      .fromTo(inner,{rotationZ:14},{rotationZ:-19,duration:1,ease:'none',immediateRender:false},0);
-    entrance.eventCallback('onComplete',()=>{if('IntersectionObserver'in window)observe(hero,entries=>{
+    entrance.eventCallback('onComplete',()=>{if(ctx.conditions.fine&&'IntersectionObserver'in window)observe(hero,entries=>{
      const entry=entries.at(-1);if(!entry)return;
      orbTween?.kill();orbTween=gsap.to(orbScrub,{progress:entry.intersectionRatio,duration:.4,ease:'power2.out',overwrite:true});
     },{threshold:Array.from({length:21},(_,i)=>i/20)});});

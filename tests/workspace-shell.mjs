@@ -79,7 +79,9 @@ live.click({}, {'data-ve-close-search':''});assert(!live.get('ve-search-dialog')
 live.click({}, {'data-ve-menu':''});assert(live.get('ve-mobile-menu').open);live.click({}, {'data-ve-close-menu':''});assert(!live.get('ve-mobile-menu').open);
 const sample=run({host:'deploy-preview-44--leafy-panda-558fad.netlify.app',isPreview:true});
 assert.equal(sample.reads,0);assert.match(sample.get('ve-main').html,/Design preview only/);
-assert(!/href="[^#"]+\.html"/.test(sample.get('ve-main').html+sample.get('ve-side-nav').html));
+const sampleLinks=[...(sample.get('ve-main').html+sample.get('ve-side-nav').html+sample.get('ve-drawer-nav').html).matchAll(/href="([^#"]+\.html)"/g)].map(m=>m[1]);
+assert(sampleLinks.length>0);assert(sampleLinks.every(path=>path==='financial-overview.html'));
+sample.click({}, {'data-ve-search':''});sample.get('ve-search-input').value='dashboard';sample.get('ve-search-input').events.input();assert.match(sample.get('ve-search-results').html,/href="financial-overview.html"/);sample.click({}, {'data-ve-close-search':''});
 sample.click({vePin:'orders'});assert.equal(sample.writes,0);
 sample.click({veRoute:'billing'});assert.match(sample.get('ve-live').textContent,/No page opened/);
 const dash=run({page:'dashboard'});

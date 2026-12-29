@@ -10,7 +10,7 @@ const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 const storageKey='ve-workspace-favorites-v1';
 let favorites=[...defaults],lastSearchFocus=null,lastMenuFocus=null,noticeTimer;
 const glyph=t=>'<span aria-hidden="true" class="ve-glyph ve-tone-'+t.tone+'">'+iconMarkup(t.icon)+'</span>';
-const route=(t,content,cls='')=>preview
+const route=(t,content,cls='')=>preview&&t.id!==dashboard.id
  ? '<button type="button" class="'+cls+'" data-ve-route="'+t.id+'">'+content+'</button>'
  : '<a class="'+cls+'" href="'+t.path+'">'+content+'</a>';
 const homeLink=content=>dashboardPage?'<a class="ve-nav-link" href="'+(dashboardReview?'workspace-preview.html':'index.html')+'">'+content+'</a>':preview?'<button type="button" class="ve-nav-link ve-current" data-ve-home aria-current="page">'+content+'</button>':'<a class="ve-nav-link ve-current" href="index.html" aria-current="page">'+content+'</a>';
@@ -52,7 +52,7 @@ function shell(){
  const heading=preview?'Workspace design preview':'Business workspace';
  $('ve-environment').textContent=preview?'Review only':contextFor(location.hostname);
  $('ve-main').innerHTML='<section class="ve-hero"><div class="ve-hero-content"><p class="ve-kicker">Vishwakarma Enterprises</p><h1>'+heading+'</h1><p>Manage your shop, customers and website from one place.</p><div class="ve-hero-actions">'+route(dashboard,'Open business dashboard <span aria-hidden="true">'+iconMarkup('arrow')+'</span>','ve-primary')+'<button type="button" class="ve-secondary" data-ve-search>Find a tool <span aria-hidden="true">'+iconMarkup('search')+'</span></button></div></div><div class="ve-hero-side"><div class="ve-date"><span aria-hidden="true">'+iconMarkup('clock')+'</span><span id="ve-date"></span></div><div class="ve-hero-summary"><span class="ve-summary-icon" aria-hidden="true">'+iconMarkup('dashboard')+'</span><div><strong>Sales, payments & stock</strong><small>Open your dashboard for verified business figures.</small></div></div>'+route(byId('billing'),'Shop billing code <span aria-hidden="true">'+iconMarkup('arrow')+'</span>','ve-hero-shortcut')+'</div></section>'+
- (preview?'<p class="ve-preview-note">Design preview only. Tool selection is simulated; no records, credentials or production actions are used.</p>':'')+
+ (preview?'<p class="ve-preview-note">Design preview only. Open the dashboard to explore sample figures. Other tools are simulated; no real records or production actions are used.</p>':'')+
  '<section class="ve-section"><div class="ve-section-heading"><div><h2>Your pinned tools</h2><p>Star up to six tools for faster access.</p></div><a class="ve-text-link" href="#ve-directory">All tools ↓</a></div><div id="ve-pinned" class="ve-tool-grid"></div></section>'+
  '<section class="ve-section" id="ve-directory"><div class="ve-section-heading"><div><h2>All management tools</h2><p>Find everything by business function.</p></div><button type="button" class="ve-outline" data-ve-search>Search tools</button></div><div class="ve-dashboard-row">'+card(dashboard)+'</div>'+groups.map(g=>'<section class="ve-group" aria-label="'+esc(g.name)+'"><h3>'+iconMarkup(g.id)+'<span>'+esc(g.name)+'</span></h3><div class="ve-tool-grid">'+g.tools.map(card).join('')+'</div></section>').join('')+'</section>'+
  '<footer class="ve-footer"><span>Vishwakarma Enterprises · Private management workspace</span><span>Billing, publishing and configuration remain protected in their own tools.</span></footer>';
