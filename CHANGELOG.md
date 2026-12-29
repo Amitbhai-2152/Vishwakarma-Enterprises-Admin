@@ -2,6 +2,11 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-29 — Phase 32F: management studio (PR #44)
+- Apply the reviewed design system to Complaints, Offers, Delivery Manager, Customer Restrictions and Website Control Center. Reuse the original logo and local Manrope; add purpose-specific CSS artwork, responsive hero layouts, readable controls and shared light/dark appearance. Local GSAP animates decoration only, with finite entrances, pointer response and reduced-motion cleanup. Preserve status semantics and the original customer preview.
+- Existing business scripts, form attributes, control IDs, validation, access checks and publishing workflows are unchanged. Ten route policies and the Offers meta policy add same-origin fonts only. No new external dependencies, no production configuration, protected editor or public site change.
+- Local HTML/form comparison, TOML policy comparison, management contracts and existing review regression suites passed; browser/hosted checks pending (local Chromium unavailable). Revert this commit and redeploy earlier appearance; no data migration.
+ 
 ## Unreleased — 2026-12-29 — Phase 32E: financial studio (PR #44)
 - Extend the reviewed admin visual system to Purchase Price Manager, Expense Manager and Business Analytics: original logo, local Manrope, distinct metallic gallery artwork, richer responsive panels and shared appearance setting. Self-hosted GSAP provides finite text/art entrances, viewport reveals, pointer reactions and chart presentation motion; reduced-motion preference disables these effects. Canvas labels, bars and grid adapt to theme and redraw without changing amounts or calculations.
 - Purchase and expense scripts remain byte-for-byte unchanged; Sales changes only its canvas palette and appearance redraw. All form elements, IDs, validation, sample behaviour, records, APIs, auth and exports are preserved. Six relevant route policies add same-origin fonts only. No protected editor, public repo, deployment settings, third-party asset or business data change.
