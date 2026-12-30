@@ -2,7 +2,12 @@
 
 The existing OneSignal order-status outbox and consent-based campaigns remain unchanged. The new pilot is disabled in the Admin/Netlify review; no credentials, network call, or service worker is allowed there. No customer records are collected. A separate Firebase project on the Spark plan and classic Firebase Hosting is the test environment. Do not use App Hosting, Cloud Functions, Firestore, Firebase Auth, Analytics, billing, customer identifiers or production project credentials for this pilot.
 
-## 1. Provision the isolated project (owner account)
+## Pilot provisioned — 2026-12-30
+- Dedicated project **Vishwakarma Push Pilot**, ID `ve-push-pilot-2152`. Spark (no-cost) plan verified in Firebase Console; HTTP v1 Cloud Messaging enabled. Dedicated web app registered; Web Push key pair generated in Firebase. Private key remains with Firebase.
+- Hosting deployment to https://ve-push-pilot-2152.web.app/ succeeded and browser review confirms the explicit registration button is enabled only there. Admin repository committed pilot config stays null; the configured files were deployed from a separate standalone copy. No service account JSON, billing, databases, Analytics, customer data, or real messages were configured by this work.
+- Physical owner-device registration, foreground/background delivery, unsubscribe and retry/consent checks remain pending. Keep OneSignal active. Firebase CLI authentication was used for the pilot project and is not a production notification API credential. The owner can revoke Firebase CLI access in Google Account security settings if no longer needed.
+
+## 1. Provision the isolated project (owner account) — completed for the pilot
 - In Firebase Console create a dedicated project named `Vishwakarma Enterprises Push Pilot`; choose a unique project ID (e.g. a VE-specific pilot ID). Keep Spark/no billing, disable optional Analytics and Gemini if not needed. Record the actual project ID privately.
 - Add a Web app named `VE Push Pilot`. Use its public web configuration (apiKey, projectId, messagingSenderId, appId). These are client config, not a service account JSON or credential for sending. No service-account key is needed for this pilot.
 - Project settings > Cloud Messaging: generate a Web Push certificate (VAPID key pair) if not already present. Only copy the public key. Keep the private key in the provider; never paste a service-account JSON, private key, or registration token into chat/GitHub.
