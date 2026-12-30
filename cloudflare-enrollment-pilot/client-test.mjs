@@ -33,4 +33,9 @@ assert.match(cfg,/VE_FCM_ENROLLMENT=null/);
 const h=JSON.parse(readFileSync(new URL('./firebase-headers.example.json',import.meta.url),'utf8'));
 const cspRules=h.hosting.headers.filter(r=>r.headers.some(h=>h.key==='Content-Security-Policy'));
 assert.equal(cspRules.length,2);assert.ok(!cspRules[0].headers[0].value.includes('workers.dev'));assert.ok(cspRules[1].headers[0].value.includes('ve-fcm-enrollment-pilot.navodaya2152.workers.dev'));
+await api({origin:ORIGIN,key,action:'verify',record:r,nonce:'ab'.repeat(32),fetcher:async(url,opts)=>{assert.deepEqual(JSON.parse(opts.body),{action:'verify',capability:r.capability,nonce:'ab'.repeat(32)});return Response.json({ok:true,state:'verified_pilot',eligible:false,canRegister:false,deviceRef:'abcdef123456'});}});
+await assert.rejects(api({origin:ORIGIN,key,action:'verify',record:{...r,intent:'off'},nonce:'ab'.repeat(32),fetcher}));
+await assert.rejects(api({origin:ORIGIN,key,action:'verify',record:r,nonce:'bad',fetcher}));
 console.log('PASS: client configuration, owner key transport, consent/withdrawal request contract, zero storage of raw token/access secret, fail-closed origin and eligibility, hosted CSP separation.');
+
+
