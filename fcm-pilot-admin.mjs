@@ -3,7 +3,7 @@ const live=location.origin==='https://leafy-panda-558fad.netlify.app';
 const $=id=>document.getElementById(id);
 const statusIds=new Set(['fcmStatus','fcmFeedback','fcmNotice','fcmResult']);
 const messages=new Map();
-const put=(id,value)=>{if(statusIds.has(id)){messages.set(id,value);$(id).textContent=translateLabel(value,document.documentElement.lang);}else $(id).textContent=value;};
+const put=(id,value)=>{if(statusIds.has(id)){messages.set(id,value);$(id).textContent=value?translateLabel(value,document.documentElement.lang):'';}else $(id).textContent=value;};
 new MutationObserver(()=>{for(const [id,value] of messages)put(id,value);}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 let ready=false,busy=false,approval=null,uncertain=false;
 const draft=()=>({title:$('fcmTitle').value.trim(),body:$('fcmBody').value.trim()});

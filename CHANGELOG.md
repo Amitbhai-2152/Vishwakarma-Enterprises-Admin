@@ -3,6 +3,7 @@
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
 ## Unreleased — 2026-12-30 — Phase 35F: secure Firebase owner-test backend
+- Hosted review simulation and Hindi toggle verified; prevent empty feedback from being translated into the literal word "undefined". No network send or backend change.
 - Add isolated-project HTTP v1 sender with server-only OAuth, strict owner/admin origin and deployment checks, fixed pilot recipient, five-minute approval, atomic durable Netlify Blobs claim and per-minute limit, explicit owner-test composer and simulated review. No customer sending, automatic retry, live configuration, credentials, IAM changes, or production activation. Existing OneSignal, customer site, protected Product Editor, business logic and TEST unchanged. Owner reported successful pilot follow-up; closed-tab/revocation pending. Local mock tests pass; actual Netlify storage and FCM acceptance/receipt remain unverified. Activation and rollback: [Firebase migration](docs/FIREBASE-MIGRATION.md); disable flag before revert and revoke dedicated key if provisioned later.
 
 ## Unreleased — 2026-12-30 — Phase 35E.2: Firebase pilot provisioned (external setup)
