@@ -72,3 +72,31 @@ body.ve-customers{--crm-bg:#f1f2ee;--crm-card:#fff;--crm-raised:#f4f6f2;--crm-te
 .crm-finance .crm-section-head{align-items:center}.crm-finance-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 12px}.crm-finance-stat{border:1px solid var(--crm-border);border-radius:14px;padding:15px;background:var(--crm-raised);display:grid;gap:5px;min-width:0}.crm-finance-stat strong{font-size:clamp(20px,2.5vw,30px);font-variant-numeric:tabular-nums;letter-spacing:-.04em;overflow-wrap:anywhere;color:var(--crm-green)}.crm-finance-stat span{font-size:13px;color:var(--crm-muted)}.crm-finance-stat:nth-child(3) strong,.crm-finance-stat:nth-child(4) strong{color:var(--crm-warn)}.crm-finance #financeSearchForm{margin-top:18px}.crm-finance-row{display:grid;grid-template-columns:38px minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;border:1px solid var(--crm-border);background:var(--crm-raised);border-radius:13px}.crm-finance-row button{font-size:14px}.crm-finance-row progress{display:block;width:100%;height:7px;accent-color:#498b72;margin-top:6px}.crm-finance-order{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--crm-border)}.crm-finance-order strong,.crm-finance-order small{display:block;overflow-wrap:anywhere}.crm-finance-order small{color:var(--crm-muted);font-size:12px}#financeHistory{margin-top:16px}.crm-history-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--crm-border)}
 @media(max-width:820px){.crm-finance-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-finance-row{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) auto}.crm-finance-row .crm-finance-extra{display:none}}
 @media(max-width:600px){.crm-finance-row{grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding:10px}.crm-finance-row .crm-finance-value{grid-column:2/-1;grid-row:2}.crm-finance-row button{grid-column:3;grid-row:1;font-size:12px;padding:8px}.crm-finance-row .crm-rank-number{width:30px;height:30px}.crm-finance-order{grid-template-columns:1fr auto}.crm-finance-order .crm-cell{grid-column:1/-1}.crm-finance-order button{grid-column:2;grid-row:1}.crm-finance-stat{padding:10px}.crm-finance .crm-primary{width:100%}.crm-history-row{grid-template-columns:1fr auto}.crm-history-row span:nth-child(2){grid-column:1;grid-row:2}}
+
+/* Isolated Firebase planning panel; uses the existing CRM theme tokens. */
+.crm-firebase{margin-top:18px;overflow:hidden}
+.crm-firebase-head{align-items:flex-start;gap:12px}
+.crm-firebase-pill{font-size:12px;font-weight:700;color:var(--crm-green);background:var(--crm-raised);border:1px solid var(--crm-border);border-radius:999px;padding:7px 12px;white-space:nowrap}
+.crm-firebase-info{background:var(--crm-raised);border:1px solid var(--crm-border);border-left:4px solid var(--crm-green);padding:14px 16px;border-radius:12px;margin:16px 0 20px}
+.crm-firebase-info strong{display:block;color:var(--crm-green);margin-bottom:4px}
+.crm-firebase-info p{font-size:14px;color:var(--crm-muted)}
+.crm-firebase-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.crm-firebase-fields{display:grid;gap:10px;min-width:0}
+.crm-firebase-label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}
+.crm-firebase-label output{font-size:12px;color:var(--crm-muted);font-variant-numeric:tabular-nums}
+.crm-firebase-fields input,.crm-firebase-fields textarea{width:100%;min-width:0;resize:vertical}
+.crm-firebase-actions{display:flex;flex-wrap:wrap;gap:8px}
+.crm-firebase-actions button{font-size:14px}
+.crm-firebase-preview{display:grid;gap:12px;min-width:0}
+.crm-firebase-preview-label{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--crm-muted);font-weight:700}
+.crm-firebase-device{padding:clamp(16px,3vw,30px);border:1px solid var(--crm-border);border-radius:20px;background:linear-gradient(140deg,var(--crm-raised),var(--crm-card));min-height:200px;display:grid;align-items:center}
+.crm-firebase-notification{background:var(--crm-card);border:1px solid var(--crm-border);border-radius:18px;padding:17px;box-shadow:0 10px 24px #00000012;overflow-wrap:anywhere}
+.crm-firebase-brand{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--crm-muted)}
+.crm-firebase-brand img{object-fit:contain;border-radius:8px}
+.crm-firebase-preview-copy{display:grid;gap:6px;margin-top:12px}
+.crm-firebase-preview-copy strong{font-size:17px;color:var(--crm-text)}
+.crm-firebase-preview-copy p{color:var(--crm-muted);white-space:pre-wrap}
+.crm-firebase-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--crm-border);margin-top:22px;padding-top:16px}
+.crm-firebase-footer button{min-height:48px}
+@media(max-width:760px){.crm-firebase-grid{grid-template-columns:1fr}.crm-firebase-head{flex-wrap:wrap}.crm-firebase-footer button{width:100%}.crm-firebase-actions button{flex:1 1 auto}}
+@media(prefers-reduced-motion:no-preference){.crm-firebase-notification{animation:crm-push-appear .38s ease-out}@keyframes crm-push-appear{from{opacity:.5;transform:translateY(7px)}to{opacity:1;transform:none}}}
