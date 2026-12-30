@@ -91,8 +91,11 @@ async function callback(req,url,config,clock,fetcher){
  if(!exact(s,['client','iat','exp','state','verifier'])||!hex64.test(s.state)||!hex64.test(s.verifier))return authFail(403,'AUTH_SESSION_INVALID');
  // The live GitHub flow was observed adding flogin. It is untrusted metadata,
  // ignored entirely for authentication, token exchange, and session creation.
- const keys=Array.from(q.keys()),flogin=q.getAll('flogin');
- if(keys.length!==2+flogin.length||flogin.length>1||(flogin.length===1&&flogin[0].length>256)||q.getAll('code').length!==1||q.getAll('state').length!==1||typeof code!=='string'||!/^[A-Za-z0-9_-]{8,256}$/.test(code))return authFail(403,'AUTH_CALLBACK_INVALID');
+ const keys=Array.from(q.keys()),flogin=q.getAll('flogin'),issuers=q.getAll('iss');
+ if(keys.length!==2+issuers.length+flogin.length||flogin.length>1||(flogin.length===1&&flogin[0].length>256)||q.getAll('code').length!==1||q.getAll('state').length!==1||typeof code!=='string'||!/^[A-Za-z0-9_-]{8,256}$/.test(code))return authFail(403,'AUTH_CALLBACK_INVALID');
+ // RFC 9207: GitHub's observed issuer field must match the official GitHub.com issuer exactly.
+ // Never use a callback-supplied URL as a token endpoint.
+ if(issuers.length!==1||issuers[0]!=='https://github.com/login/oauth')return authFail(403,'AUTH_ISSUER_REJECTED');
  if(state!==s.state)return authFail(403,'AUTH_STATE_MISMATCH');
  let stage='AUTH_TOKEN_UNAVAILABLE';
  try{

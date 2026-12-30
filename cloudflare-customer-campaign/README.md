@@ -35,3 +35,7 @@ Callback rejection responses now use static stage labels only (session invalid, 
 ### Live callback compatibility
 
 An actual GitHub callback was reported with `code`, `state` and `flogin`. GitHub's documented code/state exchange is unchanged. Permit at most one optional `flogin` field of at most 256 characters; completely ignore its value. It cannot identify the owner, affect session contents, be forwarded to GitHub or relax signed cookie/state, PKCE, scope or authenticated identity checks. Reject every other extra field, duplicate field or oversized metadata. Tests cover acceptance, ignored metadata, duplicates, unknown fields, invalid state, wrong owner and excessive scope. No live provider calls.
+
+### Confirmed issuer field
+
+Browser diagnostics confirmed the successful-format callback has `code`, `iss`, `state` rather than only two parameters; code/state lengths and code format were valid. Require one exact `iss=https://github.com/login/oauth` (GitHub's documented issuer, https://docs.github.com/en/apps/github-authentication-discovery-endpoints), as defined by RFC 9207 (https://www.rfc-editor.org/rfc/rfc9207.html). Reject missing, duplicate, or mismatched issuer before the fixed token exchange; never use the field to select an endpoint. Optional bounded `flogin` remains ignored for compatibility with earlier report. No other query fields are accepted. All signed cookie, state, PKCE, scope and owner checks remain mandatory. Test both verified issuer and multiple rejection cases with no provider calls. Actual browser acceptance remains necessary.

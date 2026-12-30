@@ -24,7 +24,7 @@ const fetcher=async(u,o)=>{
  if(u==='https://github.com/login/oauth/access_token'){
   githubExchanges++;assert.equal(o.method,'POST');const params=new URLSearchParams(o.body),code=params.get('code');
   if(usedCodes.has(code)||!pendingCodes.has(code))return Response.json({error:'bad_verification_code'});
-  usedCodes.add(code);assert.equal(params.get('client_id'),client);assert.equal(params.get('client_secret'),oauthSecret);assert.equal(params.get('redirect_uri'),callbackURL);assert(!params.has('flogin'));
+  usedCodes.add(code);assert.equal(params.get('client_id'),client);assert.equal(params.get('client_secret'),oauthSecret);assert.equal(params.get('redirect_uri'),callbackURL);assert(!params.has('flogin'));assert(!params.has('iss'));
   assert.equal(createHash('sha256').update(params.get('code_verifier')).digest('base64url'),pendingCodes.get(code));
   return Response.json({access_token:'mock-github-access-token-not-real',token_type:'bearer',scope:githubMode==='scope'?'repo':'',refresh_token:'mock-refresh-token-never-retained'});
  }
@@ -71,6 +71,7 @@ async function start(){
 }
 async function finish(flow,over={}){
  const url=new URL(callbackURL);url.search=new URLSearchParams({state:over.state??flow.state,code:flow.code}).toString();
+ if(!over.noIssuer)url.searchParams.append('iss',over.issuer??'https://github.com/login/oauth');if(over.duplicateIssuer)url.searchParams.append('iss','https://github.com/login/oauth');
  if(Object.hasOwn(over,'flogin'))url.searchParams.append('flogin',over.flogin);if(over.duplicateFlogin)url.searchParams.append('flogin','duplicate');if(over.extra)url.searchParams.append('extra','1');
  return worker.fetch(req(null,{url:url.toString(),method:'GET',cookie:flow.cookie}),env,{});
 }
@@ -108,6 +109,13 @@ githubMode='renamed';bad=await finish(await start());await denied(bad,'AUTH_OWNE
 githubMode='header-scope';bad=await finish(await start());await denied(bad,'AUTH_SCOPE_REJECTED');
 githubMode='owner';flow=await start();const ok=await finish(flow,{flogin:'untrusted-display-metadata'});assert.equal(ok.status,303);bad=await finish(flow);await denied(bad,'AUTH_TOKEN_REJECTED'); // GitHub one-time code replay.
 const priorExchanges=githubExchanges;
+await denied(await finish(await start(),{noIssuer:true}),'AUTH_ISSUER_REJECTED');
+await denied(await finish(await start(),{issuer:'https://github.com'}),'AUTH_ISSUER_REJECTED');
+await denied(await finish(await start(),{issuer:'https://github.com/login/oauth/'}),'AUTH_ISSUER_REJECTED');
+await denied(await finish(await start(),{issuer:'https://other.invalid/login/oauth'}),'AUTH_ISSUER_REJECTED');
+await denied(await finish(await start(),{duplicateIssuer:true}),'AUTH_ISSUER_REJECTED');
+assert.equal(githubExchanges,priorExchanges);
+
 await denied(await finish(await start(),{flogin:'x',duplicateFlogin:true}),'AUTH_CALLBACK_INVALID');
 await denied(await finish(await start(),{flogin:'x',extra:true}),'AUTH_CALLBACK_INVALID');
 await denied(await finish(await start(),{flogin:'x'.repeat(257)}),'AUTH_CALLBACK_INVALID');
