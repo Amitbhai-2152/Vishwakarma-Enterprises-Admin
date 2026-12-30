@@ -2,7 +2,7 @@ import {ORIGIN,STORAGE,capability,readRecord,saveRecord,api} from './client-core
 const $=id=>document.getElementById(id),config=globalThis.veEnrollmentConfig(location.origin,location.pathname);
 const SDK='https://www.gstatic.com/firebasejs/13.5.1/';
 const SCOPE=ORIGIN+'/enrollment/push/',WORKER=SCOPE+'firebase-messaging-sw.js';
-let key='',busy=false,state='not_registered',canRegister=false,lastAuto=0,localRecord=null;
+let key='',busy=false,state='not_registered',canRegister=false,lastAuto=0,localRecord=null,listener=null;
 const messages={
  ENROLLMENT_DISABLED:'Pilot API disabled. Do not change flags until approved.',
  ENROLLMENT_PAUSED:'New enrollment is paused.',
@@ -28,10 +28,10 @@ function render(){
 function read(){localRecord=readRecord(localStorage);return localRecord;}
 function save(r){saveRecord(localStorage,r);localRecord=r;}
 function lock(fn){if(!navigator.locks)throw Error('LOCAL_STATE');return navigator.locks.request(STORAGE,fn);}
-function request(action,r,token){return api({origin:location.origin,key,action,record:r,token});}
+function request(action,r,token,nonce){return api({origin:location.origin,key,action,record:r,token,nonce});}
 function fromStatus(s){
  state=s.state;canRegister=s.canRegister;
- show(state==='pending_verification'?'Consent saved. Device ownership NOT verified; sending ineligible.':state==='expired'?'Registration expired. Withdraw before starting again.':state==='revoked'?'Revoked. Finish local withdrawal before enrolling again.':canRegister?'Test unlocked. No registration yet. Choose Allow notifications.':'Test unlocked. New registration is paused.');
+ show(state==='verified_pilot'?'Device ownership verified for the pilot only. Sending ineligible.':state==='pending_verification'?'Consent saved. Device reference: '+(s.deviceRef||'unavailable')+'. Keep this page open for the owner verification challenge. Sending ineligible.':state==='expired'?'Registration expired. Withdraw before starting again.':state==='revoked'?'Revoked. Finish local withdrawal before enrolling again.':canRegister?'Test unlocked. No registration yet. Choose Allow notifications.':'Test unlocked. New registration is paused.');
 }
 async function waitActive(reg){
  if(reg.active?.state==='activated')return reg;
@@ -41,13 +41,28 @@ async function waitActive(reg){
  const timer=setTimeout(()=>{sw.removeEventListener('statechange',check);reject(Error('WORKER'));},10000);sw.addEventListener('statechange',check);check();
  });return reg;
 }
-async function obtain(){
+async function messaging(){
  const [a,m]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-messaging.js')]);
  if(!await m.isSupported())throw Error('UNSUPPORTED');
  const app=a.getApps().find(x=>x.name==='ve-cf-owner-enrollment')||a.initializeApp(config.firebase,'ve-cf-owner-enrollment');
+ return {m,instance:m.getMessaging(app)};
+}
+async function listen(){
+ if(listener)return;
+ const {m,instance}=await messaging();
+ listener=m.onMessage(instance,p=>{
+  const nonce=p?.data?.ve_verify;
+  if(!key||busy||document.visibilityState!=='visible'||Notification.permission!=='granted'||state!=='pending_verification'||typeof nonce!=='string'||!/^[0-9a-f]{64}$/.test(nonce))return;
+  run(async()=>{const r=read();if(!r||r.intent!=='on'||Notification.permission!=='granted'||document.visibilityState!=='visible'||!key)return;
+   fromStatus(await request('verify',r,undefined,nonce));
+  });
+ });
+}
+async function obtain(){
+ const {m,instance}=await messaging();
  const reg=await waitActive(await navigator.serviceWorker.register(WORKER,{scope:SCOPE,updateViaCache:'none'}));
  if(reg.scope!==SCOPE||reg.active?.scriptURL!==WORKER||Notification.permission!=='granted')throw Error('WORKER');
- return m.getToken(m.getMessaging(app),{vapidKey:config.vapidKey,serviceWorkerRegistration:reg});
+ return m.getToken(instance,{vapidKey:config.vapidKey,serviceWorkerRegistration:reg});
 }
 async function localStop(){
  const reg=await navigator.serviceWorker.getRegistration(SCOPE);
@@ -70,6 +85,7 @@ async function refresh(){
  const r=read();
  if(r?.intent==='off'||r&&Notification.permission!=='granted'){await finishWithdrawal();return;}
  const s=await request('status',r||{capability:capability(),intent:'on'});fromStatus(s);
+ if(r&&s.state==='pending_verification')await listen();
  if(r&&s.state==='revoked'){await finishWithdrawal();}
 }
 async function run(fn){if(busy||!key)return;busy=true;render();try{await lock(fn);}catch(e){error(e);}finally{busy=false;render();}}
@@ -96,6 +112,7 @@ $('allow').addEventListener('click',async()=>{
    const token=await obtain();
    if(read()?.capability!==r.capability||localRecord.intent!=='on'||Notification.permission!=='granted')throw Error('LOCAL_STATE');
    const result=await request('register',r,token);fromStatus(result);
+   if(result.state==='pending_verification')await listen();
    if(result.state==='revoked')await finishWithdrawal();
   });
  }catch(e){error(e);}finally{busy=false;render();}
@@ -109,7 +126,7 @@ function maybeWithdraw(){
 }
 addEventListener('online',maybeWithdraw);addEventListener('focus',maybeWithdraw);
 addEventListener('storage',e=>{if(e.key===STORAGE)maybeWithdraw();});
-addEventListener('pagehide',()=>{key='';$('access').value='';});
+addEventListener('pagehide',()=>{key='';if(listener){listener();listener=null;}$('access').value='';});
 addEventListener('pageshow',()=>{if(!key){canRegister=false;render();}});
 if(config){try{read();show('Enter the owner pilot access key. No registration is automatic.');}catch(e){error(e);}}else show('Test page not configured or wrong origin. No network access.');
 render();
