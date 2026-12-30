@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {hasFidApi,registerFid,unregisterFid,validFid} from './client/fid-adapter.mjs';
+import {readFileSync} from 'node:fs';
+let emit,removed=0,registered=0,unregistered=0,reg={scope:'isolated'},instance={};
+const sdk={getMessaging(){},isSupported(){return true;},onRegistered(i,cb){assert.equal(i,instance);emit=cb;return()=>removed++;},onUnregistered(){},onMessage(){},async register(i,opts){registered++;assert.equal(i,instance);assert.equal(opts.serviceWorkerRegistration,reg);assert.equal(opts.vapidKey,'public-vapid');emit('synthetic-FID');},async unregister(i){assert.equal(i,instance);unregistered++;}};
+assert.equal(hasFidApi(sdk),true);assert.equal(hasFidApi({...sdk,register:undefined,getToken(){throw Error('legacy');}}),false);
+assert.equal(await registerFid(sdk,instance,reg,'public-vapid'), 'synthetic-FID');assert.equal(registered,1);assert.equal(removed,1);
+await assert.rejects(registerFid({...sdk,register:undefined},instance,reg,'public-vapid'),/FID_UNSUPPORTED/);
+await assert.rejects(registerFid({...sdk,async register(){}},instance,reg,'public-vapid',{timeoutMs:5}),/FID_TIMEOUT/);assert.equal(removed,2);
+await assert.rejects(registerFid({...sdk,async register(){emit('bad id');}},instance,reg,'public-vapid'),/FID_INVALID/);assert.equal(removed,3);
+await unregisterFid(sdk,instance);assert.equal(unregistered,1);await assert.rejects(unregisterFid({...sdk,unregister:()=>new Promise(()=>{})},instance,{timeoutMs:5}),/FID_TIMEOUT/);
+assert(validFid('opaque.fid'));assert(!validFid(''));assert(!validFid('x y'));
+const source=readFileSync(new URL('./client/enrollment.mjs',import.meta.url),'utf8'),probe=readFileSync(new URL('./client/probe.mjs',import.meta.url),'utf8');
+assert.doesNotMatch(source,/\.getToken\(|\.deleteToken\(/);assert.match(source,/serviceWorker\.register\(WORKER,\{scope:SCOPE/);assert.match(source,/reg\.scope!==SCOPE/);assert.match(source,/identityChanged/);assert.doesNotMatch(probe,/initializeApp\(|requestPermission\(|\.register\(|getMessaging\(|fetch\(/);
+console.log('PASS: FID API detection, explicit scoped registration, callback/timeout, isolated unregister, compatibility probe sends no registration.');
