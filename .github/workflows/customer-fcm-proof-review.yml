@@ -24,3 +24,6 @@ jobs:
         run: node cloudflare-customer-enrollment/test.mjs
       - name: Check owner campaign and revocation with mock provider only
         run: node cloudflare-customer-campaign/test.mjs
+
+      - name: Check 500-device batched campaigns with mock provider only
+        run: node cloudflare-customer-campaign/test-batched.mjs
