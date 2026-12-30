@@ -46,7 +46,7 @@ console.log('PASS: actual motion startup never redirects authenticated home/priv
 // Exact sibling route parity from the original workspace categories.
 const {toolNavigationMarkup,toolForPath,mountToolNavigation,isLegacyNavigation}=await import('../workspace-tool-nav.mjs');
 const expectedGroups=[
- ['orders','payments','billing','complaints','customers'],
+ ['orders','payments','billing','complaints','customers','notifications'],
  ['products','inventory','costs','offers'],
  ['sales','profit','expenses'],
  ['controls','delivery','restrictions'],
@@ -95,7 +95,7 @@ assert.equal(inserted.tag,'nav');assert.equal(inserted['aria-label'],'Daily oper
 assert.match(inserted.innerHTML,/href="payments.html"/);assert.doesNotMatch(inserted.innerHTML,/href="(?:orders|offers|finance)\.html"/);
 assert.equal(isLegacyNavigation('control-center.html','← Controls'),true);
 assert.equal(isLegacyNavigation('/system-health?sample=1','System health ↗'),true);
-console.log('PASS: exact original category siblings only (current tool excluded), 360 route/context cases, protected editor integration, legacy shortcut suppression, GitHub action preservation, mobile and print rules.');
+console.log('PASS: exact original category siblings only (current tool excluded), expanded route/context cases, protected editor integration, legacy shortcut suppression, GitHub action preservation, mobile and print rules.');
 
 // The reviewed non-protected tool pages suppress legacy links in the source,
 // before JavaScript, GSAP, data requests, or translated labels can affect them.
@@ -121,7 +121,7 @@ assert.match(stableCSS,/@media\(max-width:1179px\)/);
 for(const selector of ['.ve-ops-nav','.chip.unconfirmed','.chip.confirmed','.chip.ready','.chip.out_for_delivery','.chip.completed','.chip.cancelled','.notice-toast','.total-preview','.empty-symbol','.wa-reminder']){
  assert.ok(css.includes(selector),'Missing dark-mode surface '+selector);
 }
-console.log('PASS: first-paint legacy navigation suppression on 19 tool pages, responsive aligned category nav, and dark order state surface rules.');
+console.log('PASS: first-paint legacy navigation suppression on reviewed tool pages, responsive aligned category nav, and dark order state surface rules.');
 for(const selector of ['.ve-payments .row-actions button:not(.wa-reminder)','.ve-inventory .pill.LOW','.ve-complaints :is(.title-row,.filters,.paging) button','.ve-delivery-manager .draft-badge','.status.healthy','.monitor-badge.attention','.ve-backup-center .recovery-warning','.ve-environment-manager .health-card .connection','.ve-report .stock-chip']){
  assert.ok(css.includes(selector),'Missing audited dark surface '+selector);
 }

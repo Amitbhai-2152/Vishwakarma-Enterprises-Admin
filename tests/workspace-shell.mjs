@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import * as model from '../workspace-model.mjs';
 const read=path=>fs.readFileSync(new URL('../'+path,import.meta.url),'utf8');
-assert.equal(model.tools.length,21);
-assert.equal(new Set(model.tools.map(t=>t.path)).size,21);
+assert.equal(model.tools.length,22);
+assert.equal(new Set(model.tools.map(t=>t.path)).size,22);
 assert(model.tools.every(t=>/^[a-z-]+\.html$/.test(t.path)));
 assert.deepEqual(model.searchTools('बाकी भुगतान').map(t=>t.id),['payments']);
 assert.deepEqual(model.searchTools('मार्केटिंग').map(t=>t.id),['customers']);
@@ -119,7 +119,7 @@ const expected={
  products:['Manage Products','products.html'],costs:['Purchase Price Manager','costs.html'],
  expenses:['Expense Manager','expenses.html'],inventory:['Inventory','inventory.html'],
  profit:['Financial Foundation','finance.html'],sales:['Business Analytics','sales.html'],
- complaints:['Complaints','complaints.html'],customers:['Customers & Marketing','customers.html'],offers:['Discounts & Offers','offers.html'],
+ complaints:['Complaints','complaints.html'],customers:['Customers & Marketing','customers.html'],notifications:['Notification Centre','notifications.html'],offers:['Discounts & Offers','offers.html'],
  controls:['Website Control Center','control-center.html'],billing:['Shop Price Code','staff-price-code.html'],
  setup:['Connection Setup','setup.html'],health:['System Health','system-health.html'],
  backup:['Backup & Recovery','backup-center.html'],delivery:['Delivery Manager','delivery-manager.html'],
@@ -147,9 +147,9 @@ for(const [id,[name,path]] of Object.entries(expected)){
 for(const path of ['/','/index','/index.html','/products.html','/setup.html','/offers.html','/staff-price-code.html'])assert.equal(model.sampleReviewContext(reviewHost,path,'?sample=1'),false);
 assert.equal(model.sampleReviewContext(reviewHost,'/complaints','?sample=1&test=1'),false);
 assert.equal(model.sampleReviewContext(reviewHost,'/workspace-preview.html',''),true);
-console.log('PASS: original main navigation labels/targets, all 21 authenticated and sample routes, protected pages direct, explicit sample-only routing.');
+console.log('PASS: original main navigation labels/targets, all 22 authenticated and sample routes, protected pages direct, explicit sample-only routing.');
 const denied=run({host:'leafy-panda-558fad.netlify.app',isPreview:true});assert(denied.root.replaced);assert.equal(denied.reads,0);assert.equal(denied.writes,0);assert.match(denied.root.appended.textContent,/only available/);
-console.log('PASS: 21 fixed route links, localized search, favorites allowlist/cap, keyboard/modal contracts, navigation, preview no data/network/storage, production-preview denial, auth/Logout preservation and reduced-motion CSS.');
+console.log('PASS: 22 fixed route links, localized search, favorites allowlist/cap, keyboard/modal contracts, navigation, preview no data/network/storage, production-preview denial, auth/Logout preservation and reduced-motion CSS.');
 
 // Exercise the unchanged auth gate with a mocked server, including direct logout binding.
 async function authRun(ok){

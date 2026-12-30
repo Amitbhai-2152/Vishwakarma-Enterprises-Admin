@@ -2,7 +2,10 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
-## Unreleased — 2026-12-30 — Phase 35D: customer financial intelligence
+## Unreleased — 2026-12-30 — Phase 35D: Notification Centre
+- Add owner-only production-gated OneSignal web push campaign approval, fixed marketing opt-in targeting, configured owner-device test, server-signed five-minute approval and idempotency, private aggregate activity, responsive sample composer and original branding. No real send, automatic scheduling, public website, Product Editor, existing order dispatch or TEST modification. See [activation and rollback](docs/NOTIFICATION-CENTRE.md). Local mock checks; live send requires separate owner approval and activation.
+
+## Unreleased — 2026-12-30 — Phase 35C.1: customer financial intelligence
 - Add global read-only reconciliation of existing signed Orders and Private Payments snapshots, current net collected, outstanding balances, cancelled refund liability, highest-paying/due/refund customer rankings, paginated order breakdown and fresh payment history without notes. Strict identity, amount, capacity, orphan and ledger-total checks; independent disabled-by-default production CRM finance flag. Existing register writes, payment model, catalogue, Product Editor, public website and TEST unchanged. Bilingual responsive review, fictional data only. Mocked reconciliation and quote tests passed; full CI and hosted review pending. No new keys/sheets. See [activation and rollback](docs/CUSTOMER-MANAGEMENT.md); actual production and device acceptance pending.
 
 ## Unreleased — 2026-12-30 — Phase 35C: walk-in customers and smart segments

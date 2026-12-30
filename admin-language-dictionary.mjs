@@ -1098,6 +1098,49 @@ Customer financial intelligence is not activated.|ग्राहक भुग�
 Check the private payment configuration.|निजी भुगतान सेटअप जाँचें।
 The financial register exceeds the safe report capacity.|रजिस्टर सुरक्षित रिपोर्ट सीमा से बड़ा है।
 Orders and payment ledger could not be reconciled. No financial figures shown.|ऑर्डर और भुगतान रजिस्टर का मिलान नहीं हुआ। रकम नहीं दिखाई गई।
+Notification Centre|नोटिफिकेशन सेंटर
+Approved push campaigns and delivery activity|स्वीकृत संदेश और भेजने की स्थिति
+Notification Centre · Vishwakarma Enterprises|नोटिफिकेशन सेंटर · Vishwakarma Enterprises
+CUSTOMER COMMUNICATIONS|ग्राहक संचार
+Compose web push campaigns, review consent and monitor provider activity.|Push संदेश बनाएं, अनुमति जांचें और स्थिति देखें।
+Refresh activity|स्थिति ताज़ा करें
+Channel|माध्यम
+Web push|Web push
+Marketing opt-in|मार्केटिंग की अनुमति
+Provider-reported subscribed users|OneSignal के अनुसार सब्सक्राइबर
+Campaign sending|संदेश भेजना
+Owner approval required|मालिक की मंज़ूरी ज़रूरी
+Campaign composer|संदेश बनाएं
+Messages are sent only after explicit approval.|मंज़ूरी के बाद ही संदेश भेजे जाएंगे।
+Quick template|तैयार संदेश
+Custom message|अपना संदेश
+New offers|नई ऑफर
+New stock|नया स्टॉक
+Shop update|दुकान की जानकारी
+Audience|किसे भेजें
+Marketing opt-in only|केवल अनुमति देने वाले
+Owner device test|मालिक के फोन पर टेस्ट
+CRM groups are unavailable for push until customer identity and device consent can be verified. Order-only subscribers are excluded from promotions.|ग्राहक और डिवाइस की अनुमति की पुष्टि के बिना CRM समूहों को Push नहीं भेज सकते। ऑर्डर की अनुमति वालों को प्रचार नहीं भेजा जाएगा।
+Notification title|संदेश का शीर्षक
+Enter a short headline|छोटा शीर्षक लिखें
+Message|संदेश
+Write a short message in Hindi or English|हिंदी या अंग्रेज़ी में छोटा संदेश लिखें
+Opens|खुलने वाला पेज
+Public shop homepage|दुकान का मुख्य पेज
+Do not include customer details, order references or payment information. Use Orders or Payments for private updates.|ग्राहक, ऑर्डर या भुगतान की निजी जानकारी न लिखें। इसके लिए ऑर्डर या भुगतान टूल उपयोग करें।
+Review campaign|संदेश की समीक्षा
+Notification preview|संदेश का प्रीव्यू
+Illustrative device view|फोन पर उदाहरण
+Open shop|दुकान खोलें
+Actual appearance depends on the customer’s browser and device.|असली रूप ग्राहक के ब्राउज़र और फोन पर निर्भर है।
+Recent notification activity|हाल के नोटिफिकेशन
+Latest 25 provider records. Counts are reported by OneSignal, not proof of receipt.|हाल के 25 रिकॉर्ड OneSignal से हैं। यह मिलने की गारंटी नहीं है।
+Existing order notifications are shown without message content or private tracking links.|पुराने ऑर्डर संदेशों की निजी जानकारी या लिंक नहीं दिखाए जाते।
+Drafts stay in this visit only. No automatic scheduling or bulk CRM contact export. Delivery reporting is provider-dependent.|Draft सिर्फ इस बार रहेगा। ऑटो शेड्यूल और CRM संपर्क Export नहीं हैं। स्थिति OneSignal पर निर्भर है।
+Approve campaign|संदेश मंज़ूर करें
+Type the confirmation phrase|पुष्टि के लिए वाक्य लिखें
+Approve and send|मंज़ूर करके भेजें
+Notification summary|नोटिफिकेशन सारांश
 `;
 export const hindiLabels = Object.freeze(Object.fromEntries(entries.trim().split('\n').map(line=>line.split('|'))));
 export function translateLabel(value,lang='hi'){

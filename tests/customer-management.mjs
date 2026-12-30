@@ -163,3 +163,5 @@ const badFin=createCustomerHandler({...opts,env:financeEnv,bridge:async(_f,_u,_k
 assert.equal((await badFin(req(fp),validContext)).status,502);
 const sampleFin=sampleCustomers(fp);assert(sampleFin.totals.due>0);assert(sampleFin.totals.refund>0);
 console.log('PASS: read-only payment snapshot, refund and void net, all-register debt, orphan/mismatch rejection, customer profile and history, finance activation and preview isolation.');
+
+await import('./notification-centre.mjs');
