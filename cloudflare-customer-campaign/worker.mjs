@@ -1,0 +1,164 @@
+// Dedicated owner-only campaign console; never deploy to the public enrollment Worker.
+// Default is compile-time disabled for BOTH admin access and send. No OneSignal calls.
+const HOST='ve-fcm-customer-admin.navodaya2152.workers.dev',ORIGIN='https://'+HOST;
+const PROJECT='ve-push-pilot-2152',SENDER='customer-fcm-campaign-sender@'+PROJECT+'.iam.gserviceaccount.com';
+const SHOP='https://vishwakarma-enterprises.navodaya2152.workers.dev/',ADMIN='https://leafy-panda-558fad.netlify.app/notifications.html';
+const MAX=10,LEDGER_CAP=150,TTL=300000,DAY=86400000,CONSENT='shop-offers-fcm-v1';
+const enc=new TextEncoder(),hex64=/^[0-9a-f]{64}$/,hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+const fromHex=s=>Uint8Array.from(s.match(/../g),x=>parseInt(x,16));
+const SHA=async s=>hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));
+const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
+const exact=(x,ks)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===ks.length&&ks.every(k=>Object.hasOwn(x,k));
+const headers={'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"};
+const reply=(code,data)=>new Response(JSON.stringify(data),{status:code,headers:{...headers,'Content-Type':'application/json; charset=utf-8'}});
+const fail=(code,error)=>reply(code,{ok:false,code:error});
+const file=(body,type)=>new Response(body,{headers:{...headers,'Content-Type':type+'; charset=utf-8'}});
+const changed=r=>{if(r?.success!==true||![0,1].includes(r.meta?.changes))throw Error('STORE');return r.meta.changes===1;};
+const textField=(s,max)=>typeof s==='string'&&s===s.trim()&&s.length>0&&Array.from(s).length<=max&&!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069\ud800-\udfff]/u.test(s)&&!/(https?:\/\/|www\.)/i.test(s);
+function parse(x){
+ if(exact(x,['action'])&&x.action==='status')return x;
+ if(!textField(x?.title,48)||!textField(x?.body,160))throw Error('BAD_REQUEST');
+ if(exact(x,['action','title','body'])&&x.action==='prepare')return x;
+ if(exact(x,['action','title','body','approval','confirm'])&&x.action==='send'&&typeof x.approval==='string'&&hex64.test(x.approval)&&typeof x.confirm==='string'&&/^SEND FIREBASE (?:[1-9]|10)$/.test(x.confirm))return x;
+ throw Error('BAD_REQUEST');
+}
+async function read(req){
+ if(req.headers.has('content-encoding')||req.headers.get('content-type')?.split(';')[0].trim()!=='application/json')throw Error('TYPE');
+ const reader=req.body?.getReader();if(!reader)throw Error('BAD_REQUEST');
+ let count=0,out='';const d=new TextDecoder('utf-8',{fatal:true});
+ try{while(true){const {done,value}=await reader.read();if(done)break;count+=value.byteLength;if(count>4096){await reader.cancel();throw Error('BAD_REQUEST');}out+=d.decode(value,{stream:true});}return parse(JSON.parse(out+d.decode()));}finally{reader.releaseLock();}
+}
+async function owner(req,ctx,env){
+ // ctx.access is populated by Cloudflare after Access authentication, not by request headers.
+ const aud=env.FCM_CUSTOMER_ACCESS_AUD,email=env.FCM_CUSTOMER_OWNER_EMAIL;
+ if(typeof aud!=='string'||!/^[A-Za-z0-9_-]{16,256}$/.test(aud)||typeof email!=='string'||email!==email.trim().toLowerCase()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||ctx?.access?.aud!==aud||typeof ctx.access.getIdentity!=='function')return null;
+ const identity=await ctx.access.getIdentity();
+ if(typeof identity?.email!=='string'||identity.email.toLowerCase()!==email)return null;
+ const jwt=req.headers.get('cf-access-jwt-assertion');if(typeof jwt!=='string'||jwt.length<40||jwt.length>10000||!/^[-A-Za-z0-9_]+\.[-A-Za-z0-9_]+\.[-A-Za-z0-9_]+$/.test(jwt))return null;
+ return SHA(JSON.stringify(['ve-fcm-campaign-owner-v1',aud,email,await SHA(jwt)]));
+}
+const eligibleSQL="state='verified' AND consent_version='shop-offers-fcm-v1' AND eligible=0 AND revision>=3 AND verified_at_ms IS NOT NULL AND verified_at_ms<=? AND verified_at_ms>? AND expires_at_ms>? AND challenge_hash IS NULL AND fid_fingerprint IS NOT NULL AND fid_iv IS NOT NULL AND fid_ciphertext IS NOT NULL";
+const timeArgs=now=>[now,now-30*DAY,now];
+const policy=async db=>(await db.prepare('SELECT enabled FROM customer_campaign_control WHERE singleton=1').first())?.enabled===1;
+async function withdrawalReady(env){
+ try{const r=await env.CUSTOMER_ENROLLMENT_SERVICE.fetch(new Request('https://ve-fcm-customer-enrollment.navodaya2152.workers.dev/api/customer-enrollment',{method:'OPTIONS',headers:{Origin:new URL(SHOP).origin}}));return r.status===204&&r.headers.get('access-control-allow-origin')===new URL(SHOP).origin&&r.headers.get('cache-control')==='no-store, private';}catch{return false;}
+}
+const canSend=(env,sendApproved)=>sendApproved===true&&env.FCM_CUSTOMER_CAMPAIGN_SEND_ENABLED==='true';
+async function candidates(db,now){
+ const r=await db.prepare('SELECT device_key,revision FROM customer_devices WHERE '+eligibleSQL+' ORDER BY device_key LIMIT 11').bind(...timeArgs(now)).all();
+ if(r?.success!==true||!Array.isArray(r.results)||r.results.length>11||r.results.some(x=>typeof x.device_key!=='string'||!hex64.test(x.device_key)||!Number.isSafeInteger(x.revision)||x.revision<3))throw Error('STORE');
+ return r.results;
+}
+const audienceHash=rows=>SHA(JSON.stringify(rows.map(x=>[x.device_key,x.revision])));
+const draftHash=p=>SHA(JSON.stringify(['ve-customer-marketing-v1',p.title,p.body,SHOP]));
+async function status(db,now,enabled){
+ const r=await db.prepare("SELECT COALESCE(SUM(CASE WHEN state IN ('reserved','pending_verification') AND expires_at_ms>? THEN 1 ELSE 0 END),0) AS pending,COALESCE(SUM(CASE WHEN state='verified' AND expires_at_ms>? THEN 1 ELSE 0 END),0) AS verified,COALESCE(SUM(CASE WHEN state='revoked' THEN 1 ELSE 0 END),0) AS revoked,COALESCE(SUM(CASE WHEN state<>'revoked' AND expires_at_ms<=? THEN 1 ELSE 0 END),0) AS expired FROM customer_devices").bind(now,now,now).first();
+ if(!r||['pending','verified','revoked','expired'].some(k=>!Number.isSafeInteger(r[k])||r[k]<0||r[k]>500))throw Error('STORE');
+ const count=(await db.prepare('SELECT COUNT(*) AS n FROM customer_devices WHERE '+eligibleSQL).bind(...timeArgs(now)).first())?.n;
+ if(!Number.isSafeInteger(count)||count<0||count>500)throw Error('STORE');
+ const already=!!await db.prepare('SELECT 1 AS used FROM customer_campaign_daily_claims WHERE day_bucket=?').bind(Math.floor(now/DAY)).first();
+ const hist=await db.prepare("SELECT state,audience_count AS count,accepted,uncertain,skipped,claimed_at_ms AS at FROM customer_campaign_approvals WHERE state IN ('claimed','completed') ORDER BY claimed_at_ms DESC LIMIT 10").all();
+ if(hist?.success!==true||!Array.isArray(hist.results)||hist.results.length>10)throw Error('STORE');
+ return {ok:true,counts:{...r,eligible:enabled?count:0},sendEnabled:enabled,maxAudience:MAX,canPrepare:enabled&&!already&&count>0&&count<=MAX,dailyUsed:already,history:hist.results};
+}
+async function prepare(db,p,ownerHash,now){
+ if(!await policy(db))return fail(403,'CAMPAIGNS_DISABLED');
+ const rows=await candidates(db,now);if(!rows.length||rows.length>MAX)return fail(409,'AUDIENCE_UNAVAILABLE');
+ if(await db.prepare('SELECT 1 AS used FROM customer_campaign_daily_claims WHERE day_bucket=?').bind(Math.floor(now/DAY)).first())return fail(409,'DAILY_CAP');
+ const approval=random(),hash=await SHA(approval),dh=await draftHash(p),ah=await audienceHash(rows);
+ const r=await db.prepare("INSERT INTO customer_campaign_approvals(approval_hash,owner_hash,draft_hash,audience_hash,audience_count,state,created_at_ms,expires_at_ms) SELECT ?,?,?,?,?,'prepared',?,? WHERE (SELECT COUNT(*) FROM customer_campaign_approvals)<? AND NOT EXISTS (SELECT 1 FROM customer_campaign_approvals WHERE created_at_ms>?) AND EXISTS (SELECT 1 FROM customer_campaign_control WHERE singleton=1 AND enabled=1) ON CONFLICT DO NOTHING").bind(hash,ownerHash,dh,ah,rows.length,now,now+TTL,LEDGER_CAP,now-15000).run();
+ if(!changed(r))return fail(409,'APPROVAL_UNAVAILABLE');
+ return reply(200,{ok:true,approval,count:rows.length,expiresAt:now+TTL,confirm:'SEND FIREBASE '+rows.length});
+}
+const b64url=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function senderConfig(env){
+ const raw=env.FCM_CUSTOMER_CAMPAIGN_SERVICE_ACCOUNT_JSON;
+ if(typeof raw!=='string'||raw.length>10000)throw Error('CONFIG');
+ const c=JSON.parse(raw),pem=c?.private_key;
+ if(c?.type!=='service_account'||c.project_id!==PROJECT||c.client_email!==SENDER||typeof pem!=='string'||pem.length>4096||!/^-----BEGIN PRIVATE KEY-----\r?\n[A-Za-z0-9+/=\r\n]+-----END PRIVATE KEY-----\r?\n?$/.test(pem))throw Error('CONFIG');
+ const key=await crypto.subtle.importKey('pkcs8',Uint8Array.from(atob(pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,'')),x=>x.charCodeAt(0)),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign']);
+ if(key.algorithm.modulusLength<2048)throw Error('CONFIG');return {key,email:c.client_email};
+}
+async function bearer(c,fetcher,now){
+ const iat=Math.floor(now/1000),jwt=b64url(enc.encode(JSON.stringify({alg:'RS256',typ:'JWT'})))+'.'+b64url(enc.encode(JSON.stringify({iss:c.email,scope:'https://www.googleapis.com/auth/firebase.messaging',aud:'https://oauth2.googleapis.com/token',iat,exp:iat+300})));
+ const assertion=jwt+'.'+b64url(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',c.key,enc.encode(jwt)));
+ const r=await fetcher('https://oauth2.googleapis.com/token',{method:'POST',redirect:'error',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer',assertion}),signal:AbortSignal.timeout(7000)});
+ if(!r.ok)throw Error('OAUTH');const d=await r.json();
+ if(typeof d.access_token!=='string'||!d.access_token||d.access_token.length>4096||/[\r\n]/.test(d.access_token)||d.token_type?.toLowerCase()!=='bearer')throw Error('OAUTH');return d.access_token;
+}
+async function storageKeys(secret){
+ if(typeof secret!=='string'||!hex64.test(secret))throw Error('CONFIG');
+ const root=await crypto.subtle.importKey('raw',fromHex(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']),derive=s=>crypto.subtle.sign('HMAC',root,enc.encode('ve-customer-fcm-v1:'+s));
+ return {encryption:await crypto.subtle.importKey('raw',await derive('encryption'),'AES-GCM',false,['decrypt']),fid:await crypto.subtle.importKey('raw',await derive('fid'),{name:'HMAC',hash:'SHA-256'},false,['sign'])};
+}
+async function decrypt(k,row){
+ const bytes=v=>v instanceof ArrayBuffer?new Uint8Array(v):Uint8Array.from(v),iv=bytes(row.fid_iv),ct=bytes(row.fid_ciphertext);
+ if(iv.length!==12||ct.length<17||ct.length>1040)throw Error('STORE');
+ const f=new TextDecoder('utf-8',{fatal:true}).decode(await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:enc.encode('ve-customer-fcm-v1:'+row.device_key),tagLength:128},k.encryption,ct));
+ if(!f||enc.encode(f).length>1024||/[\s\u0000-\u001f\u007f\ud800-\udfff]/u.test(f)||hex(await crypto.subtle.sign('HMAC',k.fid,enc.encode(f)))!==row.fid_fingerprint)throw Error('STORE');
+ return f;
+}
+async function send(db,p,ownerHash,env,clock,fetcher){
+ const now=clock(),hash=await SHA(p.approval),dh=await draftHash(p),a=await db.prepare("SELECT * FROM customer_campaign_approvals WHERE approval_hash=? AND state='prepared'").bind(hash).first();
+ if(!a||a.owner_hash!==ownerHash||a.draft_hash!==dh||a.expires_at_ms<=now||a.created_at_ms>now||p.confirm!=='SEND FIREBASE '+a.audience_count)return fail(409,'APPROVAL_INVALID');
+ if(!await policy(db))return fail(403,'CAMPAIGNS_DISABLED');
+ let rows=await candidates(db,now);if(rows.length!==a.audience_count||await audienceHash(rows)!==a.audience_hash)return fail(409,'AUDIENCE_CHANGED');
+ let k,access;try{k=await storageKeys(env.FCM_CUSTOMER_STORAGE_KEY);access=await bearer(await senderConfig(env),fetcher,now);}catch{return fail(503,'SENDER_UNAVAILABLE');}
+ if(!await withdrawalReady(env))return fail(403,'WITHDRAWAL_UNAVAILABLE');
+ const at=clock();if(!Number.isSafeInteger(at)||at<now||at>=a.expires_at_ms)return fail(409,'APPROVAL_INVALID');
+ // Revalidate exact revision snapshot transactionally. No newly enrolled/replaced FID can enter the claim.
+ const pair=rows.map(()=>'(device_key=? AND revision=?)').join(' OR '),pairs=rows.flatMap(x=>[x.device_key,x.revision]);
+ const claim=db.prepare("INSERT INTO customer_campaign_daily_claims(day_bucket,approval_hash,claimed_at_ms) SELECT ?,?,? WHERE EXISTS (SELECT 1 FROM customer_campaign_control WHERE singleton=1 AND enabled=1) AND EXISTS (SELECT 1 FROM customer_campaign_approvals WHERE approval_hash=? AND state='prepared' AND expires_at_ms>?) AND (SELECT COUNT(*) FROM customer_devices WHERE "+eligibleSQL+")=? AND (SELECT COUNT(*) FROM customer_devices WHERE "+eligibleSQL+" AND ("+pair+"))=? ON CONFLICT DO NOTHING").bind(Math.floor(at/DAY),hash,at,hash,at,...timeArgs(at),rows.length,...timeArgs(at),...pairs,rows.length);
+ const use=db.prepare("UPDATE customer_campaign_approvals SET state='claimed',claimed_at_ms=? WHERE approval_hash=? AND state='prepared' AND EXISTS (SELECT 1 FROM customer_campaign_daily_claims WHERE day_bucket=? AND approval_hash=?)").bind(at,hash,Math.floor(at/DAY),hash);
+ const result=await db.batch([claim,use]);if(result.length!==2||!result.map(changed).every(Boolean))return fail(409,'CLAIM_UNAVAILABLE');
+ // Once claimed, never retry this campaign, even on ambiguous provider/connection failure.
+ let accepted=0,uncertain=0,skipped=0;
+ for(const target of rows){
+  const t=clock();let fid;
+  try{
+   const fresh=await db.prepare("SELECT device_key,fid_fingerprint,fid_iv,fid_ciphertext FROM customer_devices WHERE device_key=? AND revision=? AND "+eligibleSQL+" AND EXISTS (SELECT 1 FROM customer_campaign_control WHERE singleton=1 AND enabled=1)").bind(target.device_key,target.revision,...timeArgs(t)).first();
+   if(fresh)fid=await decrypt(k,fresh);
+   // Check withdrawal/policy once more after decryption, immediately before the external call.
+   const last=clock();
+   if(!fid||!await withdrawalReady(env)||!await db.prepare("SELECT 1 AS allowed FROM customer_devices WHERE device_key=? AND revision=? AND "+eligibleSQL+" AND EXISTS (SELECT 1 FROM customer_campaign_control WHERE singleton=1 AND enabled=1)").bind(target.device_key,target.revision,...timeArgs(last)).first()){skipped++;continue;}
+  }catch{skipped++;continue;}
+  try{
+   const r=await fetcher('https://fcm.googleapis.com/v1/projects/'+PROJECT+'/messages:send',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+access,'Content-Type':'application/json'},body:JSON.stringify({message:{fid,notification:{title:p.title,body:p.body},webpush:{headers:{TTL:'300'},fcm_options:{link:SHOP}}}}),signal:AbortSignal.timeout(7000)});
+   const d=await r.json();if(!r.ok||typeof d.name!=='string'||!d.name.startsWith('projects/'+PROJECT+'/messages/')||d.name.length>300)throw Error('UNCERTAIN');accepted++;
+  }catch{uncertain++;}
+ }
+ const saved=await db.prepare("UPDATE customer_campaign_approvals SET state='completed',accepted=?,uncertain=?,skipped=? WHERE approval_hash=? AND state='claimed'").bind(accepted,uncertain,skipped,hash).run();
+ if(!changed(saved))return fail(503,'OUTCOME_UNKNOWN');
+ return reply(200,{ok:true,count:rows.length,accepted,uncertain,skipped});
+}
+export function createCampaignWorker({releaseApproved=false,sendApproved=false,clock=Date.now,fetcher=fetch}={}){
+ return {
+  async fetch(req,env,ctx){
+   if(releaseApproved!==true||env?.FCM_CUSTOMER_CAMPAIGN_ADMIN_ENABLED!=='true')return fail(403,'ADMIN_DISABLED');
+   const url=new URL(req.url);if(url.protocol!=='https:'||url.host!==HOST||url.search||url.hash)return fail(403,'ORIGIN');
+   let id;try{id=await owner(req,ctx,env);}catch{}if(!id)return fail(403,'OWNER');
+   if(req.method==='GET'){if(url.pathname==='/')return file(HTML,'text/html');if(url.pathname==='/console.js')return file(JS,'text/javascript');if(url.pathname==='/console.css')return file(CSS,'text/css');return fail(404,'PATH');}
+   if(req.method!=='POST'||url.pathname!=='/api/campaigns')return fail(405,'METHOD');
+   if(req.headers.get('origin')!==ORIGIN||req.headers.get('sec-fetch-site')!=='same-origin')return fail(403,'ORIGIN');
+   let p;try{p=await read(req);}catch(e){return fail(e.message==='TYPE'?415:400,e.message==='TYPE'?'TYPE':'BAD_REQUEST');}
+   try{
+    const db=env.CUSTOMER_ENROLLMENT_DB,now=clock();if(!db||!Number.isSafeInteger(now)||now<=0)throw Error('CONFIG');
+    const enabled=canSend(env,sendApproved)&&await policy(db)&&await withdrawalReady(env);
+    if(p.action==='status')return reply(200,await status(db,now,enabled));
+    if(!enabled)return fail(403,'CAMPAIGNS_DISABLED');
+    // Campaign dispatch is deliberately never tied to the public verification switch.
+    if(p.action==='prepare')return await prepare(db,p,id,now);
+    return await send(db,p,id,env,clock,fetcher);
+   }catch{return fail(503,'OPERATION_UNAVAILABLE');}
+  },
+  async scheduled(_event,env){
+   if(releaseApproved!==true||env?.FCM_CUSTOMER_CAMPAIGN_MAINTENANCE_ENABLED!=='true'||env.FCM_CUSTOMER_CAMPAIGN_SEND_ENABLED==='true')return;
+   const db=env.CUSTOMER_ENROLLMENT_DB,now=clock();if(!db||!Number.isSafeInteger(now)||now<=0||await policy(db))return;
+   await db.batch([db.prepare('DELETE FROM customer_campaign_approvals WHERE approval_hash IN (SELECT approval_hash FROM customer_campaign_approvals WHERE created_at_ms<? LIMIT 50)').bind(now-30*DAY),db.prepare('DELETE FROM customer_campaign_daily_claims WHERE day_bucket IN (SELECT day_bucket FROM customer_campaign_daily_claims WHERE day_bucket<? LIMIT 50)').bind(Math.floor(now/DAY)-30)]);
+  }
+ };
+}
+export default createCampaignWorker();
+const HTML='<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Firebase Campaigns · Vishwakarma Enterprises</title><link rel="stylesheet" href="/console.css"><script defer src="/console.js"></script></head><body><header><strong>Vishwakarma Enterprises</strong><a href="'+ADMIN+'">← Notification Centre</a></header><main><h1>Firebase customer notifications</h1><p>केवल सहमति और डिवाइस की पुष्टि वाले ग्राहक। OneSignal अलग है।</p><div id="state" role="status">स्थिति जाँचें</div><section class="metrics"><div>Pending <strong id="pending">—</strong></div><div>Verified <strong id="verified">—</strong></div><div>Eligible <strong id="eligible">—</strong></div><div>Inactive <strong id="inactive">—</strong></div></section><button id="refresh" type="button">Refresh status</button><section><h2>Compose campaign</h2><label for="title">Title</label><input id="title" maxlength="48" autocomplete="off"><label for="body">Message</label><textarea id="body" maxlength="160" rows="4" autocomplete="off"></textarea><p>सिर्फ दुकान के ऑफ़र या नए सामान की जानकारी। निजी विवरण न लिखें। एक ही अभियान OneSignal से दोबारा न भेजें।</p><button id="prepare" type="button" disabled>Review campaign</button><div id="review" hidden><h3>Confirm the reviewed message</h3><div id="summary"></div><strong id="reviewTitle"></strong><p id="reviewBody"></p><label for="confirm">Type <code id="phrase"></code></label><input id="confirm" autocomplete="off" spellcheck="false"><button id="send" type="button" disabled>Approve and send</button></div><p id="result" role="status"></p></section><section><h2>Recent Firebase activity</h2><div id="history"></div><p>Accepted by Firebase does not mean received. An uncertain result is never automatically retried.</p></section></main></body></html>';
+const CSS=':root{font:16px/1.5 system-ui,sans-serif;color:#202936;background:#f3f5f8}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border-bottom:1px solid #dae0e8;padding:18px max(16px,calc((100% - 760px)/2))}a{color:#284b79}main{max-width:790px;padding:18px;margin:auto}h1{font-size:clamp(26px,5vw,37px);margin:8px 0}section,#state{background:#fff;border:1px solid #dbe2eb;border-radius:12px;padding:18px;margin:16px 0}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metrics strong{display:block;font-size:26px}label,input,textarea{display:block;width:100%}label{font-weight:650;margin:12px 0 5px}input,textarea{font:inherit;border:1px solid #bac6d5;border-radius:7px;padding:11px}button{font:inherit;font-weight:650;background:#a51d20;color:#fff;border:0;border-radius:8px;padding:12px 18px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}#review{background:#f4f6fa;padding:15px;margin-top:18px;border-radius:9px}#history p{border-bottom:1px solid #e3e7ef;padding:9px 0}button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #355e9b;outline-offset:2px}@media(max-width:520px){.metrics{grid-template-columns:repeat(2,1fr)}button{width:100%}}';
+const JS='(()=>{"use strict";const $=id=>document.getElementById(id);let busy=false,ready=false,approval=null;const draft=()=>({title:$("title").value.trim(),body:$("body").value.trim()});const set=(id,t)=>{$(id).textContent=t;};const reset=()=>{approval=null;$("review").hidden=true;$("confirm").value="";};const render=()=>{$("refresh").disabled=busy;$("prepare").disabled=busy||!ready||!draft().title||!draft().body;$("send").disabled=busy||!ready||!approval||Date.now()>=approval.expiresAt||$("confirm").value!==approval.confirm;};async function api(p){const r=await fetch("/api/campaigns",{method:"POST",credentials:"same-origin",cache:"no-store",redirect:"error",headers:{"Content-Type":"application/json"},body:JSON.stringify(p),signal:AbortSignal.timeout(100000)});const d=await r.json();if(!r.ok||d?.ok!==true)throw Error(typeof d?.code==="string"?d.code:"UNAVAILABLE");return d;}async function run(fn){if(busy)return;busy=true;render();try{await fn();}catch{ready=false;reset();set("result","Operation incomplete. Refresh status; never retry a send automatically.");}finally{busy=false;render();}}function refresh(){return run(async()=>{reset();const d=await api({action:"status"});ready=d.canPrepare===true;for(const k of ["pending","verified","eligible"])set(k,String(d.counts[k]));set("inactive",String(d.counts.revoked+d.counts.expired));set("state",d.sendEnabled?(d.dailyUsed?"Daily campaign limit used.":ready?"Ready for explicit review (max 10 devices).":"No eligible audience within limit."):"Firebase campaign sending disabled.");const h=$("history");h.replaceChildren();for(const x of d.history){const el=document.createElement("p");el.textContent=new Date(x.at).toLocaleString()+" · "+(x.state==="claimed"?"Outcome incomplete / unknown":"Accepted "+x.accepted+" · uncertain "+x.uncertain+" · skipped "+x.skipped)+" · reviewed "+x.count;h.append(el);}if(!d.history.length)set("history","No campaign activity.");});}for(const k of ["title","body"])$(k).addEventListener("input",()=>{reset();render();});$("confirm").addEventListener("input",render);$("refresh").addEventListener("click",refresh);$("prepare").addEventListener("click",()=>run(async()=>{reset();const p=draft(),d=await api({action:"prepare",...p});approval={...d,...p};set("summary","Verified eligible subscribers: "+d.count+" · opens shop homepage");set("reviewTitle",p.title);set("reviewBody",p.body);set("phrase",d.confirm);$("review").hidden=false;}));$("send").addEventListener("click",()=>run(async()=>{const a=approval;if(!ready||!a||Date.now()>=a.expiresAt||$("confirm").value!==a.confirm||draft().title!==a.title||draft().body!==a.body)return;const confirm=$("confirm").value;reset();ready=false;const d=await api({action:"send",title:a.title,body:a.body,approval:a.approval,confirm});set("result","Firebase accepted "+d.accepted+" · uncertain "+d.uncertain+" · skipped "+d.skipped+". Acceptance is not receipt. Refresh status.");}));render();refresh();})();';

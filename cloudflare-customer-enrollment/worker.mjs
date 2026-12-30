@@ -39,6 +39,7 @@ async function keys(secret){
  const root=await hkey(fromHex(secret)),derive=s=>sign(root,'ve-customer-fcm-v1:'+s);
  return {device:await hkey(await derive('device')),fid:await hkey(await derive('fid')),captcha:await hkey(await derive('captcha')),ip:await hkey(await derive('rate')),encryption:await crypto.subtle.importKey('raw',await derive('encryption'),'AES-GCM',false,['encrypt','decrypt'])};
 }
+const configPresent=env=>!!env?.CUSTOMER_ENROLLMENT_DB&&typeof env.FCM_CUSTOMER_STORAGE_KEY==='string'&&hex64.test(env.FCM_CUSTOMER_STORAGE_KEY)&&typeof env.FCM_CUSTOMER_TURNSTILE_SECRET==='string'&&env.FCM_CUSTOMER_TURNSTILE_SECRET.length>=16&&env.FCM_CUSTOMER_TURNSTILE_SECRET.length<=2048&&env.FCM_CUSTOMER_TURNSTILE_SECRET!==env.FCM_CUSTOMER_STORAGE_KEY;
 const ipOk=s=>typeof s==='string'&&s.length>=3&&s.length<=64&&/^[0-9a-fA-F:.]+$/.test(s);
 const changed=r=>{if(r?.success!==true||![0,1].includes(r.meta?.changes))throw Error('STORE');return r.meta.changes===1;};
 const row=(db,id)=>db.prepare('SELECT state,revision,expires_at_ms,fid_fingerprint,challenge_hash,challenge_expires_at_ms FROM customer_devices WHERE device_key=?').bind(id).first();
@@ -179,7 +180,7 @@ export function createWorker({releaseApproved=false,clock=Date.now,fetcher=fetch
   if(releaseApproved!==true||env?.FCM_CUSTOMER_API_ENABLED!=='true')return fail(403,'CUSTOMER_ENROLLMENT_DISABLED',false);
   const u=new URL(req.url);
   if(u.protocol!=='https:'||u.host!==HOST||u.pathname!==PATH||u.search||req.headers.get('origin')!==ORIGIN)return fail(403,'ORIGIN',false);
-  if(req.method==='OPTIONS')return response(204,null);
+  if(req.method==='OPTIONS')return configPresent(env)?response(204,null):fail(503,'UNAVAILABLE');
   if(req.method!=='POST')return fail(405,'METHOD');
   let p;try{p=await read(req);}catch(e){return fail(e.message==='TYPE'?415:400,e.message==='TYPE'?'TYPE':'BAD_REQUEST');}
   const accept=env.FCM_CUSTOMER_ACCEPT_NEW==='true';
