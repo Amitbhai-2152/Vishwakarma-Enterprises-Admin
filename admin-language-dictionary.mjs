@@ -1232,6 +1232,7 @@ Separate GitHub sign-in and campaign approval are required.|अलग GitHub ल
 Review preview only. Live sending and composer access are disabled.|केवल प्रीव्यू। असली संदेश भेजना और कंपोजर खोलना बंद है।
 Open Firebase composer|Firebase कंपोजर खोलें
 Use a short message without links or line breaks.|लिंक और नई लाइन के बिना छोटा संदेश लिखें।
+Opens in a new tab to keep this draft. Separate GitHub sign-in and approval are required.|यह नए टैब में खुलेगा ताकि ड्राफ्ट यहीं रहे। अलग GitHub लॉगिन और स्वीकृति आवश्यक है।
 `;
 export const hindiLabels = Object.freeze(Object.fromEntries(entries.trim().split('\n').map(line=>line.split('|'))));
 export function translateLabel(value,lang='hi'){
