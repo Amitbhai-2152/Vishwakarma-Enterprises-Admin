@@ -1141,6 +1141,34 @@ Approve campaign|संदेश मंज़ूर करें
 Type the confirmation phrase|पुष्टि के लिए वाक्य लिखें
 Approve and send|मंज़ूर करके भेजें
 Notification summary|नोटिफिकेशन सारांश
+Firebase · Owner device test|Firebase · मालिक के फोन पर टेस्ट
+Test the new delivery service without contacting customers. OneSignal remains active.|ग्राहकों को संदेश भेजे बिना नई सेवा जाँचें। OneSignal चालू रहेगा।
+Pilot|टेस्ट सेवा
+Checking pilot access…|टेस्ट सेवा जाँच रहे हैं…
+Recipient: one preconfigured owner device. No customer or group targeting. Never include private information.|सिर्फ मालिक के तय फोन पर भेजें। ग्राहक या समूह नहीं। निजी जानकारी न लिखें।
+Review owner test|टेस्ट संदेश की समीक्षा
+Approve Firebase test|Firebase टेस्ट मंज़ूर करें
+Approve and send to my device|मंज़ूर करके मेरे फोन पर भेजें
+Firebase owner sending has not been activated.|Firebase टेस्ट भेजना अभी चालू नहीं है।
+Secure server setup is incomplete.|सुरक्षित सर्वर सेटअप अधूरा है।
+Admin sign-in required.|एडमिन Login ज़रूरी है।
+Owner GitHub connection required.|मालिक का GitHub Login ज़रूरी है।
+Firebase server authentication failed. No send attempted.|Firebase सर्वर जाँच असफल। संदेश नहीं भेजा गया।
+Persistent send lock unavailable. No send attempted.|सुरक्षित Send Lock उपलब्ध नहीं। संदेश नहीं भेजा गया।
+This approved test was already attempted. Check your device before another test.|इस टेस्ट को पहले भेजने की कोशिश हुई है। दोबारा भेजने से पहले फोन जाँचें।
+Only one owner test per minute. Review again later.|एक मिनट में केवल एक टेस्ट। थोड़ी देर बाद कोशिश करें।
+Approval expired. Review again.|मंज़ूरी की अवधि समाप्त। फिर से समीक्षा करें।
+The owner device is no longer registered. Update the secure setup.|मालिक का फोन अब रजिस्टर नहीं है। सुरक्षित सेटअप अपडेट करें।
+Send outcome is unknown. Check your device before another test.|संदेश की स्थिति पता नहीं। दूसरा टेस्ट भेजने से पहले फोन जाँचें।
+Check the message.|संदेश जाँचें।
+Request could not be verified.|अनुरोध की पुष्टि नहीं हुई।
+Only your configured pilot device will receive this test.|सिर्फ आपके तय टेस्ट फोन पर संदेश जाएगा।
+Simulation only — no real message will be sent.|केवल प्रीव्यू — असली संदेश नहीं भेजा जाएगा।
+Accepted by Firebase. Check your device; acceptance is not receipt.|Firebase ने संदेश स्वीकार किया। फोन पर मिलने की जाँच करें।
+Simulation complete. No message sent.|प्रीव्यू पूरा। असली संदेश नहीं भेजा गया।
+Send outcome may be unknown. Check your device before reopening this tool.|संदेश की स्थिति स्पष्ट नहीं है। फिर से टूल खोलने से पहले फोन जाँचें।
+Owner-only pilot configured. No customer sending.|मालिक का टेस्ट सेटअप तैयार है। ग्राहकों को नहीं भेजा जाएगा।
+Preview only — simulated owner test. No Firebase requests.|केवल प्रीव्यू — Firebase को कोई अनुरोध नहीं।
 `;
 export const hindiLabels = Object.freeze(Object.fromEntries(entries.trim().split('\n').map(line=>line.split('|'))));
 export function translateLabel(value,lang='hi'){

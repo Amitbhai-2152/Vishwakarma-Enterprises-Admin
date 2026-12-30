@@ -44,3 +44,5 @@ const last=calls.at(-1)[2];assert.deepEqual(last.include_subscription_ids,[owner
 const html=fs.readFileSync(new URL('../notifications.html',import.meta.url),'utf8');assert.match(html,/workspace-assets\/business-logo.png/);assert.match(html,/notifications.mjs/);
 const client=fs.readFileSync(new URL('../notifications.mjs',import.meta.url),'utf8');assert.match(client,/if\(!live\).*samples/);assert.doesNotMatch(client,/innerHTML|localStorage|sessionStorage|api.onesignal.com/);
 console.log('PASS: notification owner and preview isolation, opt-in filter, strict drafts, distinct send flags, session-bound approval, expiry, changed consent/count, identical idempotency, owner test isolation, provider history redaction, no live requests.');
+
+await import("./fcm-pilot-sender.mjs");

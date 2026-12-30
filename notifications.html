@@ -2,7 +2,7 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Notification Centre · Vishwakarma Enterprises</title>
 <link rel="stylesheet" href="workspace-tool-nav.css"><link rel="stylesheet" href="admin-language.css"><script type="module" src="workspace-tool-nav.mjs"></script>
-<link rel="stylesheet" href="customers.css"><link rel="stylesheet" href="notifications.css"><link rel="stylesheet" href="admin-theme.css?v=32d1"><script src="admin-theme.js?v=32d1"></script><script defer src="vendor/gsap-3.13.0.min.js"></script><script type="module" src="motion-system.mjs?v=32h1"></script><script type="module" src="notifications.mjs"></script>
+<link rel="stylesheet" href="customers.css"><link rel="stylesheet" href="notifications.css"><link rel="stylesheet" href="admin-theme.css?v=32d1"><script src="admin-theme.js?v=32d1"></script><script defer src="vendor/gsap-3.13.0.min.js"></script><script type="module" src="motion-system.mjs?v=32h1"></script><script type="module" src="notifications.mjs"></script><script type="module" src="fcm-pilot-admin.mjs"></script>
 </head>
 <body class="ve-management ve-customers ve-notifications">
 <header class="crm-head"><a href="index.html" class="brand"><img src="workspace-assets/business-logo.png" alt="" width="46" height="46"><span><strong>Vishwakarma Enterprises</strong><small>Admin workspace</small></span></a><button type="button" data-ve-theme-toggle hidden aria-pressed="false" aria-label="Dark mode"><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a8.5 8.5 0 1 1-11-11 8.8 8.8 0 1 0 11 11Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4 4l2 2m12 12 2 2M2 12h2m16 0h2M4 20l2-2M18 6l2-2"/></svg></button></header>
@@ -20,9 +20,20 @@
 <p class="crm-muted">Do not include customer details, order references or payment information. Use Orders or Payments for private updates.</p>
 <button class="crm-primary" id="prepare" type="submit" disabled>Review campaign</button><p id="feedback" role="status"></p></form>
 <div class="nc-preview"><div class="nc-preview-heading"><h3>Notification preview</h3><small>Illustrative device view</small></div><div class="nc-phone"><div class="nc-phone-time">09:41</div><div class="nc-push"><div class="nc-push-brand"><img src="workspace-assets/business-logo.png" width="34" height="34" alt=""><span>Vishwakarma Enterprises</span><small>now</small></div><strong id="previewTitle">Your title</strong><p id="previewBody">Your message appears here.</p><span class="nc-preview-link">Open shop</span></div><div class="nc-phone-bottom"></div></div><p class="crm-muted">Actual appearance depends on the customer’s browser and device.</p></div></div></section>
+<section class="crm-panel nc-compose" aria-labelledby="fcmHeading">
+<div class="crm-section-head"><div><h2 id="fcmHeading">Firebase · Owner device test</h2><p>Test the new delivery service without contacting customers. OneSignal remains active.</p></div><span class="crm-pill">Pilot</span></div>
+<p id="fcmStatus" class="crm-note" role="status">Checking pilot access…</p>
+<form id="fcmComposer" class="nc-form" autocomplete="off">
+<label for="fcmTitle">Notification title</label><input id="fcmTitle" maxlength="48" required value="Vishwakarma Enterprises">
+<label for="fcmBody">Message</label><textarea id="fcmBody" maxlength="160" rows="3" required>नमस्ते! नई Notification Service का परीक्षण।</textarea>
+<p class="crm-muted">Recipient: one preconfigured owner device. No customer or group targeting. Never include private information.</p>
+<button id="fcmPrepare" class="crm-primary" type="submit" disabled>Review owner test</button>
+<p id="fcmFeedback" role="status"></p></form>
+</section>
 <section class="crm-panel"><div class="crm-section-head"><div><h2>Recent notification activity</h2><p>Latest 25 provider records. Counts are reported by OneSignal, not proof of receipt.</p></div></div><div id="history" class="nc-history" aria-live="polite"></div><p class="crm-muted">Existing order notifications are shown without message content or private tracking links.</p></section>
 <p class="crm-note"><a href="firebase-pilot/index.html">Firebase notification pilot (separate test environment)</a></p>
 <p class="crm-foot">Drafts stay in this visit only. No automatic scheduling or bulk CRM contact export. Delivery reporting is provider-dependent.</p>
 </main>
 <dialog id="approvalDialog" aria-labelledby="approvalHeading"><div class="crm-dialog-head"><h2 id="approvalHeading">Approve campaign</h2><button id="closeApproval" type="button" aria-label="Close">×</button></div><div class="nc-approval"><p id="approvalSummary"></p><strong id="approvalTitle"></strong><p id="approvalBody"></p><p class="crm-note" id="approvalNotice"></p><label for="confirm">Type the confirmation phrase</label><code id="phrase"></code><input id="confirm" autocomplete="off" spellcheck="false"><button id="send" type="button" class="crm-primary" disabled>Approve and send</button><p id="sendFeedback" role="status"></p></div></dialog>
+<dialog id="fcmDialog" aria-labelledby="fcmApprovalHeading"><div class="crm-dialog-head"><h2 id="fcmApprovalHeading">Approve Firebase test</h2><button id="fcmClose" type="button" aria-label="Close">×</button></div><div class="nc-approval"><p id="fcmNotice"></p><strong id="fcmReviewTitle"></strong><p id="fcmReviewBody"></p><button id="fcmSend" class="crm-primary" type="button" disabled>Approve and send to my device</button><p id="fcmResult" role="status"></p></div></dialog>
 </body></html>
