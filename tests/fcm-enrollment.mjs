@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {createDecipheriv,createHmac} from 'node:crypto';
+import {createEnrollmentHandler} from '../netlify/functions/fcm-enrollment.mjs';
+import {ORIGIN,ENDPOINT,CONSENT,TTL,deviceKey} from '../netlify/functions/lib/fcm-enrollment-model.mjs';
+const ctx={deploy:{context:'production'}},env={FCM_ENROLLMENT_PILOT_ENABLED:'true',FCM_ENROLLMENT_ACCEPT_NEW:'true',FCM_ENROLLMENT_STORAGE_KEY:'ab'.repeat(32)};
+const key=Buffer.from(env.FCM_ENROLLMENT_STORAGE_KEY,'hex'),data=new Map();
+let writes=0,reads=0,now=1798590000000,etag=0;
+const db={
+ getWithMetadata:async id=>{reads++;return data.has(id)?structuredClone(data.get(id)):null;},
+ setJSON:async(id,value,opt)=>{if(opt.onlyIfNew&&data.has(id)||opt.onlyIfMatch&&data.get(id)?.etag!==opt.onlyIfMatch)return {modified:false};writes++;data.set(id,{data:structuredClone(value),etag:String(++etag)});return {modified:true};}
+};
+const make=(over={})=>createEnrollmentHandler({env,clock:()=>now,store:async()=>db,...over});
+const req=(p,{url=ENDPOINT,origin=ORIGIN,method='POST',type='application/json'}={})=>new Request(url,{method,headers:{Origin:origin,'content-type':type},...(method==='POST'?{body:JSON.stringify(p)}:{})});
+const run=async(p,h=make(),request=req(p),context=ctx)=>{const r=await h(request,context);assert.match(r.headers.get('cache-control'),/no-store/);const result=await r.text();return {status:r.status,cors:r.headers.get('access-control-allow-origin'),...(result?JSON.parse(result):{})};};
+const cap='12'.repeat(32),other='34'.repeat(32),token='fake:device-token-'.padEnd(80,'x'),reg={action:'register',capability:cap,token,consent:CONSENT},stat={action:'status',capability:cap},rev={action:'revoke',capability:cap};
+for(const [h,r,c,expected] of [[make(),req(reg,{origin:'https://vishwakarma-enterprises.navodaya2152.workers.dev'}),ctx,403],[make(),req(reg,{url:ENDPOINT+'?x=1'}),ctx,403],[make(),req(reg),{deploy:{context:'deploy-preview'}},403],[make({env:{}}),req(reg),ctx,403],[make({env:{...env,FCM_ENROLLMENT_STORAGE_KEY:'bad'}}),req(reg),ctx,503],[make(),req(reg,{type:'text/plain'}),ctx,415]])assert.equal((await run(null,h,r,c)).status,expected);
+assert.equal(reads,0);assert.equal(writes,0);
+assert.equal((await run(null,make(),req(null,{method:'OPTIONS'}))).status,204);
+for(const p of [{...reg,customer:'someone'},{...reg,consent:'order'},{...reg,token:'x'},{...reg,eligible:true},{...stat,capability:'bad'}])assert.equal((await run(p)).status,400);
+assert.equal((await run(stat)).state,'not_registered');assert.equal(writes,0);
+const paused=make({env:{...env,FCM_ENROLLMENT_ACCEPT_NEW:'false'}});assert.equal((await run(stat,paused)).canRegister,false);assert.equal((await run(reg,paused)).code,'ENROLLMENT_PAUSED');assert.equal(writes,0);
+const result=await run(reg);assert.equal(result.state,'pending_verification');assert.equal(result.eligible,false);assert.equal(result.cors,ORIGIN);
+const id=deviceKey(key,cap),saved=data.get(id).data;
+assert.equal(saved.expires,now+TTL);assert.equal(saved.eligible,false);assert(!JSON.stringify([...data]).includes(token));assert(!JSON.stringify([...data]).includes(cap));assert(!JSON.stringify(result).includes(token));
+const encrypted=saved.encryptedToken,dec=createDecipheriv('aes-256-gcm',createHmac('sha256',key).update('ve-fcm-enrollment-v1:token-encryption').digest(),Buffer.from(encrypted.iv,'base64url'));dec.setAAD(Buffer.from(id));dec.setAuthTag(Buffer.from(encrypted.tag,'base64url'));assert.equal(Buffer.concat([dec.update(Buffer.from(encrypted.ciphertext,'base64url')),dec.final()]).toString(),token);
+assert.equal((await run({...stat,capability:other})).state,'not_registered');
+now+=TTL+1;assert.equal((await run(stat)).state,'expired');
+assert.equal((await run(rev,paused)).state,'revoked');assert.equal(data.get(id).data.encryptedToken,undefined);
+assert.equal((await run(reg)).state,'revoked');
+const raceReg={...reg,capability:other},raceRev={...rev,capability:other};
+await Promise.all([run(raceReg),run(raceRev)]);assert.equal((await run({...stat,capability:other})).state,'revoked');
+assert.equal(data.get(deviceKey(key,other)).data.encryptedToken,undefined);
+assert.equal((await run(reg,make({store:async()=>{throw Error('private');}}))).code,'STORE');
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const v=vm.createContext({});vm.runInContext(read('firebase-enrollment/enrollment-config.js'),v);
+assert.equal(v.veEnrollmentConfig(ORIGIN,'/enrollment/'),null);
+const good={enabled:true,firebase:{apiKey:'AIza'+'a'.repeat(35),projectId:'ve-push-pilot-2152',messagingSenderId:'91701592045',appId:'1:91701592045:web:abcdef1234567890'},vapidKey:'B'+'a'.repeat(86)};
+v.VE_FCM_ENROLLMENT=good;assert(v.veEnrollmentConfig(ORIGIN,'/enrollment/'));
+for(const [origin,path] of [[ORIGIN,'/'],[ORIGIN,'/enrollment/other.html'],['https://leafy-panda-558fad.netlify.app','/enrollment/'],['https://ve-push-pilot-2152.web.app.evil.test','/enrollment/']])assert.equal(v.veEnrollmentConfig(origin,path),null);
+v.VE_FCM_ENROLLMENT={...good,firebase:{...good.firebase,appId:'1:91701592045:web:b18ad31327c9930bb6b1e4'}};assert.equal(v.veEnrollmentConfig(ORIGIN,'/enrollment/'),null);
+assert.match(read('netlify.toml'),/for = "\/firebase-enrollment\/\*"[\s\S]*?connect-src 'none'; worker-src 'none'/);
+const ui=read('firebase-enrollment/enrollment.mjs');assert.match(ui,/Notification\.requestPermission/);assert.match(ui,/if\(preview\)return \{state:/);assert.match(ui,/reg\?\.scope!==scope/);assert.doesNotMatch(ui,/console\.|innerHTML|copyToken|clipboard/);
+console.log('PASS: isolated origin/context, disabled flag, strict consent and payload, encrypted private token, capability isolation, expiry, atomic revocation races, no verified recipients, preview configuration/worker isolation.');
+// Run the actual review client with a network/permission/storage trap.
+const nodes=new Map();
+const node=id=>{if(!nodes.has(id))nodes.set(id,{dataset:{},textContent:'',hidden:false,disabled:false,handlers:{},addEventListener(k,f){this.handlers[k]=f;},setAttribute(){}});return nodes.get(id);};
+const trap=()=>{throw Error('Unexpected live action in preview');};
+const fake=vm.createContext({document:{getElementById:node,documentElement:{lang:'hi'}},location:{origin:'https://deploy-preview-45--leafy-panda-558fad.netlify.app',pathname:'/firebase-enrollment/index.html',href:'https://deploy-preview-45--leafy-panda-558fad.netlify.app/firebase-enrollment/index.html'},URL,crypto:globalThis.crypto,veEnrollmentConfig:()=>null,fetch:trap,Notification:{requestPermission:trap},navigator:{serviceWorker:{register:trap}},localStorage:{getItem:trap,setItem:trap,removeItem:trap},addEventListener:trap});
+vm.runInContext(ui,fake);
+assert.equal(node('allow').disabled,false);
+node('language').handlers.click();assert.match(node('mode').textContent,/Preview only/);
+node('later').handlers.click();assert.match(node('status').textContent,/No registration/);
+await node('allow').handlers.click();assert.match(node('status').textContent,/verification pending/);assert.equal(node('stop').hidden,false);
+await node('stop').handlers.click();assert.match(node('status').textContent,/consent withdrawn/);assert.equal(node('allow').hidden,false);
+console.log('PASS: actual simulated customer consent UI — language, dismissal, enrollment, opt-out without native permission, storage, worker or network.');
