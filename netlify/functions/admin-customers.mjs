@@ -1,3 +1,4 @@
+import {financeAction,reconcileFinance,financeView,financeHistory} from './lib/customer-finance.mjs';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
 import {sendPaymentBridge} from './admin-payments.mjs';
 import {customerAction,checkedDirectory,checkedProfile,checkedLeaderboard,checkedRecord,checkedContacts,checkedContact} from './lib/customer-model.mjs';
@@ -25,6 +26,20 @@ export function createCustomerHandler({env=process.env,verifyAdmin=validAdminSes
   if(req.headers.get('content-type')?.split(';')[0].trim()!=='application/json'||req.headers.has('content-encoding'))return fail(415,'TYPE');
   let p;try{p=await body(req);}catch{return fail(400,'BAD_REQUEST');}
   if((['createCustomerContact','updateCustomerContact','saveContactRecord'].includes(p.action)&&env.CUSTOMERS_CONTACT_WRITE_ENABLED!=='true')||(['saveCustomerRecord','saveContactRecord'].includes(p.action)&&env.CUSTOMERS_PROFILE_WRITE_ENABLED!=='true'))return fail(403,'WRITE_DISABLED');
+  if(financeAction(p)){
+    const pk=env.PAYMENTS_PROD_KEY,pu=env.PAYMENTS_PROD_URL;
+    if(env.CUSTOMERS_FINANCE_ENABLED!=='true'||env.PAYMENTS_PROD_ENABLED!=='true')return fail(403,'FINANCE_DISABLED');
+    if(!/^[a-f0-9]{64}$/.test(pk||'')||!URL_PATTERN.test(pu||'')||pu===TEST_ENDPOINT||pk===key||pu===url||[env.COSTS_PROD_KEY,env.STAFF_PRICE_PROD_BRIDGE_KEY,env.STAFF_PRICE_PROD_CODE_KEY].includes(pk)||[env.COSTS_PROD_URL,env.ORDERS_TEST_REGISTER_URL].includes(pu))return fail(503,'FINANCE_CONFIG');
+    try{
+      const signal=AbortSignal.timeout(22000);
+      if(p.action==='customerFinanceHistory'){
+        const [o,s]=await Promise.all([bridge(fetcher,url,key,'PRODUCTION',{action:'detail',id:p.id,reference:p.reference},clock,signal),bridge(fetcher,pu,pk,'PAYMENTS_PRODUCTION',{action:'history',id:p.id,reference:p.reference},clock,signal)]);
+        return reply(200,{ok:true,...financeHistory(o.order,s,p)});
+      }
+      const [o,s]=await Promise.all([bridge(fetcher,url,key,'PRODUCTION',{action:'customerFinancialSnapshot'},clock,signal),bridge(fetcher,pu,pk,'PAYMENTS_PRODUCTION',{action:'customerFinancialSnapshot'},clock,signal)]);
+      return reply(200,{ok:true,...financeView(reconcileFinance(o.snapshot,s.snapshot,clock()),p)});
+    }catch(e){return fail(e.message==='STALE'?409:e.message==='CAPACITY'?503:502,e.message==='STALE'?'STALE':e.message==='CAPACITY'?'FINANCE_CAPACITY':'FINANCE_UNAVAILABLE');}
+  }
   try{
     const d=await bridge(fetcher,url,key,'PRODUCTION',p,clock,AbortSignal.timeout(22000));
     if(p.action==='customerContacts'){const contacts=checkedContacts(d.contacts,p);return reply(200,{ok:true,contacts:{...contacts,writable:contacts.writable&&env.CUSTOMERS_CONTACT_WRITE_ENABLED==='true'}});}

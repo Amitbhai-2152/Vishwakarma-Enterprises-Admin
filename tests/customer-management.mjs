@@ -125,3 +125,41 @@ assert.equal((await handler(req(contactList),validContext)).status,200);
 const previewContacts=sampleCustomers(contactList);assert.equal(previewContacts.offlineOnly,2);assert(previewContacts.rows.every(x=>!Object.hasOwn(x,'mobile')));
 assert.equal(sampleCustomers({...list,segment:'VIP'}).total,1);assert(sampleCustomers({...list,segment:'NEW'}).total>0);
 console.log('PASS: separate offline contact registration, masking, duplicates, immutable phone, filtering, optimistic revision, automatic order linking, shared opt-out, separate write gates, VIP/new segmentation.');
+
+// Phase 35D: read-only full-register reconciliation with the original payment model.
+const {reconcileFinance,financeView,financeHistory}=await import('../netlify/functions/lib/customer-finance.mjs');
+const stamp=new Date(now).toISOString();
+const cust=[{id:'VE-000001',reference:'VE-00000001',buyer:'Fixture A',mobileMasked:'•••• 0001'},{id:'VE-000003',reference:'VE-00000003',buyer:'Fixture B',mobileMasked:'•••• 0002'},{id:'VE-000004',reference:'VE-00000004',buyer:'Fixture C',mobileMasked:null}];
+const os={customers:cust,rows:[['VE-000001','VE-00000001','COMPLETED',100000,0],['VE-000002','VE-00000002','CONFIRMED',50000,0],['VE-000003','VE-00000003','CANCELLED',30000,1],['VE-000004','VE-00000004','UNCONFIRMED',null,2]],asOf:stamp};
+const ps={summaries:[{id:'VE-000001',reference:'VE-00000001',revision:3,net:60000,total:100000},{id:'VE-000003',reference:'VE-00000003',revision:1,net:10000,total:30000}],allNet:70000,asOf:stamp};
+const f=reconcileFinance(os,ps,now);assert.equal(f.totals.net,70000);assert.equal(f.totals.paid,60000);assert.equal(f.totals.due,90000);assert.equal(f.totals.refund,10000);assert.equal(f.totals.dueCustomers,1);assert.equal(f.groups[0].dueOrders,2);
+const fp={action:'customerFinance',mode:'DUE',page:1,query:''};
+assert.equal(financeView(f,fp).finance.rows[0].due,90000);assert.equal(financeView(f,{...fp,mode:'REFUND'}).finance.rows[0].refund,10000);assert.equal(financeView(f,{...fp,mode:'PAID'}).finance.total,1);
+assert.equal(financeView(f,{action:'customerFinanceProfile',id:cust[0].id,reference:cust[0].reference,page:1}).financialProfile.total,2);
+assert.throws(()=>reconcileFinance(os,{...ps,allNet:0},now));
+assert.throws(()=>reconcileFinance(os,{...ps,summaries:[...ps.summaries,{id:'VE-000010',reference:'VE-00000010',revision:1,net:10,total:100}],allNet:70010},now));
+assert.throws(()=>reconcileFinance(os,{...ps,summaries:[{...ps.summaries[0],total:99999},ps.summaries[1]]},now));
+assert.throws(()=>reconcileFinance({...os,rows:[...os.rows,os.rows[0]]},ps,now));
+assert.throws(()=>reconcileFinance({...os,asOf:'2020-01-01T00:00:00.000Z'},ps,now));
+assert.throws(()=>customerAction({action:'customerFinancialSnapshot'}));assert.throws(()=>customerAction({...fp,mode:'SAVE'}));
+const payCtx=vm.createContext({Date,Map,Set,Object,Number,JSON});
+vm.runInContext(read('apps-script/PaymentRegister.gs'),payCtx);
+payCtx.sheet={getLastRow:()=>4,getRange:(r,c,n,w)=>({getValues:()=>r===1?[['Request ID','Private estimate no.','Public reference','Recorded at (UTC)','Event','Amount (paise)','Signed change (paise)','Method','Revision','Reversed entry ID','Reason (JSON text)','Confirmed total (paise)']]:[
+ ['a'.repeat(32),'VE-000001','VE-00000001',stamp,'RECEIPT',80000,80000,'CASH',1,'','"fixture"',100000],
+ ['b'.repeat(32),'VE-000001','VE-00000001',stamp,'REFUND',20000,-20000,'CASH',2,'','"fixture"',100000],
+ ['c'.repeat(32),'VE-000001','VE-00000001',stamp,'VOID',20000,20000,'CASH',3,'b'.repeat(32),'"fixture correction"',100000]
+ ]})};
+const snap=JSON.parse(vm.runInContext('JSON.stringify(payProcess(payAction({action:"customerFinancialSnapshot"}),sheet))',payCtx)).snapshot;
+assert.equal(snap.allNet,80000);assert.deepEqual(Object.keys(snap.summaries[0]).sort(),['id','reference','revision','net','total'].sort());
+const h=JSON.parse(vm.runInContext('JSON.stringify(payProcess({action:"history",id:"VE-000001",reference:"VE-00000001"},sheet))',payCtx));
+const hist=financeHistory({id:'VE-000001',reference:'VE-00000001',status:'COMPLETED',totalPaise:100000},h,{id:'VE-000001',reference:'VE-00000001'}).financialHistory;
+assert.equal(hist.order.net,80000);assert.equal(hist.entries.length,3);assert(hist.entries.some(e=>e.voided));assert(!JSON.stringify(hist).includes('fixture'));
+let finCalls=0;
+const financeEnv={...env,CUSTOMERS_FINANCE_ENABLED:'true',PAYMENTS_PROD_ENABLED:'true',PAYMENTS_PROD_KEY:'b'.repeat(64),PAYMENTS_PROD_URL:'https://script.google.com/macros/s/'+'B'.repeat(35)+'/exec'};
+const finHandler=createCustomerHandler({...opts,env:financeEnv,bridge:async(_fetch,url,key,mode,p)=>{finCalls++;assert.equal(p.action,'customerFinancialSnapshot');return {snapshot:mode==='PRODUCTION'?os:ps};}});
+assert.equal((await finHandler(req(fp),validContext)).status,200);assert.equal(finCalls,2);
+assert.equal((await handler(req(fp),validContext)).status,403);assert.equal((await finHandler(req(fp,'https://deploy-preview-45--leafy-panda-558fad.netlify.app'),validContext)).status,403);assert.equal(finCalls,2);
+const badFin=createCustomerHandler({...opts,env:financeEnv,bridge:async(_f,_u,_k,mode)=>({snapshot:mode==='PRODUCTION'?os:{...ps,allNet:0}})});
+assert.equal((await badFin(req(fp),validContext)).status,502);
+const sampleFin=sampleCustomers(fp);assert(sampleFin.totals.due>0);assert(sampleFin.totals.refund>0);
+console.log('PASS: read-only payment snapshot, refund and void net, all-register debt, orphan/mismatch rejection, customer profile and history, finance activation and preview isolation.');

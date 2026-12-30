@@ -1,3 +1,4 @@
+import {financeAction} from './customer-finance.mjs';
 export const SEGMENTS=Object.freeze(['ALL','REPEAT','ONE_REQUEST','INACTIVE','NO_COMPLETED','NO_VALID_MOBILE','VIP','NEW']);
 export const STATUSES=Object.freeze(['UNCONFIRMED','CONFIRMED','READY','OUT_FOR_DELIVERY','COMPLETED','CANCELLED']);
 const keys=(o,ks)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k));
@@ -15,6 +16,7 @@ const contactId=s=>typeof s==='string'&&/^CC-[a-f0-9]{32}$/.test(s);
 const mobile=s=>typeof s==='string'&&/^[6-9]\d{9}$/.test(s);
 const contactIdentity=p=>text(p.name,72)&&p.name.trim().length>0&&text(p.village,80)&&text(p.address,280)&&CONTACT_ROLES.includes(p.role);
 export function customerAction(p){
+  if(financeAction(p))return p;
   if(keys(p,['action','page','query','filter'])&&p.action==='customerContacts'&&int(p.page,1,1000)&&text(p.query,80)&&CONTACT_FILTERS.includes(p.filter))return p;
   if(keys(p,['action','id'])&&['customerContact','contactRecord'].includes(p.action)&&contactId(p.id))return p;
   if(keys(p,['action','name','mobile','village','address','role'])&&p.action==='createCustomerContact'&&contactIdentity(p)&&mobile(p.mobile))return p;

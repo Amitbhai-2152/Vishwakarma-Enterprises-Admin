@@ -51,6 +51,7 @@ function payInitialProcess(p,s,state,a){
  SpreadsheetApp.flush();return {summary:paySummary(a),entries:entries.map(e=>payPublic(e,a))};
 }
 function payAction(p){
+ if(payExact(p,['action'])&&p.action==='customerFinancialSnapshot')return p;
  if(p?.action==='staffInitialProbe'){if(payProp('STAFF_INITIAL_PAYMENT_ENABLED')!=='true')payFail('STAFF_PAYMENT_DISABLED');if(!payExact(p,['action','id','reference'])||!payIdentity(p))payFail('BAD_REQUEST');return p;}
  if(p?.action==='staffInitial'){if(payProp('STAFF_INITIAL_PAYMENT_ENABLED')!=='true')payFail('STAFF_PAYMENT_DISABLED');return payInitialAction(p);}
  if(payExact(p,['action','orders'])&&p.action==='summary'&&Array.isArray(p.orders)&&p.orders.length<=25&&p.orders.every(o=>payExact(o,['id','reference'])&&payIdentity(o))&&new Set(p.orders.map(payKey)).size===p.orders.length)return p;
@@ -73,7 +74,14 @@ function payApplyEvent(a,e,total){
 }
 function payRead(s){if(!payHeader(s))payFail('SCHEMA');const n=s.getLastRow()-1;if(n>PAY_LIMIT)payFail('CAPACITY');const all=new Map(),requests=new Map();for(const r of n?s.getRange(2,1,n,PAY_HEADERS.length).getValues():[]){let note;try{note=JSON.parse(r[10]);}catch{payFail('SCHEMA');}const data={revision:r[8],kind:r[4],amount:r[5],delta:r[6],method:r[7],target:r[9],note,total:r[11]};const o={id:r[1],reference:r[2]},k=payKey(o);if(!payIdentity(o)||!payToken(r[0])||requests.has(r[0])||!payExact(data,['revision','kind','amount','delta','method','target','note','total']))payFail('SCHEMA');let at;try{at=new Date(r[3]).toISOString();}catch{payFail('SCHEMA');}const e={eventId:r[0],revision:data.revision,kind:data.kind,amount:data.amount,delta:data.delta,method:data.method,target:data.target,note:data.note,at};const a=all.get(k)||payBlank(o);payApplyEvent(a,e,data.total);all.set(k,a);requests.set(r[0],{k,e});}return {n,all,requests};}
 function payProcess(p,s){
- const state=payRead(s);if(p.action==='summary')return {summaries:p.orders.map(o=>paySummary(state.all.get(payKey(o))||payBlank(o))),allNet:[...state.all.values()].reduce((n,a)=>n+a.net,0)};
+ const state=payRead(s);
+ if(p.action==='customerFinancialSnapshot'){
+  if(state.all.size>2500)payFail('CAPACITY');
+  const summaries=[...state.all.values()].map(paySummary),allNet=summaries.reduce((n,a)=>n+a.net,0);
+  if(!Number.isSafeInteger(allNet))payFail('SCHEMA');
+  return {snapshot:{summaries,allNet,asOf:new Date().toISOString()}};
+ }
+ if(p.action==='summary')return {summaries:p.orders.map(o=>paySummary(state.all.get(payKey(o))||payBlank(o))),allNet:[...state.all.values()].reduce((n,a)=>n+a.net,0)};
  const k=payKey(p),a=state.all.get(k)||payBlank(p);
  if(p.action==='staffInitialProbe')return {summary:paySummary(a)};
  if(p.action==='staffInitial')return payInitialProcess(p,s,state,a);

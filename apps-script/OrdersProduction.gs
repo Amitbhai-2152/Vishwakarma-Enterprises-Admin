@@ -112,7 +112,7 @@ function detail(source,history,register){
 }
 function processAction(p,tables){
   const {register,activity}=tables,{orders,history}=readState(register,activity);
-  if(['customerDirectory','customerProfile','customerLeaderboard','customerRecord','saveCustomerRecord','customerContacts','customerContact','createCustomerContact','updateCustomerContact','contactRecord','saveContactRecord'].includes(p.action))return crmProcess(p,orders,history);
+  if(['customerDirectory','customerProfile','customerLeaderboard','customerRecord','saveCustomerRecord','customerContacts','customerContact','createCustomerContact','updateCustomerContact','contactRecord','saveContactRecord','customerFinancialSnapshot'].includes(p.action))return crmProcess(p,orders,history);
   if(p.action==='analytics')return analyticsReport(p,register,orders,history);
   if(p.action==='list'){
     const count=Object.fromEntries(STATUS.map(s=>[s,0])),search=p.query.trim().toLowerCase();let matches=[];

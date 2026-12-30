@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-30 — Phase 35D: customer financial intelligence
+- Add global read-only reconciliation of existing signed Orders and Private Payments snapshots, current net collected, outstanding balances, cancelled refund liability, highest-paying/due/refund customer rankings, paginated order breakdown and fresh payment history without notes. Strict identity, amount, capacity, orphan and ledger-total checks; independent disabled-by-default production CRM finance flag. Existing register writes, payment model, catalogue, Product Editor, public website and TEST unchanged. Bilingual responsive review, fictional data only. Mocked reconciliation and quote tests passed; full CI and hosted review pending. No new keys/sheets. See [activation and rollback](docs/CUSTOMER-MANAGEMENT.md); actual production and device acceptance pending.
+
 ## Unreleased — 2026-12-30 — Phase 35C: walk-in customers and smart segments
 - Add separately gated, owner-only private contact registration and revision-safe identity edits, canonical-mobile duplicate prevention, masked search/type/village filters, unique registered + walk-in count, automatic linkage to later orders and shared private metadata/consent. Add transparent VIP and new customer filters; bilingual responsive UI and fictional preview only. No transactions, sending, catalogue, protected Product Editor, public site or TEST changes. Setup/activation and rollback in [Customer Management](docs/CUSTOMER-MANAGEMENT.md); physical mobile and real production acceptance pending. Local mocked regression and quote tests pass; full CI/hosted review pending.
 

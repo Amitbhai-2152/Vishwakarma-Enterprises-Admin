@@ -1061,6 +1061,43 @@ Saving customer…|ग्राहक सहेजा जा रहा है…
 Customer saved. No order or message created.|ग्राहक सहेजा गया। कोई ऑर्डर या संदेश नहीं बना।
 Sample contact saved for this visit only.|नमूना ग्राहक केवल इस बार के लिए सहेजा गया।
 This mobile already exists. Search the customer directories instead.|यह मोबाइल पहले से दर्ज है। ग्राहक सूची में खोजें।
+Customer financial intelligence|ग्राहक भुगतान और बकाया
+Recorded receipts, refunds and outstanding confirmed balances across the order register.|रजिस्टर में दर्ज प्राप्त भुगतान, रिफंड और पुष्टि किए गए ऑर्डर का बकाया।
+Load financials|भुगतान देखें
+Load the private payment ledger to compare customer balances.|ग्राहकों के बकाया की तुलना करने के लिए भुगतान रजिस्टर लोड करें।
+Net recorded includes retained amounts on cancelled orders. Highest paying ranks non-cancelled orders only. Refunds due are not customer debt. Recorded cash is not bank verification or profit.|कुल दर्ज भुगतान में रद्द ऑर्डर की बची रकम शामिल है। सबसे अधिक भुगतान में रद्द ऑर्डर नहीं हैं। देय रिफंड ग्राहक का बकाया नहीं है। दर्ज भुगतान बैंक सत्यापन या लाभ नहीं है।
+Search financial customers|भुगतान वाले ग्राहक खोजें
+Name or order reference|नाम या ऑर्डर रेफरेंस
+Financial ranking|भुगतान रैंकिंग
+Highest paying customers|सबसे अधिक भुगतान करने वाले ग्राहक
+Outstanding balances|कुल बकाया
+Refunds due|देय रिफंड
+Open a customer balance for order-level payment history. To send a payment reminder, use the verified reminder in Payments & Collections.|ऑर्डर के भुगतान देखने के लिए ग्राहक का बकाया खोलें। रिमाइंडर के लिए Payments & Collections में सत्यापित रिमाइंडर इस्तेमाल करें।
+Customer payment profile|ग्राहक भुगतान प्रोफाइल
+For payment recording or a verified reminder, search the order reference in|भुगतान दर्ज करने या सत्यापित रिमाइंडर के लिए ऑर्डर रेफरेंस खोजें
+No payment or message is created here.|यहाँ कोई भुगतान या संदेश नहीं बनता।
+Net collected on non-cancelled orders|रद्द नहीं हुए ऑर्डर का प्राप्त भुगतान
+Orders with balance|बकाया वाले ऑर्डर
+Orders with refund due|रिफंड वाले ऑर्डर
+Confirmed orders|पुष्टि किए गए ऑर्डर
+View payment profile|भुगतान प्रोफाइल देखें
+No matching financial customers|कोई ऐसा ग्राहक नहीं मिला
+Verified register snapshot|सत्यापित रजिस्टर विवरण
+Orders checked|जाँचे गए ऑर्डर
+Reconciling orders and payment ledger…|ऑर्डर और भुगतान का मिलान हो रहा है…
+Order payment breakdown|ऑर्डर के अनुसार भुगतान
+Net received|प्राप्त शुद्ध रकम
+Loading payment profile…|भुगतान प्रोफाइल लोड हो रही है…
+Loading payment history…|भुगतान इतिहास लोड हो रहा है…
+Receipt|प्राप्त भुगतान
+Refund|रिफंड
+Correction|सुधार
+Reversed|वापस किया गया
+No recorded payment.|कोई भुगतान दर्ज नहीं है।
+Customer financial intelligence is not activated.|ग्राहक भुगतान विश्लेषण अभी सक्रिय नहीं है।
+Check the private payment configuration.|निजी भुगतान सेटअप जाँचें।
+The financial register exceeds the safe report capacity.|रजिस्टर सुरक्षित रिपोर्ट सीमा से बड़ा है।
+Orders and payment ledger could not be reconciled. No financial figures shown.|ऑर्डर और भुगतान रजिस्टर का मिलान नहीं हुआ। रकम नहीं दिखाई गई।
 `;
 export const hindiLabels = Object.freeze(Object.fromEntries(entries.trim().split('\n').map(line=>line.split('|'))));
 export function translateLabel(value,lang='hi'){

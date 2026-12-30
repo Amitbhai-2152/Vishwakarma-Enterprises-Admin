@@ -6,7 +6,7 @@ const label=s=>translateLabel(s,document.documentElement.lang);
 const inr=n=>n==null?'—':new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(n/100);
 const date=s=>s?new Intl.DateTimeFormat(document.documentElement.lang==='hi'?'hi-IN':'en-IN',{dateStyle:'medium',timeZone:'Asia/Kolkata'}).format(new Date(s)):'—';
 const statusLabels={UNCONFIRMED:'Awaiting confirmation',CONFIRMED:'Confirmed',READY:'Ready for pickup',OUT_FOR_DELIVERY:'Out for delivery',COMPLETED:'Completed',CANCELLED:'Cancelled'};
-const message={AUTH:'Sign in again to view customers.',OWNER:'Connect your authorized GitHub account to view customers.',DISABLED:'Customer management is not activated yet.',BRIDGE_UPGRADE_REQUIRED:'The owner must update the private Orders bridge before customer records can load.',CONFIG:'Customer service configuration needs attention.',READ_FAILED:'Could not read customers. Please retry.',NOT_FOUND:'Customer record has changed. Refresh customers.',STALE:'Customer record changed. Reopen the profile before saving.',WRITE_DISABLED:'Private record editing is not activated.',RECORD_FAILED:'Private record storage is not available. Ask the owner to configure it.',DUPLICATE_CONTACT:'This mobile already exists. Search the customer directories instead.'};
+const message={AUTH:'Sign in again to view customers.',OWNER:'Connect your authorized GitHub account to view customers.',DISABLED:'Customer management is not activated yet.',BRIDGE_UPGRADE_REQUIRED:'The owner must update the private Orders bridge before customer records can load.',CONFIG:'Customer service configuration needs attention.',READ_FAILED:'Could not read customers. Please retry.',NOT_FOUND:'Customer record has changed. Refresh customers.',STALE:'Customer record changed. Reopen the profile before saving.',WRITE_DISABLED:'Private record editing is not activated.',RECORD_FAILED:'Private record storage is not available. Ask the owner to configure it.',DUPLICATE_CONTACT:'This mobile already exists. Search the customer directories instead.',FINANCE_DISABLED:'Customer financial intelligence is not activated.',FINANCE_CONFIG:'Check the private payment configuration.',FINANCE_CAPACITY:'The financial register exceeds the safe report capacity.',FINANCE_UNAVAILABLE:'Orders and payment ledger could not be reconciled. No financial figures shown.'};
 let directory=null,profile=null,selected=null,page=1,historyPage=1,query='',segment='ALL',listToken=0,detailToken=0,controller=null,detailController=null,lastError='',busy=false,lastLang=document.documentElement.lang;
 const el=(tag,value='',className='')=>{const node=document.createElement(tag);if(value!==null)node.textContent=value;if(className)node.className=className;return node;};
 const button=(text,fn)=>{const b=el('button',label(text));b.type='button';b.addEventListener('click',fn);return b;};
@@ -17,7 +17,7 @@ async function api(p,signal){
  const r=await fetch('/api/admin-customers',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(p),signal});
  const d=await r.json().catch(()=>({}));
  if(!r.ok||!d.ok)throw Error(message[d.code]||message.READ_FAILED);
- return d.directory||d.profile||d.leaderboard||d.record||d.contacts||d.contact;
+ return d.directory||d.profile||d.leaderboard||d.record||d.contacts||d.contact||d.finance||d.financialProfile||d.financialHistory;
 }
 function renderMetrics(){
  if(!directory)return;
@@ -56,7 +56,7 @@ async function load(next=1){
  $('crmContent').hidden=true;directory=null;$('list').replaceChildren();$('metrics').replaceChildren();$('audienceInfo').replaceChildren();
  try{
   const d=await api({action:'customerDirectory',page:next,query,segment},signal);if(token!==listToken)return;
-  directory=d;page=d.page;busy=false;renderMetrics();renderList();renderAudience();$('crmContent').hidden=false;setMessage('');animateMetrics();if(!ranking)loadRank();if(!contacts)loadContacts();
+  directory=d;page=d.page;busy=false;renderMetrics();renderList();renderAudience();$('crmContent').hidden=false;setMessage('');animateMetrics();if(!ranking)loadRank();if(!contacts)loadContacts();if(!live&&!finance)loadFinance();
  }catch(e){if(token!==listToken||signal.aborted)return;busy=false;setMessage(e.message||message.READ_FAILED);$('access').hidden=!live;}
  finally{if(token===listToken){busy=false;$('refresh').disabled=false;}}
 }
@@ -91,9 +91,9 @@ const templates={
 };
 $('template').addEventListener('click',()=>{$('draft').value=(templates[$('audience').value]||templates.ALL)[document.documentElement.lang==='hi'?1:0];$('draftFeedback').textContent=label('Draft prepared. No message sent.');});
 $('copy').addEventListener('click',async()=>{const draft=$('draft').value.trim();if(!draft){$('draftFeedback').textContent=label('Write a draft first.');return;}try{await navigator.clipboard.writeText(draft);$('draftFeedback').textContent=label('Draft copied. No message sent.');}catch{$('draft').focus();$('draft').select();$('draftFeedback').textContent=label('Select and copy the draft manually.');}});
-const observer=new MutationObserver(()=>{const lang=document.documentElement.lang;if(lang===lastLang)return;lastLang=lang;renderMetrics();renderList();renderAudience();renderProfile();renderRank();renderContacts();if(contactProfile)renderContactProfile();if(lastError)setMessage(lastError);});
+const observer=new MutationObserver(()=>{const lang=document.documentElement.lang;if(lang===lastLang)return;lastLang=lang;renderMetrics();renderList();renderAudience();renderProfile();renderRank();renderContacts();renderFinance();renderFinanceDetail();renderFinanceHistory();if(contactProfile)renderContactProfile();if(lastError)setMessage(lastError);});
 observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-window.addEventListener('pagehide',()=>{clearContacts();clearSampleRecords();clearRecord();++rankToken;rankController?.abort();ranking=null;$('rankRows').replaceChildren();++listToken;++detailToken;controller?.abort();detailController?.abort();directory=profile=selected=null;$('list').replaceChildren();$('details').replaceChildren();$('metrics').replaceChildren();$('audienceInfo').replaceChildren();$('draft').value='';$('search').value='';query='';$('count').textContent='';$('asOf').textContent='';$('page').textContent='';$('crmContent').hidden=true;});
+window.addEventListener('pagehide',()=>{clearFinance();clearContacts();clearSampleRecords();clearRecord();++rankToken;rankController?.abort();ranking=null;$('rankRows').replaceChildren();++listToken;++detailToken;controller?.abort();detailController?.abort();directory=profile=selected=null;$('list').replaceChildren();$('details').replaceChildren();$('metrics').replaceChildren();$('audienceInfo').replaceChildren();$('draft').value='';$('search').value='';query='';$('count').textContent='';$('asOf').textContent='';$('page').textContent='';$('crmContent').hidden=true;});
 window.addEventListener('pageshow',e=>{if(e.persisted){if($('profileDialog').open)$('profileDialog').close();load(1);}});
 
 let ranking=null,rankToken=0,rankController=null,record=null,recordToken=0,recordController=null;
@@ -200,4 +200,58 @@ $('contactFilter').addEventListener('change',()=>loadContacts());
 $('contactPrev').addEventListener('click',()=>contacts&&loadContacts(contacts.page-1));
 $('contactNext').addEventListener('click',()=>contacts&&loadContacts(contacts.page+1));
 function clearContacts(){++contactToken;++formToken;contactController?.abort();formController?.abort();contacts=contactProfile=contactEdit=null;contactNotice='';$('contactStats').replaceChildren();$('contactList').replaceChildren();$('contactSearch').value='';$('contactForm').reset();if($('contactDialog').open)$('contactDialog').close();contactMessage('');}
+
+let finance=null,financeToken=0,financeController=null,financeDetail=null,financeSelected=null,financeDetailToken=0,financeDetailController=null,financeHistory=null,financeHistoryToken=0,financeHistoryController=null,financeNotice='';
+const financeState={PAID:'Settled',PARTIAL:'Partially paid',UNPAID:'Unpaid',AWAITING_CONFIRMATION:'Awaiting confirmation',CANCELLED:'Cancelled',REFUND_DUE:'Refund due',REVIEW:'Review required'};
+const financeModes={PAID:['paid','Net collected on non-cancelled orders'],DUE:['due','Outstanding balance'],REFUND:['refund','Refund due']};
+function financeStatus(s){financeNotice=s;$('financeStatus').textContent=label(s);}
+function renderFinance(){
+ if(financeNotice)$('financeStatus').textContent=label(financeNotice);
+ if(!finance)return;const t=finance.totals,[key,name]=financeModes[finance.mode];
+ $('financeMetrics').replaceChildren(...[['Net recorded collections',t.net],['Net collected on non-cancelled orders',t.paid],['Outstanding balances',t.due],['Refunds due',t.refund]].map(([k,v])=>{const a=el('article','','crm-finance-stat');a.append(el('span',label(k)),el('strong',inr(v)));return a;}));
+ const max=Math.max(1,...finance.rows.map(r=>r[key]));
+ $('financeList').replaceChildren(...(finance.rows.length?finance.rows.map((r,i)=>{
+ const a=el('article','','crm-finance-row'),rank=el('span',String((finance.page-1)*25+i+1),'crm-rank-number'),value=field(name,inr(r[key]),'crm-finance-value'),bar=el('progress',null);
+ bar.max=max;bar.value=r[key];bar.setAttribute('aria-label',label('Relative rank value'));value.append(bar);
+ a.append(rank,field(r.mobileMasked||'Unverified mobile',r.buyer||label('Unnamed customer')),value,field(finance.mode==='DUE'?'Orders with balance':finance.mode==='REFUND'?'Orders with refund due':'Confirmed orders',String(finance.mode==='DUE'?r.dueOrders:finance.mode==='REFUND'?r.refundOrders:r.confirmedOrders),'crm-finance-extra'),button('View payment profile',()=>openFinanceDetail(r)));
+ return a;}):[el('p',label('No matching financial customers'),'crm-note')]));
+ $('financePage').textContent=label('Page')+' '+finance.page+' / '+Math.max(1,Math.ceil(finance.total/25));$('financePrev').disabled=finance.page<=1;$('financeNext').disabled=finance.page*25>=finance.total;
+ $('financeStatus').textContent=label('Verified register snapshot')+' · '+date(finance.ordersAt)+' · '+finance.totals.orders+' '+label('Orders checked');
+}
+async function loadFinance(page=1){
+ const token=++financeToken;financeController?.abort();financeController=new AbortController();const signal=financeController.signal;finance=null;$('financeRefresh').disabled=true;$('financeContent').hidden=true;$('financeMetrics').replaceChildren();$('financeList').replaceChildren();financeStatus('Reconciling orders and payment ledger…');
+ try{const d=await api({action:'customerFinance',mode:$('financeMode').value,page,query:tidy($('financeSearch').value,80)},signal);if(token!==financeToken)return;finance=d;financeStatus('');renderFinance();$('financeContent').hidden=false;if(window.gsap&&matchMedia('(prefers-reduced-motion: no-preference)').matches)window.gsap.fromTo('#financeList .crm-finance-row',{y:6,opacity:.8},{y:0,opacity:1,stagger:.025,duration:.23,clearProps:'transform,opacity',overwrite:true});}
+ catch(e){if(token===financeToken&&!signal.aborted)financeStatus(e.message||message.FINANCE_UNAVAILABLE);}
+ finally{if(token===financeToken)$('financeRefresh').disabled=false;}
+}
+function renderFinanceDetail(){
+ if(!financeDetail)return;const d=financeDetail,c=d.customer,grid=el('div','','crm-profile-grid');grid.append(field('Customer',c.buyer||label('Unnamed customer')),field('Net recorded collections',inr(c.net)),field('Outstanding balance',inr(c.due)),field('Refund due',inr(c.refund)));
+ const list=el('div');list.append(el('h3',label('Order payment breakdown')));
+ for(const o of d.rows){const a=el('article','','crm-finance-order'),title=el('div'),stat=field(label(financeState[o.state]||o.state),inr(o.net)+' · '+label('Net received'));title.append(el('strong',o.reference),el('small',o.id+' · '+label(statusLabels[o.status]||o.status)));stat.append(el('small',label(o.refundDue?'Refund due':'Outstanding balance')+' · '+inr(o.refundDue||o.outstanding)));a.append(title,stat,button('Payment history',()=>loadFinanceHistory(o)));list.append(a);}
+ $('financeDetail').replaceChildren(grid,list);$('financeDetailPager').hidden=false;$('financeDetailPage').textContent=label('Page')+' '+d.page+' / '+Math.max(1,Math.ceil(d.total/25));$('financeDetailPrev').disabled=d.page<=1;$('financeDetailNext').disabled=d.page*25>=d.total;
+}
+async function openFinanceDetail(c,page=1){
+ const token=++financeDetailToken;financeDetailController?.abort();financeDetailController=new AbortController();const signal=financeDetailController.signal;financeDetail=null;financeSelected=c;clearFinanceHistory();$('financeDetail').replaceChildren(el('p',label('Loading payment profile…')));$('financeDetailPager').hidden=true;if(!$('financeDialog').open)$('financeDialog').showModal();
+ try{const d=await api({action:'customerFinanceProfile',id:c.id,reference:c.reference,page},signal);if(token!==financeDetailToken||!$('financeDialog').open)return;financeDetail=d;renderFinanceDetail();}
+ catch(e){if(token===financeDetailToken&&!signal.aborted)$('financeDetail').replaceChildren(el('p',label(e.message||message.FINANCE_UNAVAILABLE),'crm-note'));}
+}
+const financeKind={RECEIPT:'Receipt',REFUND:'Refund',VOID:'Correction'},financeMethod={CASH:'Cash',UPI:'UPI',BANK:'Bank',OTHER:'Other'};
+function renderFinanceHistory(){
+ if(!financeHistory)return;const d=financeHistory,title=el('h3',label('Payment history')+' · '+d.order.reference);
+ $('financeHistory').replaceChildren(title,el('p',label('Net received')+' · '+inr(d.order.net)),...(d.entries.length?d.entries.map(e=>{const a=el('div','','crm-history-row');a.append(el('strong',label(financeKind[e.kind])+(e.voided?' · '+label('Reversed'):'')),el('span',date(e.at)+' · '+label(financeMethod[e.method])),el('strong',(e.delta<0?'−':'+')+inr(Math.abs(e.delta))));return a;}):[el('p',label('No recorded payment.'))]));
+}
+async function loadFinanceHistory(o){
+ clearFinanceHistory();const token=++financeHistoryToken;financeHistoryController=new AbortController();const signal=financeHistoryController.signal;$('financeHistory').hidden=false;$('financeHistory').replaceChildren(el('p',label('Loading payment history…')));
+ try{const d=await api({action:'customerFinanceHistory',id:o.id,reference:o.reference},signal);if(token!==financeHistoryToken||!$('financeDialog').open)return;financeHistory=d;renderFinanceHistory();$('financeHistory').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+ catch(e){if(token===financeHistoryToken&&!signal.aborted)$('financeHistory').replaceChildren(el('p',label(e.message||message.FINANCE_UNAVAILABLE),'crm-note'));}
+}
+function clearFinanceHistory(){++financeHistoryToken;financeHistoryController?.abort();financeHistory=null;$('financeHistory').hidden=true;$('financeHistory').replaceChildren();}
+function clearFinanceDetail(){++financeDetailToken;financeDetailController?.abort();financeSelected=financeDetail=null;clearFinanceHistory();$('financeDetail').replaceChildren();$('financeDetailPager').hidden=true;}
+function clearFinance(){++financeToken;financeController?.abort();finance=null;clearFinanceDetail();$('financeMetrics').replaceChildren();$('financeList').replaceChildren();$('financeSearch').value='';$('financeContent').hidden=true;financeStatus('Load the private payment ledger to compare customer balances.');if($('financeDialog').open)$('financeDialog').close();}
+$('financeRefresh').addEventListener('click',()=>loadFinance());
+$('financeSearchForm').addEventListener('submit',e=>{e.preventDefault();loadFinance();});
+$('financeMode').addEventListener('change',()=>loadFinance());$('financePrev').addEventListener('click',()=>finance&&loadFinance(finance.page-1));$('financeNext').addEventListener('click',()=>finance&&loadFinance(finance.page+1));
+$('financeClose').addEventListener('click',()=>$('financeDialog').close());$('financeDialog').addEventListener('close',clearFinanceDetail);
+$('financeDetailPrev').addEventListener('click',()=>financeSelected&&financeDetail&&openFinanceDetail(financeSelected,financeDetail.page-1));$('financeDetailNext').addEventListener('click',()=>financeSelected&&financeDetail&&openFinanceDetail(financeSelected,financeDetail.page+1));
+$('financePaymentsLink').href=live?'payments.html':'payments.html?sample=1';
 $('sample').hidden=live;load();

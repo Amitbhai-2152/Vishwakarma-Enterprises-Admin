@@ -42,7 +42,29 @@ function sampleContactAction(p){
  return {...r,id:c.id,reference:null};
 }
 
+function sampleFinance(p){
+ const groups=rows.map(r=>{
+ const {id,reference,buyer,mobileMasked}=r,g={id,reference,buyer,mobileMasked,net:0,paid:0,due:0,refund:0,dueOrders:0,refundOrders:0,confirmedOrders:0,orders:[]};
+ for(const o of sampleCustomers({action:'customerProfile',id,reference,page:1}).history.rows){
+  const totalPaise=o.status==='CANCELLED'&&r.mobileMasked?500000:o.totalPaise;
+  const net=o.status==='COMPLETED'?(r.id==='VE-000001'?Math.floor(totalPaise*.7):r.id==='VE-000004'?Math.floor(totalPaise*.5):totalPaise):o.status==='CANCELLED'&&totalPaise?120000:0;
+  const outstanding=o.status==='CANCELLED'?0:totalPaise===null?null:totalPaise-net,refundDue=o.status==='CANCELLED'?net:0;
+  const state=o.status==='CANCELLED'?(net?'REFUND_DUE':'CANCELLED'):totalPaise===null?'AWAITING_CONFIRMATION':outstanding?(net?'PARTIAL':'UNPAID'):'PAID';
+  const reference='VE-'+String(Number(o.id.slice(3))).padStart(8,'0');
+  g.orders.push({id:o.id,reference,status:o.status,totalPaise,revision:net?1:0,net,outstanding,refundDue,state});
+  g.net+=net;if(o.status==='COMPLETED'){g.paid+=net;g.due+=outstanding;g.confirmedOrders++;if(outstanding)g.dueOrders++;}g.refund+=refundDue;if(refundDue)g.refundOrders++;
+ }
+ return g;
+ });
+ const totals={net:0,paid:0,due:0,refund:0,dueCustomers:0,refundCustomers:0,paidCustomers:0,orders:0};for(const g of groups){for(const k of ['net','paid','due','refund'])totals[k]+=g[k];totals.dueCustomers+=g.due>0;totals.refundCustomers+=g.refund>0;totals.paidCustomers+=g.paid>0;totals.orders+=g.orders.length;}
+ const publicGroup=({orders,...g})=>g,stamp={ordersAt:day(0),paymentsAt:day(0)};
+ if(p.action==='customerFinanceHistory'){const order=groups.flatMap(g=>g.orders).find(o=>o.id===p.id&&o.reference===p.reference);if(!order)throw Error('NOT_FOUND');return {order,entries:order.net?[{at:day(1),kind:'RECEIPT',method:'CASH',delta:order.net,voided:false}]:[]};}
+ if(p.action==='customerFinanceProfile'){const g=groups.find(g=>g.id===p.id&&g.reference===p.reference);if(!g)throw Error('NOT_FOUND');return {customer:publicGroup(g),rows:g.orders,total:g.orders.length,page:1,pageSize:25,...stamp};}
+ const key={PAID:'paid',DUE:'due',REFUND:'refund'}[p.mode],q=p.query.toLowerCase(),found=groups.filter(g=>g[key]>0&&[g.buyer,g.id,g.reference,g.mobileMasked||''].some(s=>s.toLowerCase().includes(q))).sort((a,b)=>b[key]-a[key]||a.id.localeCompare(b.id));
+ return {rows:found.map(publicGroup),total:found.length,page:1,pageSize:25,totals,mode:p.mode,...stamp};
+}
 export function sampleCustomers(p){
+ if(['customerFinance','customerFinanceProfile','customerFinanceHistory'].includes(p.action))return sampleFinance(p);
  if(['customerContacts','customerContact','createCustomerContact','updateCustomerContact','contactRecord','saveContactRecord'].includes(p.action))return sampleContactAction(p);
  if(p.action==='customerLeaderboard'){
  const cutoff=p.period==='ALL'?-Infinity:Date.parse(day(0))-Number(p.period)*86400000;

@@ -4,7 +4,8 @@ const CRM_SEGMENTS=['ALL','REPEAT','ONE_REQUEST','INACTIVE','NO_COMPLETED','NO_V
 const CRM_PAGE_SIZE=25;
 const CRM_PERIODS=["ALL","7","30","90","365"];
 function crmCleanAction(p){
-  return keys(p,['action','mode','period'])&&p.action==='customerLeaderboard'&&['ORDERS','VALUE'].includes(p.mode)&&CRM_PERIODS.includes(p.period) ||
+  return keys(p,['action'])&&p.action==='customerFinancialSnapshot' ||
+    keys(p,['action','mode','period'])&&p.action==='customerLeaderboard'&&['ORDERS','VALUE'].includes(p.mode)&&CRM_PERIODS.includes(p.period) ||
     (typeof crmContactAction==='function'&&crmContactAction(p)) ||
     (typeof crmRecordAction==='function'&&crmRecordAction(p)) ||
     keys(p,['action','page','query','segment'])&&p.action==='customerDirectory'&&integer(p.page,1,1000)&&textValue(p.query,80)&&CRM_SEGMENTS.includes(p.segment) ||
@@ -40,7 +41,13 @@ function crmMatches(g,segment,now){
 function crmPage(rows,page){const total=rows.length,actual=Math.min(page,Math.max(1,Math.ceil(total/CRM_PAGE_SIZE)));return {total,page:actual,pageSize:CRM_PAGE_SIZE,rows:rows.slice((actual-1)*CRM_PAGE_SIZE,actual*CRM_PAGE_SIZE)};}
 function crmProcess(p,orders,history,now=Date.now()){
   if(!crmCleanAction(p))fail('BAD_REQUEST');
+  if(p.action==='customerFinancialSnapshot'&&orders.size>2500)fail('CAPACITY');
   const groups=crmGroups(orders,history);
+  if(p.action==='customerFinancialSnapshot'){
+    const customers=groups.map(g=>{const {id,reference,buyer,mobileMasked}=g.summary;return {id,reference,buyer,mobileMasked};});
+    const rows=groups.flatMap((g,i)=>g.entries.map(e=>[e.id,e.reference,e.status,e.totalPaise,i]));
+    return {snapshot:{customers,rows,asOf:new Date(now).toISOString()}};
+  }
   if(typeof crmContactAction==='function'&&crmContactAction(p))return crmContactProcess(p,groups,now);
   if(p.action==='customerLeaderboard'){
     const cutoff=p.period==='ALL'?-Infinity:now-Number(p.period)*86400000;
