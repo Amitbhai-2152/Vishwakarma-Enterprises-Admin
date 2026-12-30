@@ -85,7 +85,13 @@ assert.equal(typeof loginRelease.scheduled,'undefined');
 assert.equal((await call(status,{worker:loginRelease,env:{...env,FCM_CUSTOMER_CAMPAIGN_ADMIN_ENABLED:'false'}})).code,'ADMIN_DISABLED');
 assert.equal((await call(status,{worker:loginRelease,noCookie:true})).code,'OWNER');
 const loginReleasePage=await loginRelease.fetch(requestFor('/',{method:'GET',noCookie:true}),env,{});assert.equal(loginReleasePage.status,200);assert.match(await loginReleasePage.text(),/Sign in with GitHub/);
-const loginReleaseRedirect=await loginRelease.fetch(requestFor('/auth/login',{method:'POST',noCookie:true}),env,{});assert.equal(loginReleaseRedirect.status,303);assert.equal(new URL(loginReleaseRedirect.headers.get('location')).origin,'https://github.com');
+assert.equal(loginReleasePage.headers.get('referrer-policy'),'same-origin');
+const decorated=await loginRelease.fetch(requestFor('/?utm_source=chatgpt.com',{method:'GET',noCookie:true}),env,{});assert.equal(decorated.status,303);assert.equal(decorated.headers.get('location'),host+'/');assert.equal(decorated.headers.get('referrer-policy'),'no-referrer');
+for(const path of ['/?utm_source=chatgpt.com&x=1','/?x=1','/auth/login?utm_source=chatgpt.com'])assert.equal((await loginRelease.fetch(requestFor(path,{method:'GET',noCookie:true}),env,{})).status,403);
+assert.equal((await loginRelease.fetch(requestFor('/auth/login',{method:'POST',origin:'null',noCookie:true}),env,{})).status,403);
+assert.equal((await loginRelease.fetch(requestFor('/auth/login',{method:'POST',origin:'https://wrong.invalid',site:'cross-site',noCookie:true}),env,{})).status,403);
+
+const loginReleaseRedirect=await loginRelease.fetch(requestFor('/auth/login',{method:'POST',noCookie:true}),env,{});assert.equal(loginReleaseRedirect.status,303);assert.equal(loginReleaseRedirect.headers.get('referrer-policy'),'no-referrer');assert.equal(new URL(loginReleaseRedirect.headers.get('location')).origin,'https://github.com');
 
 assert.equal((await call(status,{noCookie:true,ctx:{access:{aud:'forged',getIdentity:async()=>({email:'owner'})}}})).code,'OWNER');
 assert.equal((await call(status,{env:{...env,FCM_CUSTOMER_ADMIN_SESSION_KEY:storage}})).code,'AUTH_CONFIG');
@@ -103,7 +109,7 @@ sessionCookie=await signIn();
 const tamper=sessionCookie.slice(0,-1)+(sessionCookie.endsWith('a')?'b':'a');assert.equal((await call(status,{cookie:tamper})).code,'OWNER');
 assert.equal((await call(status,{env:{...env,FCM_CUSTOMER_ADMIN_SESSION_KEY:'dc'.repeat(32)}})).code,'OWNER');
 assert.equal((await call(status,{origin:'https://wrong.invalid'})).code,'ORIGIN');assert.equal((await call(status,{site:'cross-site'})).code,'ORIGIN');assert.equal((await call(status,{url:url+'?x=1'})).code,'ORIGIN');
-const page=await worker.fetch(req(null,{url:host+'/',method:'GET'}),env,{});assert.equal(page.status,200);assert.match(await page.text(),/Firebase customer notifications/);assert.match(page.headers.get('content-security-policy'),/frame-ancestors 'none'/);
+const page=await worker.fetch(req(null,{url:host+'/',method:'GET'}),env,{});assert.equal(page.status,200);assert.equal(page.headers.get('referrer-policy'),'same-origin');assert.match(await page.text(),/Firebase customer notifications/);assert.match(page.headers.get('content-security-policy'),/frame-ancestors 'none'/);
 const script=await worker.fetch(req(null,{url:host+'/console.js',method:'GET'}),env,{});new vm.Script(await script.text());
 assert.equal((await worker.fetch(requestFor('/auth/logout',{method:'POST',origin:'https://wrong.invalid',site:'cross-site'}),env,{})).status,403);
 const logout=await worker.fetch(requestFor('/auth/logout',{method:'POST'}),env,{});assert.equal(logout.status,303);assert(logout.headers.getSetCookie().some(x=>x.startsWith(sessionName+'=;')&&x.includes('Max-Age=0')));

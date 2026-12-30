@@ -12,7 +12,7 @@ const exact=(x,ks)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).le
 const headers={'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' https://github.com; object-src 'none'"};
 const reply=(code,data)=>new Response(JSON.stringify(data),{status:code,headers:{...headers,'Content-Type':'application/json; charset=utf-8'}});
 const fail=(code,error)=>reply(code,{ok:false,code:error});
-const file=(body,type)=>new Response(body,{headers:{...headers,'Content-Type':type+'; charset=utf-8'}});
+const file=(body,type)=>new Response(body,{headers:{...headers,...(type==='text/html'?{'Referrer-Policy':'same-origin'}:{}),'Content-Type':type+'; charset=utf-8'}});
 const changed=r=>{if(r?.success!==true||![0,1].includes(r.meta?.changes))throw Error('STORE');return r.meta.changes===1;};
 const textField=(s,max)=>typeof s==='string'&&s===s.trim()&&s.length>0&&Array.from(s).length<=max&&!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069\ud800-\udfff]/u.test(s)&&!/(https?:\/\/|www\.)/i.test(s);
 function parse(x){
@@ -205,7 +205,10 @@ export function createCampaignWorker({releaseApproved=false,sendApproved=false,c
  return {
   async fetch(req,env,ctx){
    if(releaseApproved!==true||env?.FCM_CUSTOMER_CAMPAIGN_ADMIN_ENABLED!=='true')return fail(403,'ADMIN_DISABLED');
-   const url=new URL(req.url);if(url.protocol!=='https:'||url.host!==HOST||url.hash||(url.search&&url.pathname!=='/auth/callback'))return fail(403,'ORIGIN');
+   const url=new URL(req.url);if(url.protocol!=='https:'||url.host!==HOST||url.hash)return fail(403,'ORIGIN');
+   // Canonicalize only the known ChatGPT link decoration on the root GET; never forward it to authentication.
+   if(req.method==='GET'&&url.pathname==='/'&&url.search==='?utm_source=chatgpt.com')return redirect(ORIGIN+'/');
+   if(url.search&&url.pathname!=='/auth/callback')return fail(403,'ORIGIN');
    let config;try{config=await authConfig(env);}catch{return fail(503,'AUTH_CONFIG');}
    if(url.pathname==='/auth/callback')return req.method==='GET'?callback(req,url,config,clock,fetcher):fail(405,'METHOD');
    if(url.pathname==='/auth/login'||url.pathname==='/auth/logout'){
