@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createHmac,createCipheriv,randomBytes,generateKeyPairSync,createHash,verify as verifySig} from 'node:crypto';
 import vm from 'node:vm';
 import live,{createCampaignWorker} from './worker.mjs';
+import loginRelease from './worker-owner-login.mjs';
 import {createWorker as createEnrollment} from '../cloudflare-customer-enrollment/worker.mjs';
 const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('../cloudflare-customer-enrollment/schema.sql',import.meta.url),'utf8'));db.exec(readFileSync(new URL('schema.sql',import.meta.url),'utf8'));
 const normalize=v=>v instanceof ArrayBuffer?Buffer.from(v):v;
@@ -78,6 +79,14 @@ async function signIn(){
  assert(cookies.some(x=>x.startsWith(stateName+'=;')&&x.includes('Max-Age=0')));assert(!set.includes('mock-github-access-token-not-real'));return set.split(';')[0];
 }
 assert.equal((await call(status,{worker:live})).code,'ADMIN_DISABLED');
+const canonicalSource=readFileSync(new URL('worker.mjs',import.meta.url),'utf8');
+assert.equal(readFileSync(new URL('worker-owner-login.mjs',import.meta.url),'utf8'),canonicalSource.replace('export default createCampaignWorker();','// Owner-login-only review build: no campaign dispatch and no scheduled maintenance.\nexport default {fetch:createCampaignWorker({releaseApproved:true,sendApproved:false}).fetch};'));
+assert.equal(typeof loginRelease.scheduled,'undefined');
+assert.equal((await call(status,{worker:loginRelease,env:{...env,FCM_CUSTOMER_CAMPAIGN_ADMIN_ENABLED:'false'}})).code,'ADMIN_DISABLED');
+assert.equal((await call(status,{worker:loginRelease,noCookie:true})).code,'OWNER');
+const loginReleasePage=await loginRelease.fetch(requestFor('/',{method:'GET',noCookie:true}),env,{});assert.equal(loginReleasePage.status,200);assert.match(await loginReleasePage.text(),/Sign in with GitHub/);
+const loginReleaseRedirect=await loginRelease.fetch(requestFor('/auth/login',{method:'POST',noCookie:true}),env,{});assert.equal(loginReleaseRedirect.status,303);assert.equal(new URL(loginReleaseRedirect.headers.get('location')).origin,'https://github.com');
+
 assert.equal((await call(status,{noCookie:true,ctx:{access:{aud:'forged',getIdentity:async()=>({email:'owner'})}}})).code,'OWNER');
 assert.equal((await call(status,{env:{...env,FCM_CUSTOMER_ADMIN_SESSION_KEY:storage}})).code,'AUTH_CONFIG');
 const loginPage=await worker.fetch(requestFor('/',{method:'GET',noCookie:true}),env,{});assert.equal(loginPage.status,200);assert.match(await loginPage.text(),/Sign in with GitHub/);
@@ -107,6 +116,17 @@ ready=false;assert.equal((await call(prepare)).code,'CAMPAIGNS_DISABLED');ready=
 s=await call(status);assert.equal(s.counts.eligible,2);assert(s.canPrepare);
 assert.equal((await call({...prepare,title:'https://example.invalid'})).code,'BAD_REQUEST');assert.equal((await call({...prepare,fid:'x'})).code,'BAD_REQUEST');
 let p=await call(prepare);assert.equal(p.count,2);assert.equal(p.confirm,'SEND FIREBASE 2');assert.match(p.approval,/^[a-f0-9]{64}$/);assert(!JSON.stringify(db.prepare('SELECT * FROM customer_campaign_approvals').get()).includes(p.approval));
+// Exercise the exact deployment artifact with a synthetic valid current-time session.
+const issued=Date.now(),encoded=Buffer.from(JSON.stringify({client,iat:issued,exp:issued+900000,sid:'ab'.repeat(32),owner:217868949})).toString('base64url');
+const releaseCookie=sessionName+'='+encoded+'.'+createHmac('sha256',Buffer.from(sessionKey,'hex')).update('ve-fcm-admin-auth-v1:session:'+encoded).digest('hex');
+const countersBefore={oauthCalls,sends:sends.length};
+const strictDB={prepare(sql){assert.match(sql,/^SELECT /i);return d1.prepare(sql);}};
+const releaseEnv={...env,CUSTOMER_ENROLLMENT_DB:strictDB,FCM_CUSTOMER_CAMPAIGN_MAINTENANCE_ENABLED:'true',CUSTOMER_ENROLLMENT_SERVICE:{fetch(){assert.fail('No service binding calls in login-only release');}}};
+const releaseStatus=await call(status,{worker:loginRelease,cookie:releaseCookie,env:releaseEnv});
+assert.equal(releaseStatus.http,200);assert.equal(releaseStatus.sendEnabled,false);assert.equal(releaseStatus.canPrepare,false);assert.equal(releaseStatus.counts.eligible,0);
+assert.equal((await call(prepare,{worker:loginRelease,cookie:releaseCookie,env:releaseEnv})).code,'CAMPAIGNS_DISABLED');
+assert.equal((await call(approve(p),{worker:loginRelease,cookie:releaseCookie,env:releaseEnv})).code,'CAMPAIGNS_DISABLED');
+assert.deepEqual({oauthCalls,sends:sends.length},countersBefore);
 assert.equal((await call({...approve(p),body:'changed'})).code,'APPROVAL_INVALID');assert.equal((await call({...approve(p),confirm:'SEND FIREBASE 1'})).code,'APPROVAL_INVALID');
 const otherSession=await signIn();assert.equal((await call(approve(p),{cookie:otherSession})).code,'APPROVAL_INVALID');
 db.prepare('UPDATE customer_devices SET revision=revision+1 WHERE device_key=?').run(b);
