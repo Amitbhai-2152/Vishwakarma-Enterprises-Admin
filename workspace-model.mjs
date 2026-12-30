@@ -6,7 +6,9 @@ export const groups=Object.freeze([
   ['orders','Orders','Review orders and fulfilment','orders.html','orders','blue','order ऑर्डर'],
   ['payments','Payments & Collections','Receipts, refunds and outstanding balances','payments.html','payments','mint','payment dues बाकी भुगतान'],
   ['billing','Shop Price Code','Open the private rotating price code','staff-price-code.html','billing','gold','billing code shop price bill पर्ची'],
-  ['complaints','Complaints','Review customer concerns','complaints.html','complaints','rose','help शिकायत']
+  ['complaints','Complaints','Review customer concerns','complaints.html','complaints','rose','help शिकायत'],
+  ['customers','Customers & Marketing','Customer directory, purchase history and campaign drafts','customers.html','customers','mint','customer ग्राहक marketing प्रचार repeat consent'],
+  ['notifications','Notification Centre','Approved push campaigns and delivery activity','notifications.html','notifications','blue','notification push सूचना संदेश consent']
  ]},
  {id:'products',name:'Products & stock',tools:[
   ['products','Manage Products','Add, edit and organize catalogue items','products.html','products','blue','catalogue product उत्पाद'],

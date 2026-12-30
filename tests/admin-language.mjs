@@ -5,7 +5,7 @@ import {staticUI} from '../admin-language-static.mjs';
 import {presentationLabel,validLanguage} from '../admin-language.mjs';
 import {groups,tools,searchTools} from '../workspace-model.mjs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
-assert.equal(Object.keys(staticUI).length,22);
+assert.equal(Object.keys(staticUI).length,24);
 assert(Object.keys(hindiLabels).length>850);
 for(const t of tools){assert(staticUI[t.path.replace('.html','')],t.path);assert.notEqual(translateLabel(t.name),t.name);assert.notEqual(translateLabel(t.description),t.description)}
 for(const g of groups)assert.notEqual(translateLabel(g.name),g.name);
@@ -38,7 +38,7 @@ assert.match(script,/n\.nodeValue!==t\.last/);
 assert.match(script,/!element\.hasAttribute\('value'\)/);
 assert.match(read('admin-language.css'),/prefers-reduced-motion/);
 assert.match(read('admin-language.css'),/@media print/);
-console.log('PASS: 22 pages, 850+ exact Hindi UI strings, all canonical category/tool names, bilingual search, safe interpolation, no service requests or form value writes, protected dynamic record slots.');
+console.log('PASS: 24 pages, 850+ exact Hindi UI strings, all canonical category/tool names, bilingual search, safe interpolation, no service requests or form value writes, protected dynamic record slots.');
 
 // Exercise preference restoration after a same-tab back/forward cache restore.
 const {mountAdminLanguage}=await import('../admin-language.mjs');

@@ -6,6 +6,8 @@ const paths=Object.freeze({
  payments:'M3 6h18v14H3z M3 10h18 M15 15h3 M6 15h4 M7 6V3h10v3',
  billing:'M9 3h6v5H9z M5 11h14v10H5z M8 15h1m3 0h1m3 0h1 M8 18h1m3 0h1m3 0h1',
  complaints:'M3 4h18v12H10l-6 5v-5H3z M8 9h8 M8 12h5',
+ notifications:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4',
+ customers:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M2 21v-3a7 7 0 0 1 14 0v3 M16 4a4 4 0 0 1 0 8 M19 14c2 1 3 3 3 5v2',
  products:'M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v6H3z M14 15h7v6h-7z',
  inventory:'M3 8 12 3l9 5v12H3z M3 8h18 M7 12h10 M7 16h10',
  costs:'M6 3h12l3 5v13H3V8z M3 8h18 M8 12h8 M9 12c4 0 4 4 0 4l5 3 M8 14h8',
@@ -39,7 +41,7 @@ export function iconMarkup(key){
  const path=Object.hasOwn(paths,key)?paths[key]:null;
  return path?'<svg class="ve-line-icon" data-ve-icon="'+key+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>':'';
 }
-const routes=Object.freeze({'index':'home','workspace-preview':'home','financial-overview':'dashboard','orders':'orders','payments':'payments','staff-price-code':'billing','complaints':'complaints','products':'products','inventory':'inventory','costs':'costs','offers':'offers','sales':'sales','finance':'profit','expenses':'expenses','control-center':'controls','delivery-manager':'delivery','restriction-manager':'restrictions','system-health':'health','monitoring':'monitoring','backup-center':'backup','environment-manager':'environment','setup':'setup'});
+const routes=Object.freeze({'index':'home','workspace-preview':'home','financial-overview':'dashboard','orders':'orders','payments':'payments','staff-price-code':'billing','complaints':'complaints','customers':'customers','notifications':'notifications','products':'products','inventory':'inventory','costs':'costs','offers':'offers','sales':'sales','finance':'profit','expenses':'expenses','control-center':'controls','delivery-manager':'delivery','restriction-manager':'restrictions','system-health':'health','monitoring':'monitoring','backup-center':'backup','environment-manager':'environment','setup':'setup'});
 const sections=Object.freeze({'#catalogue':'products','#ordering':'delivery','#experience':'experience','#restrictions':'restrictions','#history':'clock','#stock-list':'inventory','#inboxPanel':'orders','#recovery-guide':'backup'});
 export function routeIcon(href){
  if(typeof href!=='string')return '';

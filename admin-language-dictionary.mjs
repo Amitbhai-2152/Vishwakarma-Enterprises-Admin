@@ -920,6 +920,301 @@ Continue with GitHub|GitHub से जारी रखें
 Back to Products|उत्पाद पर वापस जाएँ
 One-time setup:|एक बार का सेटअप:
 the Admin site must be deployed on the configured serverless host before the login can complete.|लॉगिन पूरा होने से पहले एडमिन साइट सही serverless host पर डिप्लॉय होनी चाहिए।
+Customers & Marketing|ग्राहक और मार्केटिंग
+Customer directory, purchase history and campaign drafts|ग्राहकों की सूची, खरीद का इतिहास और प्रचार संदेश
+CUSTOMER RELATIONSHIPS|ग्राहक से संबंध
+Understand your registered customers, purchase patterns and follow-up opportunities.|दर्ज ग्राहकों, उनकी खरीद और दोबारा संपर्क की जानकारी देखें।
+Refresh customers|ग्राहक सूची रिफ्रेश करें
+Preview only. Fictional customer records. No live customer data or messages.|प्रीव्यू · काल्पनिक ग्राहक। असली ग्राहक डेटा या संदेश नहीं।
+Customer summary|ग्राहकों का सार
+Customer directory|ग्राहक सूची
+Customers with registered orders. Shared mobile numbers may represent a household.|दर्ज ऑर्डर वाले ग्राहक। एक मोबाइल नंबर परिवार के कई लोगों का हो सकता है।
+Search customers|ग्राहक खोजें
+Name, mobile or order reference|नाम, मोबाइल या ऑर्डर नंबर
+Customer segment|ग्राहक समूह
+All customers|सभी ग्राहक
+Repeat buyers|दोबारा खरीदने वाले
+One request|एक ऑर्डर अनुरोध
+Inactive 90+ days|90 दिन से नया ऑर्डर नहीं
+No completed orders|कोई पूरा ऑर्डर नहीं
+Unverified mobile|मोबाइल की पुष्टि बाकी
+Marketing planner|मार्केटिंग प्लान
+Choose an audience, prepare a message and review consent before any marketing.|ग्राहक समूह चुनें, संदेश तैयार करें और प्रचार से पहले अनुमति जाँचें।
+Draft only|केवल ड्राफ्ट
+Campaign audience|प्रचार का ग्राहक समूह
+Marketing consent is not verified in this directory. Order contact details are not marketing permission. Sending and contact export are disabled.|इस सूची में प्रचार की अनुमति की पुष्टि नहीं है। ऑर्डर के लिए दिया नंबर प्रचार की अनुमति नहीं है। संदेश भेजना और नंबर एक्सपोर्ट बंद हैं।
+Message draft|संदेश का ड्राफ्ट
+Write a promotional message without customer details|ग्राहक की निजी जानकारी के बिना प्रचार संदेश लिखें
+Use suggested draft|सुझाया संदेश इस्तेमाल करें
+Copy draft|ड्राफ्ट कॉपी करें
+Completed order value is not verified payments or profit. The directory does not include people who have never registered an order. No customer data is saved in this page's browser storage.|पूरे ऑर्डर की रकम भुगतान या मुनाफ़ा नहीं है। बिना दर्ज ऑर्डर वाले लोग सूची में नहीं हैं। ग्राहक डेटा इस पेज के ब्राउज़र स्टोरेज में सेव नहीं होता।
+Customer profile|ग्राहक की जानकारी
+Registered customers|दर्ज ग्राहक
+As of|जानकारी की तारीख
+Matching customer groups|मिलने वाले ग्राहक समूह
+Consent not verified|प्रचार की अनुमति की पुष्टि नहीं
+matching customer groups|ग्राहक समूह मिले
+matching customer group|ग्राहक समूह मिला
+Customer|ग्राहक
+Unnamed customer|नाम दर्ज नहीं
+View profile|ग्राहक की जानकारी देखें
+No matching customers|कोई ग्राहक नहीं मिला
+Latest recorded address|आखिरी दर्ज पता
+Address recorded|पता दर्ज करने की तारीख
+First request|पहला ऑर्डर अनुरोध
+Latest request|आखिरी ऑर्डर अनुरोध
+Recorded names|दर्ज नाम
+Order history|ऑर्डर का इतिहास
+Loading customers…|ग्राहक सूची खुल रही है…
+Loading customer profile…|ग्राहक की जानकारी खुल रही है…
+Sign in again to view customers.|ग्राहक देखने के लिए फिर से लॉगिन करें।
+Connect your authorized GitHub account to view customers.|ग्राहक देखने के लिए अधिकृत GitHub खाता जोड़ें।
+Customer management is not activated yet.|ग्राहक प्रबंधन अभी चालू नहीं है।
+The owner must update the private Orders bridge before customer records can load.|ग्राहक रिकॉर्ड खोलने के लिए मालिक को निजी Orders bridge अपडेट करना होगा।
+Customer service configuration needs attention.|ग्राहक सेवा की सेटिंग जाँचें।
+Could not read customers. Please retry.|ग्राहक सूची नहीं खुली। फिर कोशिश करें।
+Customer record has changed. Refresh customers.|ग्राहक रिकॉर्ड बदल गया है। सूची रिफ्रेश करें।
+Draft prepared. No message sent.|ड्राफ्ट तैयार है। कोई संदेश नहीं भेजा गया।
+Write a draft first.|पहले संदेश लिखें।
+Draft copied. No message sent.|ड्राफ्ट कॉपी हुआ। कोई संदेश नहीं भेजा गया।
+Select and copy the draft manually.|ड्राफ्ट चुनकर खुद कॉपी करें।
+
+Top customers|प्रमुख ग्राहक
+Rank the entire register by completed purchase frequency or highest completed order value.|पूरे रजिस्टर में पूरी हुई खरीद की संख्या या ऑर्डर मूल्य से रैंक देखें।
+Rank by|रैंक का आधार
+Highest spending (order value)|सबसे अधिक खरीद मूल्य
+Most completed orders|सबसे अधिक पूरे ऑर्डर
+Time period|समय अवधि
+All time|अब तक
+Last 7 days|पिछले 7 दिन
+Last 30 days|पिछले 30 दिन
+Last 90 days|पिछले 90 दिन
+Last 365 days|पिछले 365 दिन
+Completed order value is not verified payments or profit. Time filters use completion dates.|ऑर्डर मूल्य प्राप्त भुगतान या लाभ नहीं है। अवधि पूरी होने की तारीख पर आधारित है।
+Customers with completed orders|पूरे ऑर्डर वाले ग्राहक
+Average order value|औसत ऑर्डर मूल्य
+Relative rank value|तुलनात्मक रैंक मूल्य
+No completed orders in this period|इस अवधि में कोई पूरा ऑर्डर नहीं
+Loading rankings…|रैंक लोड हो रही है…
+Private relationship record|निजी ग्राहक रिकॉर्ड
+Notes and consent stay private. A phone number is not marketing permission.|नोट्स और सहमति निजी हैं। फोन नंबर प्रचार की अनुमति नहीं है।
+Customer tags|ग्राहक टैग
+Plumber, contractor, repeat buyer|प्लंबर, ठेकेदार, नियमित ग्राहक
+Private notes|निजी नोट्स
+Business preferences or follow-up notes|ग्राहक की पसंद या फॉलो-अप नोट्स
+Marketing permission|प्रचार की अनुमति
+Explicit opt-in|स्पष्ट सहमति
+Do not contact|संपर्क न करें
+Consent evidence / source|सहमति का प्रमाण / स्रोत
+Where and how permission was recorded|अनुमति कहाँ और कैसे मिली
+I confirm the customer explicitly agreed to marketing.|मैं पुष्टि करता हूँ कि ग्राहक ने प्रचार की स्पष्ट अनुमति दी है।
+Save private record|निजी रिकॉर्ड सहेजें
+Private record editing is not activated.|निजी रिकॉर्ड संपादन अभी सक्रिय नहीं है।
+Private record storage is not available. Ask the owner to configure it.|निजी रिकॉर्ड उपलब्ध नहीं है। मालिक से सेटअप कराएं।
+Customer record changed. Reopen the profile before saving.|ग्राहक रिकॉर्ड बदल गया है। सहेजने से पहले प्रोफाइल फिर खोलें।
+Consent recorded|सहमति दर्ज
+Private record ready.|निजी रिकॉर्ड तैयार है।
+Loading private record…|निजी रिकॉर्ड लोड हो रहा है…
+Opt-in requires explicit permission and evidence.|सहमति के लिए स्पष्ट अनुमति और प्रमाण चाहिए।
+A valid mobile is required for opt-in.|सहमति के लिए सही मोबाइल चाहिए।
+Saving private record…|निजी रिकॉर्ड सहेजा जा रहा है…
+Private record saved. No message sent.|निजी रिकॉर्ड सहेजा गया। संदेश नहीं भेजा गया।
+Sample record saved for this visit only.|नमूना रिकॉर्ड केवल इस बार के लिए सहेजा गया।
+Walk-in customers|दुकान पर आने वाले ग्राहक
+Register shop visitors, plumbers and contractors without creating an order.|बिना ऑर्डर बनाए दुकान के ग्राहक, प्लंबर और ठेकेदार जोड़ें।
+Add customer|ग्राहक जोड़ें
+Search contacts|ग्राहक खोजें
+Name, mobile or village|नाम, मोबाइल या गाँव
+Contact type|ग्राहक प्रकार
+All saved contacts|सभी सहेजे ग्राहक
+No registered orders|कोई दर्ज ऑर्डर नहीं
+Linked to orders|ऑर्डर से जुड़े
+Household|घरेलू ग्राहक
+Plumber|प्लंबर
+Contractor|ठेकेदार
+Retailer|खुदरा विक्रेता
+VIP buyers|VIP ग्राहक
+New customers (30 days)|नए ग्राहक (30 दिन)
+VIP: five completed orders or at least ₹25,000 in completed order value. New: first request in the last 30 days.|VIP: पाँच पूरे ऑर्डर या कम से कम ₹25,000 का पूरा ऑर्डर मूल्य। नए: पिछले 30 दिनों में पहली रिक्वेस्ट।
+Completed order value is not verified payments or profit. Walk-in contacts do not contribute to sales or order rankings until they register an order. No customer data is saved in this page's browser storage.|ऑर्डर मूल्य प्राप्त भुगतान या लाभ नहीं है। दुकान के ग्राहक ऑर्डर दर्ज करने तक बिक्री या रैंकिंग में नहीं जुड़ते। ब्राउज़र में ग्राहक डेटा सहेजा नहीं जाता।
+Mobile number|मोबाइल नंबर
+10-digit Indian mobile|10 अंकों का भारतीय मोबाइल
+Village or locality|गाँव या इलाका
+Customer type|ग्राहक का प्रकार
+Address (optional)|पता (वैकल्पिक)
+Use the customer's actual mobile. Existing numbers cannot be changed here; search the registered directory if the number already exists. Marketing permission is separate.|ग्राहक का सही मोबाइल दर्ज करें। मौजूदा नंबर यहाँ बदल नहीं सकते। नंबर पहले से है तो ग्राहक सूची में खोजें। प्रचार की अनुमति अलग है।
+Save customer|ग्राहक सहेजें
+Total unique customer groups|कुल अलग ग्राहक समूह
+Walk-in only|केवल दुकान के ग्राहक
+No matching contacts|कोई ग्राहक नहीं मिला
+Loading contacts…|ग्राहक लोड हो रहे हैं…
+Contact editing is not activated.|ग्राहक संपादन अभी सक्रिय नहीं है।
+Walk-in storage is not available. Ask the owner to configure it.|दुकान के ग्राहकों का रिकॉर्ड उपलब्ध नहीं है। मालिक से सेटअप कराएं।
+Contact added|ग्राहक जोड़ा गया
+Edit customer|ग्राहक संपादित करें
+Open order profile|ऑर्डर प्रोफाइल खोलें
+This contact is linked to the same mobile in the order register.|यह ग्राहक ऑर्डर रजिस्टर में उसी मोबाइल से जुड़ा है।
+No registered orders. Contact details do not create a sale.|कोई दर्ज ऑर्डर नहीं। संपर्क दर्ज करने से बिक्री नहीं बनती।
+Enter a customer name.|ग्राहक का नाम दर्ज करें।
+Enter a valid 10-digit Indian mobile.|सही 10 अंकों का मोबाइल दर्ज करें।
+Saving customer…|ग्राहक सहेजा जा रहा है…
+Customer saved. No order or message created.|ग्राहक सहेजा गया। कोई ऑर्डर या संदेश नहीं बना।
+Sample contact saved for this visit only.|नमूना ग्राहक केवल इस बार के लिए सहेजा गया।
+This mobile already exists. Search the customer directories instead.|यह मोबाइल पहले से दर्ज है। ग्राहक सूची में खोजें।
+Customer financial intelligence|ग्राहक भुगतान और बकाया
+Recorded receipts, refunds and outstanding confirmed balances across the order register.|रजिस्टर में दर्ज प्राप्त भुगतान, रिफंड और पुष्टि किए गए ऑर्डर का बकाया।
+Load financials|भुगतान देखें
+Load the private payment ledger to compare customer balances.|ग्राहकों के बकाया की तुलना करने के लिए भुगतान रजिस्टर लोड करें।
+Net recorded includes retained amounts on cancelled orders. Highest paying ranks non-cancelled orders only. Refunds due are not customer debt. Recorded cash is not bank verification or profit.|कुल दर्ज भुगतान में रद्द ऑर्डर की बची रकम शामिल है। सबसे अधिक भुगतान में रद्द ऑर्डर नहीं हैं। देय रिफंड ग्राहक का बकाया नहीं है। दर्ज भुगतान बैंक सत्यापन या लाभ नहीं है।
+Search financial customers|भुगतान वाले ग्राहक खोजें
+Name or order reference|नाम या ऑर्डर रेफरेंस
+Financial ranking|भुगतान रैंकिंग
+Highest paying customers|सबसे अधिक भुगतान करने वाले ग्राहक
+Outstanding balances|कुल बकाया
+Refunds due|देय रिफंड
+Open a customer balance for order-level payment history. To send a payment reminder, use the verified reminder in Payments & Collections.|ऑर्डर के भुगतान देखने के लिए ग्राहक का बकाया खोलें। रिमाइंडर के लिए Payments & Collections में सत्यापित रिमाइंडर इस्तेमाल करें।
+Customer payment profile|ग्राहक भुगतान प्रोफाइल
+For payment recording or a verified reminder, search the order reference in|भुगतान दर्ज करने या सत्यापित रिमाइंडर के लिए ऑर्डर रेफरेंस खोजें
+No payment or message is created here.|यहाँ कोई भुगतान या संदेश नहीं बनता।
+Net collected on non-cancelled orders|रद्द नहीं हुए ऑर्डर का प्राप्त भुगतान
+Orders with balance|बकाया वाले ऑर्डर
+Orders with refund due|रिफंड वाले ऑर्डर
+Confirmed orders|पुष्टि किए गए ऑर्डर
+View payment profile|भुगतान प्रोफाइल देखें
+No matching financial customers|कोई ऐसा ग्राहक नहीं मिला
+Verified register snapshot|सत्यापित रजिस्टर विवरण
+Orders checked|जाँचे गए ऑर्डर
+Reconciling orders and payment ledger…|ऑर्डर और भुगतान का मिलान हो रहा है…
+Order payment breakdown|ऑर्डर के अनुसार भुगतान
+Net received|प्राप्त शुद्ध रकम
+Loading payment profile…|भुगतान प्रोफाइल लोड हो रही है…
+Loading payment history…|भुगतान इतिहास लोड हो रहा है…
+Receipt|प्राप्त भुगतान
+Refund|रिफंड
+Correction|सुधार
+Reversed|वापस किया गया
+No recorded payment.|कोई भुगतान दर्ज नहीं है।
+Customer financial intelligence is not activated.|ग्राहक भुगतान विश्लेषण अभी सक्रिय नहीं है।
+Check the private payment configuration.|निजी भुगतान सेटअप जाँचें।
+The financial register exceeds the safe report capacity.|रजिस्टर सुरक्षित रिपोर्ट सीमा से बड़ा है।
+Orders and payment ledger could not be reconciled. No financial figures shown.|ऑर्डर और भुगतान रजिस्टर का मिलान नहीं हुआ। रकम नहीं दिखाई गई।
+Notification Centre|नोटिफिकेशन सेंटर
+Approved push campaigns and delivery activity|स्वीकृत संदेश और भेजने की स्थिति
+Notification Centre · Vishwakarma Enterprises|नोटिफिकेशन सेंटर · Vishwakarma Enterprises
+CUSTOMER COMMUNICATIONS|ग्राहक संचार
+Compose web push campaigns, review consent and monitor provider activity.|Push संदेश बनाएं, अनुमति जांचें और स्थिति देखें।
+Refresh activity|स्थिति ताज़ा करें
+Channel|माध्यम
+Web push|Web push
+Marketing opt-in|मार्केटिंग की अनुमति
+Provider-reported subscribed users|OneSignal के अनुसार सब्सक्राइबर
+Campaign sending|संदेश भेजना
+Owner approval required|मालिक की मंज़ूरी ज़रूरी
+Campaign composer|संदेश बनाएं
+Messages are sent only after explicit approval.|मंज़ूरी के बाद ही संदेश भेजे जाएंगे।
+Quick template|तैयार संदेश
+Custom message|अपना संदेश
+New offers|नई ऑफर
+New stock|नया स्टॉक
+Shop update|दुकान की जानकारी
+Audience|किसे भेजें
+Marketing opt-in only|केवल अनुमति देने वाले
+Owner device test|मालिक के फोन पर टेस्ट
+CRM groups are unavailable for push until customer identity and device consent can be verified. Order-only subscribers are excluded from promotions.|ग्राहक और डिवाइस की अनुमति की पुष्टि के बिना CRM समूहों को Push नहीं भेज सकते। ऑर्डर की अनुमति वालों को प्रचार नहीं भेजा जाएगा।
+Notification title|संदेश का शीर्षक
+Enter a short headline|छोटा शीर्षक लिखें
+Message|संदेश
+Write a short message in Hindi or English|हिंदी या अंग्रेज़ी में छोटा संदेश लिखें
+Opens|खुलने वाला पेज
+Public shop homepage|दुकान का मुख्य पेज
+Do not include customer details, order references or payment information. Use Orders or Payments for private updates.|ग्राहक, ऑर्डर या भुगतान की निजी जानकारी न लिखें। इसके लिए ऑर्डर या भुगतान टूल उपयोग करें।
+Review campaign|संदेश की समीक्षा
+Notification preview|संदेश का प्रीव्यू
+Illustrative device view|फोन पर उदाहरण
+Open shop|दुकान खोलें
+Actual appearance depends on the customer’s browser and device.|असली रूप ग्राहक के ब्राउज़र और फोन पर निर्भर है।
+Recent notification activity|हाल के नोटिफिकेशन
+Latest 25 provider records. Counts are reported by OneSignal, not proof of receipt.|हाल के 25 रिकॉर्ड OneSignal से हैं। यह मिलने की गारंटी नहीं है।
+Existing order notifications are shown without message content or private tracking links.|पुराने ऑर्डर संदेशों की निजी जानकारी या लिंक नहीं दिखाए जाते।
+Drafts stay in this visit only. No automatic scheduling or bulk CRM contact export. Delivery reporting is provider-dependent.|Draft सिर्फ इस बार रहेगा। ऑटो शेड्यूल और CRM संपर्क Export नहीं हैं। स्थिति OneSignal पर निर्भर है।
+Approve campaign|संदेश मंज़ूर करें
+Type the confirmation phrase|पुष्टि के लिए वाक्य लिखें
+Approve and send|मंज़ूर करके भेजें
+Notification summary|नोटिफिकेशन सारांश
+Firebase · Owner device test|Firebase · मालिक के फोन पर टेस्ट
+Test the new delivery service without contacting customers. OneSignal remains active.|ग्राहकों को संदेश भेजे बिना नई सेवा जाँचें। OneSignal चालू रहेगा।
+Pilot|टेस्ट सेवा
+Checking pilot access…|टेस्ट सेवा जाँच रहे हैं…
+Recipient: one preconfigured owner device. No customer or group targeting. Never include private information.|सिर्फ मालिक के तय फोन पर भेजें। ग्राहक या समूह नहीं। निजी जानकारी न लिखें।
+Review owner test|टेस्ट संदेश की समीक्षा
+Approve Firebase test|Firebase टेस्ट मंज़ूर करें
+Approve and send to my device|मंज़ूर करके मेरे फोन पर भेजें
+Firebase owner sending has not been activated.|Firebase टेस्ट भेजना अभी चालू नहीं है।
+Secure server setup is incomplete.|सुरक्षित सर्वर सेटअप अधूरा है।
+Admin sign-in required.|एडमिन Login ज़रूरी है।
+Owner GitHub connection required.|मालिक का GitHub Login ज़रूरी है।
+Firebase server authentication failed. No send attempted.|Firebase सर्वर जाँच असफल। संदेश नहीं भेजा गया।
+Persistent send lock unavailable. No send attempted.|सुरक्षित Send Lock उपलब्ध नहीं। संदेश नहीं भेजा गया।
+This approved test was already attempted. Check your device before another test.|इस टेस्ट को पहले भेजने की कोशिश हुई है। दोबारा भेजने से पहले फोन जाँचें।
+Only one owner test per minute. Review again later.|एक मिनट में केवल एक टेस्ट। थोड़ी देर बाद कोशिश करें।
+Approval expired. Review again.|मंज़ूरी की अवधि समाप्त। फिर से समीक्षा करें।
+The owner device is no longer registered. Update the secure setup.|मालिक का फोन अब रजिस्टर नहीं है। सुरक्षित सेटअप अपडेट करें।
+Send outcome is unknown. Check your device before another test.|संदेश की स्थिति पता नहीं। दूसरा टेस्ट भेजने से पहले फोन जाँचें।
+Check the message.|संदेश जाँचें।
+Request could not be verified.|अनुरोध की पुष्टि नहीं हुई।
+Only your configured pilot device will receive this test.|सिर्फ आपके तय टेस्ट फोन पर संदेश जाएगा।
+Simulation only — no real message will be sent.|केवल प्रीव्यू — असली संदेश नहीं भेजा जाएगा।
+Accepted by Firebase. Check your device; acceptance is not receipt.|Firebase ने संदेश स्वीकार किया। फोन पर मिलने की जाँच करें।
+Simulation complete. No message sent.|प्रीव्यू पूरा। असली संदेश नहीं भेजा गया।
+Send outcome may be unknown. Check your device before reopening this tool.|संदेश की स्थिति स्पष्ट नहीं है। फिर से टूल खोलने से पहले फोन जाँचें।
+Owner-only pilot configured. No customer sending.|मालिक का टेस्ट सेटअप तैयार है। ग्राहकों को नहीं भेजा जाएगा।
+Preview only — simulated owner test. No Firebase requests.|केवल प्रीव्यू — Firebase को कोई अनुरोध नहीं।
+Subscriber management|सब्सक्राइबर प्रबंधन
+Isolated device verification and campaign readiness.|टेस्ट डिवाइस की पुष्टि और संदेश भेजने की तैयारी।
+Firebase pilot|Firebase टेस्ट
+Subscriber summary|सब्सक्राइबर सारांश
+Pending verification|पुष्टि बाकी
+Verified pilot|टेस्ट की पुष्टि हुई
+Expired / withdrawn|समाप्त / बंद
+Eligible for campaigns|प्रचार के लिए योग्य
+Customer campaigns locked|ग्राहक संदेश अभी बंद हैं
+Verified pilot devices are not customer subscribers. CRM targeting stays off until identity, consent and production setup are verified.|टेस्ट डिवाइस ग्राहक नहीं हैं। ग्राहक की पहचान, अनुमति और असली सेटअप की पुष्टि के बाद ही CRM संदेश भेजेंगे।
+Filter devices|डिवाइस फ़िल्टर
+All devices|सभी डिवाइस
+Withdrawn|अनुमति वापस
+Refresh devices|डिवाइस ताज़ा करें
+Only opaque device labels and consent status appear here. No phone numbers or push tokens.|यहाँ सिर्फ डिवाइस लेबल और अनुमति की स्थिति है। मोबाइल नंबर या टोकन नहीं।
+Verified marketing subscribers — locked|अनुमति वाले सब्सक्राइबर — बंद
+Frequent customers — locked|नियमित ग्राहक — बंद
+Highest-spending customers — locked|सबसे अधिक खरीदारी वाले — बंद
+Inactive customers — locked|निष्क्रिय ग्राहक — बंद
+Recent Firebase test activity|हाल के Firebase टेस्ट
+Provider acceptance is not delivery confirmation.|सेवा द्वारा स्वीकार होना संदेश मिलने की पुष्टि नहीं है।
+Verify test device|टेस्ट डिवाइस की पुष्टि
+Approve verification|पुष्टि मंज़ूर करें
+Pilot enrollment is not activated.|टेस्ट रजिस्ट्रेशन अभी चालू नहीं है।
+Private registry setup is incomplete.|निजी रजिस्टर का सेटअप अधूरा है।
+Device is no longer pending or a challenge is already active.|डिवाइस की पुष्टि बाकी नहीं या पहले से टेस्ट चल रहा है।
+Wait one minute before another verification.|अगले टेस्ट से पहले एक मिनट रुकें।
+Challenge outcome is unknown. Check the test device before retrying.|टेस्ट का नतीजा पता नहीं। दोबारा करने से पहले फोन देखें।
+Pilot capacity exceeded. Review registry before continuing.|टेस्ट सीमा पार हो गई। रजिस्टर जाँचें।
+No matching devices.|कोई डिवाइस नहीं मिला।
+Registry unavailable.|रजिस्टर उपलब्ध नहीं है।
+Challenge active|टेस्ट चालू है
+Waiting for device|डिवाइस का इंतज़ार
+Isolated pilot only. Campaigns disabled.|सिर्फ अलग टेस्ट। ग्राहक संदेश बंद।
+Preview only — fictional device records.|केवल प्रीव्यू — उदाहरण डिवाइस।
+Keep the selected owner test page open. A one-time verification challenge is sent only to this device.|मालिक के फोन पर टेस्ट पेज खुला रखें। पुष्टि सिर्फ इसी डिवाइस पर भेजी जाएगी।
+Simulation only. No message is sent.|केवल प्रीव्यू। असली संदेश नहीं।
+Challenge requested. Refresh devices after receipt.|टेस्ट भेजा गया। मिलने के बाद डिवाइस ताज़ा करें।
+Sample verification complete. No message sent.|उदाहरण की पुष्टि पूरी। असली संदेश नहीं भेजा गया।
+Accepted by provider|सेवा ने स्वीकार किया
+Attempt reserved|कोशिश दर्ज हुई
+Outcome unknown|नतीजा पता नहीं
+Device unregistered|डिवाइस रजिस्टर नहीं है
+No test activity.|कोई टेस्ट रिकॉर्ड नहीं।
+Test activity unavailable.|टेस्ट रिकॉर्ड उपलब्ध नहीं।
+Customer notification consent preview|ग्राहक सूचना अनुमति का प्रीव्यू
 `;
 export const hindiLabels = Object.freeze(Object.fromEntries(entries.trim().split('\n').map(line=>line.split('|'))));
 export function translateLabel(value,lang='hi'){
