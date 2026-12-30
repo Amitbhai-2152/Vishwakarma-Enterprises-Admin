@@ -27,3 +27,7 @@ References: https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/autho
 ### Browser form compatibility
 
 Root HTML uses `Referrer-Policy: same-origin` so native same-origin POST forms retain their real Origin; cross-origin referrer disclosure remains blocked. All redirects (including OAuth callback), API responses and assets retain `no-referrer`. Exact Origin and Fetch Metadata checks remain unchanged; null or cross-site Origin is denied. The exact ChatGPT tracking parameter on GET / alone is redirected to the clean root, without forwarding parameters; every other non-callback query remains denied. See https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy .
+
+### Owner OAuth diagnostic categories
+
+Callback rejection responses now use static stage labels only (session invalid, callback invalid, state mismatch, token rejected/unavailable, scope rejected, profile rejected/unavailable, owner rejected, session unavailable). No response includes provider data or query values, and no logging was added. All prior checks remain required; every failed callback clears the temporary state cookie and issues no session. Do not retry the old callback URL; restart at the clean login page. Keep all send and maintenance gates closed.

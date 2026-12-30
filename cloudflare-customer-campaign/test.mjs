@@ -97,12 +97,15 @@ assert.equal((await call(status,{noCookie:true,ctx:{access:{aud:'forged',getIden
 assert.equal((await call(status,{env:{...env,FCM_CUSTOMER_ADMIN_SESSION_KEY:storage}})).code,'AUTH_CONFIG');
 const loginPage=await worker.fetch(requestFor('/',{method:'GET',noCookie:true}),env,{});assert.equal(loginPage.status,200);assert.match(await loginPage.text(),/Sign in with GitHub/);
 assert.equal((await worker.fetch(requestFor('/auth/login',{method:'POST',origin:'https://wrong.invalid',site:'cross-site',noCookie:true}),env,{})).status,403);
-let flow=await start(),bad=await finish(flow,{state:'0'.repeat(64)});assert.equal(bad.status,403);assert.equal(githubExchanges,0);
-flow=await start();githubMode='scope';bad=await finish(flow);assert.equal(bad.status,403);assert.equal(githubProfiles,0);
-githubMode='wrong';bad=await finish(await start());assert.equal(bad.status,403);
-githubMode='renamed';bad=await finish(await start());assert.equal(bad.status,403);
-githubMode='header-scope';bad=await finish(await start());assert.equal(bad.status,403);
-githubMode='owner';flow=await start();const ok=await finish(flow);assert.equal(ok.status,303);bad=await finish(flow);assert.equal(bad.status,403); // GitHub one-time code replay.
+async function denied(response,code){assert.equal(response.status,403);assert.deepEqual(await response.json(),{ok:false,code});assert(response.headers.getSetCookie().some(c=>c.startsWith(stateName+'=;')));assert(!response.headers.getSetCookie().some(c=>c.startsWith(sessionName+'=')));}
+let flow=await start(),bad=await finish(flow,{state:'0'.repeat(64)});await denied(bad,'AUTH_STATE_MISMATCH');assert.equal(githubExchanges,0);
+await denied(await worker.fetch(requestFor('/auth/callback',{method:'GET',noCookie:true}),env,{}),'AUTH_SESSION_INVALID');
+flow=await start();await denied(await worker.fetch(requestFor('/auth/callback?code=mock-code-123&state='+flow.state+'&extra=1',{method:'GET',cookie:flow.cookie}),env,{}),'AUTH_CALLBACK_INVALID');assert.equal(githubExchanges,0);
+flow=await start();githubMode='scope';bad=await finish(flow);await denied(bad,'AUTH_SCOPE_REJECTED');assert.equal(githubProfiles,0);
+githubMode='wrong';bad=await finish(await start());await denied(bad,'AUTH_OWNER_REJECTED');
+githubMode='renamed';bad=await finish(await start());await denied(bad,'AUTH_OWNER_REJECTED');
+githubMode='header-scope';bad=await finish(await start());await denied(bad,'AUTH_SCOPE_REJECTED');
+githubMode='owner';flow=await start();const ok=await finish(flow);assert.equal(ok.status,303);bad=await finish(flow);await denied(bad,'AUTH_TOKEN_REJECTED'); // GitHub one-time code replay.
 sessionCookie=await signIn();
 const stale=sessionCookie;now+=900001;assert.equal((await call(status,{cookie:stale})).code,'OWNER');
 sessionCookie=await signIn();

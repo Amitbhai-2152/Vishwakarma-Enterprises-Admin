@@ -87,21 +87,30 @@ async function login(config,now){
 async function callback(req,url,config,clock,fetcher){
  const now=clock(),s=await openSigned(config,'state',cookieValue(req,STATE_COOKIE),now,STATE_TTL);
  const q=url.searchParams,state=q.get('state'),code=q.get('code');
- if(!exact(s,['client','iat','exp','state','verifier'])||!hex64.test(s.state)||!hex64.test(s.verifier)||q.size!==2||q.getAll('code').length!==1||q.getAll('state').length!==1||state!==s.state||typeof code!=='string'||!/^[A-Za-z0-9_-]{8,256}$/.test(code))return authFail();
+ // Static diagnostic categories only: never expose query values, cookies, tokens, or provider bodies.
+ if(!exact(s,['client','iat','exp','state','verifier'])||!hex64.test(s.state)||!hex64.test(s.verifier))return authFail(403,'AUTH_SESSION_INVALID');
+ if(q.size!==2||q.getAll('code').length!==1||q.getAll('state').length!==1||typeof code!=='string'||!/^[A-Za-z0-9_-]{8,256}$/.test(code))return authFail(403,'AUTH_CALLBACK_INVALID');
+ if(state!==s.state)return authFail(403,'AUTH_STATE_MISMATCH');
+ let stage='AUTH_TOKEN_UNAVAILABLE';
  try{
   const tokenResponse=await fetcher('https://github.com/login/oauth/access_token',{method:'POST',redirect:'error',headers:{Accept:'application/json','Content-Type':'application/x-www-form-urlencoded','User-Agent':'VE-Firebase-Owner'},body:new URLSearchParams({client_id:config.client,client_secret:config.secret,code,redirect_uri:CALLBACK,code_verifier:s.verifier}),signal:AbortSignal.timeout(8000)});
-  if(!tokenResponse.ok)return authFail();
+  if(!tokenResponse.ok)return authFail(403,'AUTH_TOKEN_REJECTED');
   const t=await tokenResponse.json();
   // A dedicated new app must grant NO additional scopes. Reject previously elevated grants.
-  if(typeof t?.access_token!=='string'||!/^[A-Za-z0-9_-]{15,512}$/.test(t.access_token)||t.token_type?.toLowerCase()!=='bearer'||t.scope!=='')return authFail();
+  if(typeof t?.access_token!=='string'||!/^[A-Za-z0-9_-]{15,512}$/.test(t.access_token)||typeof t.token_type!=='string'||t.token_type.toLowerCase()!=='bearer')return authFail(403,'AUTH_TOKEN_REJECTED');
+  if(t.scope!=='')return authFail(403,'AUTH_SCOPE_REJECTED');
+  stage='AUTH_PROFILE_UNAVAILABLE';
   const profileResponse=await fetcher('https://api.github.com/user',{method:'GET',redirect:'error',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+t.access_token,'User-Agent':'VE-Firebase-Owner','X-GitHub-Api-Version':'2026-03-10'},signal:AbortSignal.timeout(8000)});
-  if(!profileResponse.ok||((profileResponse.headers.get('x-oauth-scopes')||'').trim()!==''))return authFail();
+  if(!profileResponse.ok)return authFail(403,'AUTH_PROFILE_REJECTED');
+  if((profileResponse.headers.get('x-oauth-scopes')||'').trim()!=='')return authFail(403,'AUTH_SCOPE_REJECTED');
   const profile=await profileResponse.json(),at=clock();
-  if(profile?.id!==OWNER_ID||typeof profile.login!=='string'||profile.login.toLowerCase()!==OWNER_LOGIN||profile.type!=='User'||!Number.isSafeInteger(at)||at<now||at>=s.exp)return authFail();
+  if(profile?.id!==OWNER_ID||typeof profile.login!=='string'||profile.login.toLowerCase()!==OWNER_LOGIN||profile.type!=='User')return authFail(403,'AUTH_OWNER_REJECTED');
+  if(!Number.isSafeInteger(at)||at<now||at>=s.exp)return authFail(403,'AUTH_SESSION_INVALID');
+  stage='AUTH_SESSION_UNAVAILABLE';
   // No access token, refresh token, or profile/email data is persisted or returned.
   const session=await signed(config,'session',{client:config.client,iat:at,exp:at+SESSION_TTL,sid:random(),owner:OWNER_ID});
   return redirect(ORIGIN+'/',[clear(STATE_COOKIE),cookie(SESSION_COOKIE,session,SESSION_TTL/1000)]);
- }catch{return authFail();}
+ }catch{return authFail(403,stage);}
 }
 
 const eligibleSQL="state='verified' AND consent_version='shop-offers-fcm-v1' AND eligible=0 AND revision>=3 AND verified_at_ms IS NOT NULL AND verified_at_ms<=? AND verified_at_ms>? AND expires_at_ms>? AND challenge_hash IS NULL AND fid_fingerprint IS NOT NULL AND fid_iv IS NOT NULL AND fid_ciphertext IS NOT NULL";
