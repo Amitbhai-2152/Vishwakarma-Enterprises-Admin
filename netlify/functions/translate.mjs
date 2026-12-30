@@ -1,11 +1,12 @@
-exports.handler = async function(event){
+// Modern Netlify Functions API; preserve the existing translate route and payload contract.
+export default async function(request){
   const headers={
     'Access-Control-Allow-Origin':'*',
     'Access-Control-Allow-Headers':'Content-Type',
     'Access-Control-Allow-Methods':'GET,OPTIONS'
   };
-  if(event.httpMethod==='OPTIONS')return{statusCode:204,headers,body:''};
-  const json=(status,payload)=>({statusCode:status,headers:{...headers,'Content-Type':'application/json','Cache-Control':'no-store'},body:JSON.stringify(payload)});
+  if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
+  const json=(status,payload)=>new Response(JSON.stringify(payload),{status,headers:{...headers,'Content-Type':'application/json','Cache-Control':'no-store'}});
 
   async function getJson(url){
     const controller=new AbortController();
@@ -75,7 +76,7 @@ exports.handler = async function(event){
   }
 
   try{
-    const params=event.queryStringParameters||{};
+    const params=Object.fromEntries(new URL(request.url).searchParams);
     const text=String(params.text||'').trim();
     const source=String(params.source||'en').trim().toLowerCase();
     const target=String(params.target||'hi').trim().toLowerCase();
