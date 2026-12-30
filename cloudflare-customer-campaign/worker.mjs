@@ -89,7 +89,10 @@ async function callback(req,url,config,clock,fetcher){
  const q=url.searchParams,state=q.get('state'),code=q.get('code');
  // Static diagnostic categories only: never expose query values, cookies, tokens, or provider bodies.
  if(!exact(s,['client','iat','exp','state','verifier'])||!hex64.test(s.state)||!hex64.test(s.verifier))return authFail(403,'AUTH_SESSION_INVALID');
- if(q.size!==2||q.getAll('code').length!==1||q.getAll('state').length!==1||typeof code!=='string'||!/^[A-Za-z0-9_-]{8,256}$/.test(code))return authFail(403,'AUTH_CALLBACK_INVALID');
+ // The live GitHub flow was observed adding flogin. It is untrusted metadata,
+ // ignored entirely for authentication, token exchange, and session creation.
+ const keys=Array.from(q.keys()),flogin=q.getAll('flogin');
+ if(keys.length!==2+flogin.length||flogin.length>1||(flogin.length===1&&flogin[0].length>256)||q.getAll('code').length!==1||q.getAll('state').length!==1||typeof code!=='string'||!/^[A-Za-z0-9_-]{8,256}$/.test(code))return authFail(403,'AUTH_CALLBACK_INVALID');
  if(state!==s.state)return authFail(403,'AUTH_STATE_MISMATCH');
  let stage='AUTH_TOKEN_UNAVAILABLE';
  try{

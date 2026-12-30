@@ -31,3 +31,7 @@ Root HTML uses `Referrer-Policy: same-origin` so native same-origin POST forms r
 ### Owner OAuth diagnostic categories
 
 Callback rejection responses now use static stage labels only (session invalid, callback invalid, state mismatch, token rejected/unavailable, scope rejected, profile rejected/unavailable, owner rejected, session unavailable). No response includes provider data or query values, and no logging was added. All prior checks remain required; every failed callback clears the temporary state cookie and issues no session. Do not retry the old callback URL; restart at the clean login page. Keep all send and maintenance gates closed.
+
+### Live callback compatibility
+
+An actual GitHub callback was reported with `code`, `state` and `flogin`. GitHub's documented code/state exchange is unchanged. Permit at most one optional `flogin` field of at most 256 characters; completely ignore its value. It cannot identify the owner, affect session contents, be forwarded to GitHub or relax signed cookie/state, PKCE, scope or authenticated identity checks. Reject every other extra field, duplicate field or oversized metadata. Tests cover acceptance, ignored metadata, duplicates, unknown fields, invalid state, wrong owner and excessive scope. No live provider calls.
