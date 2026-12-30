@@ -1,0 +1,26 @@
+name: Customer Firebase proof and campaign offline checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'cloudflare-customer-enrollment/**'
+      - 'cloudflare-customer-campaign/**'
+      - '.github/workflows/customer-fcm-proof-review.yml'
+      - 'notifications.html'
+permissions:
+  contents: read
+jobs:
+  proof-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check customer proof and schema with mock provider only
+        run: node cloudflare-customer-enrollment/test.mjs
+      - name: Check owner campaign and revocation with mock provider only
+        run: node cloudflare-customer-campaign/test.mjs
