@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {createHmac,createDecipheriv} from 'node:crypto';
+import {createHmac,createDecipheriv,generateKeyPairSync,verify as verifySignature} from 'node:crypto';
 import live,{createWorker} from './worker.mjs';
 const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('schema.sql',import.meta.url),'utf8'));
 const normalize=v=>v instanceof ArrayBuffer?Buffer.from(v):v;
@@ -72,3 +72,64 @@ const ins=db.prepare("INSERT INTO customer_devices(device_key,state,created_at_m
 for(let i=0;i<500;i++)ins.run(i.toString(16).padStart(64,'0'),now,now,now+600000);
 next();const before=calls;assert.equal((await call(begin(cap,'synthetic-capacity-test'))).code,'REGISTRATION_UNAVAILABLE');assert.equal(calls,before);assert.equal(count(),500);
 console.log('PASS: compile-time default-off, strict origin/body, mocked CAPTCHA validation/replay, atomic reservation/capability, FID AES-GCM and uniqueness, paused/revoked races, rate caps and bounded retention; no FCM, real network or customer data.');
+
+// Verification-only backend, with exclusively synthetic FIDs, local ephemeral RSA and fake HTTP.
+db.exec('DELETE FROM customer_devices; DELETE FROM customer_captcha_claims; DELETE FROM customer_rate_windows; DELETE FROM customer_verification_claims;');
+now=1798590000000;
+const keyPair=generateKeyPairSync('rsa',{modulusLength:2048});
+const project='ve-push-pilot-2152',email='customer-fid-verifier@'+project+'.iam.gserviceaccount.com';
+const credential=JSON.stringify({type:'service_account',project_id:project,client_email:email,private_key:keyPair.privateKey.export({type:'pkcs8',format:'pem'})});
+const proofEnv={...env,FCM_CUSTOMER_VERIFICATION_ENABLED:'true',FCM_CUSTOMER_VERIFIER_SERVICE_ACCOUNT_JSON:credential};
+let oauthCalls=0,sendCalls=0,delivered=[],mode='normal',revokeDuringOAuth=null;
+const proofWorker=createWorker({releaseApproved:true,clock:()=>now,fetcher:async(u,o)=>{
+ if(u==='https://challenges.cloudflare.com/turnstile/v0/siteverify')return Response.json({success:true,hostname:new URL(origin).hostname,action:'ve_fcm_enroll',challenge_ts:new Date(now).toISOString()});
+ if(u==='https://oauth2.googleapis.com/token'){
+  oauthCalls++;const params=new URLSearchParams(o.body),[head,body,sig]=params.get('assertion').split('.');
+  assert.equal(params.get('grant_type'),'urn:ietf:params:oauth:grant-type:jwt-bearer');
+  const claims=JSON.parse(Buffer.from(body,'base64url').toString());assert.equal(claims.iss,email);assert.equal(claims.scope,'https://www.googleapis.com/auth/firebase.messaging');assert.equal(claims.aud,u);
+  assert(verifySignature('RSA-SHA256',Buffer.from(head+'.'+body),keyPair.publicKey,Buffer.from(sig,'base64url')));
+  if(revokeDuringOAuth){const c=revokeDuringOAuth;revokeDuringOAuth=null;assert.equal((await call(revoke(c),{e:proofEnv,w:proofWorker})).state,'revoked');}
+  return Response.json({access_token:'mock-access-token',token_type:'Bearer'});
+ }
+ assert.equal(u,'https://fcm.googleapis.com/v1/projects/'+project+'/messages:send');assert.equal(o.headers.Authorization,'Bearer mock-access-token');assert.equal(o.redirect,'error');
+ const payload=JSON.parse(o.body);assert.deepEqual(Object.keys(payload),['message']);const m=payload.message;
+ assert.deepEqual(Object.keys(m).sort(),['data','fid','webpush']);assert.deepEqual(Object.keys(m.data),['ve_customer_fid_verify']);assert.match(m.data.ve_customer_fid_verify,/^[a-f0-9]{64}$/);
+ assert.deepEqual(m.webpush,{headers:{TTL:'120'}});assert.match(m.fid,/^synthetic\.proof\./);
+ sendCalls++;delivered.push({fid:m.fid,nonce:m.data.ve_customer_fid_verify});
+ return mode==='unknown'?new Response('',{status:503}):Response.json({name:'projects/'+project+'/messages/mock'});
+}});
+let ipCounter=1;
+const pc=(p,e=proofEnv,w=proofWorker)=>call(p,{e,w,ip:'198.51.100.'+(ipCounter++)});
+const ch=capability=>({action:'challenge',capability}),ack=(capability,nonce)=>({action:'verify',capability,nonce});
+const A='a1'.repeat(32),B='a2'.repeat(32),C='a3'.repeat(32),D='a4'.repeat(32),E='a5'.repeat(32),F='a6'.repeat(32);
+async function enroll(c,id){assert.equal((await pc(begin(c,'captcha-'+c))).state,'reserved');assert.equal((await pc(reg(c,id))).state,'pending_verification');}
+assert.equal((await pc(ch(A),proofEnv,live)).code,'CUSTOMER_ENROLLMENT_DISABLED');
+assert.equal((await pc(ch(A))).code,'PROOF_UNAVAILABLE');assert.equal(oauthCalls,0);
+await enroll(A,'synthetic.proof.a');
+assert.equal((await pc(ch(A),{...proofEnv,FCM_CUSTOMER_VERIFICATION_ENABLED:'false'})).code,'VERIFICATION_PAUSED');
+assert.equal((await pc(ch(A),{...proofEnv,FCM_CUSTOMER_VERIFIER_SERVICE_ACCOUNT_JSON:'invalid'})).code,'SENDER_UNAVAILABLE');
+assert.equal(oauthCalls,0);
+const double=await Promise.all([pc(ch(A)),pc(ch(A))]);assert.equal(double.filter(x=>x.http===200).length,1);assert.equal(sendCalls,1);assert.equal(oauthCalls,1);
+const nonce=delivered[0].nonce;assert(!JSON.stringify(double).includes(nonce));assert(!JSON.stringify(db.prepare('SELECT challenge_hash FROM customer_devices').get()).includes(nonce));
+assert.equal((await pc(ack(A,'00'.repeat(32)))).code,'PROOF_INVALID');
+assert.equal((await pc(ack(B,nonce))).code,'PROOF_INVALID');
+assert.equal((await pc(ack(A,nonce))).state,'verified');
+assert.equal((await pc(ack(A,nonce))).code,'PROOF_INVALID');
+assert.equal((await pc(status(A))).state,'verified');assert.equal((await pc(reg(A,'synthetic.proof.a'))).state,'verified');
+assert.equal(db.prepare("SELECT challenge_hash,verified_at_ms,eligible FROM customer_devices WHERE state='verified'").get().challenge_hash,null);
+assert.equal((await pc(revoke(A))).state,'revoked');
+assert.equal(db.prepare("SELECT COUNT(*) AS n FROM customer_devices WHERE state='revoked' AND fid_ciphertext IS NULL AND challenge_hash IS NULL AND verified_at_ms IS NULL").get().n,1);
+assert.equal((await pc(ack(A,nonce))).code,'PROOF_INVALID');
+next();await enroll(B,'synthetic.proof.a');assert.equal((await pc(ch(B))).code,'PROOF_NOT_ISSUED');assert.equal(sendCalls,1);
+await enroll(C,'synthetic.proof.c');revokeDuringOAuth=C;assert.equal((await pc(ch(C))).code,'PROOF_UNAVAILABLE');assert.equal(sendCalls,1);assert.equal((await pc(status(C))).state,'revoked');
+await enroll(D,'synthetic.proof.d');mode='unknown';assert.equal((await pc(ch(D))).code,'PROOF_OUTCOME_UNKNOWN');assert.equal((await pc(ch(D))).code,'PROOF_ALREADY_REQUESTED');assert.equal(sendCalls,2);
+assert.equal((await pc(ack(D,delivered[1].nonce))).state,'verified');mode='normal';next();
+await enroll(E,'synthetic.proof.e');assert.equal((await pc(ch(E))).state,'pending_verification');const stale=delivered.at(-1).nonce;
+now+=120001;assert.equal((await pc(ack(E,stale))).code,'PROOF_INVALID');assert.equal((await pc(ch(E))).code,'PROOF_ALREADY_REQUESTED');
+next();await enroll(F,'synthetic.proof.f');
+const bucket=Math.floor(now/86400000),insertClaim=db.prepare('INSERT INTO customer_verification_claims(fid_fingerprint,day_bucket,attempt_key,claimed_at_ms) VALUES (?,?,?,?)');
+for(let i=count('customer_verification_claims');i<20;i++)insertClaim.run(i.toString(16).padStart(64,'0'),bucket,i.toString(16).padStart(32,'0'),now);
+const beforeSend=sendCalls,beforeOauth=oauthCalls;assert.equal((await pc(ch(F))).code,'PROOF_NOT_ISSUED');assert.equal(sendCalls,beforeSend);assert.equal(oauthCalls,beforeOauth);
+assert.throws(()=>db.exec('UPDATE customer_devices SET eligible=1'));
+assert.equal((await pc(revoke(D))).state,'revoked');assert.equal((await pc(status(D))).state,'revoked');
+console.log('PASS: fixed FID proof, secret/project pinning, single dispatch, cross-capability/replay/expiry checks, withdrawal, uncertain delivery, quota and default-off. No network.');
