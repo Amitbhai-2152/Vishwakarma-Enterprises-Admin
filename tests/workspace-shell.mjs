@@ -26,7 +26,7 @@ for(const t of model.tools)assert(index.includes('href="'+t.path+'"'),t.path+' f
 assert(!/href="(?:https?:|\/\/)/.test(preview));
 assert(!/animation:[^;{}]*infinite/.test(style));assert(style.includes('prefers-reduced-motion:reduce'));assert(style.includes('env(safe-area-inset-bottom'));
 assert(style.includes('@media(max-width:959px)'));assert(style.includes('@media(max-width:600px)'));
-assert.equal((config.match(/connect-src 'none'/g)||[]).length,2);
+assert.equal((config.split('# Firebase pilot is a static disabled review')[0].match(/connect-src 'none'/g)||[]).length,2);
 assert.equal((config.match(/font-src 'self'; connect-src 'none'/g)||[]).length,2);
 assert.match(style,/font-family:Manrope/);
 for(const name of ['regular','bold']){

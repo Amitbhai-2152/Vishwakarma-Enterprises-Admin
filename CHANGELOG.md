@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-30 — Phase 35E.1: isolated Firebase notification pilot
+- Prepare a standalone Firebase Hosting web-push pilot with explicit test-device permission, dedicated origin check, pinned SDK, foreground receipt indicator, private token copy and removal. Admin preview is disabled by config and no-connect/no-worker CSP; existing OneSignal dispatch, marketing, Product Editor, public site, TEST and financial logic unchanged. No Firebase project created, service-account key requested, messages sent, or billing enabled. Owner must provision a separate Spark pilot project and test on a physical device. See [Firebase migration](docs/FIREBASE-MIGRATION.md). Local isolation tests; hosted preview and real device delivery pending. Roll back by reverting this commit; delete/unregister isolated pilot device separately.
+
 ## Unreleased — 2026-12-30 — Phase 35D: Notification Centre
 - Add owner-only production-gated OneSignal web push campaign approval, fixed marketing opt-in targeting, configured owner-device test, server-signed five-minute approval and idempotency, private aggregate activity, responsive sample composer and original branding. No real send, automatic scheduling, public website, Product Editor, existing order dispatch or TEST modification. See [activation and rollback](docs/NOTIFICATION-CENTRE.md). Local mock checks; live send requires separate owner approval and activation.
 

@@ -165,3 +165,5 @@ const sampleFin=sampleCustomers(fp);assert(sampleFin.totals.due>0);assert(sample
 console.log('PASS: read-only payment snapshot, refund and void net, all-register debt, orphan/mismatch rejection, customer profile and history, finance activation and preview isolation.');
 
 await import('./notification-centre.mjs');
+
+await import('./firebase-pilot.mjs');
