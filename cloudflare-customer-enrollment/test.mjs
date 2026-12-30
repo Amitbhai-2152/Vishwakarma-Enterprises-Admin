@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {createHmac,createDecipheriv,generateKeyPairSync,verify as verifySignature} from 'node:crypto';
+import {createHmac,createHash,createDecipheriv,generateKeyPairSync,verify as verifySignature} from 'node:crypto';
 import live,{createWorker} from './worker.mjs';
+import ownerRelease from './worker-owner-acceptance.mjs';
 const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('schema.sql',import.meta.url),'utf8'));
 const normalize=v=>v instanceof ArrayBuffer?Buffer.from(v):v;
 function stmt(sql,args=[]){return {bind(...a){return stmt(sql,a.map(normalize));},async first(){return db.prepare(sql).get(...args)??null;},runSync(){return {success:true,meta:{changes:db.prepare(sql).run(...args).changes}};},async run(){return this.runSync();}};}
@@ -37,6 +38,32 @@ assert.equal((await call({...begin(cap),name:'test'})).http,400);assert.equal((a
 assert.equal((await call(begin(cap),{type:'text/plain'})).http,415);
 assert.equal((await call(reg(cap),{e:{...env,FCM_CUSTOMER_TURNSTILE_SECRET:storage}})).http,503);
 assert.equal(count(),0);assert.equal(count('customer_rate_windows'),0);assert.equal(calls,0);
+const ownerSource=readFileSync(new URL('worker.mjs',import.meta.url),'utf8');
+assert.equal(readFileSync(new URL('worker-owner-acceptance.mjs',import.meta.url),'utf8'),ownerSource.replace('export default createWorker();','// Standalone deployment artifact for owner acceptance only; no scheduled maintenance.\nexport default {fetch:createWorker({releaseApproved:true,ownerAcceptance:true}).fetch};'));
+assert.equal(typeof ownerRelease.scheduled,'undefined');
+const ownerDigest=createHash('sha256').update(cap).digest('hex'),ownerEnv={...env,FCM_CUSTOMER_OWNER_CAPABILITY_SHA256:ownerDigest,FCM_CUSTOMER_OWNER_TEST_ENABLED:'true',FCM_CUSTOMER_ACCEPT_NEW:'false'};
+const deniedDB={prepare(){assert.fail('no database access for strangers');},batch(){assert.fail('no writes');}};
+const ownerWorker=createWorker({releaseApproved:true,ownerAcceptance:true,clock:()=>now,fetcher:async()=>assert.fail('no provider call')});
+for(const w of [ownerWorker,ownerRelease]){
+ for(const p of [begin(cap2),reg(cap2),status(cap2),revoke(cap2),{action:'challenge',capability:cap2},{action:'verify',capability:cap2,nonce:'99'.repeat(32)}]){
+  assert.equal((await call(p,{w,e:{...ownerEnv,CUSTOMER_ENROLLMENT_DB:deniedDB,FCM_CUSTOMER_ACCEPT_NEW:'true',FCM_CUSTOMER_VERIFICATION_ENABLED:'true'}})).code,'OWNER_ACCEPTANCE_ONLY');
+ }
+ assert.equal((await call(status(cap),{w,e:{...ownerEnv,FCM_CUSTOMER_OWNER_CAPABILITY_SHA256:undefined,CUSTOMER_ENROLLMENT_DB:deniedDB}})).code,'OWNER_ACCEPTANCE_ONLY');
+ assert.equal((await call(begin(cap),{w,e:{...ownerEnv,FCM_CUSTOMER_OWNER_TEST_ENABLED:'false',CUSTOMER_ENROLLMENT_DB:deniedDB}})).code,'ENROLLMENT_PAUSED');
+ assert.equal((await call(begin(cap),{w,e:{...ownerEnv,FCM_CUSTOMER_ACCEPT_NEW:'true',CUSTOMER_ENROLLMENT_DB:deniedDB}})).code,'ENROLLMENT_PAUSED');
+ assert.equal((await call(status(cap),{w,e:{...ownerEnv,FCM_CUSTOMER_API_ENABLED:'false'}})).code,'CUSTOMER_ENROLLMENT_DISABLED');
+}
+assert.equal(count(),0);assert.equal(count('customer_rate_windows'),0);assert.equal(calls,0);
+// The exact release admits only the owner capability for status and withdrawal.
+// Use an isolated in-memory DB so the remaining fixture's quota assertions are unchanged.
+const ownDb=new DatabaseSync(':memory:');ownDb.exec(readFileSync(new URL('schema.sql',import.meta.url),'utf8'));
+function ownStmt(sql,args=[]){return {bind(...a){return ownStmt(sql,a.map(normalize));},async first(){return ownDb.prepare(sql).get(...args)??null;},async run(){return {success:true,meta:{changes:ownDb.prepare(sql).run(...args).changes}};}};}
+const oe={...ownerEnv,CUSTOMER_ENROLLMENT_DB:{prepare:ownStmt}};
+const os=await call(status(cap),{w:ownerRelease,e:oe});assert.equal(os.state,'not_registered');assert.equal(os.canBegin,true);
+const paused=await call(status(cap),{w:ownerRelease,e:{...oe,FCM_CUSTOMER_OWNER_TEST_ENABLED:'false'}});assert.equal(paused.canBegin,false);
+assert.equal((await call(revoke(cap),{w:ownerRelease,e:{...oe,FCM_CUSTOMER_OWNER_TEST_ENABLED:'false'}})).state,'not_registered');
+assert.equal(ownDb.prepare('SELECT COUNT(*) AS n FROM customer_devices').get().n,0);ownDb.close();
+
 assert.equal((await call(reg(cap))).code,'RECONSENT_REQUIRED');assert.equal((await call(revoke(cap))).state,'not_registered');assert.equal(count(),0);
 for(const [i,mode] of ['incorrect','hostname','action','expired','failure'].entries()){
  next();provider=mode;const r=await call(begin(cap,'synthetic-rejected-'+i));assert.equal(r.http,mode==='failure'?503:403);assert.equal(count(),0);

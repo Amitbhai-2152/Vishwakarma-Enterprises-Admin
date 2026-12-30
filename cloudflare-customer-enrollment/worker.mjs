@@ -174,16 +174,27 @@ async function challenge(db,k,id,env,clock,fetcher,accept){
  }catch{return fail(502,'PROOF_OUTCOME_UNKNOWN');}
 }
 
-export function createWorker({releaseApproved=false,clock=Date.now,fetcher=fetch}={}){
+// Owner acceptance binds every operation to one high-entropy capability before any
+// database access or external call. Its digest is configured only in the Worker.
+const ownerHashValid=env=>typeof env?.FCM_CUSTOMER_OWNER_CAPABILITY_SHA256==='string'&&hex64.test(env.FCM_CUSTOMER_OWNER_CAPABILITY_SHA256)&&env.FCM_CUSTOMER_OWNER_CAPABILITY_SHA256!==env.FCM_CUSTOMER_STORAGE_KEY;
+async function ownerCapabilityAllowed(capability,env){
+ if(!ownerHashValid(env))return false;
+ const actual=fromHex(await SHA(capability)),expected=fromHex(env.FCM_CUSTOMER_OWNER_CAPABILITY_SHA256);
+ let difference=0;for(let i=0;i<32;i++)difference|=actual[i]^expected[i];return difference===0;
+}
+export function createWorker({releaseApproved=false,ownerAcceptance=false,clock=Date.now,fetcher=fetch}={}){
  return {
  async fetch(req,env){
   if(releaseApproved!==true||env?.FCM_CUSTOMER_API_ENABLED!=='true')return fail(403,'CUSTOMER_ENROLLMENT_DISABLED',false);
   const u=new URL(req.url);
   if(u.protocol!=='https:'||u.host!==HOST||u.pathname!==PATH||u.search||req.headers.get('origin')!==ORIGIN)return fail(403,'ORIGIN',false);
-  if(req.method==='OPTIONS')return configPresent(env)?response(204,null):fail(503,'UNAVAILABLE');
+  if(req.method==='OPTIONS')return configPresent(env)&&(!ownerAcceptance||ownerHashValid(env))?response(204,null):fail(503,'UNAVAILABLE');
   if(req.method!=='POST')return fail(405,'METHOD');
   let p;try{p=await read(req);}catch(e){return fail(e.message==='TYPE'?415:400,e.message==='TYPE'?'TYPE':'BAD_REQUEST');}
-  const accept=env.FCM_CUSTOMER_ACCEPT_NEW==='true';
+  if(ownerAcceptance&&!await ownerCapabilityAllowed(p.capability,env))return fail(403,'OWNER_ACCEPTANCE_ONLY');
+  // In the owner build the public enrollment switch must remain explicitly false.
+  // Pausing the owner test stops new enrollment but still permits status/withdrawal.
+  const accept=ownerAcceptance?(env.FCM_CUSTOMER_OWNER_TEST_ENABLED==='true'&&env.FCM_CUSTOMER_ACCEPT_NEW==='false'):env.FCM_CUSTOMER_ACCEPT_NEW==='true';
   if(['begin','register'].includes(p.action)&&!accept)return fail(403,'ENROLLMENT_PAUSED');
   try{
    const db=env.CUSTOMER_ENROLLMENT_DB,k=await keys(env.FCM_CUSTOMER_STORAGE_KEY),now=clock();
@@ -195,7 +206,7 @@ export function createWorker({releaseApproved=false,clock=Date.now,fetcher=fetch
   }catch{return fail(503,'UNAVAILABLE');} // Provider, DB, capabilities and identifiers never reflected/logged.
  },
  async scheduled(_event,env){
-  if(releaseApproved!==true||env?.FCM_CUSTOMER_MAINTENANCE_ENABLED!=='true'||env.FCM_CUSTOMER_ACCEPT_NEW==='true'||!env.CUSTOMER_ENROLLMENT_DB)return;
+  if(ownerAcceptance||releaseApproved!==true||env?.FCM_CUSTOMER_MAINTENANCE_ENABLED!=='true'||env.FCM_CUSTOMER_ACCEPT_NEW==='true'||!env.CUSTOMER_ENROLLMENT_DB)return;
   const db=env.CUSTOMER_ENROLLMENT_DB,now=clock();if(!Number.isSafeInteger(now)||now<=0)throw Error('MAINTENANCE');
   await db.batch([
     db.prepare("UPDATE customer_devices SET state='revoked',revision=revision+1,consent_version=NULL,consented_at_ms=NULL,fid_fingerprint=NULL,fid_iv=NULL,fid_ciphertext=NULL,challenge_hash=NULL,challenge_requested_at_ms=NULL,challenge_expires_at_ms=NULL,verified_at_ms=NULL,updated_at_ms=?,expires_at_ms=? WHERE state IN ('reserved','pending_verification','verified') AND expires_at_ms<=? AND device_key IN (SELECT device_key FROM customer_devices WHERE state IN ('reserved','pending_verification','verified') AND expires_at_ms<=? LIMIT 50)").bind(now,now+TOMBSTONE,now,now),
