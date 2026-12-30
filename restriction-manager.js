@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),reasons={spam:'Repeated spam',fake:'Repeated fake orders',cancel:'Repeated misleading cancellations',other:'Other misuse'},durationText={'1':'24 hours','7':'7 days','30':'30 days',permanent:'Until removed'};
-const host=location.hostname,live=location.protocol==='https:'&&(host==='leafy-panda-558fad.netlify.app'||host==='ve-test-workspace--leafy-panda-558fad.netlify.app'||/^deploy-preview-\d+--leafy-panda-558fad\.netlify\.app$/.test(host));
+const host=location.hostname,live=location.protocol==='https:'&&(host==='leafy-panda-558fad.netlify.app'||host==='ve-test-workspace--leafy-panda-558fad.netlify.app'||/^deploy-preview-\d+--leafy-panda-558fad\.netlify\.app$/.test(host))&&!(/^deploy-preview-\d+--leafy-panda-558fad\.netlify\.app$/.test(host)&&new URLSearchParams(location.search).get('sample')==='1');
 const mode=host==='leafy-panda-558fad.netlify.app'?'PRODUCTION':'TEST';
 let sampleRecords=[],page=1,total=0,query='',filter='ALL',busy=false,ready=false,displayed=[],pendingAction=null,toastTimer;
 const fmt=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'});
