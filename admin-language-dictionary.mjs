@@ -1169,6 +1169,52 @@ Simulation complete. No message sent.|प्रीव्यू पूरा। �
 Send outcome may be unknown. Check your device before reopening this tool.|संदेश की स्थिति स्पष्ट नहीं है। फिर से टूल खोलने से पहले फोन जाँचें।
 Owner-only pilot configured. No customer sending.|मालिक का टेस्ट सेटअप तैयार है। ग्राहकों को नहीं भेजा जाएगा।
 Preview only — simulated owner test. No Firebase requests.|केवल प्रीव्यू — Firebase को कोई अनुरोध नहीं।
+Subscriber management|सब्सक्राइबर प्रबंधन
+Isolated device verification and campaign readiness.|टेस्ट डिवाइस की पुष्टि और संदेश भेजने की तैयारी।
+Firebase pilot|Firebase टेस्ट
+Subscriber summary|सब्सक्राइबर सारांश
+Pending verification|पुष्टि बाकी
+Verified pilot|टेस्ट की पुष्टि हुई
+Expired / withdrawn|समाप्त / बंद
+Eligible for campaigns|प्रचार के लिए योग्य
+Customer campaigns locked|ग्राहक संदेश अभी बंद हैं
+Verified pilot devices are not customer subscribers. CRM targeting stays off until identity, consent and production setup are verified.|टेस्ट डिवाइस ग्राहक नहीं हैं। ग्राहक की पहचान, अनुमति और असली सेटअप की पुष्टि के बाद ही CRM संदेश भेजेंगे।
+Filter devices|डिवाइस फ़िल्टर
+All devices|सभी डिवाइस
+Withdrawn|अनुमति वापस
+Refresh devices|डिवाइस ताज़ा करें
+Only opaque device labels and consent status appear here. No phone numbers or push tokens.|यहाँ सिर्फ डिवाइस लेबल और अनुमति की स्थिति है। मोबाइल नंबर या टोकन नहीं।
+Verified marketing subscribers — locked|अनुमति वाले सब्सक्राइबर — बंद
+Frequent customers — locked|नियमित ग्राहक — बंद
+Highest-spending customers — locked|सबसे अधिक खरीदारी वाले — बंद
+Inactive customers — locked|निष्क्रिय ग्राहक — बंद
+Recent Firebase test activity|हाल के Firebase टेस्ट
+Provider acceptance is not delivery confirmation.|सेवा द्वारा स्वीकार होना संदेश मिलने की पुष्टि नहीं है।
+Verify test device|टेस्ट डिवाइस की पुष्टि
+Approve verification|पुष्टि मंज़ूर करें
+Pilot enrollment is not activated.|टेस्ट रजिस्ट्रेशन अभी चालू नहीं है।
+Private registry setup is incomplete.|निजी रजिस्टर का सेटअप अधूरा है।
+Device is no longer pending or a challenge is already active.|डिवाइस की पुष्टि बाकी नहीं या पहले से टेस्ट चल रहा है।
+Wait one minute before another verification.|अगले टेस्ट से पहले एक मिनट रुकें।
+Challenge outcome is unknown. Check the test device before retrying.|टेस्ट का नतीजा पता नहीं। दोबारा करने से पहले फोन देखें।
+Pilot capacity exceeded. Review registry before continuing.|टेस्ट सीमा पार हो गई। रजिस्टर जाँचें।
+No matching devices.|कोई डिवाइस नहीं मिला।
+Registry unavailable.|रजिस्टर उपलब्ध नहीं है।
+Challenge active|टेस्ट चालू है
+Waiting for device|डिवाइस का इंतज़ार
+Isolated pilot only. Campaigns disabled.|सिर्फ अलग टेस्ट। ग्राहक संदेश बंद।
+Preview only — fictional device records.|केवल प्रीव्यू — उदाहरण डिवाइस।
+Keep the selected owner test page open. A one-time verification challenge is sent only to this device.|मालिक के फोन पर टेस्ट पेज खुला रखें। पुष्टि सिर्फ इसी डिवाइस पर भेजी जाएगी।
+Simulation only. No message is sent.|केवल प्रीव्यू। असली संदेश नहीं।
+Challenge requested. Refresh devices after receipt.|टेस्ट भेजा गया। मिलने के बाद डिवाइस ताज़ा करें।
+Sample verification complete. No message sent.|उदाहरण की पुष्टि पूरी। असली संदेश नहीं भेजा गया।
+Accepted by provider|सेवा ने स्वीकार किया
+Attempt reserved|कोशिश दर्ज हुई
+Outcome unknown|नतीजा पता नहीं
+Device unregistered|डिवाइस रजिस्टर नहीं है
+No test activity.|कोई टेस्ट रिकॉर्ड नहीं।
+Test activity unavailable.|टेस्ट रिकॉर्ड उपलब्ध नहीं।
+Customer notification consent preview|ग्राहक सूचना अनुमति का प्रीव्यू
 `;
 export const hindiLabels = Object.freeze(Object.fromEntries(entries.trim().split('\n').map(line=>line.split('|'))));
 export function translateLabel(value,lang='hi'){

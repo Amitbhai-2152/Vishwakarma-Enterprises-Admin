@@ -21,7 +21,8 @@ export function createEnrollmentHandler({env=process.env,store=openStore,clock=D
   try{key=keyFrom(env);}catch{return fail(503,'CONFIG');}
   const canRegister=env.FCM_ENROLLMENT_ACCEPT_NEW==='true';
   if(p.action==='register'&&!canRegister)return fail(403,'ENROLLMENT_PAUSED');
-  try{return reply(200,{ok:true,...await registrationOperation(await store(),key,p,clock()),canRegister});}catch{return fail(503,'STORE');}
+  if(p.action==='verify'&&env.FCM_ENROLLMENT_VERIFICATION_ENABLED!=='true')return fail(403,'VERIFICATION_PAUSED');
+  try{return reply(200,{ok:true,...await registrationOperation(await store(),key,p,clock()),canRegister});}catch(e){return e.message==='PROOF_INVALID'?fail(409,'PROOF_INVALID'):fail(503,'STORE');}
  };
 }
 export default createEnrollmentHandler();

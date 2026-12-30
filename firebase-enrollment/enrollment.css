@@ -8,3 +8,5 @@ header{display:flex;align-items:center;gap:12px;margin:10px 0 24px}header strong
 @keyframes arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(prefers-color-scheme:dark){:root{--bg:#1d1618;--card:#2a2023;--ink:#f8ece9;--muted:#cdbbb9;--accent:#a33850;--line:#534047;--soft:#3d2a30;--green:#78cfa1}}
+
+.card{text-align:center}.bell{margin:0 auto 18px}.status:empty{display:none}h1{margin-bottom:24px}details{text-align:left}.mode{text-align:center}

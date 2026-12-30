@@ -29,3 +29,5 @@ assert.match(read('firebase-pilot/pilot-config.js'),/VE_FCM_PILOT = null/);
 console.log('PASS: Firebase pilot disabled by default, exact isolated origin, malformed configuration denied, no provider SDK on admin worker, no-connect admin CSP, registration gate and no explicit token storage or sends.');
 
 await import("./fcm-enrollment.mjs");
+
+await import("./fcm-enrollment-admin.mjs");

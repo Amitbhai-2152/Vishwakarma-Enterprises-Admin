@@ -13,7 +13,7 @@ async function api(action,extra={}){
  const r=await fetch('/api/admin-fcm-pilot',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...extra})});
  const data=await r.json();if(!r.ok||!data.ok)throw Error(data.code||'UNKNOWN');return data;
 }
-function update(){const d=draft();$('fcmPrepare').disabled=!ready||busy||uncertain||!d.title||!d.body;}
+function update(){const d=draft();put('fcmPreviewTitle',d.title||'Vishwakarma Enterprises');put('fcmPreviewBody',d.body||'Your message appears here.');$('fcmPrepare').disabled=!ready||busy||uncertain||!d.title||!d.body;}
 function error(e){return errors[e.message]||'Request could not be verified.';}
 $('fcmComposer').addEventListener('input',update);
 $('fcmComposer').addEventListener('submit',async e=>{

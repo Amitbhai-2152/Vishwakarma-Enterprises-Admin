@@ -7,8 +7,8 @@ const storageKey='ve-fcm-enrollment-capability-v1';
 const scope=new URL('./push/',location.href).href;
 const worker=new URL('./push/firebase-messaging-sw.js',location.href).href;
 const copy={
- hi:{subhead:'नोटिफिकेशन सेटिंग्स',mode:preview?'केवल प्रीव्यू · कोई असली रजिस्ट्रेशन नहीं।':'अलग Firebase टेस्ट · ग्राहकों को संदेश नहीं भेजे जाएंगे।',heading:'दुकान की नई खबरें पाएं',summary:'नए ऑफ़र और सामान की जानकारी अपने फोन पर पाएं। अनुमति देना आपकी पसंद है।',offers:'ऑफ़र और दुकान की खबरें',offersInfo:'सिर्फ आपकी अनुमति से। नाम या मोबाइल नंबर नहीं लिया जाएगा।',orders:'ऑर्डर की सूचनाएँ',ordersInfo:'पहले वाली सेवा अलग है। इस टेस्ट से उसमें बदलाव नहीं होगा।',separate:'अलग',allow:'सूचनाएँ चालू करें',stop:'बंद करें',later:'अभी नहीं',privacy:'गोपनीयता और अनुमति',privacyCopy:'Firebase को डिवाइस का Push Token मिलता है। अनुमति बंद करने का विकल्प यहाँ और ब्राउज़र सेटिंग्स में है। यह टेस्ट ग्राहकों को संदेश नहीं भेजता।',foot:'यह अलग परीक्षण है; असली दुकान और ऑर्डर सेवा से नहीं जुड़ा है।',idle:'आप कभी भी अनुमति बदल सकते हैं।',busy:'सेटिंग बदल रहे हैं…',pending:'रजिस्ट्रेशन दर्ज हुआ। डिवाइस की पुष्टि बाकी है; प्रचार नहीं भेजा जाएगा।',revoked:'सूचनाओं की अनुमति वापस ली गई।',expired:'पुरानी अनुमति की अवधि समाप्त। चाहें तो फिर चालू करें।',denied:'ब्राउज़र में अनुमति नहीं मिली। साइट सेटिंग्स जाँचें।',dismissed:'कोई रजिस्ट्रेशन नहीं हुआ। बाद में चालू कर सकते हैं।',error:'सेटअप पूरा नहीं हुआ। दोबारा कोशिश करें या बंद करें।',offline:'बंद करने का अनुरोध सुरक्षित है। इंटरनेट जुड़ने पर फिर कोशिश होगी।',unsupported:'इस ब्राउज़र में Web Push उपलब्ध नहीं है।'},
- en:{subhead:'Notification settings',mode:preview?'Preview only · no real registration.':'Isolated Firebase test · no customer messages.',heading:'Get shop updates',summary:'Get new offers and product updates on your phone. It is your choice.',offers:'Offers and shop updates',offersInfo:'Only with your permission. No name or mobile number is collected.',orders:'Order notifications',ordersInfo:'The existing service is separate. This test does not change it.',separate:'Separate',allow:'Allow notifications',stop:'Turn off notifications',later:'Not now',privacy:'Privacy and consent',privacyCopy:'Firebase receives a device push token. You can withdraw consent here and in browser settings. This test sends no customer messages.',foot:'This is separate from the real shop and order service.',idle:'You can change your choice whenever you want.',busy:'Updating preferences…',pending:'Registration recorded. Device verification pending; no promotions will be sent.',revoked:'Notification consent withdrawn.',expired:'The previous consent expired. Enable again if desired.',denied:'Browser permission not granted. Check site settings.',dismissed:'No registration was created. Enable whenever you want.',error:'Setup incomplete. Retry or turn off notifications.',offline:'Stop request saved. We will retry when online.',unsupported:'Web Push is not available in this browser.'}
+ hi:{subhead:'नोटिफिकेशन',mode:preview?'प्रीव्यू · कोई असली रजिस्ट्रेशन नहीं।':'केवल टेस्ट',heading:'नए ऑफ़र सबसे पहले पाएं!',allow:'सूचनाएँ चालू करें',stop:'बंद करें',later:'अभी नहीं',privacy:'गोपनीयता',privacyCopy:'सूचनाएँ भेजने के लिए डिवाइस की जानकारी इस्तेमाल होती है। आप कभी भी बंद कर सकते हैं।',idle:'',busy:'चालू हो रहा है…',pending:'अनुमति दर्ज हुई। पुष्टि बाकी है।',verified:'अनुमति की पुष्टि हुई।',revoked:'सूचनाएँ बंद हैं।',expired:'फिर से चालू करें।',denied:'ब्राउज़र में अनुमति दें।',dismissed:'',error:'फिर कोशिश करें।',offline:'इंटरनेट मिलने पर बंद होगा।',unsupported:'इस ब्राउज़र में सूचनाएँ उपलब्ध नहीं हैं।'},
+ en:{subhead:'Notifications',mode:preview?'Preview · no real registration.':'Test only',heading:'Be the first to see new offers!',allow:'Allow notifications',stop:'Turn off notifications',later:'Not now',privacy:'Privacy',privacyCopy:'Device information is used to send notifications. You can turn them off anytime.',idle:'',busy:'Setting up…',pending:'Permission saved. Verification pending.',verified:'Permission confirmed.',revoked:'Notifications turned off.',expired:'Enable again if desired.',denied:'Allow notifications in browser settings.',dismissed:'',error:'Please try again.',offline:'Will turn off when online.',unsupported:'Notifications are unavailable in this browser.'}
 };
 let lang='hi',state='idle',busy=false,record=null;
 const valid=r=>r&&/^[a-f0-9]{64}$/.test(r.capability)&&['on','off'].includes(r.intent);
@@ -20,15 +20,15 @@ function save(r){
 const capability=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
 function render(){
  const c=copy[lang];document.documentElement.lang=lang;$('language').textContent=lang==='hi'?'EN':'हिंदी';$('language').setAttribute('aria-label',lang==='hi'?'Switch to English':'हिंदी में बदलें');
- for(const id of ['subhead','mode','heading','summary','offers','offersInfo','orders','ordersInfo','separate','allow','stop','later','privacy','privacyCopy','foot'])$(id).textContent=c[id];
- $('status').textContent=c[busy?'busy':state];$('indicator').dataset.on=String(state==='pending'&&!busy);
- $('allow').hidden=state==='pending'||record?.intent==='off';$('allow').disabled=busy;
+ for(const id of ['subhead','mode','heading','allow','stop','later','privacy','privacyCopy'])$(id).textContent=c[id];
+ $('status').textContent=c[busy?'busy':state];
+ $('allow').hidden=['pending','verified'].includes(state)||record?.intent==='off';$('allow').disabled=busy;
  $('stop').hidden=!record;$('stop').disabled=busy;
- $('later').hidden=!!record||state==='pending';$('later').disabled=busy;
+ $('later').hidden=!!record||['pending','verified'].includes(state);$('later').disabled=busy;
 }
 async function api(action,r,token){
  if(preview)return {state:action==='revoke'?'revoked':action==='status'?'pending_verification':'pending_verification'};
- const body={action,capability:r.capability,...(action==='register'?{token,consent:'shop-offers-v1'}:{})};
+ const body={action,capability:r.capability,...(action==='register'?{token,consent:'shop-offers-v1'}:action==='verify'?{nonce:token}:{})};
  const response=await fetch(base,{method:'POST',mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
  const data=await response.json();if(!response.ok||!data.ok||data.eligible!==false)throw Error('registry');
  return data;
@@ -44,17 +44,29 @@ async function waitActive(reg){
  });
  return reg;
 }
-async function obtain(){
+let unsubscribe=null;
+async function messaging(){
  const [a,m]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-messaging.js')]);
  if(!await m.isSupported())throw Error('unsupported');
  const app=a.getApps().find(x=>x.name==='ve-enrollment')||a.initializeApp(config.firebase,'ve-enrollment');
+ const messaging=m.getMessaging(app);
+ if(!unsubscribe)unsubscribe=m.onMessage(messaging,async payload=>{
+  const r=read(),nonce=payload?.data?.ve_verify;
+  if(!r||r.intent!=='on'||document.visibilityState!=='visible'||Notification.permission!=='granted'||typeof nonce!=='string'||!/^[a-f0-9]{64}$/.test(nonce))return;
+  try{const result=await api('verify',r,nonce);if(result.state==='verified_pilot'&&read()?.intent==='on'&&read()?.capability===r.capability){state='verified';render();}}catch{}
+ });
+ return {m,messaging};
+}
+async function obtain(){
+ const {m,messaging:msg}=await messaging();
  const reg=await waitActive(await navigator.serviceWorker.register(worker,{scope,updateViaCache:'none'}));
  if(reg.scope!==scope||reg.active?.scriptURL!==worker)throw Error('scope');
  if(Notification.permission!=='granted')throw Error('permission');
- return m.getToken(m.getMessaging(app),{vapidKey:config.vapidKey,serviceWorkerRegistration:reg});
+ return m.getToken(msg,{vapidKey:config.vapidKey,serviceWorkerRegistration:reg});
 }
 async function localStop(){
  if(preview)return;
+ unsubscribe?.();unsubscribe=null;
  if(!('serviceWorker' in navigator))return;
  const reg=await navigator.serviceWorker.getRegistration(scope);
  if(reg?.scope!==scope)return; // May return the parent PWA; never touch that worker.
@@ -65,7 +77,7 @@ async function localStop(){
  // Keep known worker scope; future explicit registration can safely renew it.
 }
 async function enable(){
- if(busy||state==='pending'||record?.intent==='off')return;
+ if(busy||['pending','verified'].includes(state)||record?.intent==='off')return;
  busy=true;render();
  try{
   if(!preview){
@@ -106,8 +118,9 @@ async function restore(){
  busy=true;render();
  try{
   const r=await api('status',record);
-  state=r.state==='pending_verification'?'pending':r.state==='expired'?'expired':r.state==='revoked'?'revoked':'error';
+  state=r.state==='pending_verification'?'pending':r.state==='verified_pilot'?'verified':r.state==='expired'?'expired':r.state==='revoked'?'revoked':'error';
   if(state==='revoked'){await localStop();save(null);}
+  if(['pending','verified'].includes(state))await messaging();
  }catch{state='error';}finally{busy=false;render();}
 }
 $('language').addEventListener('click',()=>{lang=lang==='hi'?'en':'hi';render();});

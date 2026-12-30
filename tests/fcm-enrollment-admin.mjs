@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import {generateKeyPairSync} from 'node:crypto';
+import {createEnrollmentAdmin} from '../netlify/functions/admin-fcm-enrollment.mjs';
+import {createEnrollmentHandler} from '../netlify/functions/fcm-enrollment.mjs';
+import {ORIGIN,ENDPOINT,CONSENT,deviceKey,nonceHash} from '../netlify/functions/lib/fcm-enrollment-model.mjs';
+const SITE='https://leafy-panda-558fad.netlify.app',ADMIN=SITE+'/api/admin-fcm-enrollment',ctx={deploy:{context:'production'}};
+const {privateKey}=generateKeyPairSync('rsa',{modulusLength:2048});
+const env={FCM_ENROLLMENT_PILOT_ENABLED:'true',FCM_ENROLLMENT_ACCEPT_NEW:'true',FCM_ENROLLMENT_VERIFICATION_ENABLED:'true',FCM_ENROLLMENT_STORAGE_KEY:'ab'.repeat(32),FCM_PILOT_OWNER_SEND_ENABLED:'true',FCM_PILOT_OWNER_TOKEN:'fake:owner-test-device-token-'.padEnd(80,'x'),FCM_PILOT_APPROVAL_SECRET:'test-only-secret-'.padEnd(64,'x'),FCM_PILOT_SERVICE_ACCOUNT_JSON:JSON.stringify({type:'service_account',project_id:'ve-push-pilot-2152',client_email:'pilot-sender@ve-push-pilot-2152.iam.gserviceaccount.com',private_key:privateKey.export({type:'pkcs8',format:'pem'})})};
+let now=1798590000000,etag=0,nonce=null,sendCount=0,providerFail=false;const state=new Map();
+function store(data){return {getWithMetadata:async id=>data.has(id)?structuredClone(data.get(id)):null,setJSON:async(id,v,o)=>{if(o?.onlyIfNew&&data.has(id)||o?.onlyIfMatch&&data.get(id)?.etag!==o.onlyIfMatch)return {modified:false};data.set(id,{data:structuredClone(v),etag:String(++etag)});return {modified:true};},async *list({prefix}){yield {blobs:[...data.keys()].filter(k=>k.startsWith(prefix)).map(key=>({key}))};}};}
+const db=store(state),history=store(new Map([['approval/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',{data:{state:'accepted',at:now-1000},etag:'1'}]]));
+const cap='12'.repeat(32),other='34'.repeat(32),token='fake:enrollment-device-token-'.padEnd(80,'z');
+const id=deviceKey(Buffer.from(env.FCM_ENROLLMENT_STORAGE_KEY,'hex'),cap);
+const fetcher=async(url,opt)=>{
+ if(url==='https://oauth2.googleapis.com/token')return Response.json({access_token:'mock-bearer',token_type:'Bearer'});
+ assert.equal(url,'https://fcm.googleapis.com/v1/projects/ve-push-pilot-2152/messages:send');assert.equal(opt.redirect,'error');
+ const msg=JSON.parse(opt.body).message;assert.equal(msg.token,token);assert.deepEqual(Object.keys(msg).sort(),['data','token','webpush']);assert.deepEqual(Object.keys(msg.data),['ve_verify']);nonce=msg.data.ve_verify;assert.match(nonce,/^[a-f0-9]{64}$/);sendCount++;
+ if(providerFail)throw Error('private');
+ return Response.json({name:'projects/ve-push-pilot-2152/messages/test'});
+};
+const make=(over={})=>createEnrollmentAdmin({env,verifyAdmin:async()=>true,readOwner:async()=>({login:'Amitbhai-2152',sessionExp:now+999999,accessExpiresAt:0}),clock:()=>now,store:async()=>db,historyStore:async()=>history,fetcher,...over});
+const enroll=createEnrollmentHandler({env,store:async()=>db,clock:()=>now});
+const req=(p,url=ADMIN,origin=SITE,cookie='ve_admin_session=abc; ve_github_session=xyz')=>new Request(url,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify(p)});
+const run=async(p,h=make(),r=req(p),c=ctx)=>{const response=await h(r,c);const d=await response.json();assert(!JSON.stringify(d).includes(token));assert(!JSON.stringify(d).includes(cap));assert(!JSON.stringify(d).includes('mock-bearer'));if(nonce)assert(!JSON.stringify(d).includes(nonce));return {...d,status:response.status};};
+const client=p=>run(p,enroll,req(p,ENDPOINT,ORIGIN,''));
+const register={action:'register',capability:cap,token,consent:CONSENT};
+assert.equal((await client(register)).state,'pending_verification');
+for(const [h,r,c,code] of [[make(),req({action:'status'},ADMIN,'https://evil.test'),ctx,'ORIGIN'],[make(),req({action:'status'}),{deploy:{context:'deploy-preview'}},'PREVIEW'],[make({verifyAdmin:async()=>false}),req({action:'status'}),ctx,'AUTH'],[make({readOwner:async()=>null}),req({action:'status'}),ctx,'OWNER'],[make({env:{}}),req({action:'status'}),ctx,'DISABLED']])assert.equal((await run(null,h,r,c)).code,code);
+const status=await run({action:'status'});assert.equal(status.counts.pending,1);assert.equal(status.counts.eligible,0);assert.equal(status.history[0].state,'accepted');assert.equal(status.campaignsEnabled,false);assert(!JSON.stringify(status).includes('encryptedToken'));
+assert.equal((await run({action:'prepare',id,token})).code,'BAD_REQUEST');
+const paused=make({env:{...env,FCM_ENROLLMENT_VERIFICATION_ENABLED:'false'}});assert.equal((await run({action:'prepare',id},paused)).code,'DISABLED');
+const prepare=async()=>({action:'challenge',id,approval:(await run({action:'prepare',id})).approval.token});
+let challenge=await prepare();assert.equal(sendCount,0);
+assert.equal((await run(challenge,make(),req(challenge,ADMIN,SITE,'ve_admin_session=other; ve_github_session=xyz'))).code,'APPROVAL_EXPIRED');
+const results=await Promise.all([run(challenge),run(challenge)]);assert.equal(results.filter(r=>r.ok).length,1);assert.equal(sendCount,1);
+assert.equal(state.get(id).data.challenge.hash,nonceHash(nonce));assert(!JSON.stringify([...state]).includes(nonce));
+assert.equal((await client({action:'verify',capability:other,nonce})).code,'PROOF_INVALID');
+assert.equal((await client({action:'verify',capability:cap,nonce:'ef'.repeat(32)})).code,'PROOF_INVALID');
+const ok=await client({action:'verify',capability:cap,nonce});assert.equal(ok.state,'verified_pilot');assert.equal(ok.eligible,false);assert.equal(state.get(id).data.challenge,undefined);
+assert.equal((await client({action:'verify',capability:cap,nonce})).code,'PROOF_INVALID');assert.equal((await run({action:'status'})).counts.verified,1);
+assert.equal((await run({action:'prepare',id})).code,'NOT_PENDING');
+assert.equal((await client(register)).state,'pending_verification'); // fresh registration resets proof
+now+=60001;challenge=await prepare();providerFail=true;assert.equal((await run(challenge)).code,'SEND_UNCERTAIN');assert.equal(sendCount,2);
+assert.equal((await run(challenge)).code,'NOT_PENDING');now+=120001;assert.equal((await client({action:'verify',capability:cap,nonce})).code,'PROOF_INVALID');
+providerFail=false;challenge=await prepare();assert.equal((await run(challenge)).ok,true);await client({action:'revoke',capability:cap});
+assert.equal((await client({action:'verify',capability:cap,nonce})).state,'revoked');assert.equal(state.get(id).data.encryptedToken,undefined);assert.equal((await run({action:'status'})).counts.eligible,0);
+console.log('PASS: owner-only registry and history, strict challenge target, signed approval, concurrent send lock, nonce proof isolation/expiry/replay/revoke, no live audience eligibility, private data redaction.');
