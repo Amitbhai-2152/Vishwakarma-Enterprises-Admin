@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2026-12-30 — Phase 35H preview polish
+- Hosted customer prompt and sample device verification verified; zero eligible customers unchanged. Set explicit disabled audience option values for correct Hindi translation and add expired filter label. No sender or enrollment changes.
+
 ## Unreleased — 2026-12-30 — Phase 35H: subscriber centre and concise offer opt-in
 - Simplify standalone customer opt-in to one benefit line, allow/later and opt-out; no visible provider name, original branding, Hindi/English and existing no-connect simulation. Add owner-only pilot registry metrics, status filter, verified-device approval flow, data-only expiring device challenge with atomic claim/nonce acknowledgment, token redaction, owner-send history and message preview; all customer group targeting locked. Verified pilot devices remain ineligible for campaigns. No actual external sends, credentials or activation; public/TEST repositories, OneSignal and protected Product Editor unchanged. Mocked privacy/security/expiry/replay/withdrawal and bilingual UI tests pass; live proof and setup pending. [Activation and rollback](docs/FIREBASE-MIGRATION.md); disable verification flag before revert, resolve pending opt-outs.
 
