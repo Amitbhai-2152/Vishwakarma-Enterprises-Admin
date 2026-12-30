@@ -7,6 +7,11 @@ on:
       - 'cloudflare-customer-campaign/**'
       - '.github/workflows/customer-fcm-proof-review.yml'
       - 'notifications.html'
+      - 'customers.html'
+      - 'customers.css'
+      - 'customer-firebase-planner.mjs'
+      - 'customer-firebase-planner.test.mjs'
+      - 'admin-language-dictionary.mjs'
 permissions:
   contents: read
 jobs:
@@ -27,3 +32,6 @@ jobs:
 
       - name: Check 500-device batched campaigns with mock provider only
         run: node cloudflare-customer-campaign/test-batched.mjs
+
+      - name: Check Firebase planner preview boundaries
+        run: node customer-firebase-planner.test.mjs

@@ -1215,6 +1215,23 @@ Device unregistered|डिवाइस रजिस्टर नहीं है
 No test activity.|कोई टेस्ट रिकॉर्ड नहीं।
 Test activity unavailable.|टेस्ट रिकॉर्ड उपलब्ध नहीं।
 Customer notification consent preview|ग्राहक सूचना अनुमति का प्रीव्यू
+Firebase notification planner|Firebase सूचना की तैयारी
+Prepare a short push message, preview it, then review the actual audience in the protected composer.|छोटा संदेश तैयार करें, प्रीव्यू देखें और सुरक्षित पैनल में असली प्राप्तकर्ताओं की जाँच करें।
+Up to 500 verified devices|500 तक सत्यापित डिवाइस
+Separate subscriber audience|अलग सूचना सदस्य समूह
+Only verified, opted-in Firebase devices can receive campaigns. CRM groups, order contacts and private notes are not notification permissions.|केवल अनुमति देने वाले सत्यापित Firebase डिवाइस को संदेश मिल सकते हैं। ग्राहक समूह, ऑर्डर संपर्क और निजी नोट सूचना की अनुमति नहीं हैं।
+Notification message|सूचना संदेश
+New stock available|नया स्टॉक उपलब्ध है
+Write a short promotional message|छोटा प्रचार संदेश लिखें
+Use suggested message|सुझाया संदेश इस्तेमाल करें
+Copy title|शीर्षक कॉपी करें
+Copy message|संदेश कॉपी करें
+The actual notification opens the shop homepage. No notification is sent from this planner.|असली सूचना दुकान का मुख्य पेज खोलती है। इस प्लानर से कोई सूचना नहीं भेजी जाती।
+Review and send securely|सुरक्षित तरीके से समीक्षा और भेजें
+Separate GitHub sign-in and campaign approval are required.|अलग GitHub लॉगिन और भेजने की स्वीकृति आवश्यक है।
+Review preview only. Live sending and composer access are disabled.|केवल प्रीव्यू। असली संदेश भेजना और कंपोजर खोलना बंद है।
+Open Firebase composer|Firebase कंपोजर खोलें
+Use a short message without links or line breaks.|लिंक और नई लाइन के बिना छोटा संदेश लिखें।
 `;
 export const hindiLabels = Object.freeze(Object.fromEntries(entries.trim().split('\n').map(line=>line.split('|'))));
 export function translateLabel(value,lang='hi'){
