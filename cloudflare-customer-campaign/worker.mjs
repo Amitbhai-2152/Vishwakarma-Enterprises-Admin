@@ -9,7 +9,7 @@ const fromHex=s=>Uint8Array.from(s.match(/../g),x=>parseInt(x,16));
 const SHA=async s=>hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));
 const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
 const exact=(x,ks)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===ks.length&&ks.every(k=>Object.hasOwn(x,k));
-const headers={'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"};
+const headers={'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' https://github.com; object-src 'none'"};
 const reply=(code,data)=>new Response(JSON.stringify(data),{status:code,headers:{...headers,'Content-Type':'application/json; charset=utf-8'}});
 const fail=(code,error)=>reply(code,{ok:false,code:error});
 const file=(body,type)=>new Response(body,{headers:{...headers,'Content-Type':type+'; charset=utf-8'}});
@@ -28,15 +28,82 @@ async function read(req){
  let count=0,out='';const d=new TextDecoder('utf-8',{fatal:true});
  try{while(true){const {done,value}=await reader.read();if(done)break;count+=value.byteLength;if(count>4096){await reader.cancel();throw Error('BAD_REQUEST');}out+=d.decode(value,{stream:true});}return parse(JSON.parse(out+d.decode()));}finally{reader.releaseLock();}
 }
-async function owner(req,ctx,env){
- // ctx.access is populated by Cloudflare after Access authentication, not by request headers.
- const aud=env.FCM_CUSTOMER_ACCESS_AUD,email=env.FCM_CUSTOMER_OWNER_EMAIL;
- if(typeof aud!=='string'||!/^[A-Za-z0-9_-]{16,256}$/.test(aud)||typeof email!=='string'||email!==email.trim().toLowerCase()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||ctx?.access?.aud!==aud||typeof ctx.access.getIdentity!=='function')return null;
- const identity=await ctx.access.getIdentity();
- if(typeof identity?.email!=='string'||identity.email.toLowerCase()!==email)return null;
- const jwt=req.headers.get('cf-access-jwt-assertion');if(typeof jwt!=='string'||jwt.length<40||jwt.length>10000||!/^[-A-Za-z0-9_]+\.[-A-Za-z0-9_]+\.[-A-Za-z0-9_]+$/.test(jwt))return null;
- return SHA(JSON.stringify(['ve-fcm-campaign-owner-v1',aud,email,await SHA(jwt)]));
+// Authentication-only GitHub OAuth app. Verified public account ID is immutable;
+// username additionally pins the known owner. No repo, write, or private-profile scope.
+const OWNER_ID=217868949,OWNER_LOGIN='amitbhai-2152',CALLBACK=ORIGIN+'/auth/callback';
+const STATE_COOKIE='__Host-ve-fcm-oauth',SESSION_COOKIE='__Host-ve-fcm-session';
+const STATE_TTL=300000,SESSION_TTL=900000;
+const cookie=(name,value,seconds)=>name+'='+value+'; Path=/; Max-Age='+seconds+'; Secure; HttpOnly; SameSite=Lax';
+const clear=name=>cookie(name,'',0);
+function cookieValue(req,name){
+ const raw=req.headers.get('cookie')||'';if(raw.length>16000)return null;
+ const values=raw.split(';').map(x=>x.trim()).filter(x=>x.startsWith(name+'='));
+ return values.length===1?values[0].slice(name.length+1):null;
 }
+function redirect(location,cookies=[]){
+ const h=new Headers({...headers,Location:location});for(const c of cookies)h.append('Set-Cookie',c);
+ return new Response(null,{status:303,headers:h});
+}
+function authFail(code=403,error='AUTH_FAILED'){
+ const h=new Headers({...headers,'Content-Type':'application/json; charset=utf-8'});
+ h.append('Set-Cookie',clear(STATE_COOKIE));
+ return new Response(JSON.stringify({ok:false,code:error}),{status:code,headers:h});
+}
+const sameSite=req=>req.headers.get('origin')===ORIGIN&&req.headers.get('sec-fetch-site')==='same-origin';
+async function authConfig(env){
+ const client=env.FCM_CUSTOMER_GITHUB_CLIENT_ID,secret=env.FCM_CUSTOMER_GITHUB_CLIENT_SECRET,session=env.FCM_CUSTOMER_ADMIN_SESSION_KEY;
+ if(typeof client!=='string'||!/^[A-Za-z0-9_-]{10,100}$/.test(client)||typeof secret!=='string'||!/^[A-Za-z0-9_-]{20,200}$/.test(secret)||typeof session!=='string'||!hex64.test(session)||session===env.FCM_CUSTOMER_STORAGE_KEY||session===secret)throw Error('AUTH_CONFIG');
+ const key=await crypto.subtle.importKey('raw',fromHex(session),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+ return {client,secret,key};
+}
+const authText=(kind,encoded)=>enc.encode('ve-fcm-admin-auth-v1:'+kind+':'+encoded);
+async function signed(config,kind,payload){
+ const encoded=b64url(enc.encode(JSON.stringify(payload)));
+ const mac=hex(await crypto.subtle.sign('HMAC',config.key,authText(kind,encoded)));return encoded+'.'+mac;
+}
+async function openSigned(config,kind,value,now,ttl){
+ if(typeof value!=='string'||value.length>2048||!Number.isSafeInteger(now)||now<=0||!/^[-A-Za-z0-9_]+\.[0-9a-f]{64}$/.test(value))return null;
+ try{
+  const [encoded,mac]=value.split('.');
+  if(!await crypto.subtle.verify('HMAC',config.key,fromHex(mac),authText(kind,encoded)))return null;
+  const b=encoded.replace(/-/g,'+').replace(/_/g,'/'),p=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(b+'='.repeat((4-b.length%4)%4)),x=>x.charCodeAt(0))));
+  if(!p||p.client!==config.client||!Number.isSafeInteger(p.iat)||!Number.isSafeInteger(p.exp)||p.iat<=0||p.iat>now||p.exp!==p.iat+ttl||p.exp<=now)return null;
+  return p;
+ }catch{return null;}
+}
+async function owner(req,config,now){
+ const s=await openSigned(config,'session',cookieValue(req,SESSION_COOKIE),now,SESSION_TTL);
+ if(!exact(s,['client','iat','exp','sid','owner'])||s.owner!==OWNER_ID||typeof s.sid!=='string'||!hex64.test(s.sid))return null;
+ return {hash:await SHA(JSON.stringify(['ve-fcm-campaign-owner-v2',config.client,OWNER_ID,s.sid])),expiresAt:s.exp};
+}
+async function login(config,now){
+ if(!Number.isSafeInteger(now)||now<=0)return authFail(503,'AUTH_UNAVAILABLE');
+ const state=random(),verifier=random(),challenge=b64url(await crypto.subtle.digest('SHA-256',enc.encode(verifier)));
+ const value=await signed(config,'state',{client:config.client,iat:now,exp:now+STATE_TTL,state,verifier});
+ const url=new URL('https://github.com/login/oauth/authorize');
+ url.search=new URLSearchParams({client_id:config.client,redirect_uri:CALLBACK,scope:'',state,code_challenge:challenge,code_challenge_method:'S256',allow_signup:'false',prompt:'select_account'}).toString();
+ return redirect(url.toString(),[clear(SESSION_COOKIE),cookie(STATE_COOKIE,value,STATE_TTL/1000)]);
+}
+async function callback(req,url,config,clock,fetcher){
+ const now=clock(),s=await openSigned(config,'state',cookieValue(req,STATE_COOKIE),now,STATE_TTL);
+ const q=url.searchParams,state=q.get('state'),code=q.get('code');
+ if(!exact(s,['client','iat','exp','state','verifier'])||!hex64.test(s.state)||!hex64.test(s.verifier)||q.size!==2||q.getAll('code').length!==1||q.getAll('state').length!==1||state!==s.state||typeof code!=='string'||!/^[A-Za-z0-9_-]{8,256}$/.test(code))return authFail();
+ try{
+  const tokenResponse=await fetcher('https://github.com/login/oauth/access_token',{method:'POST',redirect:'error',headers:{Accept:'application/json','Content-Type':'application/x-www-form-urlencoded','User-Agent':'VE-Firebase-Owner'},body:new URLSearchParams({client_id:config.client,client_secret:config.secret,code,redirect_uri:CALLBACK,code_verifier:s.verifier}),signal:AbortSignal.timeout(8000)});
+  if(!tokenResponse.ok)return authFail();
+  const t=await tokenResponse.json();
+  // A dedicated new app must grant NO additional scopes. Reject previously elevated grants.
+  if(typeof t?.access_token!=='string'||!/^[A-Za-z0-9_-]{15,512}$/.test(t.access_token)||t.token_type?.toLowerCase()!=='bearer'||t.scope!=='')return authFail();
+  const profileResponse=await fetcher('https://api.github.com/user',{method:'GET',redirect:'error',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+t.access_token,'User-Agent':'VE-Firebase-Owner','X-GitHub-Api-Version':'2026-03-10'},signal:AbortSignal.timeout(8000)});
+  if(!profileResponse.ok||((profileResponse.headers.get('x-oauth-scopes')||'').trim()!==''))return authFail();
+  const profile=await profileResponse.json(),at=clock();
+  if(profile?.id!==OWNER_ID||typeof profile.login!=='string'||profile.login.toLowerCase()!==OWNER_LOGIN||profile.type!=='User'||!Number.isSafeInteger(at)||at<now||at>=s.exp)return authFail();
+  // No access token, refresh token, or profile/email data is persisted or returned.
+  const session=await signed(config,'session',{client:config.client,iat:at,exp:at+SESSION_TTL,sid:random(),owner:OWNER_ID});
+  return redirect(ORIGIN+'/',[clear(STATE_COOKIE),cookie(SESSION_COOKIE,session,SESSION_TTL/1000)]);
+ }catch{return authFail();}
+}
+
 const eligibleSQL="state='verified' AND consent_version='shop-offers-fcm-v1' AND eligible=0 AND revision>=3 AND verified_at_ms IS NOT NULL AND verified_at_ms<=? AND verified_at_ms>? AND expires_at_ms>? AND challenge_hash IS NULL AND fid_fingerprint IS NOT NULL AND fid_iv IS NOT NULL AND fid_ciphertext IS NOT NULL";
 const timeArgs=now=>[now,now-30*DAY,now];
 const policy=async db=>(await db.prepare('SELECT enabled FROM customer_campaign_control WHERE singleton=1').first())?.enabled===1;
@@ -98,14 +165,15 @@ async function decrypt(k,row){
  if(!f||enc.encode(f).length>1024||/[\s\u0000-\u001f\u007f\ud800-\udfff]/u.test(f)||hex(await crypto.subtle.sign('HMAC',k.fid,enc.encode(f)))!==row.fid_fingerprint)throw Error('STORE');
  return f;
 }
-async function send(db,p,ownerHash,env,clock,fetcher){
+async function send(db,p,session,env,clock,fetcher){
+ const ownerHash=session.hash;
  const now=clock(),hash=await SHA(p.approval),dh=await draftHash(p),a=await db.prepare("SELECT * FROM customer_campaign_approvals WHERE approval_hash=? AND state='prepared'").bind(hash).first();
  if(!a||a.owner_hash!==ownerHash||a.draft_hash!==dh||a.expires_at_ms<=now||a.created_at_ms>now||p.confirm!=='SEND FIREBASE '+a.audience_count)return fail(409,'APPROVAL_INVALID');
  if(!await policy(db))return fail(403,'CAMPAIGNS_DISABLED');
  let rows=await candidates(db,now);if(rows.length!==a.audience_count||await audienceHash(rows)!==a.audience_hash)return fail(409,'AUDIENCE_CHANGED');
  let k,access;try{k=await storageKeys(env.FCM_CUSTOMER_STORAGE_KEY);access=await bearer(await senderConfig(env),fetcher,now);}catch{return fail(503,'SENDER_UNAVAILABLE');}
  if(!await withdrawalReady(env))return fail(403,'WITHDRAWAL_UNAVAILABLE');
- const at=clock();if(!Number.isSafeInteger(at)||at<now||at>=a.expires_at_ms)return fail(409,'APPROVAL_INVALID');
+ const at=clock();if(!Number.isSafeInteger(at)||at<now||at>=a.expires_at_ms||at>=session.expiresAt)return fail(409,'APPROVAL_INVALID');
  // Revalidate exact revision snapshot transactionally. No newly enrolled/replaced FID can enter the claim.
  const pair=rows.map(()=>'(device_key=? AND revision=?)').join(' OR '),pairs=rows.flatMap(x=>[x.device_key,x.revision]);
  const claim=db.prepare("INSERT INTO customer_campaign_daily_claims(day_bucket,approval_hash,claimed_at_ms) SELECT ?,?,? WHERE EXISTS (SELECT 1 FROM customer_campaign_control WHERE singleton=1 AND enabled=1) AND EXISTS (SELECT 1 FROM customer_campaign_approvals WHERE approval_hash=? AND state='prepared' AND expires_at_ms>?) AND (SELECT COUNT(*) FROM customer_devices WHERE "+eligibleSQL+")=? AND (SELECT COUNT(*) FROM customer_devices WHERE "+eligibleSQL+" AND ("+pair+"))=? ON CONFLICT DO NOTHING").bind(Math.floor(at/DAY),hash,at,hash,at,...timeArgs(at),rows.length,...timeArgs(at),...pairs,rows.length);
@@ -114,14 +182,16 @@ async function send(db,p,ownerHash,env,clock,fetcher){
  // Once claimed, never retry this campaign, even on ambiguous provider/connection failure.
  let accepted=0,uncertain=0,skipped=0;
  for(const target of rows){
-  const t=clock();let fid;
+  const t=clock();let fid;if(!Number.isSafeInteger(t)||t>=session.expiresAt){skipped++;continue;}
   try{
    const fresh=await db.prepare("SELECT device_key,fid_fingerprint,fid_iv,fid_ciphertext FROM customer_devices WHERE device_key=? AND revision=? AND "+eligibleSQL+" AND EXISTS (SELECT 1 FROM customer_campaign_control WHERE singleton=1 AND enabled=1)").bind(target.device_key,target.revision,...timeArgs(t)).first();
    if(fresh)fid=await decrypt(k,fresh);
    // Check withdrawal/policy once more after decryption, immediately before the external call.
+   if(!fid||!await withdrawalReady(env)){skipped++;continue;}
    const last=clock();
-   if(!fid||!await withdrawalReady(env)||!await db.prepare("SELECT 1 AS allowed FROM customer_devices WHERE device_key=? AND revision=? AND "+eligibleSQL+" AND EXISTS (SELECT 1 FROM customer_campaign_control WHERE singleton=1 AND enabled=1)").bind(target.device_key,target.revision,...timeArgs(last)).first()){skipped++;continue;}
+   if(!Number.isSafeInteger(last)||last>=session.expiresAt||!await db.prepare("SELECT 1 AS allowed FROM customer_devices WHERE device_key=? AND revision=? AND "+eligibleSQL+" AND EXISTS (SELECT 1 FROM customer_campaign_control WHERE singleton=1 AND enabled=1)").bind(target.device_key,target.revision,...timeArgs(last)).first()){skipped++;continue;}
   }catch{skipped++;continue;}
+  if(clock()>=session.expiresAt){skipped++;continue;}
   try{
    const r=await fetcher('https://fcm.googleapis.com/v1/projects/'+PROJECT+'/messages:send',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+access,'Content-Type':'application/json'},body:JSON.stringify({message:{fid,notification:{title:p.title,body:p.body},webpush:{headers:{TTL:'300'},fcm_options:{link:SHOP}}}}),signal:AbortSignal.timeout(7000)});
    const d=await r.json();if(!r.ok||typeof d.name!=='string'||!d.name.startsWith('projects/'+PROJECT+'/messages/')||d.name.length>300)throw Error('UNCERTAIN');accepted++;
@@ -135,11 +205,20 @@ export function createCampaignWorker({releaseApproved=false,sendApproved=false,c
  return {
   async fetch(req,env,ctx){
    if(releaseApproved!==true||env?.FCM_CUSTOMER_CAMPAIGN_ADMIN_ENABLED!=='true')return fail(403,'ADMIN_DISABLED');
-   const url=new URL(req.url);if(url.protocol!=='https:'||url.host!==HOST||url.search||url.hash)return fail(403,'ORIGIN');
-   let id;try{id=await owner(req,ctx,env);}catch{}if(!id)return fail(403,'OWNER');
-   if(req.method==='GET'){if(url.pathname==='/')return file(HTML,'text/html');if(url.pathname==='/console.js')return file(JS,'text/javascript');if(url.pathname==='/console.css')return file(CSS,'text/css');return fail(404,'PATH');}
+   const url=new URL(req.url);if(url.protocol!=='https:'||url.host!==HOST||url.hash||(url.search&&url.pathname!=='/auth/callback'))return fail(403,'ORIGIN');
+   let config;try{config=await authConfig(env);}catch{return fail(503,'AUTH_CONFIG');}
+   if(url.pathname==='/auth/callback')return req.method==='GET'?callback(req,url,config,clock,fetcher):fail(405,'METHOD');
+   if(url.pathname==='/auth/login'||url.pathname==='/auth/logout'){
+    if(req.method!=='POST'||!sameSite(req))return fail(403,'ORIGIN');
+    try{return url.pathname==='/auth/login'?await login(config,clock()):redirect(ORIGIN+'/',[clear(STATE_COOKIE),clear(SESSION_COOKIE)]);}catch{return authFail(503,'AUTH_UNAVAILABLE');}
+   }
+   let session;try{session=await owner(req,config,clock());}catch{}
+   if(req.method==='GET'&&url.pathname==='/console.css')return file(CSS,'text/css');
+   if(req.method==='GET'&&url.pathname==='/')return file(session?HTML:LOGIN,'text/html');
+   if(!session)return fail(403,'OWNER');
+   if(req.method==='GET')return url.pathname==='/console.js'?file(JS,'text/javascript'):fail(404,'PATH');
    if(req.method!=='POST'||url.pathname!=='/api/campaigns')return fail(405,'METHOD');
-   if(req.headers.get('origin')!==ORIGIN||req.headers.get('sec-fetch-site')!=='same-origin')return fail(403,'ORIGIN');
+   if(!sameSite(req))return fail(403,'ORIGIN');
    let p;try{p=await read(req);}catch(e){return fail(e.message==='TYPE'?415:400,e.message==='TYPE'?'TYPE':'BAD_REQUEST');}
    try{
     const db=env.CUSTOMER_ENROLLMENT_DB,now=clock();if(!db||!Number.isSafeInteger(now)||now<=0)throw Error('CONFIG');
@@ -147,8 +226,8 @@ export function createCampaignWorker({releaseApproved=false,sendApproved=false,c
     if(p.action==='status')return reply(200,await status(db,now,enabled));
     if(!enabled)return fail(403,'CAMPAIGNS_DISABLED');
     // Campaign dispatch is deliberately never tied to the public verification switch.
-    if(p.action==='prepare')return await prepare(db,p,id,now);
-    return await send(db,p,id,env,clock,fetcher);
+    if(p.action==='prepare')return await prepare(db,p,session.hash,now);
+    return await send(db,p,session,env,clock,fetcher);
    }catch{return fail(503,'OPERATION_UNAVAILABLE');}
   },
   async scheduled(_event,env){
@@ -159,6 +238,7 @@ export function createCampaignWorker({releaseApproved=false,sendApproved=false,c
  };
 }
 export default createCampaignWorker();
-const HTML='<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Firebase Campaigns · Vishwakarma Enterprises</title><link rel="stylesheet" href="/console.css"><script defer src="/console.js"></script></head><body><header><strong>Vishwakarma Enterprises</strong><a href="'+ADMIN+'">← Notification Centre</a></header><main><h1>Firebase customer notifications</h1><p>केवल सहमति और डिवाइस की पुष्टि वाले ग्राहक। OneSignal अलग है।</p><div id="state" role="status">स्थिति जाँचें</div><section class="metrics"><div>Pending <strong id="pending">—</strong></div><div>Verified <strong id="verified">—</strong></div><div>Eligible <strong id="eligible">—</strong></div><div>Inactive <strong id="inactive">—</strong></div></section><button id="refresh" type="button">Refresh status</button><section><h2>Compose campaign</h2><label for="title">Title</label><input id="title" maxlength="48" autocomplete="off"><label for="body">Message</label><textarea id="body" maxlength="160" rows="4" autocomplete="off"></textarea><p>सिर्फ दुकान के ऑफ़र या नए सामान की जानकारी। निजी विवरण न लिखें। एक ही अभियान OneSignal से दोबारा न भेजें।</p><button id="prepare" type="button" disabled>Review campaign</button><div id="review" hidden><h3>Confirm the reviewed message</h3><div id="summary"></div><strong id="reviewTitle"></strong><p id="reviewBody"></p><label for="confirm">Type <code id="phrase"></code></label><input id="confirm" autocomplete="off" spellcheck="false"><button id="send" type="button" disabled>Approve and send</button></div><p id="result" role="status"></p></section><section><h2>Recent Firebase activity</h2><div id="history"></div><p>Accepted by Firebase does not mean received. An uncertain result is never automatically retried.</p></section></main></body></html>';
+const LOGIN='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Owner sign-in · Vishwakarma Enterprises</title><link rel="stylesheet" href="/console.css"></head><body><header><strong>Vishwakarma Enterprises</strong><a href="'+ADMIN+'">← Notification Centre</a></header><main><section><h1>Firebase owner sign-in</h1><p>Only the authorized shop owner can manage Firebase campaigns. This login does not request access to private repositories.</p><form method="post" action="/auth/login"><button type="submit">Sign in with GitHub</button></form></section></main></body></html>';
+const HTML='<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Firebase Campaigns · Vishwakarma Enterprises</title><link rel="stylesheet" href="/console.css"><script defer src="/console.js"></script></head><body><header><strong>Vishwakarma Enterprises</strong><a href="'+ADMIN+'">← Notification Centre</a></header><main><h1>Firebase customer notifications</h1><p>केवल सहमति और डिवाइस की पुष्टि वाले ग्राहक। OneSignal अलग है।</p><form method="post" action="/auth/logout"><button type="submit">Sign out</button></form><div id="state" role="status">स्थिति जाँचें</div><section class="metrics"><div>Pending <strong id="pending">—</strong></div><div>Verified <strong id="verified">—</strong></div><div>Eligible <strong id="eligible">—</strong></div><div>Inactive <strong id="inactive">—</strong></div></section><button id="refresh" type="button">Refresh status</button><section><h2>Compose campaign</h2><label for="title">Title</label><input id="title" maxlength="48" autocomplete="off"><label for="body">Message</label><textarea id="body" maxlength="160" rows="4" autocomplete="off"></textarea><p>सिर्फ दुकान के ऑफ़र या नए सामान की जानकारी। निजी विवरण न लिखें। एक ही अभियान OneSignal से दोबारा न भेजें।</p><button id="prepare" type="button" disabled>Review campaign</button><div id="review" hidden><h3>Confirm the reviewed message</h3><div id="summary"></div><strong id="reviewTitle"></strong><p id="reviewBody"></p><label for="confirm">Type <code id="phrase"></code></label><input id="confirm" autocomplete="off" spellcheck="false"><button id="send" type="button" disabled>Approve and send</button></div><p id="result" role="status"></p></section><section><h2>Recent Firebase activity</h2><div id="history"></div><p>Accepted by Firebase does not mean received. An uncertain result is never automatically retried.</p></section></main></body></html>';
 const CSS=':root{font:16px/1.5 system-ui,sans-serif;color:#202936;background:#f3f5f8}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border-bottom:1px solid #dae0e8;padding:18px max(16px,calc((100% - 760px)/2))}a{color:#284b79}main{max-width:790px;padding:18px;margin:auto}h1{font-size:clamp(26px,5vw,37px);margin:8px 0}section,#state{background:#fff;border:1px solid #dbe2eb;border-radius:12px;padding:18px;margin:16px 0}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metrics strong{display:block;font-size:26px}label,input,textarea{display:block;width:100%}label{font-weight:650;margin:12px 0 5px}input,textarea{font:inherit;border:1px solid #bac6d5;border-radius:7px;padding:11px}button{font:inherit;font-weight:650;background:#a51d20;color:#fff;border:0;border-radius:8px;padding:12px 18px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}#review{background:#f4f6fa;padding:15px;margin-top:18px;border-radius:9px}#history p{border-bottom:1px solid #e3e7ef;padding:9px 0}button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #355e9b;outline-offset:2px}@media(max-width:520px){.metrics{grid-template-columns:repeat(2,1fr)}button{width:100%}}';
-const JS='(()=>{"use strict";const $=id=>document.getElementById(id);let busy=false,ready=false,approval=null;const draft=()=>({title:$("title").value.trim(),body:$("body").value.trim()});const set=(id,t)=>{$(id).textContent=t;};const reset=()=>{approval=null;$("review").hidden=true;$("confirm").value="";};const render=()=>{$("refresh").disabled=busy;$("prepare").disabled=busy||!ready||!draft().title||!draft().body;$("send").disabled=busy||!ready||!approval||Date.now()>=approval.expiresAt||$("confirm").value!==approval.confirm;};async function api(p){const r=await fetch("/api/campaigns",{method:"POST",credentials:"same-origin",cache:"no-store",redirect:"error",headers:{"Content-Type":"application/json"},body:JSON.stringify(p),signal:AbortSignal.timeout(100000)});const d=await r.json();if(!r.ok||d?.ok!==true)throw Error(typeof d?.code==="string"?d.code:"UNAVAILABLE");return d;}async function run(fn){if(busy)return;busy=true;render();try{await fn();}catch{ready=false;reset();set("result","Operation incomplete. Refresh status; never retry a send automatically.");}finally{busy=false;render();}}function refresh(){return run(async()=>{reset();const d=await api({action:"status"});ready=d.canPrepare===true;for(const k of ["pending","verified","eligible"])set(k,String(d.counts[k]));set("inactive",String(d.counts.revoked+d.counts.expired));set("state",d.sendEnabled?(d.dailyUsed?"Daily campaign limit used.":ready?"Ready for explicit review (max 10 devices).":"No eligible audience within limit."):"Firebase campaign sending disabled.");const h=$("history");h.replaceChildren();for(const x of d.history){const el=document.createElement("p");el.textContent=new Date(x.at).toLocaleString()+" · "+(x.state==="claimed"?"Outcome incomplete / unknown":"Accepted "+x.accepted+" · uncertain "+x.uncertain+" · skipped "+x.skipped)+" · reviewed "+x.count;h.append(el);}if(!d.history.length)set("history","No campaign activity.");});}for(const k of ["title","body"])$(k).addEventListener("input",()=>{reset();render();});$("confirm").addEventListener("input",render);$("refresh").addEventListener("click",refresh);$("prepare").addEventListener("click",()=>run(async()=>{reset();const p=draft(),d=await api({action:"prepare",...p});approval={...d,...p};set("summary","Verified eligible subscribers: "+d.count+" · opens shop homepage");set("reviewTitle",p.title);set("reviewBody",p.body);set("phrase",d.confirm);$("review").hidden=false;}));$("send").addEventListener("click",()=>run(async()=>{const a=approval;if(!ready||!a||Date.now()>=a.expiresAt||$("confirm").value!==a.confirm||draft().title!==a.title||draft().body!==a.body)return;const confirm=$("confirm").value;reset();ready=false;const d=await api({action:"send",title:a.title,body:a.body,approval:a.approval,confirm});set("result","Firebase accepted "+d.accepted+" · uncertain "+d.uncertain+" · skipped "+d.skipped+". Acceptance is not receipt. Refresh status.");}));render();refresh();})();';
+const JS='(()=>{"use strict";const $=id=>document.getElementById(id);let busy=false,ready=false,approval=null;const draft=()=>({title:$("title").value.trim(),body:$("body").value.trim()});const set=(id,t)=>{$(id).textContent=t;};const reset=()=>{approval=null;$("review").hidden=true;$("confirm").value="";};const render=()=>{$("refresh").disabled=busy;$("prepare").disabled=busy||!ready||!draft().title||!draft().body;$("send").disabled=busy||!ready||!approval||Date.now()>=approval.expiresAt||$("confirm").value!==approval.confirm;};async function api(p){const r=await fetch("/api/campaigns",{method:"POST",credentials:"same-origin",cache:"no-store",redirect:"error",headers:{"Content-Type":"application/json"},body:JSON.stringify(p),signal:AbortSignal.timeout(100000)});const d=await r.json();if(!r.ok||d?.ok!==true)throw Error(typeof d?.code==="string"?d.code:"UNAVAILABLE");return d;}async function run(fn){if(busy)return;busy=true;render();try{await fn();}catch(e){ready=false;reset();set("result",e?.message==="OWNER"?"Session expired. Reload to sign in again; never retry a send automatically.":"Operation incomplete. Refresh status; never retry a send automatically.");}finally{busy=false;render();}}function refresh(){return run(async()=>{reset();const d=await api({action:"status"});ready=d.canPrepare===true;for(const k of ["pending","verified","eligible"])set(k,String(d.counts[k]));set("inactive",String(d.counts.revoked+d.counts.expired));set("state",d.sendEnabled?(d.dailyUsed?"Daily campaign limit used.":ready?"Ready for explicit review (max 10 devices).":"No eligible audience within limit."):"Firebase campaign sending disabled.");const h=$("history");h.replaceChildren();for(const x of d.history){const el=document.createElement("p");el.textContent=new Date(x.at).toLocaleString()+" · "+(x.state==="claimed"?"Outcome incomplete / unknown":"Accepted "+x.accepted+" · uncertain "+x.uncertain+" · skipped "+x.skipped)+" · reviewed "+x.count;h.append(el);}if(!d.history.length)set("history","No campaign activity.");});}for(const k of ["title","body"])$(k).addEventListener("input",()=>{reset();render();});$("confirm").addEventListener("input",render);$("refresh").addEventListener("click",refresh);$("prepare").addEventListener("click",()=>run(async()=>{reset();const p=draft(),d=await api({action:"prepare",...p});approval={...d,...p};set("summary","Verified eligible subscribers: "+d.count+" · opens shop homepage");set("reviewTitle",p.title);set("reviewBody",p.body);set("phrase",d.confirm);$("review").hidden=false;}));$("send").addEventListener("click",()=>run(async()=>{const a=approval;if(!ready||!a||Date.now()>=a.expiresAt||$("confirm").value!==a.confirm||draft().title!==a.title||draft().body!==a.body)return;const confirm=$("confirm").value;reset();ready=false;const d=await api({action:"send",title:a.title,body:a.body,approval:a.approval,confirm});set("result","Firebase accepted "+d.accepted+" · uncertain "+d.uncertain+" · skipped "+d.skipped+". Acceptance is not receipt. Refresh status.");}));render();refresh();})();';

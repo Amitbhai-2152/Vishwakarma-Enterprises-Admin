@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {createHmac,createCipheriv,randomBytes,generateKeyPairSync,verify as verifySig} from 'node:crypto';
+import {createHmac,createCipheriv,randomBytes,generateKeyPairSync,createHash,verify as verifySig} from 'node:crypto';
 import vm from 'node:vm';
 import live,{createCampaignWorker} from './worker.mjs';
 import {createWorker as createEnrollment} from '../cloudflare-customer-enrollment/worker.mjs';
@@ -10,15 +10,26 @@ const normalize=v=>v instanceof ArrayBuffer?Buffer.from(v):v;
 function stmt(sql,args=[]){return {bind(...a){return stmt(sql,a.map(normalize));},async first(){return db.prepare(sql).get(...args)??null;},async all(){return {success:true,results:db.prepare(sql).all(...args)};},runSync(){return {success:true,meta:{changes:db.prepare(sql).run(...args).changes}};},async run(){return this.runSync();}};}
 const d1={prepare:stmt,async batch(list){db.exec('BEGIN');try{const r=list.map(x=>x.runSync());db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}}};
 const host='https://ve-fcm-customer-admin.navodaya2152.workers.dev',url=host+'/api/campaigns',shop='https://vishwakarma-enterprises.navodaya2152.workers.dev/';
-const email='mock-owner@example.invalid',aud='mock-access-audience-12345',jwt='mockheader123456789.mockpayload123456789.mocksignature123456789';
-const ctx={access:{aud,getIdentity:async()=>({email})}},storage='11'.repeat(32),project='ve-push-pilot-2152',sender='customer-fcm-campaign-sender@'+project+'.iam.gserviceaccount.com';
+const client='mockGitHubClientId1234',oauthSecret='mockGitHubOAuthSecretNeverReal123456',sessionKey='ab'.repeat(32),storage='11'.repeat(32),project='ve-push-pilot-2152',sender='customer-fcm-campaign-sender@'+project+'.iam.gserviceaccount.com';
+const callbackURL=host+'/auth/callback',stateName='__Host-ve-fcm-oauth',sessionName='__Host-ve-fcm-session';
+let sessionCookie=null,githubExchanges=0,githubProfiles=0,githubMode='owner';const pendingCodes=new Map(),usedCodes=new Set();let codeIndex=0;
 let now=1798590000000,ready=true,mode='accepted',oauthCalls=0,sends=[],afterOAuth=null,afterSend=null;
 const kp=generateKeyPairSync('rsa',{modulusLength:2048});
 const credential=JSON.stringify({type:'service_account',project_id:project,client_email:sender,private_key:kp.privateKey.export({type:'pkcs8',format:'pem'})});
 const enrollment=createEnrollment({releaseApproved:true,clock:()=>now,fetcher:async()=>assert.fail('No enrollment provider calls')});
-const env={CUSTOMER_ENROLLMENT_DB:d1,FCM_CUSTOMER_CAMPAIGN_ADMIN_ENABLED:'true',FCM_CUSTOMER_CAMPAIGN_SEND_ENABLED:'true',FCM_CUSTOMER_ACCESS_AUD:aud,FCM_CUSTOMER_OWNER_EMAIL:email,FCM_CUSTOMER_STORAGE_KEY:storage,FCM_CUSTOMER_CAMPAIGN_SERVICE_ACCOUNT_JSON:credential,CUSTOMER_ENROLLMENT_SERVICE:{fetch:req=>enrollment.fetch(req,{CUSTOMER_ENROLLMENT_DB:d1,FCM_CUSTOMER_API_ENABLED:ready?'true':'false',FCM_CUSTOMER_STORAGE_KEY:storage,FCM_CUSTOMER_TURNSTILE_SECRET:'mock-captcha-secret-long'})}};
+const env={CUSTOMER_ENROLLMENT_DB:d1,FCM_CUSTOMER_CAMPAIGN_ADMIN_ENABLED:'true',FCM_CUSTOMER_CAMPAIGN_SEND_ENABLED:'true',FCM_CUSTOMER_GITHUB_CLIENT_ID:client,FCM_CUSTOMER_GITHUB_CLIENT_SECRET:oauthSecret,FCM_CUSTOMER_ADMIN_SESSION_KEY:sessionKey,FCM_CUSTOMER_STORAGE_KEY:storage,FCM_CUSTOMER_CAMPAIGN_SERVICE_ACCOUNT_JSON:credential,CUSTOMER_ENROLLMENT_SERVICE:{fetch:req=>enrollment.fetch(req,{CUSTOMER_ENROLLMENT_DB:d1,FCM_CUSTOMER_API_ENABLED:ready?'true':'false',FCM_CUSTOMER_STORAGE_KEY:storage,FCM_CUSTOMER_TURNSTILE_SECRET:'mock-captcha-secret-long'})}};
 const fetcher=async(u,o)=>{
  assert.equal(o.redirect,'error');
+ if(u==='https://github.com/login/oauth/access_token'){
+  githubExchanges++;assert.equal(o.method,'POST');const params=new URLSearchParams(o.body),code=params.get('code');
+  if(usedCodes.has(code)||!pendingCodes.has(code))return Response.json({error:'bad_verification_code'});
+  usedCodes.add(code);assert.equal(params.get('client_id'),client);assert.equal(params.get('client_secret'),oauthSecret);assert.equal(params.get('redirect_uri'),callbackURL);
+  assert.equal(createHash('sha256').update(params.get('code_verifier')).digest('base64url'),pendingCodes.get(code));
+  return Response.json({access_token:'mock-github-access-token-not-real',token_type:'bearer',scope:githubMode==='scope'?'repo':'',refresh_token:'mock-refresh-token-never-retained'});
+ }
+ if(u==='https://api.github.com/user'){githubProfiles++;assert.equal(o.headers.Authorization,'Bearer mock-github-access-token-not-real');
+  return Response.json({id:githubMode==='wrong'?123:217868949,login:githubMode==='renamed'?'wrong-login':'Amitbhai-2152',type:'User'},{headers:{'X-OAuth-Scopes':githubMode==='header-scope'?'repo':''}});
+ }
  if(u==='https://oauth2.googleapis.com/token'){
   oauthCalls++;const [h,b,s]=new URLSearchParams(o.body).get('assertion').split('.'),claims=JSON.parse(Buffer.from(b,'base64url'));
   assert.equal(claims.iss,sender);assert.equal(claims.scope,'https://www.googleapis.com/auth/firebase.messaging');assert(verifySig('RSA-SHA256',Buffer.from(h+'.'+b),kp.publicKey,Buffer.from(s,'base64url')));
@@ -32,10 +43,10 @@ const fetcher=async(u,o)=>{
 };
 const worker=createCampaignWorker({releaseApproved:true,sendApproved:true,clock:()=>now,fetcher});
 const readOnly=createCampaignWorker({releaseApproved:true,sendApproved:false,clock:()=>now,fetcher});
-const req=(p,opts={})=>new Request(opts.url??url,{method:opts.method??'POST',headers:{Origin:opts.origin??host,'Sec-Fetch-Site':opts.site??'same-origin','Content-Type':'application/json',...(opts.noJWT?{}:{'Cf-Access-Jwt-Assertion':opts.jwt??jwt})},body:(opts.method??'POST')==='POST'?JSON.stringify(p):undefined});
+const req=(p,opts={})=>new Request(opts.url??url,{method:opts.method??'POST',headers:{Origin:opts.origin??host,'Sec-Fetch-Site':opts.site??'same-origin','Content-Type':'application/json',...((opts.noCookie?null:opts.cookie??sessionCookie)?{Cookie:opts.cookie??sessionCookie}:{})},body:(opts.method??'POST')==='POST'?JSON.stringify(p):undefined});
 async function call(p,opts={}){
- const r=await (opts.worker??worker).fetch(req(p,opts),opts.env??env,opts.ctx??ctx);assert.equal(r.headers.get('cache-control'),'no-store, private');
- const x=await r.json(),serialized=JSON.stringify(x);for(const secret of [storage,credential,jwt,'fake-campaign-fid-','mock-access-token'])assert(!serialized.includes(secret));
+ const r=await (opts.worker??worker).fetch(req(p,opts),opts.env??env,opts.ctx??{});assert.equal(r.headers.get('cache-control'),'no-store, private');
+ const x=await r.json(),serialized=JSON.stringify(x);for(const secret of [storage,credential,oauthSecret,sessionKey,'fake-campaign-fid-','mock-access-token','mock-github-access-token-not-real','mock-refresh-token-never-retained'])assert(!serialized.includes(secret));
  return {http:r.status,...x};
 }
 const hash=(label,s)=>createHmac('sha256',Buffer.from(storage,'hex')).update('ve-customer-fcm-v1:'+label).digest();
@@ -48,14 +59,46 @@ const normal=(id,state='verified',expired=false)=>{
 const revoke=id=>db.prepare("UPDATE customer_devices SET state='revoked',revision=revision+1,consent_version=NULL,consented_at_ms=NULL,fid_fingerprint=NULL,fid_iv=NULL,fid_ciphertext=NULL,challenge_hash=NULL,challenge_requested_at_ms=NULL,challenge_expires_at_ms=NULL,verified_at_ms=NULL,updated_at_ms=?,expires_at_ms=? WHERE device_key=?").run(now,now+30*86400000,id);
 const status={action:'status'},draft={title:'New stock',body:'New pipe fittings are available.'},prepare={action:'prepare',...draft};
 const approve=a=>({action:'send',...draft,approval:a.approval,confirm:a.confirm});
+
+const requestFor=(path,opts={})=>req(null,{url:host+path,...opts});
+async function start(){
+ const r=await worker.fetch(requestFor('/auth/login',{method:'POST',noCookie:true}),env,{});
+ assert.equal(r.status,303);const url=new URL(r.headers.get('location'));assert.equal(url.origin,'https://github.com');assert.equal(url.pathname,'/login/oauth/authorize');assert.equal(url.searchParams.get('scope'),'');assert.equal(url.searchParams.get('client_id'),client);assert.equal(url.searchParams.get('redirect_uri'),callbackURL);assert.equal(url.searchParams.get('code_challenge_method'),'S256');assert.equal(url.searchParams.get('allow_signup'),'false');assert.match(url.searchParams.get('code_challenge'),/^[A-Za-z0-9_-]{43}$/);
+ const state=url.searchParams.get('state');assert.match(state,/^[a-f0-9]{64}$/);
+ const set=r.headers.getSetCookie().find(s=>s.startsWith(stateName+'='));assert(set.includes('Secure')&&set.includes('HttpOnly')&&set.includes('SameSite=Lax')&&set.includes('Path=/'));const cookie=set.split(';')[0];
+ const code='mock-code-'+(++codeIndex);pendingCodes.set(code,url.searchParams.get('code_challenge'));return {state,code,cookie};
+}
+async function finish(flow,over={}){
+ const url=new URL(callbackURL);url.search=new URLSearchParams({state:over.state??flow.state,code:flow.code}).toString();
+ return worker.fetch(req(null,{url:url.toString(),method:'GET',cookie:flow.cookie}),env,{});
+}
+async function signIn(){
+ const r=await finish(await start());assert.equal(r.status,303);assert.equal(r.headers.get('location'),host+'/');
+ const cookies=r.headers.getSetCookie(),set=cookies.find(s=>s.startsWith(sessionName+'='));assert(set.includes('Secure')&&set.includes('HttpOnly')&&set.includes('SameSite=Lax')&&set.includes('Max-Age=900'));
+ assert(cookies.some(x=>x.startsWith(stateName+'=;')&&x.includes('Max-Age=0')));assert(!set.includes('mock-github-access-token-not-real'));return set.split(';')[0];
+}
 assert.equal((await call(status,{worker:live})).code,'ADMIN_DISABLED');
-assert.equal((await call(status,{ctx:{}})).code,'OWNER');
-assert.equal((await call(status,{ctx:{access:{aud:'wrong',getIdentity:async()=>({email})}}})).code,'OWNER');
-assert.equal((await call(status,{ctx:{access:{aud,getIdentity:async()=>({email:'other@example.invalid'})}}})).code,'OWNER');
-assert.equal((await call(status,{noJWT:true})).code,'OWNER');
+assert.equal((await call(status,{noCookie:true,ctx:{access:{aud:'forged',getIdentity:async()=>({email:'owner'})}}})).code,'OWNER');
+assert.equal((await call(status,{env:{...env,FCM_CUSTOMER_ADMIN_SESSION_KEY:storage}})).code,'AUTH_CONFIG');
+const loginPage=await worker.fetch(requestFor('/',{method:'GET',noCookie:true}),env,{});assert.equal(loginPage.status,200);assert.match(await loginPage.text(),/Sign in with GitHub/);
+assert.equal((await worker.fetch(requestFor('/auth/login',{method:'POST',origin:'https://wrong.invalid',site:'cross-site',noCookie:true}),env,{})).status,403);
+let flow=await start(),bad=await finish(flow,{state:'0'.repeat(64)});assert.equal(bad.status,403);assert.equal(githubExchanges,0);
+flow=await start();githubMode='scope';bad=await finish(flow);assert.equal(bad.status,403);assert.equal(githubProfiles,0);
+githubMode='wrong';bad=await finish(await start());assert.equal(bad.status,403);
+githubMode='renamed';bad=await finish(await start());assert.equal(bad.status,403);
+githubMode='header-scope';bad=await finish(await start());assert.equal(bad.status,403);
+githubMode='owner';flow=await start();const ok=await finish(flow);assert.equal(ok.status,303);bad=await finish(flow);assert.equal(bad.status,403); // GitHub one-time code replay.
+sessionCookie=await signIn();
+const stale=sessionCookie;now+=900001;assert.equal((await call(status,{cookie:stale})).code,'OWNER');
+sessionCookie=await signIn();
+const tamper=sessionCookie.slice(0,-1)+(sessionCookie.endsWith('a')?'b':'a');assert.equal((await call(status,{cookie:tamper})).code,'OWNER');
+assert.equal((await call(status,{env:{...env,FCM_CUSTOMER_ADMIN_SESSION_KEY:'dc'.repeat(32)}})).code,'OWNER');
 assert.equal((await call(status,{origin:'https://wrong.invalid'})).code,'ORIGIN');assert.equal((await call(status,{site:'cross-site'})).code,'ORIGIN');assert.equal((await call(status,{url:url+'?x=1'})).code,'ORIGIN');
-const page=await worker.fetch(req(null,{url:host+'/',method:'GET'}),env,ctx);assert.equal(page.status,200);assert.match(await page.text(),/Firebase customer notifications/);assert.match(page.headers.get('content-security-policy'),/frame-ancestors 'none'/);
-const script=await worker.fetch(req(null,{url:host+'/console.js',method:'GET'}),env,ctx);new vm.Script(await script.text());
+const page=await worker.fetch(req(null,{url:host+'/',method:'GET'}),env,{});assert.equal(page.status,200);assert.match(await page.text(),/Firebase customer notifications/);assert.match(page.headers.get('content-security-policy'),/frame-ancestors 'none'/);
+const script=await worker.fetch(req(null,{url:host+'/console.js',method:'GET'}),env,{});new vm.Script(await script.text());
+assert.equal((await worker.fetch(requestFor('/auth/logout',{method:'POST',origin:'https://wrong.invalid',site:'cross-site'}),env,{})).status,403);
+const logout=await worker.fetch(requestFor('/auth/logout',{method:'POST'}),env,{});assert.equal(logout.status,303);assert(logout.headers.getSetCookie().some(x=>x.startsWith(sessionName+'=;')&&x.includes('Max-Age=0')));
+sessionCookie=await signIn();
 const a=normal(1),b=normal(2),pending=normal(3,'pending_verification'),expired=normal(4,'verified',true),revoked=normal(5,'revoked');
 let s=await call(status);assert.deepEqual(s.counts,{pending:1,verified:2,revoked:1,expired:1,eligible:0});assert.equal(s.sendEnabled,false);assert.equal((await call(prepare)).code,'CAMPAIGNS_DISABLED');
 db.exec('UPDATE customer_campaign_control SET enabled=1');
@@ -65,7 +108,7 @@ s=await call(status);assert.equal(s.counts.eligible,2);assert(s.canPrepare);
 assert.equal((await call({...prepare,title:'https://example.invalid'})).code,'BAD_REQUEST');assert.equal((await call({...prepare,fid:'x'})).code,'BAD_REQUEST');
 let p=await call(prepare);assert.equal(p.count,2);assert.equal(p.confirm,'SEND FIREBASE 2');assert.match(p.approval,/^[a-f0-9]{64}$/);assert(!JSON.stringify(db.prepare('SELECT * FROM customer_campaign_approvals').get()).includes(p.approval));
 assert.equal((await call({...approve(p),body:'changed'})).code,'APPROVAL_INVALID');assert.equal((await call({...approve(p),confirm:'SEND FIREBASE 1'})).code,'APPROVAL_INVALID');
-assert.equal((await call(approve(p),{jwt:jwt+'changed'})).code,'APPROVAL_INVALID');
+const otherSession=await signIn();assert.equal((await call(approve(p),{cookie:otherSession})).code,'APPROVAL_INVALID');
 db.prepare('UPDATE customer_devices SET revision=revision+1 WHERE device_key=?').run(b);
 assert.equal((await call(approve(p))).code,'AUDIENCE_CHANGED');assert.equal(oauthCalls,0);assert.equal(sends.length,0);
 now+=16000;p=await call(prepare);assert.equal(p.count,2);afterOAuth=()=>revoke(b);
@@ -73,9 +116,9 @@ assert.equal((await call(approve(p))).code,'CLAIM_UNAVAILABLE');assert.equal(sen
 now+=16000;const c=normal(6);p=await call(prepare);assert.equal(p.count,2);afterSend=()=>revoke(c);
 let result=await call(approve(p));assert.deepEqual({accepted:result.accepted,uncertain:result.uncertain,skipped:result.skipped},{accepted:1,uncertain:0,skipped:1});assert.equal(sends.length,1);assert.equal(sends[0].fid,'fake-campaign-fid-1');assert.deepEqual(sends[0].notification,draft);
 assert.equal((await call(approve(p))).code,'APPROVAL_INVALID');assert.equal(sends.length,1);now+=16000;assert.equal((await call(prepare)).code,'DAILY_CAP');
-now+=86400000;p=await call(prepare);assert.equal(p.count,1);mode='uncertain';result=await call(approve(p));assert.equal(result.uncertain,1);assert.equal(result.accepted,0);assert.equal(sends.length,2);assert.equal((await call(approve(p))).code,'APPROVAL_INVALID');assert.equal(sends.length,2);
+now+=86400000;sessionCookie=await signIn();p=await call(prepare);assert.equal(p.count,1);mode='uncertain';result=await call(approve(p));assert.equal(result.uncertain,1);assert.equal(result.accepted,0);assert.equal(sends.length,2);assert.equal((await call(approve(p))).code,'APPROVAL_INVALID');assert.equal(sends.length,2);
 s=await call(status);assert.equal(s.history.length,2);assert(s.history.every(x=>Object.keys(x).every(k=>['state','count','accepted','uncertain','skipped','at'].includes(k))));
-now+=86400000;for(let i=10;i<20;i++)normal(i);s=await call(status);assert.equal(s.counts.eligible,11);assert.equal(s.canPrepare,false);assert.equal((await call(prepare)).code,'AUDIENCE_UNAVAILABLE');
+now+=86400000;sessionCookie=await signIn();for(let i=10;i<20;i++)normal(i);s=await call(status);assert.equal(s.counts.eligible,11);assert.equal(s.canPrepare,false);assert.equal((await call(prepare)).code,'AUDIENCE_UNAVAILABLE');
 assert.equal(sends.length,2);db.exec('UPDATE customer_campaign_control SET enabled=0');assert.equal((await call(status)).sendEnabled,false);assert.equal((await call(prepare)).code,'CAMPAIGNS_DISABLED');
 const notificationHTML=readFileSync(new URL('../notifications.html',import.meta.url),'utf8');assert.match(notificationHTML,/id="customerFirebaseConsole" disabled/);assert.match(notificationHTML,/id="composer"/);
-console.log('PASS: Cloudflare Access gates, exact consent/revision snapshot, owner assertion and draft approval, atomic daily claim, withdrawal race, bounded audience, no retry, fixed FID destination, aggregate history, disabled admin integration; no network.');
+console.log('PASS: GitHub OAuth owner gates, PKCE, signed cookies, no scopes, expiry, logout, exact consent/revision snapshot, owner assertion and draft approval, atomic daily claim, withdrawal race, bounded audience, no retry, fixed FID destination, aggregate history, disabled admin integration; no network.');
