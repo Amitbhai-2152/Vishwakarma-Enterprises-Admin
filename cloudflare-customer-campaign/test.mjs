@@ -5,6 +5,7 @@ import {createHmac,createCipheriv,randomBytes,generateKeyPairSync,createHash,ver
 import vm from 'node:vm';
 import live,{createCampaignWorker} from './worker.mjs';
 import loginRelease from './worker-owner-login.mjs';
+import ownerTestRelease from './worker-owner-test.mjs';
 import {createWorker as createEnrollment} from '../cloudflare-customer-enrollment/worker.mjs';
 const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('../cloudflare-customer-enrollment/schema.sql',import.meta.url),'utf8'));db.exec(readFileSync(new URL('schema.sql',import.meta.url),'utf8'));
 const normalize=v=>v instanceof ArrayBuffer?Buffer.from(v):v;
@@ -135,6 +136,28 @@ const script=await worker.fetch(req(null,{url:host+'/console.js',method:'GET'}),
 assert.equal((await worker.fetch(requestFor('/auth/logout',{method:'POST',origin:'https://wrong.invalid',site:'cross-site'}),env,{})).status,403);
 const logout=await worker.fetch(requestFor('/auth/logout',{method:'POST'}),env,{});assert.equal(logout.status,303);assert(logout.headers.getSetCookie().some(x=>x.startsWith(sessionName+'=;')&&x.includes('Max-Age=0')));
 sessionCookie=await signIn();
+// Isolated owner-test path in the same ephemeral DB before general regression data.
+assert.equal(readFileSync(new URL('worker-owner-test.mjs',import.meta.url),'utf8'),readFileSync(new URL('worker.mjs',import.meta.url),'utf8').replace('export default createCampaignWorker();','// Standalone owner-only one-device campaign acceptance; no public campaigns or scheduled maintenance.\nexport default {fetch:createCampaignWorker({releaseApproved:true,sendApproved:true,ownerAcceptance:true}).fetch};'));
+assert.equal(typeof ownerTestRelease.scheduled,'undefined');
+const ownerTest=createCampaignWorker({releaseApproved:true,sendApproved:true,ownerAcceptance:true,clock:()=>now,fetcher});
+const ownerEnv={...env,FCM_CUSTOMER_CAMPAIGN_SEND_ENABLED:'false',FCM_CUSTOMER_CAMPAIGN_OWNER_TEST_ENABLED:'true'};
+const testDraft={title:'Vishwakarma Firebase Test',body:'Owner-only delivery verification.'},testPrepare={action:'prepare',...testDraft},testApprove=p=>({action:'send',...testDraft,approval:p.approval,confirm:p.confirm});
+const oc=(p,e=ownerEnv)=>call(p,{worker:ownerTest,env:e});
+assert.equal((await oc(testPrepare)).code,'CAMPAIGNS_DISABLED'); // empty DB
+normal(90);
+assert.equal((await oc(testPrepare,{...ownerEnv,FCM_CUSTOMER_CAMPAIGN_OWNER_TEST_ENABLED:'false'})).code,'CAMPAIGNS_DISABLED');
+assert.equal((await oc(testPrepare,{...ownerEnv,FCM_CUSTOMER_CAMPAIGN_SEND_ENABLED:'true'})).code,'CAMPAIGNS_DISABLED');
+db.exec('UPDATE customer_campaign_control SET enabled=1');assert.equal((await oc(testPrepare)).code,'CAMPAIGNS_DISABLED');db.exec('UPDATE customer_campaign_control SET enabled=0');
+normal(91,'revoked');assert.equal((await oc(testPrepare)).code,'CAMPAIGNS_DISABLED');db.prepare("DELETE FROM customer_devices WHERE state='revoked'").run();
+assert.equal((await oc(prepare)).code,'OWNER_TEST_MESSAGE_ONLY');
+const os=await oc(status);assert.equal(os.maxAudience,1);assert.equal(os.counts.eligible,1);
+const ownerPage=await ownerTest.fetch(requestFor('/',{method:'GET'}),ownerEnv,{});const ownerHTML=await ownerPage.text();assert.match(ownerHTML,/OWNER TEST ONLY/);assert.match(ownerHTML,/value="Vishwakarma Firebase Test" readonly/);assert.match(ownerHTML,/readonly>Owner-only delivery verification\.<\/textarea>/);
+const op=await oc(testPrepare);assert.equal(op.count,1);assert.equal(op.confirm,'SEND FIREBASE 1');
+normal(92,'revoked');assert.equal((await oc(testApprove(op))).code,'CAMPAIGNS_DISABLED');db.prepare("DELETE FROM customer_devices WHERE state='revoked'").run();
+afterOAuth=()=>normal(93,'revoked');assert.equal((await oc(testApprove(op))).code,'CLAIM_UNAVAILABLE');assert.equal(sends.length,0);db.prepare("DELETE FROM customer_devices WHERE state='revoked'").run();
+const deliveredTest=await oc(testApprove(op));assert.deepEqual({accepted:deliveredTest.accepted,uncertain:deliveredTest.uncertain,skipped:deliveredTest.skipped},{accepted:1,uncertain:0,skipped:0});assert.equal(sends.length,1);assert.equal(sends[0].fid,'fake-campaign-fid-90');assert.deepEqual(sends[0].notification,testDraft);
+assert.equal((await oc(testApprove(op))).code,'APPROVAL_INVALID');assert.equal((await oc(testPrepare)).code,'DAILY_CAP');assert.equal(sends.length,1);
+db.exec('DELETE FROM customer_campaign_daily_claims; DELETE FROM customer_campaign_approvals; DELETE FROM customer_devices;');sends=[];oauthCalls=0;
 const a=normal(1),b=normal(2),pending=normal(3,'pending_verification'),expired=normal(4,'verified',true),revoked=normal(5,'revoked');
 let s=await call(status);assert.deepEqual(s.counts,{pending:1,verified:2,revoked:1,expired:1,eligible:0});assert.equal(s.sendEnabled,false);assert.equal((await call(prepare)).code,'CAMPAIGNS_DISABLED');
 db.exec('UPDATE customer_campaign_control SET enabled=1');
