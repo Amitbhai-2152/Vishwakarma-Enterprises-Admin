@@ -1,0 +1,22 @@
+name: Customer Firebase proof offline checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'cloudflare-customer-enrollment/**'
+      - '.github/workflows/customer-fcm-proof-review.yml'
+permissions:
+  contents: read
+jobs:
+  proof-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check customer proof and schema with mock provider only
+        run: node cloudflare-customer-enrollment/test.mjs
