@@ -160,3 +160,5 @@ const beforeSend=sendCalls,beforeOauth=oauthCalls;assert.equal((await pc(ch(F)))
 assert.throws(()=>db.exec('UPDATE customer_devices SET eligible=1'));
 assert.equal((await pc(revoke(D))).state,'revoked');assert.equal((await pc(status(D))).state,'revoked');
 console.log('PASS: fixed FID proof, secret/project pinning, single dispatch, cross-capability/replay/expiry checks, withdrawal, uncertain delivery, quota and default-off. No network.');
+
+assert.equal(readFileSync(new URL('worker-customer-release.mjs',import.meta.url),'utf8'),readFileSync(new URL('worker.mjs',import.meta.url),'utf8').replace('export default createWorker();',"export default createWorker({releaseApproved:true});"));

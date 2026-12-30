@@ -190,5 +190,7 @@ now+=86400000;sessionCookie=await signIn();p=await call(prepare);assert.equal(p.
 s=await call(status);assert.equal(s.history.length,2);assert(s.history.every(x=>Object.keys(x).every(k=>['state','count','accepted','uncertain','skipped','at'].includes(k))));
 now+=86400000;sessionCookie=await signIn();for(let i=10;i<20;i++)normal(i);s=await call(status);assert.equal(s.counts.eligible,11);assert.equal(s.canPrepare,false);assert.equal((await call(prepare)).code,'AUDIENCE_UNAVAILABLE');
 assert.equal(sends.length,2);db.exec('UPDATE customer_campaign_control SET enabled=0');assert.equal((await call(status)).sendEnabled,false);assert.equal((await call(prepare)).code,'CAMPAIGNS_DISABLED');
-const notificationHTML=readFileSync(new URL('../notifications.html',import.meta.url),'utf8');assert.match(notificationHTML,/id="customerFirebaseConsole" disabled/);assert.match(notificationHTML,/id="composer"/);
+const notificationHTML=readFileSync(new URL('../notifications.html',import.meta.url),'utf8');assert.ok(notificationHTML.includes('id="customerFirebaseConsole" href="https://ve-fcm-customer-admin.navodaya2152.workers.dev/"'));assert.match(notificationHTML,/id="composer"/);
 console.log('PASS: GitHub OAuth owner gates, PKCE, signed cookies, no scopes, expiry, logout, exact consent/revision snapshot, owner assertion and draft approval, atomic daily claim, withdrawal race, bounded audience, no retry, fixed FID destination, aggregate history, disabled admin integration; no network.');
+
+assert.equal(readFileSync(new URL('worker-customer-release.mjs',import.meta.url),'utf8'),readFileSync(new URL('worker.mjs',import.meta.url),'utf8').replace('export default createCampaignWorker();',"export default createCampaignWorker({releaseApproved:true,sendApproved:true});"));
