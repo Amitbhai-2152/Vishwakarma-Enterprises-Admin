@@ -119,7 +119,7 @@ const expected={
  products:['Manage Products','products.html'],costs:['Purchase Price Manager','costs.html'],
  expenses:['Expense Manager','expenses.html'],inventory:['Inventory','inventory.html'],
  profit:['Financial Foundation','finance.html'],sales:['Business Analytics','sales.html'],
- complaints:['Complaints','complaints.html'],customers:['Customers & Marketing','customers.html'],notifications:['Notification Centre','notifications.html'],offers:['Discounts & Offers','offers.html'],
+ complaints:['Complaints','complaints.html'],customers:['Customer Management','customers.html'],notifications:['Notification Centre','notifications.html'],offers:['Discounts & Offers','offers.html'],
  controls:['Website Control Center','control-center.html'],billing:['Shop Price Code','staff-price-code.html'],
  setup:['Connection Setup','setup.html'],health:['System Health','system-health.html'],
  backup:['Backup & Recovery','backup-center.html'],delivery:['Delivery Manager','delivery-manager.html'],
