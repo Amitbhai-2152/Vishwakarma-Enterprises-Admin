@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {createHmac} from 'node:crypto';
+import {createCampaignWorker} from './worker-onesignal-release.mjs';
+const host='https://ve-fcm-customer-admin.navodaya2152.workers.dev',api=host+'/api/onesignal',app='25d16bf7-106c-49c4-a728-ea011b943504',segment='8a63377a-f07d-42a6-b8fd-2e308d1a3fab';
+let now=1798590000000,n=1,correct=true,unknown=false,calls=[],sends=[];
+const env={FCM_CUSTOMER_CAMPAIGN_ADMIN_ENABLED:'true',FCM_CUSTOMER_GITHUB_CLIENT_ID:'mockGitHubClient1234',FCM_CUSTOMER_GITHUB_CLIENT_SECRET:'mockGitHubSecretNeverReal123456',FCM_CUSTOMER_ADMIN_SESSION_KEY:'ab'.repeat(32),ONESIGNAL_ADMIN_REST_KEY:'mock_one_signal_key_not_real_1234567890',ONESIGNAL_ADMIN_OWNER_SUBSCRIPTION_ID:'12345678-1234-4234-8234-123456789abc'};
+function cookie(sid='01'.repeat(32)){const p={client:env.FCM_CUSTOMER_GITHUB_CLIENT_ID,iat:now-1,exp:now-1+900000,sid,owner:217868949},part=Buffer.from(JSON.stringify(p)).toString('base64url'),mac=createHmac('sha256',Buffer.from(env.FCM_CUSTOMER_ADMIN_SESSION_KEY,'hex')).update('ve-fcm-admin-auth-v1:session:'+part).digest('hex');return '__Host-ve-fcm-session='+part+'.'+mac;}
+const session=cookie(),fetcher=async(u,o)=>{calls.push([u,o.method]);assert.equal(o.redirect,'error');assert.equal(o.headers.Authorization,'Key '+env.ONESIGNAL_ADMIN_REST_KEY);
+ if(u.includes('/segments/'))return Response.json({payload:{id:segment,name:'Promotions - opted in',status:'active',filters:[{field:'tag',key:'ve_marketing',relation:'=',value:correct?'1':'0'}]},user_count_by_push:n});
+ if(o.method==='GET')return Response.json({notifications:[{id:'12345678-1234-4234-8234-123456789abc',app_id:app,name:'ORDER',contents:{en:'PRIVATE MESSAGE'},successful:1}]});
+ assert.equal(u,'https://api.onesignal.com/notifications');sends.push(JSON.parse(o.body));return unknown?new Response('',{status:503}):Response.json({id:'12345678-1234-4234-8234-123456789abc'});
+};
+const worker=createCampaignWorker({releaseApproved:true,sendApproved:true,clock:()=>now,fetcher});
+async function call(p,opts={}){const r=await worker.fetch(new Request(opts.url||api,{method:'POST',headers:{Origin:opts.origin||host,'Sec-Fetch-Site':opts.site||'same-origin','Content-Type':'application/json',Cookie:opts.cookie??session},body:JSON.stringify(p)}),opts.env||env,{});const d=await r.json();assert(!JSON.stringify(d).includes(env.ONESIGNAL_ADMIN_REST_KEY));assert(!JSON.stringify(d).includes('PRIVATE MESSAGE'));assert.equal(r.headers.get('cache-control'),'no-store, private');return {http:r.status,...d};}
+const status={action:'status'},draft={title:'New stock',body:'Shop offers are available.',target:'PROMOTIONS'},prepare={action:'prepare',draft};
+const send=a=>({action:'send',draft,approval:a.approval,confirm:a.confirm});
+assert.equal((await call(status,{cookie:''})).http,403);assert.equal((await call(status,{origin:'https://evil.example'})).http,403);assert.equal(calls.length,0);
+assert.equal((await call(status,{env:{...env,ONESIGNAL_ADMIN_REST_KEY:''}})).code,'CONFIG');assert.equal(calls.length,0);
+assert.equal((await call(status)).count,1);assert.equal((await call(prepare)).code,'SEND_DISABLED');assert.equal(sends.length,0);
+env.ONESIGNAL_ADMIN_PROMOTIONS_ENABLED='true';correct=false;assert.equal((await call(prepare)).code,'CONSENT_UNVERIFIED');correct=true;
+let a=await call(prepare);assert.equal(a.count,1);assert.equal((await call({...send(a),confirm:'wrong'})).code,'CONFIRM');assert.equal((await call({...send(a),draft:{...draft,body:'Tampered'}})).code,'APPROVAL_EXPIRED');assert.equal((await call(send(a),{cookie:cookie('02'.repeat(32))})).code,'APPROVAL_EXPIRED');n=2;assert.equal((await call(send(a))).code,'AUDIENCE_CHANGED');n=1;assert.equal(sends.length,0);
+assert.equal((await call(send(a))).accepted,true);assert.deepEqual(sends[0].filters,[{field:'tag',key:'ve_marketing',relation:'=',value:'1'}]);assert.equal(sends[0].target_channel,'push');assert.equal(sends[0].app_id,app);assert(!('included_segments' in sends[0]));
+await call(send(a));assert.equal(sends[0].idempotency_key,sends[1].idempotency_key);
+now+=300001;assert.equal((await call(send(a))).code,'APPROVAL_EXPIRED');
+env.ONESIGNAL_ADMIN_PROMOTIONS_ENABLED='false';env.ONESIGNAL_ADMIN_OWNER_TEST_ENABLED='true';const testDraft={...draft,target:'OWNER_TEST'};a=await call({action:'prepare',draft:testDraft});assert.equal(a.count,1);assert.equal((await call({action:'send',draft:testDraft,approval:a.approval,confirm:a.confirm})).accepted,true);assert.deepEqual(sends.at(-1).include_subscription_ids,[env.ONESIGNAL_ADMIN_OWNER_SUBSCRIPTION_ID]);assert(!('filters' in sends.at(-1)));
+unknown=true;a=await call({action:'prepare',draft:testDraft});const count=sends.length;assert.equal((await call({action:'send',draft:testDraft,approval:a.approval,confirm:a.confirm})).code,'SEND_UNCERTAIN');assert.equal(sends.length,count+1);
+const page=await worker.fetch(new Request(host+'/onesignal',{headers:{Cookie:session}}),env,{});assert.match(await page.text(),/OneSignal notifications/);
+const js=await worker.fetch(new Request(host+'/onesignal.js',{headers:{Cookie:session}}),env,{});assert.equal(js.status,200);new Function(await js.text());
+assert.equal((await worker.fetch(new Request(host+'/onesignal.js'),env,{})).status,403);
+console.log('PASS: owner authentication, origin, disabled gates, precise consent, approval tampering, audience changes, expiry, provider idempotency, targeted owner test, uncertain outcome, private history and protected UI.');
