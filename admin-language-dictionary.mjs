@@ -921,6 +921,17 @@ Back to Products|उत्पाद पर वापस जाएँ
 One-time setup:|एक बार का सेटअप:
 the Admin site must be deployed on the configured serverless host before the login can complete.|लॉगिन पूरा होने से पहले एडमिन साइट सही serverless host पर डिप्लॉय होनी चाहिए।
 Customers & Marketing|ग्राहक और मार्केटिंग
+Customer Management|ग्राहक प्रबंधन
+Customer directory, purchase history and segment planning|ग्राहक सूची, खरीद का इतिहास और समूह योजना
+Customer segment planning|ग्राहक समूह योजना
+Choose a customer group and prepare a draft. For push campaigns, use the Notification Centre.|ग्राहक समूह चुनें और संदेश का मसौदा तैयार करें। पुश अभियान के लिए सूचना केंद्र खोलें।
+Customer group|ग्राहक समूह
+Open Notification Centre|सूचना केंद्र खोलें
+OneSignal · Campaign composer|OneSignal · अभियान संदेश
+OneSignal channel|OneSignal चैनल
+OneSignal · Recent notification activity|OneSignal · हाल की सूचना गतिविधि
+Legacy Firebase pilot tools|पुराने Firebase परीक्षण उपकरण
+Retained for owner testing only. These pilots are separate from live customer campaigns.|केवल मालिक के परीक्षण के लिए सुरक्षित। ये परीक्षण वास्तविक ग्राहक अभियानों से अलग हैं।
 Customer directory, purchase history and campaign drafts|ग्राहकों की सूची, खरीद का इतिहास और प्रचार संदेश
 CUSTOMER RELATIONSHIPS|ग्राहक से संबंध
 Understand your registered customers, purchase patterns and follow-up opportunities.|दर्ज ग्राहकों, उनकी खरीद और दोबारा संपर्क की जानकारी देखें।
