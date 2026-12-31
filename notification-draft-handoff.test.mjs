@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {createHmac} from 'node:crypto';
+import {composerURL} from './notification-draft-handoff.mjs';
+import {createCampaignWorker} from './cloudflare-customer-campaign/worker-draft-handoff-release.mjs';
+const admin='https://leafy-panda-558fad.netlify.app',host='https://ve-fcm-customer-admin.navodaya2152.workers.dev';
+const title='नई ऑफ़र',body='नए सामान की खबर।';
+const firebase=composerURL(admin,'firebase',title,body),os=composerURL(admin,'onesignal',title,body,'OWNER_TEST');
+assert.equal(new URL(firebase).pathname,'/');assert.equal(new URL(os).pathname,'/onesignal');assert.equal(new URL(os).search,'');
+assert.equal(composerURL(admin,'onesignal'),host+'/onesignal');
+for(const args of [['https://example.invalid','onesignal',title,body],[admin,'onesignal',title,'https://example.invalid'],[admin,'firebase',title,body,'OWNER_TEST'],[admin,'onesignal','',body]])assert.equal(composerURL(...args),null);
+const now=1798690000000,env={FCM_CUSTOMER_CAMPAIGN_ADMIN_ENABLED:'true',FCM_CUSTOMER_GITHUB_CLIENT_ID:'mockGitHubClient1234',FCM_CUSTOMER_GITHUB_CLIENT_SECRET:'mockGitHubSecretNeverReal123456',FCM_CUSTOMER_ADMIN_SESSION_KEY:'ab'.repeat(32)};
+const payload={client:env.FCM_CUSTOMER_GITHUB_CLIENT_ID,iat:now-1,exp:now-1+900000,sid:'01'.repeat(32),owner:217868949};
+const part=Buffer.from(JSON.stringify(payload)).toString('base64url'),mac=createHmac('sha256',Buffer.from(env.FCM_CUSTOMER_ADMIN_SESSION_KEY,'hex')).update('ve-fcm-admin-auth-v1:session:'+part).digest('hex'),cookie='__Host-ve-fcm-session='+part+'.'+mac;
+const worker=createCampaignWorker({releaseApproved:true,sendApproved:true,clock:()=>now,fetcher:async()=>assert.fail('No provider or OAuth calls during draft import')});
+const get=async(path,auth=false)=>worker.fetch(new Request(host+path,{headers:auth?{Cookie:cookie}:{}}),env,{});
+const login=await get('/onesignal');assert.match(await login.text(),/data-draft-provider="login"/);
+const root=await get('/',true);assert.match(await root.text(),/data-draft-provider="firebase"/);
+const page=await get('/onesignal',true);assert.match(await page.text(),/data-draft-provider="onesignal"/);
+const script=await (await get('/draft.js')).text(),store=new Map();
+function run(url,provider,storage=store,time=now){
+ const u=new URL(url),fields=Object.fromEntries(['title','body','target','draftNotice'].map(k=>[k,{value:'',textContent:'',events:[],dispatchEvent(e){this.events.push(e.type);}}]));
+ let redirected=null,cleaned=null;
+ vm.runInNewContext(script,{document:{body:{dataset:{draftProvider:provider}},getElementById:k=>fields[k]},location:{hash:u.hash,pathname:u.pathname,search:u.search,replace:v=>{redirected=v}},history:{replaceState(_s,_t,u){cleaned=u}},sessionStorage:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)??null,removeItem:k=>storage.delete(k)},Date:{now:()=>time},Event:class{constructor(type){this.type=type}}});
+ return {fields,redirected,cleaned};
+}
+let r=run(os,'login');assert.equal(r.cleaned,'/onesignal');assert.equal(r.fields.title.value,'');assert.equal(store.size,1);
+r=run(host+'/','firebase');assert.equal(r.redirected,'/onesignal');assert.equal(store.size,1);
+r=run(host+'/onesignal','onesignal');assert.equal(r.fields.title.value,title);assert.equal(r.fields.body.value,body);assert.equal(r.fields.target.value,'OWNER_TEST');assert.deepEqual(r.fields.title.events,['input']);assert.equal(store.size,0);
+r=run(host+'/onesignal','onesignal');assert.equal(r.fields.title.value,'');
+r=run(firebase,'firebase');assert.equal(r.fields.title.value,title);assert.equal(r.fields.body.value,body);assert.equal(r.cleaned,'/');assert.equal(store.size,0);
+run(os,'login');r=run(host+'/','firebase',store,now+600001);assert.equal(r.redirected,null);assert.equal(r.fields.title.value,'');assert.equal(store.size,0);
+r=run(host+'/#ve-draft='+encodeURIComponent(JSON.stringify({v:1,provider:'firebase',title:'A',body:'B',target:'PROMOTIONS',approval:'bad'})),'firebase');assert.equal(r.fields.title.value,'');
+assert.equal((await get('/api/campaigns')).status,403);
+console.log('PASS: production-only draft URLs, Hindi text, one-time prefill, GitHub login redirect, expiry, strict data model, no send or approval transfer.');

@@ -9,6 +9,6 @@ for(const id of ['pushTitle','pushBody','pushPreviewTitle','pushPreviewBody','pu
 for(const id of ['audience','draft','recordConsent','financeDialog'])assert.equal((crm.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
 for(const id of ['customerFirebaseConsole','composer','approvalDialog','fcmDialog','regDialog','registryMode','fcmStatus','history'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
 assert(!crm.includes('customer-firebase-planner.mjs'));assert(html.includes('src="customer-firebase-planner.mjs"'));assert(crm.includes('href="notifications.html"'));assert.match(html,/<details class="crm-panel nc-pilot-archive"><summary>/);
-assert.match(html,/id="pushOpen"[^>]*disabled/);assert.doesNotMatch(src,/\bfetch\(|localStorage|sessionStorage|postMessage|innerHTML|\/api\//);assert.match(src,/if\(canOpen\(win.location.origin\)\)win.open\(COMPOSER,'_blank','noopener,noreferrer'\)/);
+assert.match(html,/id="pushOpen"[^>]*disabled/);assert.doesNotMatch(src,/\bfetch\(|localStorage|sessionStorage|postMessage|innerHTML|\/api\//);assert.match(src,/composerURL\(win.location.origin,'firebase',title.value.trim\(\),body.value.trim\(\)\)/);assert.match(src,/win.open\(url,'_blank','noopener,noreferrer'\)/);
 assert.match(crm,/Order contact details are not marketing permission/);
 console.log('PASS: isolated notification planner; preview cannot access live composer, caps and text validation, old CRM consent controls intact.');
