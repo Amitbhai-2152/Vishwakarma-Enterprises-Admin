@@ -712,8 +712,8 @@
     "brand": "Parryware",
     "category": "bathroom",
     "name": {
-      "hi": "पैरीवेयर टॉयलेट सीट कवर",
-      "en": "Parryware Toilet Seat Cover"
+      "hi": "पैरीवेयर टॉयलेट सीट",
+      "en": "Parryware Toilet Seat"
     },
     "description": {
       "hi": "Parryware Toilet Seat Cover एक उच्च गुणवत्ता वाला टॉयलेट सीट एवं ढक्कन है, जिसे Western Commode पर लगाया जाता है। यह उपयोग में आरामदायक होता है और मॉडल के अनुसार Regular तथा Soft Close विकल्पों में उपलब्ध होता है।",
@@ -737,7 +737,12 @@
       "en": {}
     },
     "availability": "confirm",
-    "sizes": [],
+    "sizes": [
+      {
+        "name": "Parryware",
+        "mrp": 0
+      }
+    ],
     "mrp": 0,
     "unit": "piece",
     "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P167/55f3c3af4d6654c5798b42ca6f3f6d4a.jpg",
