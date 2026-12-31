@@ -38,10 +38,10 @@ else{
     if(b.action==='completeSale'&&(!paymentTicket||b.reference!==ticketReference||b.confirm!==true)){post({id:b.id,ok:false,code:'STAFF_DENIED'});return;}
     busy=true;clearDiagnostic();
     try{
-      const payload=b.action==='unlock'?{action:'unlock',origin,channel,code:b.code}:b.action==='completeSale'?{action:'completeSale',origin,channel,grant,expiresAt,ticket:paymentTicket,payment:b.payment,confirm:true}:{action:'submit',origin,channel,grant,expiresAt,request:b.request,overrides:b.overrides};
+      const payload=b.action==='unlock'?{action:'unlock',origin,channel,code:b.code}:b.action==='completeSale'?{action:'completeSale',origin,channel,grant,expiresAt,ticket:paymentTicket,payment:b.payment,confirm:true}:{action:'submit',origin,channel,grant,expiresAt,request:b.request,overrides:b.overrides,...(b.request?.version===4?{walkInPayment:b.walkInPayment}:{})};
       const r=await fetch('/api/admin-staff-production',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       let data;try{data=await r.json();}catch{showDiagnostic('SERVICE_RESPONSE');post({id:b.id,ok:false,code:'RETRY'});return;}
-      if(b.action==='unlock'&&data.ok){grant=data.grant;expiresAt=data.expiresAt;paymentTicket=null;ticketReference=null;status.textContent='Shop mode authorized. Return to checkout; leave this window open.';post({id:b.id,ok:true,paymentAvailable:data.paymentAvailable===true});parent.focus();}
+      if(b.action==='unlock'&&data.ok){grant=data.grant;expiresAt=data.expiresAt;paymentTicket=null;ticketReference=null;status.textContent='Shop mode authorized. Return to checkout; leave this window open.';post({id:b.id,ok:true,paymentAvailable:data.paymentAvailable===true,walkInAvailable:data.walkInAvailable===true});parent.focus();}
       else if(b.action==='unlock'){grant=null;showDiagnostic(data.code);post({id:b.id,ok:false,code:visibleCode});}
       else if(b.action==='completeSale'){
         status.textContent=data.ok?'Shop sale confirmed and recorded. Return to checkout.':'Payment not acknowledged. Retry the exact same sale; check Orders and Payments before starting a new one.';

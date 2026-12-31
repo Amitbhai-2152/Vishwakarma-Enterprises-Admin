@@ -1,4 +1,4 @@
-import {staffPaymentEnabled,ticketForRegistration,readPaymentTicket,recordStaffInitialPayment} from './lib/staff-payment.mjs';
+import {staffPaymentEnabled,cleanInitialPayment,ticketForRegistration,readPaymentTicket,recordStaffInitialPayment} from './lib/staff-payment.mjs';
 import {createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
 import {verifyStaffCode} from './lib/staff-price-code.mjs';
@@ -14,8 +14,9 @@ const origin='https://vishwakarma-enterprises.navodaya2152.workers.dev';
 const url='https://script.google.com/macros/s/AKfycbyS_TyC3UeD6q8qKuU-cPwBNnjFibHpZRyaj1Utz2b3l4hKbcHF-J6oP6rrzLoId9c/exec';
 function realOrderOnly(request,overrides){
   const e=request?.estimate,c=request?.contact,d=request?.deliveryLocation;
-  return [1,2,3].includes(request?.version)&&hex(request.requestId,32)&&typeof e?.reference==='string'&&/^VE-[0-9A-HJKMNP-TV-Z]{8}$/.test(e.reference)&&
-    typeof c?.name==='string'&&c.name.trim()!==''&&!/^TEST STAFF$/i.test(c.name.trim())&&c.mobile!=='9000000000'&&d?.pin!=='123456'&&!['काल्पनिक गाँव','Fictional TEST village'].includes(d?.village)&&
+  const walkIn=request?.version===4;
+  return [1,2,3,4].includes(request?.version)&&hex(request.requestId,32)&&typeof e?.reference==='string'&&/^VE-[0-9A-HJKMNP-TV-Z]{8}$/.test(e.reference)&&
+    (walkIn?c?.name===''&&c.mobile===''&&c.address===''&&e.delivery?.method==='pickup'&&e.delivery?.feePaise===0&&d===undefined:typeof c?.name==='string'&&c.name.trim()!==''&&!/^TEST STAFF$/i.test(c.name.trim())&&c.mobile!=='9000000000')&&d?.pin!=='123456'&&!['काल्पनिक गाँव','Fictional TEST village'].includes(d?.village)&&
     Array.isArray(e.items)&&e.items.length>0&&e.items.length<=100&&e.items.every(i=>typeof i?.productId==='string'&&!i.productId.startsWith('DEMO-'))&&
     e.unpricedItems===0&&Number.isSafeInteger(e.delivery?.feePaise)&&e.delivery.feePaise>=0&&
     Array.isArray(overrides)&&overrides.length<=100&&overrides.every(i=>typeof i?.productId==='string'&&!i.productId.startsWith('DEMO-'));
@@ -59,14 +60,16 @@ export function createStaffProductionHandler({env=process.env,verifyAdmin=validA
     if(b.action==='unlock'){
       if(!exact(b,['action','origin','channel','code'])||!verifyStaffCode(env.STAFF_PRICE_PROD_CODE_KEY,b.code,now))return reply(403,{ok:false,code:'CODE'});
       // Read-only signed handshake: do not unlock unless the exact bound production register is ready.
+      let walkInAvailable=false;
       try{const probe=await send(url,signedEnvelope(key,epoch,'staff-price-prod-probe',{actor:REPO_OWNER},now),fetcher);
         if(probe?.ok!==true||probe.service!=='staff-price-prod'||probe.version!==1){
           const code=probe?.code==='STAFF_DENIED'?'REGISTER_DENIED':probe?.code==='BAD_REQUEST'||probe?.ok===true?'REGISTER_VERSION':'REGISTER_UNAVAILABLE';
           return reply(503,{ok:false,code});
         }
+        walkInAvailable=probe.walkInAvailable===true&&staffPaymentEnabled(env);
       }catch(e){return reply(503,{ok:false,code:['REGISTER_HTTP','REGISTER_RESPONSE'].includes(e?.message)?e.message:'REGISTER_UNAVAILABLE'});}
       const expiresAt=Math.min(clock()+10*60*1000,owner.sessionExp,owner.accessExpiresAt||Infinity);
-      return reply(200,{ok:true,expiresAt,grant:grantSig(expiresAt),...(staffPaymentEnabled(env)?{paymentAvailable:true}:{})});
+      return reply(200,{ok:true,expiresAt,grant:grantSig(expiresAt),...(staffPaymentEnabled(env)?{paymentAvailable:true}:{}),...(walkInAvailable?{walkInAvailable:true}:{})});
     }
     if(['payment','completeSale'].includes(b.action)){
       if(!staffPaymentEnabled(env))return reply(403,{ok:false,code:'STAFF_PAYMENT_DISABLED'});
@@ -75,13 +78,16 @@ export function createStaffProductionHandler({env=process.env,verifyAdmin=validA
       try{return reply(200,await recordStaffInitialPayment({env,fetcher,clock,proof,payment:b.payment,confirm:b.action==='completeSale'}));}
       catch(e){const allowed=['STAFF_PAYMENT_DISABLED','CONFIG','BAD_REQUEST','AMOUNT','ORDER_NOT_FOUND','ORDER_NOT_STAFF','ORDER_STATUS','TOTAL_CHANGED','INITIAL_CONFLICT','CAPACITY','BUSY','SCHEMA','NOT_BOUND','STALE','INVALID_TRANSITION','INVALID_AMOUNT'];return reply(409,{ok:false,code:allowed.includes(e?.message)?e.message:'PAYMENT_RETRY'});}
     }
-    if(!exact(b,['action','origin','channel','grant','expiresAt','request','overrides'])||b.action!=='submit'||!Number.isSafeInteger(b.expiresAt)||b.expiresAt<=now||b.expiresAt>now+600000||!equal(b.grant,grantSig(b.expiresAt)))return reply(403,{ok:false,code:'STAFF_DENIED'});
+    const walkIn=b?.request?.version===4;
+    if(!exact(b,['action','origin','channel','grant','expiresAt','request','overrides',...(walkIn?['walkInPayment']:[])])||b.action!=='submit'||!Number.isSafeInteger(b.expiresAt)||b.expiresAt<=now||b.expiresAt>now+600000||!equal(b.grant,grantSig(b.expiresAt)))return reply(403,{ok:false,code:'STAFF_DENIED'});
     if(!realOrderOnly(b.request,b.overrides))return reply(400,{ok:false,code:'BAD_REQUEST'});
-    const e=signedEnvelope(key,epoch,'staff-price-prod',{actor:REPO_OWNER,request:b.request,overrides:b.overrides},now);
+    let walkInPayment=null;
+    if(walkIn){if(!staffPaymentEnabled(env))return reply(403,{ok:false,code:'STAFF_PAYMENT_DISABLED'});try{walkInPayment=cleanInitialPayment(b.walkInPayment,b.request.estimate.netItemsPaise);if(walkInPayment.mode!=='full')throw Error('AMOUNT');}catch{return reply(400,{ok:false,code:'BAD_CONTACT'});}}
+    const e=signedEnvelope(key,epoch,'staff-price-prod',{actor:REPO_OWNER,request:b.request,overrides:b.overrides,...(walkIn?{walkInPayment}:{})},now);
     if(JSON.stringify(e).length>65000)return reply(400,{ok:false,code:'BAD_REQUEST'});
     try{
       const data=await send(url,e,fetcher);
-      if(data?.ok===true&&data.reference===b.request.estimate.reference&&data.requestId===b.request.requestId&&data.version===1&&data.status==='registered'){const paymentTicket=staffPaymentEnabled(env)?ticketForRegistration(b.request,b.grant,key):null;return reply(200,{ok:true,version:1,status:'registered',reference:data.reference,requestId:data.requestId,...(data.pickupAddressSaved===true?{pickupAddressSaved:true}:{}),...(data.deliveryPricingSaved===true?{deliveryPricingSaved:true}:{}),...(paymentTicket?{paymentTicket}:{})});}
+      if(data?.ok===true&&data.reference===b.request.estimate.reference&&data.requestId===b.request.requestId&&data.version===1&&data.status==='registered'&&(!walkIn||data.walkInSaved===true)){const paymentTicket=staffPaymentEnabled(env)?ticketForRegistration(b.request,b.grant,key,walkInPayment):null;if(walkIn&&!paymentTicket)return reply(503,{ok:false,code:'RETRY'});return reply(200,{ok:true,version:1,status:'registered',reference:data.reference,requestId:data.requestId,...(data.pickupAddressSaved===true?{pickupAddressSaved:true}:{}),...(data.deliveryPricingSaved===true?{deliveryPricingSaved:true}:{}),...(walkIn?{walkInSaved:true}:{}),...(paymentTicket?{paymentTicket}:{})});}
       const allowed=['BAD_REQUEST','BAD_CONTACT','PRICE_CHANGED','DELIVERY_CHANGED','PIN_MISMATCH','REQUEST_CONFLICT','REFERENCE_CONFLICT','RATE_LIMIT','ORDER_UNAVAILABLE','QUANTITY_LIMIT','FULFILMENT_UNAVAILABLE','DELIVERY_MINIMUM','RETRY','REGISTER_UNAVAILABLE','DATA_UNAVAILABLE','STAFF_DENIED','STAFF_INCOMPLETE'];
       return reply(200,{ok:false,code:allowed.includes(data?.code)?data.code:'RETRY'});
     }catch{return reply(503,{ok:false,code:'RETRY'});}

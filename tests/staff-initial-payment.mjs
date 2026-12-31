@@ -18,7 +18,7 @@ const request={version:1,requestId:'f'.repeat(32),estimate:{reference:order.refe
 const payment={mode:'partial',allocations:[{method:'UPI',amount:15000},{method:'CASH',amount:25000}],note:'Private collection note'};
 const h=createStaffProductionHandler({env,verifyAdmin:async()=>auth,readOwner:async()=>({login:owner,sessionExp:now+3600000,accessExpiresAt:0}),clock:()=>now,fetcher:async(u,opt)=>{
  const e=JSON.parse(opt.body),b=JSON.parse(e.payload);
- if(u===env.ORDERS_PROD_REGISTER_URL){ordersCalls++;assert.equal(e.mode,'PRODUCTION');assert.equal(e.signature,createHmac('sha256',ok).update(['PRODUCTION',e.issuedAt,e.nonce,e.payload].join('\n')).digest('hex'));assert(['list','detail','update'].includes(b.action));if(b.action==='update'){assert.equal(order.status,'UNCONFIRMED');assert.equal(b.status,'CONFIRMED');assert.equal(b.revision,0);assert.equal(b.itemsPaise,90000);assert.equal(b.deliveryPaise,10000);order={...order,status:'CONFIRMED',totalPaise:b.itemsPaise+b.deliveryPaise,itemsPaise:b.itemsPaise,deliveryPaise:b.deliveryPaise,revision:1};confirmWrites++;}return Response.json({ok:true,version:1,mode:'PRODUCTION',nonce:e.nonce,...(b.action==='list'?{orders:[order],total:1}:{order})});}
+ if(u===env.ORDERS_PROD_REGISTER_URL){ordersCalls++;assert.equal(e.mode,'PRODUCTION');assert.equal(e.signature,createHmac('sha256',ok).update(['PRODUCTION',e.issuedAt,e.nonce,e.payload].join('\n')).digest('hex'));assert(['list','detail','update'].includes(b.action));if(b.action==='update'){assert.equal(order.status,'UNCONFIRMED');assert.equal(b.status,'CONFIRMED');assert.equal(b.revision,0);assert.equal(b.itemsPaise,90000);assert.equal(b.deliveryPaise,order.method==='pickup'?0:10000);order={...order,status:'CONFIRMED',totalPaise:b.itemsPaise+b.deliveryPaise,itemsPaise:b.itemsPaise,deliveryPaise:b.deliveryPaise,revision:1};confirmWrites++;}return Response.json({ok:true,version:1,mode:'PRODUCTION',nonce:e.nonce,...(b.action==='list'?{orders:[order],total:1}:{order})});}
  if(u===env.PAYMENTS_PROD_URL){payCalls++;const response=JSON.parse(ctx.doPost({postData:{contents:JSON.stringify(e)}}));if(lost){lost=false;throw Error('connection lost');}return Response.json(response);}
  assert.match(u,/^https:\/\/script.google.com\/macros\/s\//);
  if(e.bridge==='staff-price-prod-probe')return Response.json({ok:true,version:1,service:'staff-price-prod'});
@@ -77,5 +77,17 @@ props.STAFF_INITIAL_PAYMENT_ENABLED='false';assert.equal((await post(sale)).code
 props.STAFF_INITIAL_PAYMENT_ENABLED='true';
 const savedSale=await post(sale);assert.equal(savedSale.ok,true);assert.equal(confirmWrites,1);assert.equal(order.status,'CONFIRMED');assert.equal(writes,4);
 assert.equal((await post(sale)).ok,true);assert.equal(confirmWrites,1);assert.equal(writes,4);
+// Anonymous pickup uses the same existing ledger and exact retry path.
+const fourth={...order,id:'VE-000004',reference:'VE-ABCDEFGK',buyer:'Walk-in Customer',mobile:'',method:'pickup',status:'UNCONFIRMED',totalPaise:null,itemsPaise:null,deliveryPaise:null,revision:0,allowed:['CONFIRMED','CANCELLED']};order=fourth;
+const walkRequest={...request,version:4,estimate:{...request.estimate,reference:order.reference,delivery:{method:'pickup',feePaise:0}},contact:{name:'',mobile:'',address:'',note:''}};
+const full={mode:'full',allocations:[{method:'CASH',amount:90000}],note:''};
+const walkProof=ticketForRegistration(walkRequest,g.grant,key,full);assert(walkProof);
+const walkSale={...sale,ticket:walkProof,payment:full};
+assert.equal((await post({...walkSale,payment:{mode:'unpaid',allocations:[],note:''}})).code,'AMOUNT');
+assert.equal(confirmWrites,1);assert.equal(writes,4);
+const walkAck=await post(walkSale);assert.deepEqual(walkAck,{ok:true,reference:order.reference,totalPaise:90000,paidPaise:90000,duePaise:0});
+assert.equal(confirmWrites,2);assert.equal(writes,5);
+lost=true;assert.equal((await post(walkSale)).code,'PAYMENT_RETRY');assert.equal(writes,5);
+assert.deepEqual(await post(walkSale),walkAck);assert.equal(writes,5);
 now+=600001;assert.equal((await post(pay)).code,'STAFF_DENIED');
 console.log('PASS staff initial collections: dual disable, owner/session/ticket/origin, authoritative confirmed staff totals, mixed atomic append, exact lost-response retry, conflicts, private note, unpaid no row, cancelled/expired denial.');

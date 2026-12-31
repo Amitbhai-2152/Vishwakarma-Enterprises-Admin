@@ -8,10 +8,13 @@ const hex64=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const hmac=(key,text)=>createHmac('sha256',key).update(text).digest('hex');
 const deny=code=>{throw Error(code);};
 export const staffPaymentEnabled=env=>env.STAFF_PAYMENT_PROD_ENABLED==='true'&&env.PAYMENTS_PROD_ENABLED==='true';
-export function ticketForRegistration(request,grant,key){
+const walkInHash=(payment,key)=>createHmac('sha256',key).update('VE_WALK_IN_PAYMENT_V1\n'+JSON.stringify(payment)).digest('hex');
+export function ticketForRegistration(request,grant,key,walkInPayment=null){
  const e=request?.estimate,items=e?.netItemsPaise,delivery=e?.delivery?.feePaise;
  if(!ref(e?.reference)||!token(request?.requestId)||!amount(items)||!amount(delivery)||!amount(items+delivery))return null;
- const payload=Buffer.from(JSON.stringify({reference:e.reference,requestId:request.requestId,items,delivery})).toString('base64url');
+ let proof={reference:e.reference,requestId:request.requestId,items,delivery};
+ if(request.version===4){try{const payment=cleanInitialPayment(walkInPayment,items+delivery);if(payment.mode!=='full'||delivery!==0)return null;proof.walkInHash=walkInHash(payment,key);}catch{return null;}}
+ const payload=Buffer.from(JSON.stringify(proof)).toString('base64url');
  return payload+'.'+hmac(key,'VE_STAFF_PAYMENT_TICKET_V1\n'+grant+'\n'+payload);
 }
 export function readPaymentTicket(ticket,grant,key){
@@ -19,7 +22,7 @@ export function readPaymentTicket(ticket,grant,key){
  const parts=ticket.split('.');if(parts.length!==2||! /^[A-Za-z0-9_-]+$/.test(parts[0])||!hex64(parts[1]))return null;
  const expected=hmac(key,'VE_STAFF_PAYMENT_TICKET_V1\n'+grant+'\n'+parts[0]);
  if(!timingSafeEqual(Buffer.from(expected),Buffer.from(parts[1])))return null;
- try{const p=JSON.parse(Buffer.from(parts[0],'base64url').toString('utf8'));return exact(p,['reference','requestId','items','delivery'])&&ref(p.reference)&&token(p.requestId)&&amount(p.items)&&amount(p.delivery)&&amount(p.items+p.delivery)?p:null;}catch{return null;}
+ try{const p=JSON.parse(Buffer.from(parts[0],'base64url').toString('utf8'));return (exact(p,['reference','requestId','items','delivery'])||exact(p,['reference','requestId','items','delivery','walkInHash'])&&hex64(p.walkInHash)&&p.delivery===0)&&ref(p.reference)&&token(p.requestId)&&amount(p.items)&&amount(p.delivery)&&amount(p.items+p.delivery)?p:null;}catch{return null;}
 }
 export function cleanInitialPayment(p,total){
  if(!exact(p,['mode','allocations','note'])||!['full','partial','unpaid'].includes(p.mode)||!txt(p.note,180)||!Array.isArray(p.allocations)||p.allocations.length>3||!amount(total))deny('BAD_REQUEST');
@@ -44,6 +47,7 @@ export function initialEventId(order,method){
 }
 export async function recordStaffInitialPayment({env,fetcher,clock,proof,payment,confirm=false}){
  const {pk,pu,ok,ou}=config(env),total=proof.items+proof.delivery,p=cleanInitialPayment(payment,total);
+ if(proof.walkInHash&&(p.mode!=='full'||walkInHash(p,env.STAFF_PRICE_PROD_BRIDGE_KEY)!==proof.walkInHash))deny('AMOUNT');
  const signal=AbortSignal.timeout(24000);
  const list=await sendPaymentBridge(fetcher,ou,ok,'PRODUCTION',{action:'list',page:1,status:'ALL',query:proof.reference},clock,signal);
  if(!Array.isArray(list.orders)||list.total!==1||list.orders.length!==1||list.orders[0]?.reference!==proof.reference)deny('ORDER_NOT_FOUND');
@@ -52,6 +56,8 @@ export async function recordStaffInitialPayment({env,fetcher,clock,proof,payment
  let raw=detail.order,o=verifiedOrder(raw);
  if(o.id!==match.id||o.reference!==proof.reference||raw.staffOrder!==true)deny('ORDER_NOT_STAFF');
  if(raw.estimatePaise!==proof.items)deny('TOTAL_CHANGED');
+ const anonymous=String(raw.buyer??'').replace(/^'/,'')==='Walk-in Customer'&&raw.mobile===''&&raw.method==='pickup';
+ if(anonymous!==Boolean(proof.walkInHash))deny('ORDER_NOT_STAFF');
  if(o.status==='UNCONFIRMED'&&confirm===true){
   if(raw.revision!==0||!Array.isArray(raw.allowed)||!raw.allowed.includes('CONFIRMED')||!['pickup','delivery'].includes(raw.method)||raw.method==='pickup'&&proof.delivery!==0)deny('ORDER_STATUS');
   // Read-only ledger preflight before any confirmation. No confirmation while the

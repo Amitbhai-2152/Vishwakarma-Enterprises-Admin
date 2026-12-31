@@ -20,7 +20,10 @@ function crmText(raw,n){return cleanCell(raw,n).replace(/[\x00-\x1f\x7f]/g,' ').
 function crmGroups(orders,history){
   const groups=new Map();
   for(const source of orders.values()){
-    const r=source.row,mobile=crmMobile(r[6]),groupKey=mobile?'m:'+mobile:'o:'+r[0],s=summary(source,history.get(r[0])||[]);
+    const r=source.row;
+    // Anonymous shop receipts belong in Orders and Sales, never in customer profiles.
+    if(String(r[5]).replace(/^'/,'')==='Walk-in Customer'&&String(r[6]??'')===''&&r[7]==='pickup')continue;
+    const mobile=crmMobile(r[6]),groupKey=mobile?'m:'+mobile:'o:'+r[0],s=summary(source,history.get(r[0])||[]);
     const entry={id:s.id,reference:s.reference,created:s.created,status:s.status,completedAt:s.status==='COMPLETED'?currentState(history.get(r[0])||[]).at:null,totalPaise:s.totalPaise,method:s.method,buyer:crmText(r[5],72),address:crmText(r[8],280)};
     if(!groups.has(groupKey))groups.set(groupKey,{mobile,entries:[]});
     groups.get(groupKey).entries.push(entry);
