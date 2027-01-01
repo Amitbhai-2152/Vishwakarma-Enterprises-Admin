@@ -1,5 +1,5 @@
 import {staffPaymentEnabled,cleanInitialPayment,ticketForRegistration,readPaymentTicket,recordStaffInitialPayment} from './lib/staff-payment.mjs';
-import {createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
+import {createHmac,randomBytes,timingSafeEqual,createPublicKey,verify as verifySignature} from 'node:crypto';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
 import {verifyStaffCode} from './lib/staff-price-code.mjs';
 import {staffCodeProductionAllowed} from './admin-staff-price-code.mjs';
@@ -12,6 +12,16 @@ const equal=(a,b)=>hex(a,64)&&hex(b,64)&&timingSafeEqual(Buffer.from(a),Buffer.f
 const origin='https://vishwakarma-enterprises.navodaya2152.workers.dev';
 // Pinned to the existing production estimate endpoint, never a caller or TEST URL.
 const url='https://script.google.com/macros/s/AKfycbyS_TyC3UeD6q8qKuU-cPwBNnjFibHpZRyaj1Utz2b3l4hKbcHF-J6oP6rrzLoId9c/exec';
+
+// Self-closing checkout grant: separate purpose, exact reference and ephemeral browser key.
+const returnEnabled=env=>env.STAFF_SELF_CLOSE_ENABLED==='true';
+const refOk=v=>typeof v==='string'&&/^VE-[0-9A-HJKMNP-TV-Z]{8}$/.test(v);
+function publicKeyInfo(k){
+ if(!exact(k,['x','y'])||![k.x,k.y].every(v=>typeof v==='string'&&/^[A-Za-z0-9_-]{43}$/.test(v)))return null;
+ try{const key=createPublicKey({key:{kty:'EC',crv:'P-256',x:k.x,y:k.y},format:'jwk'});const normalized=key.export({format:'jwk'});if(normalized.x!==k.x||normalized.y!==k.y)return null;return {key,tag:k.x+'.'+k.y};}catch{return null;}
+}
+const returnGrant=(key,epoch,channel,reference,tag,exp)=>hmac(key,['VE_STAFF_RETURN_V1',epoch,origin,channel,reference,tag,exp].join('\n'));
+
 function realOrderOnly(request,overrides){
   const e=request?.estimate,c=request?.contact,d=request?.deliveryLocation;
   const walkIn=request?.version===4;
@@ -26,10 +36,10 @@ function signedEnvelope(key,epoch,bridge,body,now){
   e.signature=hmac(key,['STAFF_PRICE_PROD_V1',e.bridge,e.epoch,e.issuedAt,e.nonce,e.payload].join('\n'));
   return e;
 }
-async function read(req){
+async function read(req,max=65000){
   if(req.headers.get('content-type')?.split(';')[0].trim()!=='application/json'||req.headers.has('content-encoding'))throw Error();
   const reader=req.body?.getReader();if(!reader)throw Error();let n=0,s='';const decoder=new TextDecoder('utf-8',{fatal:true});
-  try{while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>65000){await reader.cancel();throw Error();}s+=decoder.decode(value,{stream:true});}return JSON.parse(s+decoder.decode());}finally{reader.releaseLock();}
+  try{while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>max){await reader.cancel();throw Error();}s+=decoder.decode(value,{stream:true});}return JSON.parse(s+decoder.decode());}finally{reader.releaseLock();}
 }
 async function send(url,envelope,fetcher){
   const signal=AbortSignal.timeout(15000);
@@ -57,8 +67,12 @@ export function createStaffProductionHandler({env=process.env,verifyAdmin=validA
     if(b?.origin!==origin||!hex(b?.channel,32))return reply(403,{ok:false,code:'ORIGIN'});
     const binding=hmac(key,'VE_STAFF_PROD_SESSION_V1\n'+(req.headers.get('cookie')||''));
     const grantSig=exp=>hmac(key,['VE_STAFF_PROD_GRANT_V1',epoch,origin,b.channel,binding,exp].join('\n'));
-    if(b.action==='unlock'){
-      if(!exact(b,['action','origin','channel','code'])||!verifyStaffCode(env.STAFF_PRICE_PROD_CODE_KEY,b.code,now))return reply(403,{ok:false,code:'CODE'});
+    if(b.action==='unlock'||b.action==='unlockReturn'){
+      const transferring=b.action==='unlockReturn';
+      if(transferring&&!returnEnabled(env))return reply(403,{ok:false,code:'RETURN_DISABLED'});
+      const pk=transferring?publicKeyInfo(b.publicKey):null;
+      if(transferring&&(!pk||!refOk(b.reference)))return reply(400,{ok:false,code:'BAD_REQUEST'});
+      if(!exact(b,transferring?['action','origin','channel','code','reference','publicKey']:['action','origin','channel','code'])||!verifyStaffCode(env.STAFF_PRICE_PROD_CODE_KEY,b.code,now))return reply(403,{ok:false,code:'CODE'});
       // Read-only signed handshake: do not unlock unless the exact bound production register is ready.
       let walkInAvailable=false;
       try{const probe=await send(url,signedEnvelope(key,epoch,'staff-price-prod-probe',{actor:REPO_OWNER},now),fetcher);
@@ -69,18 +83,22 @@ export function createStaffProductionHandler({env=process.env,verifyAdmin=validA
         walkInAvailable=probe.walkInAvailable===true&&staffPaymentEnabled(env);
       }catch(e){return reply(503,{ok:false,code:['REGISTER_HTTP','REGISTER_RESPONSE'].includes(e?.message)?e.message:'REGISTER_UNAVAILABLE'});}
       const expiresAt=Math.min(clock()+10*60*1000,owner.sessionExp,owner.accessExpiresAt||Infinity);
-      return reply(200,{ok:true,expiresAt,grant:grantSig(expiresAt),...(staffPaymentEnabled(env)?{paymentAvailable:true}:{}),...(walkInAvailable?{walkInAvailable:true}:{})});
+      return reply(200,{ok:true,expiresAt,grant:transferring?returnGrant(key,epoch,b.channel,b.reference,pk.tag,expiresAt):grantSig(expiresAt),...(staffPaymentEnabled(env)?{paymentAvailable:true}:{}),...(walkInAvailable?{walkInAvailable:true}:{})});
     }
+    return transact(b,{env,key,epoch,now,clock,fetcher,grantSig});
+  };
+}
+async function transact(b,{env,key,epoch,now,clock,fetcher,grantSig,reference=null}){
     if(['payment','completeSale'].includes(b.action)){
       if(!staffPaymentEnabled(env))return reply(403,{ok:false,code:'STAFF_PAYMENT_DISABLED'});
       if(!exact(b,['action','origin','channel','grant','expiresAt','ticket','payment',...(b.action==='completeSale'?['confirm']:[])])||(b.action==='completeSale'&&b.confirm!==true)||!Number.isSafeInteger(b.expiresAt)||b.expiresAt<=now||b.expiresAt>now+600000||!equal(b.grant,grantSig(b.expiresAt)))return reply(403,{ok:false,code:'STAFF_DENIED'});
-      const proof=readPaymentTicket(b.ticket,b.grant,key);if(!proof)return reply(403,{ok:false,code:'STAFF_DENIED'});
+      const proof=readPaymentTicket(b.ticket,b.grant,key);if(!proof||(reference&&proof.reference!==reference))return reply(403,{ok:false,code:'STAFF_DENIED'});
       try{return reply(200,await recordStaffInitialPayment({env,fetcher,clock,proof,payment:b.payment,confirm:b.action==='completeSale'}));}
       catch(e){const allowed=['STAFF_PAYMENT_DISABLED','CONFIG','BAD_REQUEST','AMOUNT','ORDER_NOT_FOUND','ORDER_NOT_STAFF','ORDER_STATUS','TOTAL_CHANGED','INITIAL_CONFLICT','CAPACITY','BUSY','SCHEMA','NOT_BOUND','STALE','INVALID_TRANSITION','INVALID_AMOUNT'];return reply(409,{ok:false,code:allowed.includes(e?.message)?e.message:'PAYMENT_RETRY'});}
     }
     const walkIn=b?.request?.version===4;
     if(!exact(b,['action','origin','channel','grant','expiresAt','request','overrides',...(walkIn?['walkInPayment']:[])])||b.action!=='submit'||!Number.isSafeInteger(b.expiresAt)||b.expiresAt<=now||b.expiresAt>now+600000||!equal(b.grant,grantSig(b.expiresAt)))return reply(403,{ok:false,code:'STAFF_DENIED'});
-    if(!realOrderOnly(b.request,b.overrides))return reply(400,{ok:false,code:'BAD_REQUEST'});
+    if((reference&&b.request?.estimate?.reference!==reference)||!realOrderOnly(b.request,b.overrides))return reply(400,{ok:false,code:'BAD_REQUEST'});
     let walkInPayment=null;
     if(walkIn){if(!staffPaymentEnabled(env))return reply(403,{ok:false,code:'STAFF_PAYMENT_DISABLED'});try{walkInPayment=cleanInitialPayment(b.walkInPayment,b.request.estimate.netItemsPaise);if(walkInPayment.mode!=='full')throw Error('AMOUNT');}catch{return reply(400,{ok:false,code:'BAD_CONTACT'});}}
     const e=signedEnvelope(key,epoch,'staff-price-prod',{actor:REPO_OWNER,request:b.request,overrides:b.overrides,...(walkIn?{walkInPayment}:{})},now);
@@ -91,6 +109,31 @@ export function createStaffProductionHandler({env=process.env,verifyAdmin=validA
       const allowed=['BAD_REQUEST','BAD_CONTACT','PRICE_CHANGED','DELIVERY_CHANGED','PIN_MISMATCH','REQUEST_CONFLICT','REFERENCE_CONFLICT','RATE_LIMIT','ORDER_UNAVAILABLE','QUANTITY_LIMIT','FULFILMENT_UNAVAILABLE','DELIVERY_MINIMUM','RETRY','REGISTER_UNAVAILABLE','DATA_UNAVAILABLE','STAFF_DENIED','STAFF_INCOMPLETE'];
       return reply(200,{ok:false,code:allowed.includes(data?.code)?data.code:'RETRY'});
     }catch{return reply(503,{ok:false,code:'RETRY'});}
-  };
+
+}
+const cors={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'0','Vary':'Origin'};
+function cross(r){const headers=new Headers(r.headers);for(const [k,v] of Object.entries(cors))headers.set(k,v);return new Response(r.body,{status:r.status,headers});}
+export function createStaffReturnHandler({env=process.env,clock=Date.now,fetcher=fetch}={}){
+ return async(req,context)=>{
+  const urlObj=new URL(req.url),key=env.STAFF_PRICE_PROD_BRIDGE_KEY,epoch=env.STAFF_PRICE_PROD_EPOCH;
+  if(req.headers.get('origin')!==origin)return reply(403,{ok:false,code:'ORIGIN'});
+  const out=(status,body)=>cross(reply(status,body));
+  if(urlObj.pathname!=='/api/admin-staff-return'||!staffCodeProductionAllowed(urlObj.origin,context,env)||env.STAFF_PRICE_PROD_BRIDGE_ENABLED!=='true'||!returnEnabled(env))return out(403,{ok:false,code:'RETURN_DISABLED'});
+  if(req.method==='OPTIONS'){
+   if(req.headers.get('access-control-request-method')!=='POST'||(req.headers.get('access-control-request-headers')||'').toLowerCase().trim()!=='content-type')return out(403,{ok:false,code:'ORIGIN'});
+   return new Response(null,{status:204,headers:cors});
+  }
+  if(req.method!=='POST'||req.headers.has('cookie')||req.headers.has('authorization'))return out(403,{ok:false,code:'ORIGIN'});
+  if(!hex(key,64)||!hex(epoch,32)||key===env.STAFF_PRICE_PROD_CODE_KEY||key===env.STAFF_PRICE_TEST_BRIDGE_KEY||epoch===env.STAFF_PRICE_TEST_EPOCH)return out(403,{ok:false,code:'STAFF_DENIED'});
+  let envelope,b;try{envelope=await read(req,128000);if(!exact(envelope,['reference','publicKey','payload','signature'])||!refOk(envelope.reference)||typeof envelope.payload!=='string'||Buffer.byteLength(envelope.payload)>65000||typeof envelope.signature!=='string'||!/^[A-Za-z0-9_-]{86}$/.test(envelope.signature))throw Error();b=JSON.parse(envelope.payload);}catch{return out(400,{ok:false,code:'BAD_REQUEST'});}
+  const pk=publicKeyInfo(envelope.publicKey),now=clock();
+  if(!pk||b?.origin!==origin||!hex(b?.channel,32)||!['check','submit','completeSale'].includes(b?.action)||!Number.isSafeInteger(b.expiresAt)||b.expiresAt<=now||b.expiresAt>now+600000)return out(403,{ok:false,code:'STAFF_DENIED'});
+  const grantSig=exp=>returnGrant(key,epoch,b.channel,envelope.reference,pk.tag,exp);
+  if(!equal(b.grant,grantSig(b.expiresAt)))return out(403,{ok:false,code:'STAFF_DENIED'});
+  try{if(!verifySignature('sha256',Buffer.from('VE_STAFF_RETURN_REQUEST_V1\n'+envelope.reference+'\n'+envelope.payload),{key:pk.key,dsaEncoding:'ieee-p1363'},Buffer.from(envelope.signature,'base64url')))return out(403,{ok:false,code:'STAFF_DENIED'});}catch{return out(403,{ok:false,code:'STAFF_DENIED'});}
+  if(b.action==='check')return exact(b,['action','origin','channel','grant','expiresAt'])?out(200,{ok:true,reference:envelope.reference}):out(400,{ok:false,code:'BAD_REQUEST'});
+  // Existing signed registration and payment checks; exact retries retain the same reference and ledger semantics.
+  return cross(await transact(b,{env,key,epoch,now,clock,fetcher,grantSig,reference:envelope.reference}));
+ };
 }
 export default createStaffProductionHandler();
