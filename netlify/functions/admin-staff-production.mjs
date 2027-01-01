@@ -1,3 +1,4 @@
+import {deviceEnabled,openRegistry,registry,keyInfo,issueChallenge,consumeProof} from './lib/staff-approved-device.mjs';
 import {staffPaymentEnabled,cleanInitialPayment,ticketForRegistration,readPaymentTicket,recordStaffInitialPayment} from './lib/staff-payment.mjs';
 import {createHmac,randomBytes,timingSafeEqual,createPublicKey,verify as verifySignature} from 'node:crypto';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
@@ -21,6 +22,7 @@ function publicKeyInfo(k){
  try{const key=createPublicKey({key:{kty:'EC',crv:'P-256',x:k.x,y:k.y},format:'jwk'});const normalized=key.export({format:'jwk'});if(normalized.x!==k.x||normalized.y!==k.y)return null;return {key,tag:k.x+'.'+k.y};}catch{return null;}
 }
 const returnGrant=(key,epoch,channel,reference,tag,exp)=>hmac(key,['VE_STAFF_RETURN_V1',epoch,origin,channel,reference,tag,exp].join('\n'));
+const approvedGrant=(key,epoch,channel,reference,tag,exp)=>hmac(key,['VE_STAFF_APPROVED_DEVICE_V1',epoch,origin,channel,reference,tag,exp].join('\n'));
 
 function realOrderOnly(request,overrides){
   const e=request?.estimate,c=request?.contact,d=request?.deliveryLocation;
@@ -113,7 +115,7 @@ async function transact(b,{env,key,epoch,now,clock,fetcher,grantSig,reference=nu
 }
 const cors={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'0','Vary':'Origin'};
 function cross(r){const headers=new Headers(r.headers);for(const [k,v] of Object.entries(cors))headers.set(k,v);return new Response(r.body,{status:r.status,headers});}
-export function createStaffReturnHandler({env=process.env,clock=Date.now,fetcher=fetch}={}){
+export function createStaffReturnHandler({env=process.env,clock=Date.now,fetcher=fetch,registryStore=openRegistry}={}){
  return async(req,context)=>{
   const urlObj=new URL(req.url),key=env.STAFF_PRICE_PROD_BRIDGE_KEY,epoch=env.STAFF_PRICE_PROD_EPOCH;
   if(req.headers.get('origin')!==origin)return reply(403,{ok:false,code:'ORIGIN'});
@@ -128,7 +130,13 @@ export function createStaffReturnHandler({env=process.env,clock=Date.now,fetcher
   let envelope,b;try{envelope=await read(req,128000);if(!exact(envelope,['reference','publicKey','payload','signature'])||!refOk(envelope.reference)||typeof envelope.payload!=='string'||Buffer.byteLength(envelope.payload)>65000||typeof envelope.signature!=='string'||!/^[A-Za-z0-9_-]{86}$/.test(envelope.signature))throw Error();b=JSON.parse(envelope.payload);}catch{return out(400,{ok:false,code:'BAD_REQUEST'});}
   const pk=publicKeyInfo(envelope.publicKey),now=clock();
   if(!pk||b?.origin!==origin||!hex(b?.channel,32)||!['check','submit','completeSale'].includes(b?.action)||!Number.isSafeInteger(b.expiresAt)||b.expiresAt<=now||b.expiresAt>now+600000)return out(403,{ok:false,code:'STAFF_DENIED'});
-  const grantSig=exp=>returnGrant(key,epoch,b.channel,envelope.reference,pk.tag,exp);
+  let grantSig=exp=>returnGrant(key,epoch,b.channel,envelope.reference,pk.tag,exp);
+  if(!equal(b.grant,grantSig(b.expiresAt))){
+   if(!deviceEnabled(env))return out(403,{ok:false,code:'STAFF_DENIED'});
+   grantSig=exp=>approvedGrant(key,epoch,b.channel,envelope.reference,pk.tag,exp);
+   if(!equal(b.grant,grantSig(b.expiresAt)))return out(403,{ok:false,code:'STAFF_DENIED'});
+   try{const id=keyInfo(envelope.publicKey)?.id;if(!id||!await registry(await registryStore(),clock).status(id))return out(403,{ok:false,code:'STAFF_DENIED'});}catch{return out(503,{ok:false,code:'STAFF_DENIED'});}
+  }
   if(!equal(b.grant,grantSig(b.expiresAt)))return out(403,{ok:false,code:'STAFF_DENIED'});
   try{if(!verifySignature('sha256',Buffer.from('VE_STAFF_RETURN_REQUEST_V1\n'+envelope.reference+'\n'+envelope.payload),{key:pk.key,dsaEncoding:'ieee-p1363'},Buffer.from(envelope.signature,'base64url')))return out(403,{ok:false,code:'STAFF_DENIED'});}catch{return out(403,{ok:false,code:'STAFF_DENIED'});}
   if(b.action==='check')return exact(b,['action','origin','channel','grant','expiresAt'])?out(200,{ok:true,reference:envelope.reference}):out(400,{ok:false,code:'BAD_REQUEST'});
@@ -136,4 +144,48 @@ export function createStaffReturnHandler({env=process.env,clock=Date.now,fetcher
   return cross(await transact(b,{env,key,epoch,now,clock,fetcher,grantSig,reference:envelope.reference}));
  };
 }
+// Device registry owner API and signed unlock. Inactive unless explicitly enabled on production.
+export function createStaffDevicesHandler({env=process.env,verifyAdmin=validAdminSession,readOwner=readGithubSession,clock=Date.now,fetcher=fetch,registryStore=openRegistry}={}){
+ return async(req,context)=>{
+  const u=new URL(req.url),from=req.headers.get('origin'),shop=from===origin,ownerOrigin=from===u.origin;
+  const out=(status,body)=>shop?cross(reply(status,body)):reply(status,body);
+  if(!shop&&!ownerOrigin)return reply(403,{ok:false,code:'ORIGIN'});
+  if(u.pathname!=='/api/admin-staff-devices'||!staffCodeProductionAllowed(u.origin,context,env)||env.STAFF_PRICE_PROD_BRIDGE_ENABLED!=='true'||!returnEnabled(env)||!deviceEnabled(env))return out(403,{ok:false,code:'DEVICE_DISABLED'});
+  if(shop&&req.method==='OPTIONS'){
+   if(req.headers.get('access-control-request-method')!=='POST'||(req.headers.get('access-control-request-headers')||'').toLowerCase().trim()!=='content-type')return out(403,{ok:false,code:'ORIGIN'});
+   return new Response(null,{status:204,headers:cors});
+  }
+  if(req.method!=='POST')return out(405,{ok:false,code:'METHOD'});
+  let b;try{b=await read(req,4096);}catch{return out(400,{ok:false,code:'BAD_REQUEST'});}
+  const now=clock(),key=env.STAFF_PRICE_PROD_BRIDGE_KEY,epoch=env.STAFF_PRICE_PROD_EPOCH;
+  if(!hex(key,64)||!hex(epoch,32)||key===env.STAFF_PRICE_PROD_CODE_KEY||key===env.STAFF_PRICE_TEST_BRIDGE_KEY||epoch===env.STAFF_PRICE_TEST_EPOCH)return out(403,{ok:false,code:'DEVICE_DENIED'});
+  try{
+   if(ownerOrigin){
+    if(!sameOrigin(req)||!['','same-origin'].includes(req.headers.get('sec-fetch-site')||'')||!await verifyAdmin(req))return out(401,{ok:false,code:'AUTH'});
+    const owner=await readOwner(req);
+    if(!owner||owner.login!==REPO_OWNER||!Number.isFinite(owner.sessionExp)||owner.sessionExp<=now||(owner.accessExpiresAt!==0&&(!Number.isFinite(owner.accessExpiresAt)||owner.accessExpiresAt<=now)))return out(403,{ok:false,code:'GITHUB_AUTH'});
+    const reg=registry(await registryStore(),clock);
+    if(exact(b,['action'])&&b.action==='list')return out(200,{ok:true,devices:await reg.list()});
+    if(exact(b,['action','publicKey','label','confirm'])&&b.action==='approve'&&b.confirm==='APPROVE BILLING DEVICE')return await reg.approve(b.publicKey,b.label)?out(200,{ok:true}):out(409,{ok:false,code:'DEVICE_DENIED'});
+    if(exact(b,['action','id','confirm'])&&b.action==='revoke'&&b.confirm==='REVOKE BILLING DEVICE')return await reg.revoke(b.id)?out(200,{ok:true}):out(409,{ok:false,code:'DEVICE_DENIED'});
+    return out(400,{ok:false,code:'BAD_REQUEST'});
+   }
+   if(req.headers.has('cookie')||req.headers.has('authorization'))return out(403,{ok:false,code:'ORIGIN'});
+   const reg=registry(await registryStore(),clock);
+   if(exact(b,['action','publicKey','reference','channel'])&&b.action==='challenge'){
+    const c=await issueChallenge({reg,secret:key,epoch,publicKey:b.publicKey,reference:b.reference,channel:b.channel,now});
+    return c?out(200,{ok:true,challenge:c}):out(403,{ok:false,code:'DEVICE_DENIED'});
+   }
+   if(!await consumeProof({reg,secret:key,epoch,body:b,now})||!verifyStaffCode(env.STAFF_PRICE_PROD_CODE_KEY,b.code,now))return out(403,{ok:false,code:'DEVICE_DENIED'});
+   const pk=publicKeyInfo(b.publicKey),id=keyInfo(b.publicKey)?.id;
+   if(!pk||!id||!await reg.status(id))return out(403,{ok:false,code:'DEVICE_DENIED'});
+   const probe=await send(url,signedEnvelope(key,epoch,'staff-price-prod-probe',{actor:REPO_OWNER},now),fetcher);
+   if(probe?.ok!==true||probe.service!=='staff-price-prod'||probe.version!==1)return out(503,{ok:false,code:'REGISTER_UNAVAILABLE'});
+   if(!await reg.status(id))return out(403,{ok:false,code:'DEVICE_DENIED'});
+   const expiresAt=clock()+600000;
+   return out(200,{ok:true,reference:b.reference,expiresAt,grant:approvedGrant(key,epoch,b.channel,b.reference,pk.tag,expiresAt),paymentAvailable:staffPaymentEnabled(env),walkInAvailable:probe.walkInAvailable===true&&staffPaymentEnabled(env)});
+  }catch{return out(503,{ok:false,code:'DEVICE_UNAVAILABLE'});}
+ };
+}
 export default createStaffProductionHandler();
+
