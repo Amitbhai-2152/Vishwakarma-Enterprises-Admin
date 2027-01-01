@@ -29,7 +29,18 @@ function showDiagnostic(code){
 }
 copyError.addEventListener('click',async()=>{if(!visibleCode)return;try{await navigator.clipboard.writeText(visibleCode);copyError.textContent='Copied';}catch{copyError.textContent='Select the error code above';}});
 
-document.querySelector('#back').addEventListener('click',()=>parent?.focus());
+const returnButton=document.querySelector('#back'),returnHint=document.querySelector('#return-hint');
+// Browser focus is advisory. Never close or navigate the authorization window:
+// its in-memory grant and payment ticket are required by the original checkout.
+function returnToCheckout(clicked=false){
+  if(!valid){if(clicked)returnHint.textContent='Open shop mode from the original production checkout.';return;}
+  try{
+    if(parent.closed){returnHint.textContent='The original checkout was closed. Do not start another sale if its outcome is uncertain. Check Orders and Payments first.';return;}
+    parent.focus();
+  }catch{}
+  if(clicked)returnHint.textContent='If you are still on this page, switch to the original checkout tab (or use Alt+Tab for a separate window). Keep this authorization tab open.';
+}
+returnButton.addEventListener('click',()=>returnToCheckout(true));
 if(!valid){status.textContent='Open this window from the production checkout.';}
 else{
   window.addEventListener('message',async e=>{
@@ -41,13 +52,13 @@ else{
       const payload=b.action==='unlock'?{action:'unlock',origin,channel,code:b.code}:b.action==='completeSale'?{action:'completeSale',origin,channel,grant,expiresAt,ticket:paymentTicket,payment:b.payment,confirm:true}:{action:'submit',origin,channel,grant,expiresAt,request:b.request,overrides:b.overrides,...(b.request?.version===4?{walkInPayment:b.walkInPayment}:{})};
       const r=await fetch('/api/admin-staff-production',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       let data;try{data=await r.json();}catch{showDiagnostic('SERVICE_RESPONSE');post({id:b.id,ok:false,code:'RETRY'});return;}
-      if(b.action==='unlock'&&data.ok){grant=data.grant;expiresAt=data.expiresAt;paymentTicket=null;ticketReference=null;status.textContent='Shop mode authorized. Return to checkout; leave this window open.';post({id:b.id,ok:true,paymentAvailable:data.paymentAvailable===true,walkInAvailable:data.walkInAvailable===true});parent.focus();}
+      if(b.action==='unlock'&&data.ok){grant=data.grant;expiresAt=data.expiresAt;paymentTicket=null;ticketReference=null;status.textContent='Shop mode authorized. Return to checkout; leave this window open.';post({id:b.id,ok:true,paymentAvailable:data.paymentAvailable===true,walkInAvailable:data.walkInAvailable===true});returnToCheckout();}
       else if(b.action==='unlock'){grant=null;showDiagnostic(data.code);post({id:b.id,ok:false,code:visibleCode});}
       else if(b.action==='completeSale'){
         status.textContent=data.ok?'Shop sale confirmed and recorded. Return to checkout.':'Payment not acknowledged. Retry the exact same sale; check Orders and Payments before starting a new one.';
-        post({id:b.id,...(data.ok?{ok:true,reference:data.reference,totalPaise:data.totalPaise,paidPaise:data.paidPaise,duePaise:data.duePaise}:{ok:false,code:data.code||'PAYMENT_RETRY'})});parent.focus();
+        post({id:b.id,...(data.ok?{ok:true,reference:data.reference,totalPaise:data.totalPaise,paidPaise:data.paidPaise,duePaise:data.duePaise}:{ok:false,code:data.code||'PAYMENT_RETRY'})});returnToCheckout();
       }
-      else{paymentTicket=data.ok&&typeof data.paymentTicket==='string'?data.paymentTicket:null;ticketReference=paymentTicket?data.reference:null;delete data.paymentTicket;status.textContent=data.ok?'Shop estimate saved. Return to checkout.':'Shop estimate was not confirmed. Return to checkout and retry.';post({id:b.id,...data});parent.focus();}
+      else{paymentTicket=data.ok&&typeof data.paymentTicket==='string'?data.paymentTicket:null;ticketReference=paymentTicket?data.reference:null;delete data.paymentTicket;status.textContent=data.ok?'Shop estimate saved. Return to checkout.':'Shop estimate was not confirmed. Return to checkout and retry.';post({id:b.id,...data});returnToCheckout();}
     }catch{post({id:b.id,ok:false,code:'RETRY'});showDiagnostic('RETRY');}finally{busy=false;}
   });
   post({ready:true});
