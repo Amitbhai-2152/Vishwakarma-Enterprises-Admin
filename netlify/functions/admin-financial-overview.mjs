@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {randomBytes,createHmac} from 'node:crypto';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
 import {checkedReport} from './lib/sales-report.mjs';
@@ -36,4 +37,4 @@ export function createOverviewHandler({env=process.env,verifyAdmin=validAdminSes
   return reply(200,{ok:true,sales,overview,financeStatus:overview?'READY':'UNAVAILABLE',expenses,expensesStatus:expenses?'READY':expenseEnabled?'UNAVAILABLE':'DISABLED',afterRecorded:afterRecorded(overview,expenses)});
  };
 }
-export default createOverviewHandler();
+export default withGithubRenewal(createOverviewHandler());

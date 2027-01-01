@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {randomBytes,createHmac} from 'node:crypto';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
 import {identity,amount} from './lib/payment-model.mjs';
@@ -57,4 +58,4 @@ export function createFinanceHandler({env=process.env,verifyAdmin=validAdminSess
   }catch(e){const code=e?.name==='TimeoutError'||e?.name==='AbortError'?'TIMEOUT':e.message;const safe=['CONFLICT','REQUEST_CONFLICT','FINGERPRINT','SOURCE_SCHEMA','SOURCES_NOT_CONFIGURED','CAPACITY','BUSY','SCHEMA','NOT_BOUND','REPLAY','BAD_REQUEST','DENIED','TIMEOUT','NOT_FOUND'];return fail(['CONFLICT','REQUEST_CONFLICT','FINGERPRINT'].includes(code)?409:502,safe.includes(code)?code:'RESPONSE');}
  };
 }
-export default createFinanceHandler();
+export default withGithubRenewal(createFinanceHandler());

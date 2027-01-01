@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,readCookie,ADMIN_COOKIE,GITHUB_COOKIE,REPO_OWNER} from './lib/session.mjs';
 import {APP,SEGMENT,UUID,actionModel,checkSegment,historyModel,confirmation,makeApproval,verifyApproval,providerPayload} from './lib/notification-model.mjs';
 const SITE='https://leafy-panda-558fad.netlify.app';
@@ -55,4 +56,4 @@ export function createNotificationHandler({env=process.env,verifyAdmin=validAdmi
   }catch(e){const code=['APPROVAL_EXPIRED','CONSENT_UNVERIFIED'].includes(e.message)?e.message:p.action==='send'?'SEND_UNCERTAIN':'PROVIDER';return fail(code==='SEND_UNCERTAIN'||code==='PROVIDER'?502:409,code);}
  };
 }
-export default createNotificationHandler();
+export default withGithubRenewal(createNotificationHandler());

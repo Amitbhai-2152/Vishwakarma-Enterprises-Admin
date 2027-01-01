@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {createHmac,randomBytes} from 'node:crypto';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
 import {catalogRows} from './lib/cost-model.mjs';
@@ -53,4 +54,4 @@ export function createInventoryHandler({env=process.env,verifyAdmin=validAdminSe
   }catch(e){return fail(502,e?.name==='TimeoutError'?'TIMEOUT':'BRIDGE_RESPONSE');}
  };
 }
-export default createInventoryHandler();
+export default withGithubRenewal(createInventoryHandler());

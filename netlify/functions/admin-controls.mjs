@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {approvedTestWorkspace} from './lib/test-workspace.mjs';
 import {jsonResponse, validAdminSession, readGithubSession, sameOrigin, REPO_OWNER} from './lib/session.mjs';
 import {normalizePublic,exact,validSha} from '../../control-publish-model.mjs';
@@ -79,5 +80,4 @@ export function createHandler({env=process.env,fetcher=fetch,verify=validAdminSe
    return fail(502,'UNCONFIRMED','Settings access was not confirmed. Reload before retrying.');
  }
 };}
-export default createHandler();
-
+export default withGithubRenewal(createHandler());

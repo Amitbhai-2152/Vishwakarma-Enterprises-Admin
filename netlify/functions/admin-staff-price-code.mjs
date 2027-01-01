@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
 import {currentStaffCode} from './lib/staff-price-code.mjs';
 export const config={path:'/api/admin-staff-price-code',method:['POST'],rateLimit:{windowLimit:12,windowSize:60,aggregateBy:['ip','domain']}};
@@ -32,4 +33,4 @@ export function createStaffCodeHandler({env=process.env,verifyAdmin=validAdminSe
     catch{return reply(503,{ok:false,code:'UNCONFIGURED'});}
   };
 }
-export default createStaffCodeHandler();
+export default withGithubRenewal(createStaffCodeHandler());

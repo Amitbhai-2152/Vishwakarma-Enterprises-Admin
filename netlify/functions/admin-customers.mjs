@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {financeAction,reconcileFinance,financeView,financeHistory} from './lib/customer-finance.mjs';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
 import {sendPaymentBridge} from './admin-payments.mjs';
@@ -50,4 +51,4 @@ export function createCustomerHandler({env=process.env,verifyAdmin=validAdminSes
   }catch(e){if(e?.message==='CONFLICT')return fail(409,'DUPLICATE_CONTACT');if(e?.message==='STALE')return fail(409,'STALE');return fail(e?.message==='BAD_REQUEST'?503:e?.message==='NOT_FOUND'?404:502,e?.message==='BAD_REQUEST'?'BRIDGE_UPGRADE_REQUIRED':e?.message==='NOT_FOUND'?'NOT_FOUND':'READ_FAILED');}
  };
 }
-export default createCustomerHandler();
+export default withGithubRenewal(createCustomerHandler());

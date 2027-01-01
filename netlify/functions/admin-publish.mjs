@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {
   jsonResponse,
   makeGithubCookie,
@@ -428,7 +429,7 @@ async function publishCommit(session, products, images, baseSha) {
     uploadedImageCount: imageEntries.length
   };
 }
-export default async request => {
+export default withGithubRenewal(async request => {
   if (request.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed." }, 405, { Allow: "POST" });
   if (!sameOrigin(request)) return jsonResponse({ ok: false, error: "Request origin is not allowed." }, 403);
   if (!(await validAdminSession(request))) {
@@ -493,4 +494,4 @@ export default async request => {
     const status = error.status === 409 ? 409 : error.status === 401 ? 401 : 400;
     return jsonResponse({ ok: false, error: error.message || "Publishing failed." }, status, sessionHeaders);
   }
-};
+});
