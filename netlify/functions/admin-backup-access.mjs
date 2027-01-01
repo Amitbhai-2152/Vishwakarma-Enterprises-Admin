@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
 const SITE='https://leafy-panda-558fad.netlify.app';
 export const config={path:'/api/admin-backup-access',method:['POST'],rateLimit:{windowLimit:30,windowSize:60,aggregateBy:['ip','domain']}};
@@ -18,4 +19,4 @@ export function createBackupAccess({env=process.env,verifyAdmin=validAdminSessio
   return reply(200,{ok:true});
  };
 }
-export default createBackupAccess();
+export default withGithubRenewal(createBackupAccess());

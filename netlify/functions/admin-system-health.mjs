@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
 import {createOrdersHandler} from './admin-orders.mjs';
 import {createHandler as createComplaintsHandler} from './admin-complaints.mjs';
@@ -92,4 +93,4 @@ export function createHealthHandler({env=process.env,verifyAdmin=validAdminSessi
   return reply(200,{ok:true,check:id,...status,checkedAt:new Date(clock()).toISOString()});
  };
 }
-export default createHealthHandler();
+export default withGithubRenewal(createHealthHandler());

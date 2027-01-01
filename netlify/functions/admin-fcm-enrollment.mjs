@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {randomBytes} from 'node:crypto';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,readCookie,ADMIN_COOKIE,GITHUB_COOKIE,REPO_OWNER} from './lib/session.mjs';
 import {configFrom,approve,verify,accessToken,PROJECT} from './lib/fcm-pilot-sender.mjs';
@@ -90,4 +91,4 @@ export function createEnrollmentAdmin({env=process.env,verifyAdmin=validAdminSes
   }catch{return fail(502,'SEND_UNCERTAIN');} // no automatic replay; proof can still arrive after timeout.
  };
 }
-export default createEnrollmentAdmin();
+export default withGithubRenewal(createEnrollmentAdmin());

@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {randomBytes,createHmac} from 'node:crypto';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
 import {action,entry,report} from './lib/expense-model.mjs';
@@ -34,4 +35,4 @@ export function createExpensesHandler({env=process.env,verifyAdmin=validAdminSes
   }catch(e){const code=e?.name==='TimeoutError'||e?.name==='AbortError'?'TIMEOUT':e.message;return fail(['REQUEST_CONFLICT','TARGET'].includes(code)?409:502,['DENIED','HTTP','RESPONSE','TIMEOUT','BUSY','SCHEMA','NOT_BOUND','CAPACITY','REPLAY','REQUEST_CONFLICT','TARGET','BAD_REQUEST'].includes(code)?code:'RESPONSE');}
  };
 }
-export default createExpensesHandler();
+export default withGithubRenewal(createExpensesHandler());

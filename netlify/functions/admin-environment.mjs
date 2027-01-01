@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {jsonResponse,sameOrigin,validAdminSession} from './lib/session.mjs';
 import {approvedTestWorkspace} from './lib/test-workspace.mjs';
 import orders from './admin-orders.mjs';
@@ -45,4 +46,4 @@ export function createHandler({env=process.env,verify=validAdminSession,handlers
   }catch{return reply(200,{ok:false,mode:prod?'PRODUCTION':'TEST',code:'UNAVAILABLE'})}
  };
 }
-export default createHandler();
+export default withGithubRenewal(createHandler());

@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,readCookie,ADMIN_COOKIE,GITHUB_COOKIE,REPO_OWNER} from './lib/session.mjs';
 import {configFrom,parseAction,approve,verify,accessToken,sendOwner} from './lib/fcm-pilot-sender.mjs';
 const SITE='https://leafy-panda-558fad.netlify.app';
@@ -48,4 +49,4 @@ export function createFcmHandler({env=process.env,verifyAdmin=validAdminSession,
   return state==='accepted'?reply(200,{ok:true,state}):fail(state==='unregistered'?409:502,state==='unregistered'?'UNREGISTERED':'SEND_UNCERTAIN');
  };
 }
-export default createFcmHandler();
+export default withGithubRenewal(createFcmHandler());

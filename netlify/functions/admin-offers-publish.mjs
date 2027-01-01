@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {
   jsonResponse, makeGithubCookie, readGithubSession, sameOrigin,
   validAdminSession, clearGithubCookie, REPO_OWNER
@@ -131,4 +132,4 @@ export function createOfferHandler(deps={}) {
     }
   };
 }
-export default createOfferHandler();
+export default withGithubRenewal(createOfferHandler());

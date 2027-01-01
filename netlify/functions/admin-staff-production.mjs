@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {deviceEnabled,openRegistry,registry,keyInfo,issueChallenge,consumeProof} from './lib/staff-approved-device.mjs';
 import {staffPaymentEnabled,cleanInitialPayment,ticketForRegistration,readPaymentTicket,recordStaffInitialPayment} from './lib/staff-payment.mjs';
 import {createHmac,randomBytes,timingSafeEqual,createPublicKey,verify as verifySignature} from 'node:crypto';
@@ -187,5 +188,4 @@ export function createStaffDevicesHandler({env=process.env,verifyAdmin=validAdmi
   }catch{return out(503,{ok:false,code:'DEVICE_UNAVAILABLE'});}
  };
 }
-export default createStaffProductionHandler();
-
+export default withGithubRenewal(createStaffProductionHandler());

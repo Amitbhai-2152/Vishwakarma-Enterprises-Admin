@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
 const SITE='https://leafy-panda-558fad.netlify.app';
 const API='https://api.github.com/repos/Amitbhai-2152/Vishwakarma-Enterprises-Admin/actions/workflows/public-health-monitor.yml';
@@ -40,4 +41,4 @@ export function createMonitorStatus({env=process.env,verifyAdmin=validAdminSessi
   }catch{return reply(502,{ok:false,code:'UNAVAILABLE'});}
  };
 }
-export default createMonitorStatus();
+export default withGithubRenewal(createMonitorStatus());

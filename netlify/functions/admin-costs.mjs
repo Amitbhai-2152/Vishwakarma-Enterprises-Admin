@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {createHmac,randomBytes} from 'node:crypto';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
 import {action,catalogRows,checkedEvent,checkedEvents,variantKey} from './lib/cost-model.mjs';
@@ -39,4 +40,4 @@ export function createCostHandler({env=process.env,verifyAdmin=validAdminSession
   }catch(e){return fail(502,e?.name==='TimeoutError'?'TIMEOUT':'BRIDGE_RESPONSE');}
  };
 }
-export default createCostHandler();
+export default withGithubRenewal(createCostHandler());

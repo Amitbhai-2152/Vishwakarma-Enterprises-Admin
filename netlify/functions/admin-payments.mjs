@@ -1,3 +1,4 @@
+import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {randomBytes,createHmac} from 'node:crypto';
 import {jsonResponse,sameOrigin,validAdminSession,readGithubSession,REPO_OWNER} from './lib/session.mjs';
 import {clientAction,verifiedOrder,checkedSummary,checkedEntry,paymentState,orderKey,MAX,reminderMobile} from './lib/payment-model.mjs';
@@ -58,4 +59,4 @@ export function createPaymentsHandler({env=process.env,verifyAdmin=validAdminSes
  };
 }
 export {send as sendPaymentBridge};
-export default createPaymentsHandler();
+export default withGithubRenewal(createPaymentsHandler());
