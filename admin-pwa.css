@@ -1,0 +1,21 @@
+/* Private Admin app entry only; no existing editor or workspace styles are overridden. */
+.ve-admin-install[hidden],.ve-admin-install [hidden]{display:none!important}
+.ve-admin-install{box-sizing:border-box;max-width:1366px;margin:18px auto 0;padding:15px 18px;border:1px solid #d9e0e8;border-radius:18px;background:linear-gradient(105deg,#fff,#f2f5f9);color:#18283a;font:inherit;box-shadow:0 9px 25px #1726380c}
+.ve-workarea>.ve-admin-install{margin-inline:clamp(12px,3.1vw,42px)}
+.ve-admin-install-main{display:flex;gap:14px;align-items:center;min-width:0}
+.ve-admin-install-logo{flex:none;object-fit:contain;padding:4px;width:56px;height:56px;border-radius:15px;background:#fff;border:1px solid #dfe5eb;box-sizing:border-box}
+.ve-admin-install-copy{flex:1;min-width:0}
+.ve-admin-install h2{margin:0!important;font-size:17px;font-weight:750;line-height:1.35;color:inherit}
+.ve-admin-install p{margin:3px 0 0!important;font-size:13px;line-height:1.5;color:#526378}
+.ve-admin-install-button{display:inline-flex;gap:8px;align-items:center;justify-content:center;flex:none;min-height:46px;padding:10px 16px;border:1px solid #314762;border-radius:12px;background:#172638;color:#fff;font:700 14px/1.3 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.ve-admin-install-button:hover:not(:disabled){background:#294767}
+.ve-admin-install-button:focus-visible{outline:3px solid #b88c52;outline-offset:3px}
+.ve-admin-install-button:disabled{opacity:.68;cursor:default}
+.ve-admin-install .ve-admin-install-status{padding-top:10px;margin-top:10px!important;border-top:1px solid #d9e0e8}
+html[data-ve-theme=dark] .ve-admin-install{background:linear-gradient(115deg,#202e40,#182432);color:#f3f6fb;border-color:#3f5065}
+html[data-ve-theme=dark] .ve-admin-install p{color:#c5cfdd}
+html[data-ve-theme=dark] .ve-admin-install .ve-admin-install-status{border-color:#3f5065}
+html[data-ve-theme=dark] .ve-admin-install-button{background:#e9c777;color:#172638;border-color:#e9c777}
+.login-card .ve-admin-install{margin-top:20px;margin-inline:0;box-shadow:none}
+@media(max-width:520px){.ve-admin-install{padding:12px;border-radius:15px}.ve-admin-install-main{flex-wrap:wrap;gap:10px}.ve-admin-install-logo{width:48px;height:48px}.ve-admin-install-copy{flex:1;min-width:120px}.ve-admin-install-button{width:100%}.ve-admin-install h2{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.ve-admin-install{animation:ve-install-enter .28s ease-out both}.ve-admin-install-button{transition:background .18s,transform .18s}.ve-admin-install-button:active:not(:disabled){transform:scale(.98)}@keyframes ve-install-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
