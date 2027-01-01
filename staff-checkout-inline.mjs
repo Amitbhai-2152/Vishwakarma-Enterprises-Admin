@@ -64,7 +64,7 @@ export function createInlineStaffHandoff({transport,clock=Date.now,random=nonce}
 export function createProductionInlineHandoff(page=globalThis.location){
   const transport=async body=>{
     if(page?.origin!==ADMIN||page.pathname!=='/staff-checkout.html')return fail('STAFF_DISABLED');
-    const r=await fetch('/api/admin-staff-production',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
+    const r=await fetch('/api/admin-staff-inline',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
     const d=await r.json();return r.ok||d?.ok===false?d:fail('RETRY');
   };
   return createInlineStaffHandoff({transport});
