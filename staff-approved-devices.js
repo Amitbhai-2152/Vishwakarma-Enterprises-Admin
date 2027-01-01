@@ -10,9 +10,9 @@ const messages={DEVICE_DISABLED:'Approved billing devices are not activated here
 async function refresh(){
  if(busy)return;reset();ready=false;controls.hidden=true;lock(true);
  try{const d=await api({action:'list'});list.replaceChildren();
- for(const x of d.devices){const li=document.createElement('li');li.textContent=x.label+' · '+x.state+' · '+x.id.slice(-8)+' ';
-  if(x.state==='approved'){const b=document.createElement('button');b.type='button';b.textContent='Revoke';b.addEventListener('click',async()=>{if(busy||!ready||!window.confirm('Revoke '+x.label+'? This blocks new staff authorization on that device.'))return;lock(true);try{await api({action:'revoke',id:x.id,confirm:'REVOKE BILLING DEVICE'});}catch(e){status.textContent=messages[e.message]||messages.DEVICE_UNAVAILABLE;}finally{lock(false);await refresh();}});li.append(b);}list.append(li);}
- ready=true;controls.hidden=false;status.textContent=d.devices.length?'Device list loaded.':'No devices approved.';
+ for(const x of d.devices){const li=document.createElement('li');li.className='bd-row';const info=document.createElement('div');info.className='bd-row-info';const name=document.createElement('strong');name.textContent=x.label;const meta=document.createElement('small');meta.textContent='Device ending '+x.id.slice(-8);const state=document.createElement('span');state.className='bd-state';state.dataset.state=x.state==='approved'?'approved':'revoked';state.textContent=x.state==='approved'?'Approved':'Revoked';info.append(name,meta,state);li.append(info);
+  if(x.state==='approved'){const b=document.createElement('button');b.type='button';b.className='bd-revoke';b.textContent='Revoke';b.setAttribute('aria-label','Revoke '+x.label);b.addEventListener('click',async()=>{if(busy||!ready||!window.confirm('Revoke '+x.label+'? This blocks new staff authorization on that device.'))return;lock(true);try{await api({action:'revoke',id:x.id,confirm:'REVOKE BILLING DEVICE'});}catch(e){status.textContent=messages[e.message]||messages.DEVICE_UNAVAILABLE;}finally{lock(false);await refresh();}});li.append(b);}list.append(li);}
+ ready=true;controls.hidden=false;status.textContent=d.devices.length?d.devices.filter(x=>x.state==='approved').length+' approved · '+d.devices.filter(x=>x.state==='revoked').length+' revoked':'No devices approved.';
  }catch(e){status.textContent=messages[e.message]||messages.DEVICE_UNAVAILABLE;}finally{lock(false);}
 }
 for(const id of ['label','pairing'])$(id).addEventListener('input',reset);
@@ -22,3 +22,4 @@ $('review').addEventListener('click',async()=>{if(busy||!ready)return;reset();tr
  }catch{status.textContent='Enter a valid pairing key and device name.';}});
 $('approve').addEventListener('click',async()=>{if(!review||busy||!ready)return;const selected=review;reset();lock(true);try{await api({action:'approve',...selected,confirm:'APPROVE BILLING DEVICE'});$('pairing').value='';$('label').value='';}catch(e){status.textContent=messages[e.message]||messages.DEVICE_UNAVAILABLE;}finally{lock(false);await refresh();}});
 $('refresh').addEventListener('click',refresh);document.getElementById('billing-devices').addEventListener('toggle',e=>{if(e.target.open)void refresh();});
+
