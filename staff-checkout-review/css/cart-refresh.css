@@ -1,0 +1,248 @@
+/* Phase 23A: My list screen only. Print and the independent PDF renderer retain their layouts. */
+
+.cart-intro,.cart-draft-terms{display:none}
+@media screen{
+.ve-bill{--ink:#30232b;--muted:#5a4b53;--blue:#782c46;--edge:#e5d8cb;--p:clamp(19px,3vw,30px);font:500 17px/1.65 "Noto Sans Devanagari","Nirmala UI",system-ui,sans-serif;background:radial-gradient(ellipse at 0 0,#eed9c0 0,transparent 520px),#faf4ea;color:var(--ink);font-variant-numeric:tabular-nums}
+.ve-bill .shell{width:min(1160px,calc(100% - 40px))}
+.ve-bill .bar{background:#fffdfa;border-color:#e5d5c8;box-shadow:0 2px 14px #4825320a}
+.ve-bill .bar .shell{min-height:66px;gap:10px}
+.ve-bill .bar a,.ve-bill #locale{font-size:15px;font-weight:750;color:#6c2941}
+.ve-bill #locale,.ve-bill #my-orders{border:1px solid #dfc9bc;background:#fffaf3;border-radius:12px;padding:9px 12px}
+.ve-bill h1,.ve-bill h2{font-family:"VE Eczar","Noto Sans Devanagari","Nirmala UI",system-ui,sans-serif;font-weight:700;letter-spacing:normal}
+.ve-bill .cart-intro{display:flex;align-items:center;justify-content:space-between;padding:27px 0 15px}
+.ve-bill .cart-intro h1{font-size:clamp(34px,5vw,46px);line-height:1.4;color:#542038}
+.ve-bill .cart-intro p{font-size:17px;font-weight:550;color:var(--muted)}
+.ve-bill #steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#fffdf8;border:1px solid #e3d3c4;border-radius:18px;padding:12px;margin:0 0 22px;font-size:16px;line-height:1.45;color:#6b5b61;box-shadow:0 4px 16px #4825320a}
+.ve-bill #steps:empty{display:none}
+.ve-bill #steps>div:not(.empty){position:relative;display:flex;align-items:center;gap:7px;padding:12px 9px;border-radius:11px;min-width:0;justify-content:center;text-align:center;font-weight:700}
+.ve-bill #steps>div+div:before{content:none}
+.ve-bill #steps span{width:32px;height:32px;flex-shrink:0;margin:0;background:#eee5d9;color:#6d5647;font-weight:750}
+.ve-bill #steps .on{color:#215941}
+.ve-bill #steps .on span{background:#e3f1e6;color:#215941}
+.ve-bill #steps [aria-current]{background:#f4e3d3;color:#66243d}
+.ve-bill #steps [aria-current] span{background:#713048;color:white;box-shadow:none}
+.ve-bill #steps svg{width:18px;height:18px}
+.ve-bill #steps .empty{grid-column:1/-1;display:grid;justify-items:center;text-align:center;gap:12px;padding:38px 18px;color:var(--ink)}
+.ve-bill .empty h2{font-size:28px;color:#542038}
+.ve-bill .empty p{max-width:400px;font-size:16px;color:var(--muted)}
+.ve-bill .empty .primary{max-width:300px}
+.ve-bill .cart-empty-art{display:grid;place-items:center;background:#f3e6d4;border:1px solid #e6d1b6;border-radius:26px;width:130px;height:115px}
+.ve-bill .cart-empty-art .illustration{max-width:95%;width:105px}
+.ve-bill #alerts:not(:empty){background:#fff3d9;border:1px solid #e6c992;color:#76460f;font-size:16px;font-weight:650}
+.ve-bill #desk{grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:22px}
+.ve-bill #paper,.ve-bill #actions section{background:#fffefa;border:1px solid #e0cbbb;border-radius:22px;box-shadow:0 10px 28px #542b2510}
+.ve-bill #paper:after{display:none}
+.ve-bill .mast{background:linear-gradient(120deg,#462036 0%,#703047 67%,#8b4a47 100%);border-radius:21px 21px 0 0;border-bottom:4px solid #deb16d;padding:24px var(--p);min-height:130px}
+.ve-bill .mast .brand{max-width:88%;gap:0}
+.ve-bill .mast .brand img{height:64px;width:64px;margin-right:13px;background:#fffdf6}
+.ve-bill .mast h1{font-size:clamp(23px,3vw,31px);line-height:1.4;color:#fff9f0}
+.ve-bill .mast .proprietor{color:#f8dca9;font-size:14px}
+.ve-bill .mast .shop-address,.ve-bill .mast a{color:#fff4e7;font-size:14px}
+.ve-bill .storefront{opacity:.22;color:#f5d6ab}
+.ve-bill .meta{padding:23px 0;align-items:flex-start}
+.ve-bill #paper .meta h2{font-size:28px;letter-spacing:normal;color:#542038}
+.ve-bill .meta span{font-size:15px;font-weight:550;line-height:1.5}
+.ve-bill .meta .estimate-status{color:#754811;background:#fff0d3;border-color:#ead0a2;border-radius:999px;padding:5px 10px;font-size:14px;font-weight:700}
+.ve-bill .number{border:1px solid #ebd9c4;background:#fcf5e9;border-radius:13px;padding:10px 12px;max-width:55%}
+.ve-bill .number .number-label{font-size:14px;color:#665151;letter-spacing:normal}
+.ve-bill .number b{font-size:clamp(15px,1.6vw,19px);letter-spacing:0;color:#632b40;white-space:normal;overflow-wrap:anywhere}
+.ve-bill .copy-number{background:#f3e5d4;border-color:#dfc7ad;color:#713048}
+.ve-bill .buyer{background:#edf7ef;border:1px solid #c9e0cd;color:#215941}
+.ve-bill .heads{background:#f1e5d7;color:#5d4034;font-size:15px;padding:12px 8px}
+.ve-bill .line:not(.heads){border-color:#eee3d7;padding:18px 0}
+.ve-bill .line .serial{font-size:14px;color:#6b5b61}
+.ve-bill .item strong{font-size:18px;font-weight:750;line-height:1.5}
+.ve-bill .item small{font-size:15px;font-weight:500;color:var(--muted)}
+.ve-bill .line .rate,.ve-bill .line .count{font-size:15px;font-weight:600;color:var(--muted)}
+.ve-bill .amount{font-size:18px;font-weight:800;color:#542038}
+.ve-bill .warning.amount{font-size:15px;color:#8b431a;font-weight:700}
+.ve-bill .adjust{margin-top:10px}
+.ve-bill .adjust>button{color:#9c3543;background:#fff5f3;border:1px solid #f1d6cf;border-radius:10px;padding:7px 13px;font-size:15px;font-weight:700;min-height:44px}
+.ve-bill .stepper{border:1px solid #dbc5b4;border-radius:12px;overflow:hidden;background:#fcf4e9}
+.ve-bill .stepper button{width:46px;min-height:46px;color:#6e2b43;background:#fcf4e9;font-weight:800;border-radius:0}
+.ve-bill .stepper button:hover:enabled{background:#ecd8c1;color:#572038}
+.ve-bill .stepper input{font-size:18px;width:54px;border-color:#e3d4c5;font-weight:750}
+.ve-bill #paper .summary{padding:22px 0}
+.ve-bill #paper .sum{background:linear-gradient(125deg,#542038,#7b3048);border-color:#542038;color:#fff7ef;border-radius:15px;padding:16px 18px;gap:10px}
+.ve-bill #paper .sum strong{color:white;font-size:clamp(25px,3.7vw,33px);font-weight:800;letter-spacing:0;min-width:0}
+.ve-bill #paper .sum b{font-size:17px;font-weight:750}
+.ve-bill #paper .mrp-before{background:#f6efe5;color:#5a4b53;border-color:#e7dacb;padding:11px 14px}
+.ve-bill #paper .mrp-before strong{font-size:21px;color:#542038}
+.ve-bill .discount-row{background:#edf7ef;color:#215941;border-color:#c6e0cd;font-size:15px}
+.ve-bill .net-row{background:linear-gradient(130deg,#e8f5e9,#d7ecdd);border-color:#bddac5;color:#174c36;border-radius:14px}
+.ve-bill .net-row strong{font-size:clamp(25px,3.5vw,33px);letter-spacing:0}
+.ve-bill .net-row small{font-size:14px;color:#215941}
+.ve-bill .charge-row{background:#f6eee3;color:#604c43;border-radius:11px;font-size:16px}
+.ve-bill .final-row{background:#552039;color:#fff4e7;border-color:#552039;padding:15px}
+.ve-bill .final-row b{color:#fff9ef;font-size:20px;line-height:1.45}
+.ve-bill[data-stage="0"] .estimate-terms,.ve-bill[data-stage="1"] .estimate-terms{display:none}
+.ve-bill .cart-draft-terms{display:block;margin-top:14px;font-size:15px;font-weight:650}
+.ve-bill .cart-draft-terms a{color:#6c2941;text-decoration:underline;text-underline-offset:3px}
+.ve-bill .estimate-terms{background:#faf5ed;border-color:#e8dbcc;padding:16px;margin-top:22px}
+.ve-bill .estimate-terms h3{font-size:17px;color:#542038}
+.ve-bill .estimate-terms ol{font-size:15px;color:#5a4b53}
+.ve-bill .estimate-terms li::marker{color:#785125}
+.ve-bill .stamp{font-size:14px;color:var(--muted)}
+.ve-bill .stamp b{color:#542038}
+.ve-bill #actions section{padding:23px;border-top:4px solid #b87b40}
+.ve-bill[data-stage="1"] #actions section{border-top-color:#92475e}
+.ve-bill[data-stage="2"] #actions section{border-top-color:#337957}
+.ve-bill .intro{gap:10px}
+.ve-bill .kicker{font-size:14px;color:#81552d;font-weight:750}
+.ve-bill #desk #actions h2{font-size:27px;line-height:1.4;color:#542038}
+.ve-bill #actions p{font-size:16px;font-weight:500;line-height:1.65;margin-bottom:14px}
+.ve-bill #actions .draft-export-note,.ve-bill #actions .form-privacy{font-size:14px}
+.ve-bill .illustration{width:90px;flex-shrink:0;max-width:34%}
+.ve-bill .primary{background:linear-gradient(120deg,#542038,#86334e);color:#fff;border:1px solid #713048;min-height:56px;font-size:17px;font-weight:750;line-height:1.45;border-radius:13px;box-shadow:0 6px 14px #54203820}
+.ve-bill .primary:hover:enabled{background:#67263f}
+.ve-bill .primary:disabled{opacity:.65;box-shadow:none}
+.ve-bill .plain,.ve-bill .help{min-height:52px;color:#682b41;background:#fffdfa;border:1px solid #e0cabb;font-size:16px;font-weight:700;line-height:1.45;border-radius:13px}
+.ve-bill .plain:hover,.ve-bill .help:hover{background:#f8e8d9}
+.ve-bill .help{margin-top:12px;color:#235b41;background:#eef7ee;border-color:#c7dfcd}
+.ve-bill #actions .send{background:linear-gradient(115deg,#175a40,#087048);border-color:#175a40;font-size:17px;min-height:60px}
+.ve-bill .accept-price{background:#1b6548;border-color:#1b6548}
+.ve-bill .choice{border-radius:15px;background:#fffefa;border-color:#dfcfc1;font-size:16px;font-weight:750;min-height:66px;gap:9px}
+.ve-bill .choice svg{margin-right:5px;color:#85502d}
+.ve-bill .choice input{accent-color:#783048;flex-shrink:0}
+.ve-bill .choice:has(:checked){background:#f8e9db;color:#62283e;border-color:#a05a70;box-shadow:0 0 0 1px #a05a70}
+.ve-bill .choice:focus-within{outline:2px solid #b47a2c;outline-offset:2px}
+.ve-bill .contact-fields h3{font-size:19px;color:#542038}
+.ve-bill #delivery .contact-fields label,.ve-bill #delivery label{font-size:16px;font-weight:700}
+.ve-bill #delivery .contact-fields input,.ve-bill #delivery textarea{border-color:#d8c4b5;min-height:52px;font-size:16px;border-radius:12px}
+.ve-bill #delivery input:focus-visible,.ve-bill #delivery textarea:focus-visible{outline-color:#9c5972}
+.ve-bill .field-hint,.ve-bill .field-error,.ve-bill #actions .required-hint{font-size:14px;line-height:1.5}
+.ve-bill #delivery .delivery-location{background:#faf3e8;border-color:#e2cdb6}
+.ve-bill .delivery-location-head{color:#6c3b29}
+.ve-bill .delivery-location-head>svg{background:#f1dfc6;color:#825229}
+.ve-bill .delivery-location-head strong,.ve-bill .delivery-fee-note strong{font-size:16px}
+.ve-bill .delivery-location-head small,.ve-bill .delivery-fee-note small{font-size:14px}
+.ve-bill .delivery-fee-note{background:#eaf5eb;border-color:#c6decb;color:#215941}
+.ve-bill .offer-panel{background:#f1f7ed;border-color:#c8dfc8;border-radius:15px}
+.ve-bill .offer-title h3{font-size:18px}.ve-bill .offer-title small,.ve-bill .offer-feedback,.ve-bill .offer-remove,.ve-bill .public-offer-card small{font-size:14px}
+.ve-bill .public-offer-card button{font-size:14px}.ve-bill .public-offers summary{font-size:15px}
+.ve-bill .new-list{font-size:15px;color:#803b50}
+.ve-bill .exports .plain:first-child{background:#f6e9d9;border-color:#e0c9af}
+.ve-bill .register-panel,.ve-bill .tracking-panel{border-radius:15px}
+.ve-bill .tracking-panel .primary{background:#205e43;border-color:#205e43}
+.ve-bill .cart-review-note{padding:12px 15px;margin:15px 0 0;background:#fff1d3;border:1px solid #e7c88d;border-radius:12px;color:#71430f;font-size:15px}
+.ve-bill .cart-review-note a{text-decoration:underline}
+}
+@media screen and (max-width:930px){.ve-bill #desk{grid-template-columns:minmax(0,1fr);gap:23px}.ve-bill.below #jump:not([hidden]){background:linear-gradient(115deg,#542038,#82334c);font-size:16px;min-height:54px;width:min(93%,380px);box-shadow:0 6px 20px #54203838}.ve-bill #actions{scroll-margin-top:16px}}
+@media screen and (max-width:570px){
+.ve-bill{--p:15px;font-size:16px}
+.ve-bill .shell{width:calc(100% - 24px)}
+.ve-bill .bar .shell{min-height:58px}
+.ve-bill .bar a,.ve-bill #locale,.ve-bill #my-orders{font-size:14px}
+.ve-bill #locale,.ve-bill #my-orders{padding:8px 9px}
+.ve-bill .cart-intro{padding:19px 0 12px}
+.ve-bill .cart-intro h1{font-size:35px}.ve-bill .cart-intro p{font-size:16px}
+.ve-bill #steps{padding:7px;gap:4px;margin-bottom:15px}
+.ve-bill #steps>div:not(.empty){flex-direction:column;gap:5px;font-size:14px;padding:9px 3px}
+.ve-bill #steps span{width:30px;height:30px}
+.ve-bill .mast{padding:18px var(--p);min-height:112px}
+.ve-bill .mast .brand{max-width:100%}.ve-bill .mast .brand img{width:49px;height:49px;margin-right:10px}
+.ve-bill .mast h1{font-size:23px}.ve-bill .mast .shop-address,.ve-bill .mast .proprietor,.ve-bill .mast a{font-size:14px}
+.ve-bill #paper .meta h2{font-size:25px}
+.ve-bill .number{max-width:none}
+.ve-bill .meta{padding:17px 0;gap:12px}
+.ve-bill #paper .line:not(.heads){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(72px,auto);grid-template-areas:"item item item" "count rate amount" "adjust adjust adjust";gap:7px;padding:15px 11px;margin:0 0 10px;background:#fffdf9;border:1px solid #e9ddcf;border-radius:14px}
+.ve-bill .item{padding:0}
+.ve-bill .item strong{font-size:18px}.ve-bill .item small{font-size:14px}
+.ve-bill #paper .line .amount{max-width:none;min-width:0;align-self:center}
+.ve-bill .line .count,.ve-bill .line .rate{font-size:14px;align-self:center}
+.ve-bill .adjust{border-top:1px solid #eee3d7;padding-top:10px;margin-top:2px}
+.ve-bill .stepper input{width:49px}
+.ve-bill #paper .sum{padding:13px 12px}
+.ve-bill #paper .sum strong{font-size:26px}
+.ve-bill #paper .sum b{font-size:16px}
+.ve-bill .final-row b{font-size:18px}
+.ve-bill .estimate-terms ol{font-size:14px}
+.ve-bill #actions section{padding:17px}
+.ve-bill #desk #actions h2{font-size:25px}
+.ve-bill #actions .primary,.ve-bill #actions .plain{min-height:54px}
+.ve-bill .exports .plain{font-size:15px}
+.ve-bill .stamp{font-size:14px}
+}
+@media screen and (max-width:355px){.ve-bill .shell{width:calc(100% - 16px)}.ve-bill{--p:11px}.ve-bill .mast h1{font-size:21px}.ve-bill .bar a,.ve-bill #locale,.ve-bill #my-orders{font-size:13px}.ve-bill .stepper button{width:44px}.ve-bill #paper .line:not(.heads){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(65px,auto)}.ve-bill .amount{font-size:16px}.ve-bill .estimate-terms{padding:12px}}
+@media screen and (prefers-reduced-motion:no-preference){
+.ve-bill .primary,.ve-bill .plain,.ve-bill .stepper button,.ve-bill .choice,.ve-bill .adjust>button{transition:transform .16s ease,background-color .18s ease,border-color .18s ease}
+.ve-bill .adjust>button:active,.ve-bill .choice:active{transform:scale(.985)}
+.ve-bill .enter #actions section,.ve-bill .enter .buyer{animation:cart-rise .4s cubic-bezier(.16,1,.3,1) both}
+.ve-bill .enter .storefront{animation:none}
+.ve-bill #steps.progress [aria-current]{animation:cart-step .35s ease-out both}
+.ve-bill .updated{animation:cart-total .32s ease-out both}
+@keyframes cart-rise{from{opacity:.75;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes cart-step{from{opacity:.7;transform:translateY(3px)}to{opacity:1;transform:none}}
+@keyframes cart-total{from{transform:translateY(3px);opacity:.8}to{transform:none;opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){.ve-bill *,.ve-bill *::before,.ve-bill *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Compact A4 estimate — separate from the on-screen checkout, ink-friendly. */
+@page{size:A4;margin:10mm 11mm}
+@media print{
+ .ve-bill{font:10pt/1.35 "Noto Sans Devanagari","Nirmala UI",Arial,sans-serif;margin:0;padding:0!important;color:#30232b!important}
+ .ve-bill .shell,.ve-bill #desk,.ve-bill #paper{display:block;width:100%;max-width:none;margin:0;padding:0;border:0;border-radius:0}
+ .ve-bill #desk[hidden]{display:none!important}
+ .ve-bill #store-announcement,.ve-bill .cart-review-note,.ve-bill .cart-intro,.ve-bill .cart-draft-terms,.ve-bill #steps,.ve-bill #actions,.ve-bill #jump,.ve-bill .bar,.ve-bill .ve-bottom-nav,.ve-bill .copy-number,.ve-bill .adjust{display:none!important}
+ .ve-bill .mast{position:relative;display:block;isolation:isolate;overflow:visible;margin:0;padding:4mm 0 3mm;border-top:1.4pt solid #542038;border-bottom:.7pt solid #542038;border-radius:0;min-height:30mm;break-inside:avoid;break-after:avoid}
+ .ve-bill .mast .brand{position:relative;z-index:1;max-width:75%;align-items:center}
+ .ve-bill .mast .brand img{width:19mm;height:19mm;margin-right:3mm;padding:0}
+ .ve-bill .mast h1{font-size:18pt;line-height:1.28;letter-spacing:0}
+ .ve-bill .mast p,.ve-bill .mast a,.ve-bill .mast .proprietor,.ve-bill .mast .shop-address{font-size:9pt;line-height:1.27;margin-top:1mm}
+ .ve-bill .mast a svg{display:none}
+ .ve-bill .mast .storefront{display:block!important;width:32mm;height:auto;max-height:23mm;right:0;bottom:3mm;z-index:0;opacity:1;color:#542038!important}
+ .ve-bill .storefront [fill]:not([fill="none"]):not([fill^="url"]){fill:#fff}
+ .ve-bill .storefront [stroke]:not([stroke="none"]){stroke:#654c44}
+ .ve-bill .storefront [stroke-dasharray]{stroke:#b09b8f}
+ .ve-bill .meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);gap:3mm;align-items:start;padding:3mm 0;break-after:avoid}
+ .ve-bill #paper .meta h2{font-size:14pt;line-height:1.25;letter-spacing:0}
+ .ve-bill .meta span,.ve-bill .number .number-label{font-size:9pt;line-height:1.3;margin:0}
+ .ve-bill .meta .estimate-status{font-size:9pt;padding:0;margin:1mm 0;border:0}
+ .ve-bill .number{max-width:none;text-align:right;padding:0;border:0}
+ .ve-bill .number b{font-size:11pt;line-height:1.2;white-space:normal;letter-spacing:0}
+ .ve-bill .id-row{justify-content:flex-end}
+ .ve-bill .buyer{padding:2mm 3mm;margin:0 0 2mm;border:.5pt solid #b7b7b7;border-left:1.3pt solid #542038;border-radius:0;break-inside:avoid;break-after:avoid}
+ .ve-bill .buyer svg{display:none}
+ .ve-bill .buyer p{font-size:9.5pt;line-height:1.28;margin:0}
+ .ve-bill .line,.ve-bill #paper .line:not(.heads){display:grid!important;grid-template-columns:5% minmax(0,48%) 16% 13% 18%;grid-template-areas:none;gap:0;align-items:start;padding:1.4mm 0;margin:0;border:0;border-bottom:.4pt solid #bfb9b5;break-inside:avoid}
+ .ve-bill .line.heads{padding:1.4mm 0;border-top:.9pt solid #542038;border-bottom:.9pt solid #542038;font-size:9pt;font-weight:700;border-radius:0;break-after:avoid}
+ .ve-bill .line>*{grid-area:auto;min-width:0}
+ .ve-bill .line>:nth-child(n+3){text-align:right}
+ .ve-bill .serial{display:block!important;font-size:8.5pt}
+ .ve-bill .item{padding-right:1.7mm}
+ .ve-bill .item strong{display:block;font-size:10pt;line-height:1.3;font-weight:700;overflow-wrap:anywhere}
+ .ve-bill .item small{display:block;font-size:8.5pt;line-height:1.28;margin-top:.3mm;overflow-wrap:anywhere}
+ .ve-bill .item .price-change{font-size:8.5pt;padding:0;margin:0}
+ .ve-bill .line .rate,.ve-bill .line .count,.ve-bill .line .amount,.ve-bill .line .warning.amount{font-size:10pt;line-height:1.35;max-width:none;text-align:right;overflow-wrap:anywhere}
+ .ve-bill #paper .summary{padding:2.5mm 0 0;break-inside:auto}
+ .ve-bill #price-breakdown{break-inside:avoid}
+ .ve-bill #paper .sum,.ve-bill #paper .mrp-before,.ve-bill .discount-row,.ve-bill .net-row,.ve-bill .charge-row{display:flex;align-items:center;justify-content:space-between;gap:3mm;padding:1.3mm 2mm;margin:0 0 .7mm;border:.5pt solid #bcb4ac;border-radius:0;font-size:9.5pt;break-inside:avoid}
+ .ve-bill #paper .sum b,.ve-bill .net-row span,.ve-bill .charge-row span{font-size:9.5pt}
+ .ve-bill #paper .sum strong,.ve-bill .net-row strong,.ve-bill .final-row b{font-size:12pt;line-height:1.25;letter-spacing:0}
+ .ve-bill #paper .mrp-before strong{font-size:10.5pt}
+ .ve-bill .net-row small,.ve-bill .summary .pending{font-size:8.5pt;line-height:1.3;margin:0}
+ .ve-bill #price-breakdown svg{display:none}
+ .ve-bill .estimate-terms{margin:2.5mm 0 0;padding:1.6mm 2mm;border:.5pt solid #c4bcb6;border-radius:0;break-inside:auto}
+ .ve-bill .estimate-terms h3{font-size:9.5pt;margin:0 0 .8mm;break-after:avoid}
+ .ve-bill .estimate-terms ol{font-size:8.5pt;line-height:1.3;padding-inline-start:4mm}
+ .ve-bill .estimate-terms li+li{margin-top:.5mm}
+ .ve-bill .estimate-terms .ve-policy-links{font-size:8.5pt;margin:1mm 0 0}
+ .ve-bill .stamp{display:flex;justify-content:space-between;gap:2mm;padding-top:1.2mm;margin-top:1.5mm;font-size:8.5pt;line-height:1.3;break-inside:avoid}
+ .ve-bill .stamp b{font-size:9pt;margin:0}
+ .ve-bill .demo-banner,.ve-bill .print-draft{font-size:9pt;padding:1mm 2mm;margin:1mm 0;border:1pt solid #555;break-inside:avoid}
+}
+
+/* Final checkout policy note: concise, accessible, never a new consent gate. */
+@media screen{
+ .ve-bill #actions .checkout-policy{margin:6px 0 12px;text-align:center;font-size:14px;font-weight:600;line-height:1.5;color:#5a4b53}
+ .ve-bill #actions .checkout-policy a,.ve-bill .cart-draft-terms a{display:inline-block;min-height:32px;padding:5px 7px;text-decoration:underline;text-underline-offset:3px;color:#6c2941}
+ .ve-bill .cart-draft-terms{margin-top:8px;font-size:14px}
+ .ve-bill .estimate-terms{padding:14px 16px;margin-top:18px}
+ .ve-bill .estimate-terms h3{margin-bottom:6px}
+ .ve-bill .estimate-terms li+li{margin-top:5px}
+}
+@media print{
+ .ve-bill .checkout-policy{display:none!important}
+ .ve-bill .estimate-terms{margin-top:2mm}
+}
+
