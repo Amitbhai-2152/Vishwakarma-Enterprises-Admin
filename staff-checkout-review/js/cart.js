@@ -46,6 +46,7 @@ const {read,write,key}=demo?demoAdapter:window.veSlip;
 const refStorage=demo?demoAdapter.storage:sessionStorage;
 let rules=[],offerVerified=false,requestedCode='',displayedOffer='';
 async function fetchRules(){return {rules:validateOfferDisplay(demoOffers,validateOffers),verified:true};}
+let storeControls=null,deliverySettings=null;
 async function fetchDeliverySettings(){
 if(demo){const d=deliveryDefaults();if(true)return {...d,enabled:true,freeDeliveryEnabled:true,freeDeliveryMinPaise:500000,villages:[{id:'v-'+'a'.repeat(32),nameEn:'Fictional TEST village',nameHi:'काल्पनिक गाँव',pin:'123456',available:true,pricing:'fixed',feePaise:5000,minPaise:0}]};return d;}
 return null;
@@ -632,8 +633,9 @@ async function load() {
     if(list.length&&!catalogueVerified)
       notice(t('दाम नहीं जाँच पाए। पर्ची सुरक्षित है।','Could not verify prices. Your list is saved.'));
     animateStep();
-  }catch{
+  }catch(error){
     if(seq!==loadSequence)return;
+    console.error('Staff checkout review initialization failed:', error?.name || 'Error');
     $('#desk').hidden=true;
     notice(t('पर्ची नहीं खुली। ब्राउज़र स्टोरेज जाँचें।','Unable to open your list. Check browser storage.'));
     $('#steps').innerHTML='<button class="plain" data-retry>'+t('फिर कोशिश करें','Retry')+'</button>';
