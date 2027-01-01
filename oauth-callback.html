@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GitHub Authorization — Vishwakarma Enterprises</title><link rel="stylesheet" href="style.css"></head><body><main class="shell"><section class="card"><span class="eyebrow">GITHUB AUTHORIZATION</span><h1>Finishing sign-in…</h1><p id="status">Securing your GitHub authorization and returning to the Admin panel.</p></section></main><script src="admin-config.js"></script><script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GitHub Authorization — Vishwakarma Enterprises</title><link rel="stylesheet" href="style.css"></head><body><main class="shell"><section class="card"><span class="eyebrow">GITHUB AUTHORIZATION</span><h1>Finishing sign-in…</h1><p id="status">Securing your GitHub authorization and returning to the Admin workspace.</p></section></main><script src="admin-config.js"></script><script>
 const $=id=>document.getElementById(id);
 const qs=new URLSearchParams(location.search);
 const code=qs.get('code'),state=qs.get('state'),oauthError=qs.get('error');
@@ -14,7 +14,7 @@ async function finish(){
     if(!r.ok||!data.ok)throw new Error(data.error||'GitHub sign-in could not be completed.');
     sessionStorage.removeItem('ve-oauth-state');
     sessionStorage.removeItem('ve-oauth-verifier');
-    const returnTo=sessionStorage.getItem('ve-oauth-return')==='index.html'?'index.html':'products.html';
+    const returnTo=sessionStorage.getItem('ve-oauth-return')==='products.html'?'products.html':'index.html';
     sessionStorage.removeItem('ve-oauth-return');
     localStorage.removeItem('ve-github-auth');
     localStorage.removeItem('ve-github-token');
