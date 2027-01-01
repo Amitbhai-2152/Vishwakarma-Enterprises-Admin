@@ -2,7 +2,7 @@ const status=document.querySelector('#status'),q=new URLSearchParams(location.ha
 history.replaceState(null,'',location.pathname);
 const valid=parent&&origin==='https://vishwakarma-enterprises.navodaya2152.workers.dev'&&/^[a-f0-9]{32}$/.test(channel||'')&&window.top===window;
 const post=(message)=>parent.postMessage({...message,channel},origin);
-let grant=null,expiresAt=0,busy=false,paymentTicket=null,ticketReference=null;
+let grant=null,expiresAt=0,busy=false,paymentTicket=null,ticketReference=null,returnPending=null,returned=false;
 let visibleCode='';
 const detail=document.querySelector('#diagnostic-code'),copyError=document.querySelector('#copy-error');
 const messages={
@@ -33,6 +33,7 @@ const returnButton=document.querySelector('#back'),returnHint=document.querySele
 // Browser focus is advisory. Never close or navigate the authorization window:
 // its in-memory grant and payment ticket are required by the original checkout.
 function returnToCheckout(clicked=false){
+  if(returned){try{window.close();}catch{}if(clicked)returnHint.textContent='Authorization transferred. Switch to the original checkout if this tab stays open.';return;}
   if(!valid){if(clicked)returnHint.textContent='Open shop mode from the original production checkout.';return;}
   try{
     if(parent.closed){returnHint.textContent='The original checkout was closed. Do not start another sale if its outcome is uncertain. Check Orders and Payments first.';return;}
@@ -44,14 +45,33 @@ returnButton.addEventListener('click',()=>returnToCheckout(true));
 if(!valid){status.textContent='Open this window from the production checkout.';}
 else{
   window.addEventListener('message',async e=>{
-    const b=e.data;if(e.origin!==origin||e.source!==parent||b?.channel!==channel||busy||!['unlock','submit','completeSale'].includes(b.action)||!/^[a-f0-9]{32}$/.test(b.id||''))return;
+    const b=e.data;if(e.origin!==origin||e.source!==parent||b?.channel!==channel||!/^[a-f0-9]{32}$/.test(b.id||''))return;
+    if(b.action==='returnAck'&&returnPending?.id===b.id&&!returned){
+      returned=true;returnPending=null;grant=null;expiresAt=0;paymentTicket=null;
+      status.textContent='Authorization transferred. Closing this tab…';returnHint.textContent='If this tab stays open, switch to the original checkout. You may close this tab now.';
+      try{parent.focus();window.close();}catch{}return;
+    }
+    if(b.action==='returnReject'&&returnPending?.id===b.id&&!returned&&!busy){
+      const old=returnPending;returnPending=null;busy=true;
+      try{const r=await fetch('/api/admin-staff-production',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'unlock',origin,channel,code:old.code}),...(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(18000)}:{})});const data=await r.json();
+       if(!data.ok){showDiagnostic(data.code);post({id:b.id,ok:false,code:visibleCode});return;}
+       grant=data.grant;expiresAt=data.expiresAt;status.textContent='Shop mode authorized. Keep this tab open; automatic return unavailable.';post({id:b.id,ok:true,paymentAvailable:data.paymentAvailable===true,walkInAvailable:data.walkInAvailable===true});returnToCheckout();
+      }catch{post({id:b.id,ok:false,code:'RETRY'});showDiagnostic('RETRY');}finally{busy=false;}return;
+    }
+    if(returned||returnPending||busy||!['unlock','submit','completeSale'].includes(b.action))return;
     if(b.action!=='unlock'&&(!grant||Date.now()>=expiresAt)){showDiagnostic('STAFF_DENIED');post({id:b.id,ok:false,code:'STAFF_DENIED'});return;}
     if(b.action==='completeSale'&&(!paymentTicket||b.reference!==ticketReference||b.confirm!==true)){post({id:b.id,ok:false,code:'STAFF_DENIED'});return;}
     busy=true;clearDiagnostic();
     try{
-      const payload=b.action==='unlock'?{action:'unlock',origin,channel,code:b.code}:b.action==='completeSale'?{action:'completeSale',origin,channel,grant,expiresAt,ticket:paymentTicket,payment:b.payment,confirm:true}:{action:'submit',origin,channel,grant,expiresAt,request:b.request,overrides:b.overrides,...(b.request?.version===4?{walkInPayment:b.walkInPayment}:{})};
-      const r=await fetch('/api/admin-staff-production',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-      let data;try{data=await r.json();}catch{showDiagnostic('SERVICE_RESPONSE');post({id:b.id,ok:false,code:'RETRY'});return;}
+      const wantReturn=b.action==='unlock'&&typeof b.reference==='string'&&b.publicKey;
+      let payload=b.action==='unlock'?(wantReturn?{action:'unlockReturn',origin,channel,code:b.code,reference:b.reference,publicKey:b.publicKey}:{action:'unlock',origin,channel,code:b.code}):b.action==='completeSale'?{action:'completeSale',origin,channel,grant,expiresAt,ticket:paymentTicket,payment:b.payment,confirm:true}:{action:'submit',origin,channel,grant,expiresAt,request:b.request,overrides:b.overrides,...(b.request?.version===4?{walkInPayment:b.walkInPayment}:{})};
+      const call=payload=>fetch('/api/admin-staff-production',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),...(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(18000)}:{})});
+      let r=await call(payload);
+      let data;try{data=await r.json();if(wantReturn&&data.code==='RETURN_DISABLED'){payload={action:'unlock',origin,channel,code:b.code};r=await call(payload);data=await r.json();}}catch{showDiagnostic('SERVICE_RESPONSE');post({id:b.id,ok:false,code:'RETRY'});return;}
+      if(b.action==='unlock'&&data.ok&&payload.action==='unlockReturn'){
+        returnPending={id:b.id,code:b.code};status.textContent='Authorized. Checking secure return to checkout…';
+        post({id:b.id,ok:true,returnOffer:{grant:data.grant,expiresAt:data.expiresAt,reference:b.reference},paymentAvailable:data.paymentAvailable===true,walkInAvailable:data.walkInAvailable===true});return;
+      }
       if(b.action==='unlock'&&data.ok){grant=data.grant;expiresAt=data.expiresAt;paymentTicket=null;ticketReference=null;status.textContent='Shop mode authorized. Return to checkout; leave this window open.';post({id:b.id,ok:true,paymentAvailable:data.paymentAvailable===true,walkInAvailable:data.walkInAvailable===true});returnToCheckout();}
       else if(b.action==='unlock'){grant=null;showDiagnostic(data.code);post({id:b.id,ok:false,code:visibleCode});}
       else if(b.action==='completeSale'){
@@ -61,5 +81,5 @@ else{
       else{paymentTicket=data.ok&&typeof data.paymentTicket==='string'?data.paymentTicket:null;ticketReference=paymentTicket?data.reference:null;delete data.paymentTicket;status.textContent=data.ok?'Shop estimate saved. Return to checkout.':'Shop estimate was not confirmed. Return to checkout and retry.';post({id:b.id,...data});returnToCheckout();}
     }catch{post({id:b.id,ok:false,code:'RETRY'});showDiagnostic('RETRY');}finally{busy=false;}
   });
-  post({ready:true});
+  post({ready:true,selfClose:true});
 }
