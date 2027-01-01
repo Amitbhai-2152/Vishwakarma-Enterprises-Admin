@@ -53,7 +53,7 @@ else{
     }
     if(b.action==='returnReject'&&returnPending?.id===b.id&&!returned&&!busy){
       const old=returnPending;returnPending=null;busy=true;
-      try{const r=await fetch('/api/admin-staff-production',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'unlock',origin,channel,code:old.code}),signal:AbortSignal.timeout(18000)});const data=await r.json();
+      try{const r=await fetch('/api/admin-staff-production',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'unlock',origin,channel,code:old.code}),...(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(18000)}:{})});const data=await r.json();
        if(!data.ok){showDiagnostic(data.code);post({id:b.id,ok:false,code:visibleCode});return;}
        grant=data.grant;expiresAt=data.expiresAt;status.textContent='Shop mode authorized. Keep this tab open; automatic return unavailable.';post({id:b.id,ok:true,paymentAvailable:data.paymentAvailable===true,walkInAvailable:data.walkInAvailable===true});returnToCheckout();
       }catch{post({id:b.id,ok:false,code:'RETRY'});showDiagnostic('RETRY');}finally{busy=false;}return;
@@ -65,7 +65,7 @@ else{
     try{
       const wantReturn=b.action==='unlock'&&typeof b.reference==='string'&&b.publicKey;
       let payload=b.action==='unlock'?(wantReturn?{action:'unlockReturn',origin,channel,code:b.code,reference:b.reference,publicKey:b.publicKey}:{action:'unlock',origin,channel,code:b.code}):b.action==='completeSale'?{action:'completeSale',origin,channel,grant,expiresAt,ticket:paymentTicket,payment:b.payment,confirm:true}:{action:'submit',origin,channel,grant,expiresAt,request:b.request,overrides:b.overrides,...(b.request?.version===4?{walkInPayment:b.walkInPayment}:{})};
-      const call=payload=>fetch('/api/admin-staff-production',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(18000)});
+      const call=payload=>fetch('/api/admin-staff-production',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),...(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function'?{signal:AbortSignal.timeout(18000)}:{})});
       let r=await call(payload);
       let data;try{data=await r.json();if(wantReturn&&data.code==='RETURN_DISABLED'){payload={action:'unlock',origin,channel,code:b.code};r=await call(payload);data=await r.json();}}catch{showDiagnostic('SERVICE_RESPONSE');post({id:b.id,ok:false,code:'RETRY'});return;}
       if(b.action==='unlock'&&data.ok&&payload.action==='unlockReturn'){
