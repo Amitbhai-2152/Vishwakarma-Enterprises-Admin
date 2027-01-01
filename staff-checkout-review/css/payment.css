@@ -1,0 +1,15 @@
+@media screen{
+.ve-bill .payment-review{background:linear-gradient(145deg,#f0faf7,#fbfdfb);border:1px solid #b8d8ca;border-radius:20px;padding:16px;display:grid;gap:10px;color:#183e32;box-shadow:0 8px 24px #1b5b3d0c;animation:payment-enter .25s ease-out}
+.payment-head{display:flex;gap:12px;align-items:center}.payment-head h3{font-size:21px;margin:0;color:#134a36}.payment-head p,.payment-review p{margin:0;font-size:13px;color:#406758}.payment-mark{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:15px;background:#166348;color:white;font-size:28px;font-weight:800}
+.payment-review label{font-weight:700;font-size:15px}.ve-bill .payment-review input:not([type=checkbox]),.ve-bill .payment-review select,.ve-bill .payment-review textarea{width:100%;min-width:0;border:1px solid #a7c8b8;border-radius:11px;background:white;padding:10px 12px;min-height:46px;font-size:16px;color:#163c2e;box-sizing:border-box}
+.payment-review select:focus,.payment-review input:focus,.payment-review textarea:focus{outline:2px solid #197454;outline-offset:2px}.payment-review #payment-methods{display:grid;gap:8px}.payment-review #payment-methods[hidden]{display:none}.payment-method{display:grid;grid-template-columns:1fr minmax(0,1.5fr);gap:10px;align-items:center}
+.payment-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.payment-totals>div{background:#e1f2e9;border-radius:12px;padding:10px 7px;min-width:0}.payment-totals>div:last-child{background:#fff1d8;color:#76451e}.payment-totals small,.payment-totals strong{display:block;overflow-wrap:anywhere}.payment-totals small{font-size:12px}.payment-totals strong{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.payment-print-choice{display:flex;gap:10px;align-items:center;min-height:44px}.payment-print-choice input{width:22px;height:22px;accent-color:#146449;flex:none}.payment-paper{margin:8px 0;border:1px solid #d3e7dc;background:#f4faf6;padding:8px;border-radius:7px;color:#214938;font-size:13px}.payment-paper p{margin:2px 0;overflow-wrap:anywhere}
+@keyframes payment-enter{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.ve-bill .payment-review{animation:none}}
+}
+@media print{.payment-review{display:none!important}.payment-paper{border:1px solid #999;padding:5px 7px;margin:5px 0;font-size:10px;break-inside:avoid}.payment-paper p{margin:2px 0;overflow-wrap:anywhere}}
+.payment-paper[hidden]{display:none!important}
+@media screen{
+.bill-share-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.bill-share .plain,.bill-share .primary{min-height:44px;white-space:normal;overflow-wrap:anywhere}.bill-share #bill-share-files,.bill-share #sale-share-files{display:grid;gap:8px}.bill-share #bill-share-files[hidden],.bill-share #sale-share-files[hidden]{display:none}.bill-share #bill-share-downloads,.bill-share #sale-downloads{display:grid;gap:6px}.bill-share .plain:disabled,.bill-share .primary:disabled{opacity:.6;cursor:not-allowed}
+}
+

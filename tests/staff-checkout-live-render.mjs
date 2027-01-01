@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {snapshot} from '../staff-checkout-live/snapshot.mjs';
+const nodes=new Map(),events=new Map(),values=new Map();
+function el(){return {hidden:false,innerHTML:'',textContent:'',value:'',dataset:{},classList:{add(){},remove(){},toggle(){}},children:[],replaceChildren(...x){this.children=x;this.value=x[0]?.value??'';},setAttribute(){},scrollIntoView(){},focus(){},querySelector(){return el();},addEventListener(name,fn){this[name]=fn;}};}
+const get=s=>{if(!nodes.has(s))nodes.set(s,el());return nodes.get(s);};
+Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)}});
+globalThis.document={documentElement:{lang:'en'},body:el(),querySelector:get,querySelectorAll:()=>[],createElement:el,addEventListener:(n,f)=>{if(!events.has(n))events.set(n,[]);events.get(n).push(f);}};
+globalThis.window={addEventListener(){},matchMedia:()=>({matches:true})};globalThis.matchMedia=()=>({matches:true});
+globalThis.location={origin:'https://leafy-panda-558fad.netlify.app',pathname:'/staff-checkout.html',search:''};
+Object.defineProperty(globalThis,'navigator',{configurable:true,value:{locks:{request:async(_n,f)=>f()}}});
+const product={id:'P1',name:{en:'Pipe',hi:'Pipe'},brand:'Sample',sizes:[{name:'25 mm',mrp:100},{name:'25 mm',mrp:125}],unit:'piece',availability:'available'};
+const data={ok:true,products:[product],controls:{schemaVersion:2,mrpMode:'inquire',orders:true,delivery:true,pickup:true,offers:true,install:true,tracking:true,announcement:false,announcementText:'',maxQuantity:10,minDelivery:0},offers:{schemaVersion:1,offers:[]},delivery:{schemaVersion:1,enabled:false,unknownVillage:'request',freeDeliveryEnabled:false,freeDeliveryMinPaise:null,villages:[]}};
+let actions=[];globalThis.fetch=async(url,opts)=>{assert.equal(url,'/api/admin-staff-inline');const b=JSON.parse(opts.body);actions.push(b.action);if(b.action==='snapshot')return Response.json(data);if(b.action==='unlock')return Response.json({ok:true,grant:'c'.repeat(64),expiresAt:Date.now()+600000,paymentAvailable:true,walkInAvailable:true});throw Error('unexpected write');};
+localStorage.setItem('ve-admin-inline-language','en');await snapshot();await import('../staff-checkout-live/cart.mjs');
+for(let i=0;i<50&&!get('#steps').innerHTML;i++)await new Promise(r=>setTimeout(r,10));
+assert.equal(get('#staff-product').children.length,1);assert.equal(get('#staff-variant').children.length,2);
+get('#staff-variant').value='1';get('#staff-qty').value='2';get('#staff-picker-form').submit({preventDefault(){}});
+for(let i=0;i<50&&!get('#paper').innerHTML.includes('Pipe');i++)await new Promise(r=>setTimeout(r,10));
+assert.match(get('#paper').innerHTML,/Pipe/,'alert: '+get('#alerts').textContent);assert.match(get('#actions').innerHTML,/offer-code/);
+globalThis.FormData=class{get(k){return k==='code'?'STAFF-23456789':null;}};
+for(const f of events.get('submit')||[])await f({target:{id:'offer-form',matches:()=>false},preventDefault(){}});
+for(let i=0;i<50&&!get('#paper').innerHTML.includes('data-staff-line');i++)await new Promise(r=>setTimeout(r,10));
+assert.match(get('#paper').innerHTML,/data-staff-line/,'alert: '+get('#alerts').textContent);assert(actions.includes('unlock'));assert(!actions.includes('submit'));
+console.log('PASS: actual live checkout renders, selects precise variant and unlocks using mocked authenticated route without sale writes.');
