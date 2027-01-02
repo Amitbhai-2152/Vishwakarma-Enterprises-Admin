@@ -2,7 +2,7 @@
 export const MODE='ISOLATED_TEST_ONLY';
 export const PATH='/internal/catalogue-review';
 export const WORKER_ORIGIN='https://ve-catalogue-review.navodaya2152.workers.dev';
-export const LIMIT=65536;
+export const LIMIT=420000;
 const enc=new TextEncoder();
 export const bytes=s=>enc.encode(s);
 export const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
@@ -32,11 +32,15 @@ export function exact(o,keys){return !!o&&typeof o==='object'&&!Array.isArray(o)
 export const validId=s=>typeof s==='string'&&/^P[0-9]{3,15}$/.test(s)&&Number.isSafeInteger(Number(s.slice(1)));
 export const rev=n=>Number.isInteger(n)&&n>=0&&n<=5000;
 export function parseRequest(raw){
- const p=JSON.parse(raw);if(!p||!validId(p.productId))throw Error('BAD_REQUEST');
- if(['view','history'].includes(p.action)&&exact(p,['action','productId']))return p;
+ const p=JSON.parse(raw);if(!p||typeof p!=='object')throw Error('BAD_REQUEST');
+ if(p.action==='list'&&exact(p,['action']))return p;
+ if(p.action==='create'&&exact(p,['action','requestId','product','image'])&&typeof p.requestId==='string'&&/^[a-f0-9]{32}$/.test(p.requestId))return p;
+ if(!validId(p.productId))throw Error('BAD_REQUEST');
+ if(['view','history','image'].includes(p.action)&&exact(p,['action','productId']))return p;
  const common=['action','productId','expectedRevision','requestId'];
  if(!rev(p.expectedRevision)||typeof p.requestId!=='string'||!/^[a-f0-9]{32}$/.test(p.requestId))throw Error('BAD_REQUEST');
  if(p.action==='save'&&exact(p,[...common,'changes'])&&p.changes&&typeof p.changes==='object'&&!Array.isArray(p.changes)&&Object.keys(p.changes).length>0)return p;
+ if(p.action==='replace-image'&&exact(p,[...common,'image']))return p;
  if(p.action==='hide'&&exact(p,common))return p;
  if(p.action==='restore'&&exact(p,[...common,'targetRevision'])&&rev(p.targetRevision)&&p.targetRevision<p.expectedRevision)return p;
  throw Error('BAD_REQUEST');
