@@ -1,0 +1,24 @@
+name: Catalogue D1 review regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'catalogue-d1-phase3/**'
+      - 'catalogue-d1-phase4/**'
+      - 'netlify/functions/admin-catalogue-review.mjs'
+      - '.github/workflows/catalogue-d1-review.yml'
+permissions:
+  contents: read
+jobs:
+  isolated-catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --check catalogue-d1-phase4/worker.mjs && node --check catalogue-d1-phase4/protocol.mjs && node --check netlify/functions/admin-catalogue-review.mjs
+      - run: node catalogue-d1-phase4/review-test.mjs
