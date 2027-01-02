@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2027-01-02 — Catalogue Phase 4C: isolated cloud smoke runner (prepared)
+- Adds a guarded Windows runner, two fictional product seed generator and signed real Worker/D1 smoke. Validates expected account/shadow identity, separate DB/Worker names and fixture marker; no real catalogue, public Worker or Netlify variables targeted. Local SQLite fixture integrity, PowerShell/Node syntax and 62 prior assertions passed. Wrangler unavailable in sandbox; no remote deployment or test performed. Owner runs one command; actual authenticated Netlify preview still pending. Keep the isolated fixture and receipt if a step fails; never delete the verified shadow. See catalogue-d1-phase4/README.md.
+
 ## Unreleased — 2027-01-02 — Catalogue Phase 4B: fictional draft editor
 - Adds server-allocated review-only product IDs, atomic immutable JPEG upload/replacement and photo restore, and a separate responsive fictional editor with exact persisted pending request retry and backup. Original candidate rows, ID counter, active pointer and protected existing admin/public pages remain unchanged. Local Node 24 SQLite/bridge/pending suite passed 62 assertions and UI syntax checks. CI, actual D1/Netlify execution, browser interaction and full production editor parity remain pending. No infrastructure deployment or database writes. Stacked on Phase 3/4A draft PRs #80/#81; rollback by closing/reverting review, never deleting recovery storage. See catalogue-d1-phase4/README.md.
 
