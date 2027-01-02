@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2027-01-02 — Catalogue migration Phase 3: isolated shadow import
+- Adds standalone recovery verifier, schema and private SQL/SQLite import generator; preserves ordered records, permanent IDs and exact image bytes; active pointer is constrained to NULL. Local real SQLite rehearsal verified 187 baseline / 191 candidate products, 191 image references / 188 distinct blobs, all 196 recovery checksums and high-water 194. No product data, images, generated SQL or private backups committed. No production, editor, public repo, Apps Script, existing database or deployment change. Remote account capacity, authenticated provisioning, readback and independent off-device backup remain pending. Rollback: close review or revert standalone files; do not modify existing storage. See `catalogue-d1-phase3/README.md`.
+
 ## Unreleased — 2027-01-02 — Phase 4: service invoice archive and signed checkout acknowledgement
 - Service-only and mixed invoices validate typed rows, render the service rate/unit and preserve the existing private archive and exact payment acknowledgement. Bridge explicitly acknowledges saved pickup address for version 2 and exposes service capability only when release-ready. Local archive (11 tests) and signed staff regression pass. Counterpart: [Public draft PR #79](https://github.com/Amitbhai-2152/Vishwakarma-Enterprises/pull/79). Rollback: revert this Phase 4 review commit; production service and archive settings are unchanged.
 
