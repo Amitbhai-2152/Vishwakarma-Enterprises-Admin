@@ -36,7 +36,10 @@ export function prepare(source,dest){
    }
    const body=Buffer.from(JSON.stringify(projected)),version=digest(body);assert(body.length<1900000);
    dest.prepare('INSERT INTO catalogue_snapshot VALUES(?,?,?,?,?,?)').run(version,v.version_id,v.source_document_sha256,rows.length,body.length,body);
-   for(const r of rows)dest.prepare('INSERT INTO catalogue_snapshot_product VALUES(?,?,?,?,?,?)').run(version,r.product_id,r.ordinal,r.payload_sha256,data(r.product_json),r.image_sha256);
+   for(const r of rows){
+    dest.prepare('INSERT OR IGNORE INTO catalogue_record VALUES(?,?,?)').run(r.payload_sha256,r.byte_length,data(r.product_json));
+    dest.prepare('INSERT INTO catalogue_snapshot_product VALUES(?,?,?,?,?)').run(version,r.product_id,r.ordinal,r.payload_sha256,r.image_sha256);
+   }
    sets[v.kind]={raw,rows};report.push({kind:v.kind,sourceVersion:v.version_id,snapshotHash:version,products:rows.length,sizes:countSizes(raw),jsonBytes:body.length});
   }
   const baseline=sets.published_baseline,candidate=sets.migration_candidate;

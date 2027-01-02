@@ -36,7 +36,7 @@ release(baseline.snapshotHash,null);
 async function verifyVersion(v){
  const r=await call(products+'?v=1');assert.equal(r.status,200);assert.equal(r.headers.get('x-catalogue-version'),v.snapshotHash);assert.equal(r.headers.get('access-control-allow-origin'),'*');
  const bytes=Buffer.from(await r.arrayBuffer());assert.equal(createHash('sha256').update(bytes).digest('hex'),v.snapshotHash);const ps=JSON.parse(bytes);assert.equal(ps.length,v.products);assert.equal(ps.reduce((n,p)=>n+(p.sizes?.length||0),0),v.sizes);
- const rows=db.prepare('SELECT * FROM catalogue_snapshot_product WHERE version_id=? ORDER BY ordinal').all(v.snapshotHash);
+ const rows=db.prepare('SELECT p.*,r.payload AS source_payload FROM catalogue_snapshot_product p JOIN catalogue_record r ON r.sha256=p.source_payload_sha256 WHERE p.version_id=? ORDER BY p.ordinal').all(v.snapshotHash);
  for(const [i,p] of ps.entries()){const orig=JSON.parse(Buffer.from(rows[i].source_payload));const {image,...pRest}=p,{image:originalImage,...origRest}=orig;assert.deepEqual(pRest,origRest);assert.equal(image,ORIGIN+'/catalogue/images/'+rows[i].image_sha256+'.jpg')}
  const etag=r.headers.get('etag');assert.equal((await call(products,{headers:{'if-none-match':etag}})).status,304);
  const head=await call(products,{method:'HEAD'});assert.equal(head.status,200);assert.equal((await head.text()),'');

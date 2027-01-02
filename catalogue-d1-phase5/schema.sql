@@ -15,13 +15,18 @@ CREATE TABLE catalogue_image(
  height INTEGER NOT NULL CHECK(height>0),
  image BLOB NOT NULL CHECK(typeof(image)='blob' AND length(image)=byte_length)
 );
+-- Content-addressed records are shared across snapshots and draft history.
+CREATE TABLE catalogue_record(
+ sha256 TEXT PRIMARY KEY CHECK(length(sha256)=64),
+ byte_length INTEGER NOT NULL CHECK(byte_length BETWEEN 1 AND 1900000),
+ payload BLOB NOT NULL CHECK(typeof(payload)='blob' AND length(payload)=byte_length)
+);
 CREATE TABLE catalogue_snapshot_product(
  version_id TEXT NOT NULL REFERENCES catalogue_snapshot(version_id),
  product_id TEXT NOT NULL,
  ordinal INTEGER NOT NULL CHECK(ordinal>=0),
- source_payload_sha256 TEXT NOT NULL CHECK(length(source_payload_sha256)=64),
- source_payload BLOB NOT NULL CHECK(typeof(source_payload)='blob'),
- image_sha256 TEXT NOT NULL REFERENCES catalogue_image(sha256),
+ source_payload_sha256 TEXT NOT NULL REFERENCES catalogue_record(sha256),
+ image_sha256 TEXT REFERENCES catalogue_image(sha256),
  PRIMARY KEY(version_id,product_id),
  UNIQUE(version_id,ordinal)
 );
@@ -33,6 +38,8 @@ CREATE TRIGGER snapshot_immutable_update BEFORE UPDATE ON catalogue_snapshot BEG
 CREATE TRIGGER snapshot_immutable_delete BEFORE DELETE ON catalogue_snapshot BEGIN SELECT RAISE(ABORT,'immutable snapshot'); END;
 CREATE TRIGGER image_immutable_update BEFORE UPDATE ON catalogue_image BEGIN SELECT RAISE(ABORT,'immutable image'); END;
 CREATE TRIGGER image_immutable_delete BEFORE DELETE ON catalogue_image BEGIN SELECT RAISE(ABORT,'immutable image'); END;
+CREATE TRIGGER record_immutable_update BEFORE UPDATE ON catalogue_record BEGIN SELECT RAISE(ABORT,'immutable record'); END;
+CREATE TRIGGER record_immutable_delete BEFORE DELETE ON catalogue_record BEGIN SELECT RAISE(ABORT,'immutable record'); END;
 CREATE TRIGGER product_immutable_update BEFORE UPDATE ON catalogue_snapshot_product BEGIN SELECT RAISE(ABORT,'immutable product record'); END;
 CREATE TRIGGER product_immutable_delete BEFORE DELETE ON catalogue_snapshot_product BEGIN SELECT RAISE(ABORT,'immutable product record'); END;
 CREATE TRIGGER release_immutable_update BEFORE UPDATE ON catalogue_release BEGIN SELECT RAISE(ABORT,'immutable release'); END;

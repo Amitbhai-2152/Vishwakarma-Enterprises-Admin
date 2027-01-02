@@ -25,3 +25,4 @@ jobs:
       - run: node catalogue-d1-phase4/review-test.mjs
 
       - run: node catalogue-d1-phase5/read-test.mjs
+      - run: node catalogue-d1-phase5/draft-test.mjs
