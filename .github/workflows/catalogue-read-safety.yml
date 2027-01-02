@@ -1,0 +1,18 @@
+name: Catalogue read safety
+on:
+  pull_request:
+    branches: [main]
+    paths: ['admin.js', 'products.html', 'netlify/functions/admin-catalogue-read.mjs', 'tests/catalogue-read-safety.test.mjs', '.github/workflows/catalogue-read-safety.yml']
+permissions:
+  contents: read
+jobs:
+  catalogue-read:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --check admin.js && node tests/catalogue-read-safety.test.mjs
