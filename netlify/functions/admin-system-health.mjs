@@ -7,9 +7,10 @@ import {createOverviewHandler} from './admin-financial-overview.mjs';
 import {createInventoryHandler} from './admin-inventory.mjs';
 import {day as indiaDay} from './lib/overview-model.mjs';
 import {staffCodeProductionAllowed} from './admin-staff-price-code.mjs';
+import {fetchPublicHomepage} from './lib/public-homepage.mjs';
 
 const SITE='https://leafy-panda-558fad.netlify.app';
-const PUBLIC='https://vishwakarma-enterprises.navodaya2152.workers.dev/';
+
 const ids=['website','orders','payments','finance','complaints','inventory','billing'];
 export const config={path:'/api/admin-system-health',method:['POST'],rateLimit:{windowLimit:18,windowSize:60,aggregateBy:['ip','domain']}};
 const reply=(status,data)=>jsonResponse(data,status,{'Cache-Control':'no-store, private','Vary':'Cookie, Origin','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});
@@ -72,7 +73,7 @@ export function createHealthHandler({env=process.env,verifyAdmin=validAdminSessi
   let status;
   try{
    if(id==='website'){
-    const r=await fetcher(PUBLIC,{method:'GET',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8000)});
+    const r=await fetchPublicHomepage(fetcher,{method:'GET',cache:'no-store',signal:AbortSignal.timeout(8000)});
     const ok=r.ok&&r.headers.get('content-type')?.includes('text/html');
     if(r.body)await r.body.cancel();
     status=ok?result('healthy','WEBSITE_HTTP'):result('unavailable','WEBSITE_HTTP_ERROR');
@@ -88,7 +89,7 @@ export function createHealthHandler({env=process.env,verifyAdmin=validAdminSessi
     const d=await r.json();
     status=r.ok&&d?.ok===true?classify(id,d,clock()):failure(d?.code);
    }
-  }catch(e){status=result('unavailable',e?.name==='TimeoutError'||e?.name==='AbortError'?'TIMEOUT':'READ_FAILED');}
+  }catch(e){status=result('unavailable',e?.name==='TimeoutError'||e?.name==='AbortError'?'TIMEOUT':e?.message==='UNEXPECTED_REDIRECT'&&id==='website'?'WEBSITE_HTTP_ERROR':'READ_FAILED');}
   // Never return upstream response, arbitrary errors, records, identifiers, URLs or secrets.
   return reply(200,{ok:true,check:id,...status,checkedAt:new Date(clock()).toISOString()});
  };
