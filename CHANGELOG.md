@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2027-01-02 — Verified catalogue remains visible when storage fails
+- Fix the full-regression edge case: storage read/write failure must not hide a successfully verified live catalogue. Render read-only, disable publish and ID allocation, do not change existing drafts when storage cannot be accessed. Add behavioral coverage for both storage failures. No catalogue data or public website change; rerun CI and preview before owner merge.
+
 ## Unreleased — 2027-01-02 — Manage Products regression compatibility
 - PR #83's catalogue read safety CI passed; existing motion and Phase 0A source assertions expected the old script cache key and direct GitHub API read. Update them to require the new v8 asset, authenticated same-origin read, pinned catalogue/counter, blob checks and blocked ID allocation during verification. No production code changes or data writes. Full CI rerun exposed an exact-string assertion missing the counter reader's optional-file argument; corrected to verify the actual pinned call. Do not merge until green and preview verified.
 

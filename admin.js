@@ -347,10 +347,9 @@ async function loadCatalogue({refresh=false}={}){
   productIdCounterVerified=false;
   $('refreshBtn').disabled=true;
   updatePublishAvailability();
-  let draft=null,storedBase='';
+  let draft=null,storedBase='',storageReadable=true;
   try{
-    draft=localStorage.getItem('ve-admin-draft');
-    storedBase=localStorage.getItem('ve-admin-base-sha')||'';
+    try{draft=localStorage.getItem('ve-admin-draft');storedBase=localStorage.getItem('ve-admin-base-sha')||'';}catch{storageReadable=false;}
     if(draft!==null){
       const saved=JSON.parse(draft);
       if(!Array.isArray(saved)||!saved.length)throw new Error('The saved draft is invalid. Its original storage is preserved; publishing is disabled.');
@@ -362,15 +361,15 @@ async function loadCatalogue({refresh=false}={}){
     const snapshot=await response.json().catch(()=>({}));
     if(!response.ok||snapshot.ok!==true)throw new Error(snapshot.error||'Could not verify the live catalogue. Your draft has not been changed.');
     if(!/^[a-f0-9]{40}$/.test(snapshot.catalogueSha)||!Array.isArray(snapshot.products)||!snapshot.products.length||!Number.isSafeInteger(snapshot.highWater)||snapshot.highWater<maxProductNumber(snapshot.products))throw new Error('Live catalogue verification failed.');
-    if(localStorage.getItem('ve-admin-draft')!==draft|| (localStorage.getItem('ve-admin-base-sha')||'')!==storedBase)throw new Error('The draft changed while checking the catalogue. It was preserved; refresh again.');
+    if(storageReadable&&(localStorage.getItem('ve-admin-draft')!==draft|| (localStorage.getItem('ve-admin-base-sha')||'')!==storedBase))throw new Error('The draft changed while checking the catalogue. It was preserved; refresh again.');
     verifiedLiveSha=snapshot.catalogueSha;
     if(draft!==null){
-      if(refresh)$('exportDraftBtn').click();
-      if(refresh&&confirm('A backup download was requested. Confirm you have saved it before replacing your draft with '+snapshot.products.length+' live products. Cancel keeps your draft.')){
+      if(refresh&&storageReadable)$('exportDraftBtn').click();
+      if(refresh&&storageReadable&&confirm('A backup download was requested. Confirm you have saved it before replacing your draft with '+snapshot.products.length+' live products. Cancel keeps your draft.')){
         localStorage.removeItem('ve-admin-draft');
         draft=null;
       }else{
-        const matches=storedBase===verifiedLiveSha;
+        const matches=storageReadable&&storedBase===verifiedLiveSha;
         lastIssuedProductNumber=snapshot.highWater;
         productIdCounterVerified=matches;
         $('connectionStatus').textContent=matches?'Draft ready - '+products.length+' products':'Draft preserved - catalogue conflict';
@@ -383,7 +382,7 @@ async function loadCatalogue({refresh=false}={}){
     catalogueBaseSha=verifiedLiveSha;
     catalogueFallback=false;
     lastIssuedProductNumber=snapshot.highWater;productIdCounterVerified=true;
-    localStorage.setItem('ve-admin-base-sha',catalogueBaseSha);
+    try{if(!storageReadable)throw new Error('Storage unavailable');localStorage.setItem('ve-admin-base-sha',catalogueBaseSha)}catch{catalogueBaseSha='';verifiedLiveSha='';productIdCounterVerified=false;catalogueFallback=true;$('connectionStatus').textContent='Live loaded - storage unavailable';$('connectionStatus').className='status-pill offline';render();toast('The live catalogue loaded, but this browser could not save its version marker. Publishing and new IDs are disabled. No saved draft was changed.');return;}
     $('connectionStatus').textContent='Live verified - '+products.length+' products';
     $('connectionStatus').className='status-pill online';
     render();
