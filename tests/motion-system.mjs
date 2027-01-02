@@ -76,7 +76,7 @@ for(const route of ['/','/index.html','/admin-login.html','/not-a-tool.html'])as
 const protectedEditor=read('products.html');
 assert.match(protectedEditor,/<script type="module" src="workspace-tool-nav\.mjs"><\/script>/);
 assert.match(protectedEditor,/<script src="admin-auth\.js"><\/script>/);
-assert.match(protectedEditor,/src="admin\.js\?v=7"/);
+assert.match(protectedEditor,/src="admin\.js\?v=8"/);
 assert.match(read('workspace-tool-nav.css'),/@media\(max-width:630px\)/);
 assert.match(read('workspace-tool-nav.css'),/@media print/);
 assert.match(read('workspace-tool-nav.css'),/prefers-reduced-motion:reduce/);
