@@ -43,6 +43,9 @@ status(await call(view('P901'),{runEnv:{...env,CATALOGUE_REVIEW_DATASET:'OWNER'}
 db.exec('DROP TABLE catalogue_review_fixture');
 status(await call(view('P901')),503,'REVIEW_UNAVAILABLE');
 db.exec("CREATE TABLE catalogue_review_fixture(marker TEXT PRIMARY KEY); INSERT INTO catalogue_review_fixture VALUES ('FICTIONAL_ONLY')");
+db.prepare("UPDATE catalogue_versions SET source_commit=? WHERE version_id=?").run('1'.repeat(40),version);
+status(await call(view('P901')),503,'REVIEW_UNAVAILABLE');
+db.prepare("UPDATE catalogue_versions SET source_commit=? WHERE version_id=?").run('fixture',version);
 const original=await call(view('P901'));status(original,200);assert.deepEqual(original.body.product,base('P901'));assert.equal(original.body.imageSha,imageSha);
 status(await call(view('P999')),404,'NOT_FOUND');
 const save=event('save','P901',0,1,{changes:{name:{hi:'परीक्षण नया',en:'Edited fixture'},sizeMrps:[19,23]}});

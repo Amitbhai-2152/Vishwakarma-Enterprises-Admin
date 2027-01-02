@@ -1,7 +1,7 @@
 import {MODE,PATH,WORKER_ORIGIN,secretOk,signature,sameHex,sha,boundedText,reply,fail,parseRequest,exact,bytes} from './protocol.mjs';
 // No deployment configuration is supplied. Only a distinct fictional review DB may be bound.
 const HEAD=`SELECT h.candidate_version,h.revision FROM catalogue_review_head h JOIN catalogue_state s
- ON s.singleton=1 AND s.active_version IS NULL AND s.candidate_version=h.candidate_version WHERE h.singleton=1`;
+ ON s.singleton=1 AND s.active_version IS NULL AND s.candidate_version=h.candidate_version JOIN catalogue_versions v ON v.version_id=h.candidate_version AND v.kind='migration_candidate' AND v.source_commit='fixture' AND v.version_id='candidate-fixture-only' WHERE h.singleton=1`;
 const BASE=`SELECT p.payload_sha256,p.byte_length,CAST(p.product_json AS TEXT) AS payload,p.image_sha256
  FROM catalogue_products p JOIN catalogue_assets a ON a.sha256=p.image_sha256
  WHERE p.version_id=? AND p.product_id=? AND length(a.image_bytes)=a.byte_length`;
@@ -10,6 +10,7 @@ const BY_REQUEST='SELECT revision,product_id,operation_hash,kind FROM catalogue_
 const INSERT=`INSERT INTO catalogue_review_events(revision,product_id,request_id,operation_hash,kind,overlay_json,created_at)
  SELECT h.revision+1,?,?,?,?,?,? FROM catalogue_review_head h JOIN catalogue_state s
  ON s.singleton=1 AND s.active_version IS NULL AND s.candidate_version=h.candidate_version
+ JOIN catalogue_versions v ON v.version_id=h.candidate_version AND v.kind='migration_candidate' AND v.source_commit='fixture' AND v.version_id='candidate-fixture-only'
  WHERE h.singleton=1 AND h.revision<5000 AND COALESCE((SELECT MAX(revision) FROM catalogue_review_events WHERE product_id=?),0)=?`;
 const text=(v,n,required=false)=>typeof v==='string'&&v.length<=n&&(!required||!!v.trim())&&!/[\x00-\x1f\x7f]/.test(v);
 const lang=(o,n,required=false)=>exact(o,['hi','en'])&&text(o.hi,n,required)&&text(o.en,n,required);

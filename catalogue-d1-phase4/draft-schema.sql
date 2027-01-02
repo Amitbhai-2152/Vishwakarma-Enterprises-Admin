@@ -5,7 +5,7 @@ CREATE TABLE catalogue_review_head (
  candidate_version TEXT NOT NULL REFERENCES catalogue_versions(version_id),
  revision INTEGER NOT NULL CHECK(revision BETWEEN 0 AND 5000)
 );
-INSERT INTO catalogue_review_head SELECT 1,candidate_version,0 FROM catalogue_state WHERE singleton=1 AND active_version IS NULL;
+INSERT INTO catalogue_review_head SELECT 1,s.candidate_version,0 FROM catalogue_state s JOIN catalogue_versions v ON v.version_id=s.candidate_version WHERE s.singleton=1 AND s.active_version IS NULL AND v.kind='migration_candidate' AND v.source_commit='fixture' AND v.version_id='candidate-fixture-only';
 CREATE TABLE catalogue_review_events (
  revision INTEGER PRIMARY KEY CHECK(revision BETWEEN 1 AND 5000),
  product_id TEXT NOT NULL,
@@ -20,6 +20,7 @@ CREATE TRIGGER catalogue_review_event_guard BEFORE INSERT ON catalogue_review_ev
  SELECT CASE WHEN NOT EXISTS (
    SELECT 1 FROM catalogue_review_head h
    JOIN catalogue_state s ON s.singleton=1 AND s.active_version IS NULL AND s.candidate_version=h.candidate_version
+   JOIN catalogue_versions v ON v.version_id=h.candidate_version AND v.kind='migration_candidate' AND v.source_commit='fixture' AND v.version_id='candidate-fixture-only'
    JOIN catalogue_products p ON p.version_id=h.candidate_version AND p.product_id=NEW.product_id
    WHERE h.singleton=1 AND NEW.revision=h.revision+1
  ) THEN RAISE(ABORT,'invalid review event') END;
