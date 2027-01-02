@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2027-01-02 — PDF archive Phase 1: offline prototype
+- Add an isolated TEST-fixture-only archive processor, documentation and offline regression tests. Validate snapshots, payment acknowledgement, recognizable file names, bounded PDF bytes, immutable duplicate detection and ambiguous-write reconciliation. Local Node test passed using an in-memory fake store and sample PDF; Google conversion, actual folder/Drive permissions, authoritative production payment lookup, final design and admin retrieval remain pending. No live scripts, triggers, data, settings, invoice sequence, product editor or public checkout changed. No public repository changes in this phase. Rollback: revert this review commit; there are no external resources to undo.
+
 ## Unreleased — 2027-01-02 — Clean business logo
 - Use existing root `business-logo-original.png` in admin dashboard, navigation and notification pages; use the same clean asset inside the isolated Firebase enrollment folder. Replace both older marked copies with identical compatibility aliases. Original and replacement artwork checked visually; updated regression assertions, CI and deployed preview pending. Existing app icons, permissions, product editor and operational logic unchanged. Counterpart: [public review branch](https://github.com/Amitbhai-2152/Vishwakarma-Enterprises/tree/fix/clean-business-logo). Rollback: revert this reviewed commit and redeploy; standalone Firebase Hosting, if separately published, needs its own deployment.
 
