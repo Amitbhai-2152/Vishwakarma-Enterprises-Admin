@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2027-01-02 — PDF archive Phase 6: pre-installation compatibility fix
+- Correct the production archive header constants to real arrays (previous single-quoted strings could not be parsed as JSON), and support the public register's exact `Pending confirmation` sentinel for unpriced or delivery-pending quotes. Add mocked source/worker setup and repeated-tick regression; all 10 local tests passed. Update pre-installation checklist. No live code, permissions, settings, schedules or data changed; actual Google integration and owner scope approval remain pending. Rollback: revert this review branch before installation; keep writer and acknowledgement disabled.
+
 ## Unreleased — 2027-01-02 — PDF archive Phase 5: guarded production processor
 - Add separately gated checkout acknowledgement for full, partial and unpaid staff payments in a private metadata tab (no ledger change), and standalone archive processor with a new-order cutoff, scoped Drive file access, private PDF readback, persisted reservation and exact index append. Existing register and product editor untouched. Eight offline tests passed; real source/Google renderer, private workbook permissions, retry and integration checks pending. No production install, trigger, flags or data changes. The standalone Sheets OAuth scope is broader than the two code-bound workbook IDs; owner approval required before installation. Rollback: disable switches/timer, preserve index and files, revert review code; see invoice-archive-production/README.md.
 

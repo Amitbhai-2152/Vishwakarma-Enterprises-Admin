@@ -80,8 +80,8 @@ function veDriveSaveLive_(props,folder,s,logo){
   f=veDriveGet_(id);veDriveCheckFile_(f,id,folder,filename,snapshot);return [id,filename,f.appProperties.sha256];
 }
 
-const VA_ORDER_HEADERS="['Private estimate no.','Sequence','Public reference','Registered at (IST)','Draft created (IST)','Buyer name','Mobile','Fulfilment','Delivery address','Instructions','Items MRP (INR)','Missing prices','Discount (INR)','Net items (INR)','Delivery fee (INR)','Final amount (INR)','Applied offer','Status','Items JSON','Request key hash','Payload hash']";
-const VA_ACTIVITY_HEADERS="['Private estimate no.','Public reference','Revision','Changed at (IST)','Status','Confirmed items (paise)','Delivery fee (paise)','Final amount (paise)','Internal note']";
+const VA_ORDER_HEADERS=['Private estimate no.','Sequence','Public reference','Registered at (IST)','Draft created (IST)','Buyer name','Mobile','Fulfilment','Delivery address','Instructions','Items MRP (INR)','Missing prices','Discount (INR)','Net items (INR)','Delivery fee (INR)','Final amount (INR)','Applied offer','Status','Items JSON','Request key hash','Payload hash'];
+const VA_ACTIVITY_HEADERS=['Private estimate no.','Public reference','Revision','Changed at (IST)','Status','Confirmed items (paise)','Delivery fee (paise)','Final amount (paise)','Internal note'];
 const VA_INDEX_HEADERS=['Private estimate no.','Public reference','PDF file ID','Filename','PDF SHA256','Archived at (ISO)','Document type'];
 const VA_ACK_HEADERS=['Private estimate no.','Public reference','Acknowledged at (ISO)','Confirmed total (paise)','Initial paid (paise)','Mode','Allocations JSON'];
 function vaAssert_(ok,code='SOURCE_INVALID'){if(!ok)throw Error(code);}
@@ -99,7 +99,7 @@ function vaSnapshot_(r,activity,acks){
  return {name,brand:vaText_(i.brand,120),size:vaText_(i.size,120),unit,quantity,unitPaise,amountPaise};});
  const subtotalPaise=items.reduce((n,i)=>n+(i.amountPaise??0),0),missing=items.filter(i=>i.amountPaise===null).length,discountPaise=vaMoney_(r[12]),net=vaMoney_(r[13]);
  vaAssert_(veArchiveAmount_(subtotalPaise)&&vaMoney_(r[10])===subtotalPaise&&missing===r[11]&&veArchiveAmount_(discountPaise)&&discountPaise<=subtotalPaise&&net===subtotalPaise-discountPaise);
- let deliveryPaise=vaMoney_(r[14]),totalPaise=vaMoney_(r[15]),paidPaise=null,duePaise=null,allocations=[];
+ let deliveryPaise=r[14]==='Pending confirmation'?null:vaMoney_(r[14]),totalPaise=r[15]==='Pending confirmation'?null:vaMoney_(r[15]),paidPaise=null,duePaise=null,allocations=[];
  vaAssert_(r[7]!=='pickup'||deliveryPaise===0);
  if(isStaff){
  const h=activity.filter(e=>e[0]===id||e[1]===reference),a=acks.filter(e=>e[0]===id||e[1]===reference);
@@ -123,7 +123,7 @@ function vaSource_(props){
  vaAssert_(orders.getId()!==payments.getId(),'CONFIG');
  const register=orders.getSheetByName('Estimate Register'),activity=orders.getSheetByName('Order Activity'),ack=payments.getSheetByName('Invoice Archive Confirmations');
  vaAssert_(ack&&String(ack.getSheetId())===props.getProperty('VA_ACK_TAB_ID'),'CONFIG');
- return {orders,rows:vaRead_(register,JSON.parse(VA_ORDER_HEADERS),10000),activity:vaRead_(activity,JSON.parse(VA_ACTIVITY_HEADERS),50000),acks:vaRead_(ack,VA_ACK_HEADERS,20000)};
+ return {orders,rows:vaRead_(register,VA_ORDER_HEADERS,10000),activity:vaRead_(activity,VA_ACTIVITY_HEADERS,50000),acks:vaRead_(ack,VA_ACK_HEADERS,20000)};
 }
 // Run only after reviewing scopes and confirming the two private workbook IDs.
 function setupProductionInvoiceArchive(){

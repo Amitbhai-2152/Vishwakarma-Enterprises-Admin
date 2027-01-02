@@ -18,3 +18,33 @@ test('disabled worker never calls Drive or spreadsheet',()=>{let reads=0;ctx.Pro
 
 test('acknowledgement disabled or unavailable does not alter checkout response',()=>{const c=vm.createContext({console:{warn(){}}});vm.runInContext(fs.readFileSync(new URL('../apps-script/PaymentRegister.gs',import.meta.url),'utf8'),c);let mode='false';c.PropertiesService={getScriptProperties:()=>({getProperty:()=>mode})};const result={summary:{net:0,id:'VE-000101',reference:'VE-ABCDEFGH',revision:0,total:null}};const req={id:'VE-000101',reference:'VE-ABCDEFGH',order:{totalPaise:10000},mode:'unpaid',allocations:[]};assert.doesNotThrow(()=>c.payArchiveAcknowledge_(req,null,result));mode='true';assert.doesNotThrow(()=>c.payArchiveAcknowledge_(req,null,result));});
 test('reserved Drive ID reused on retry',()=>{const map=new Map(),props={getProperty:k=>map.get(k),setProperty:(k,v)=>map.set(k,v)};let calls=0;ctx.veDriveRequest_=()=>{calls++;return {getResponseCode:()=>200,getContentText:()=>JSON.stringify({ids:['reserved123456789']})}};assert.equal(call('veDriveReserve_',props,'one'),'reserved123456789');assert.equal(call('veDriveReserve_',props,'one'),'reserved123456789');assert.equal(calls,1);});
+
+test('real public register pending-confirmation sentinel preserves unknown total and fee',()=>{
+ const r=row();r[14]='Pending confirmation';r[15]='Pending confirmation';r[7]='delivery';
+ const p=call('vaSnapshot_',r,[],[]);assert.equal(p.deliveryPaise,null);assert.equal(p.totalPaise,null);
+ r[14]='unknown';assert.throws(()=>call('vaSnapshot_',r,[],[]));
+ const m=row();const i=JSON.parse(m[18]);i[0].unitMrpPaise=null;i[0].amountPaise=null;m[18]=JSON.stringify(i);
+ m[10]=0;m[11]=1;m[12]=0;m[13]=0;m[15]='Pending confirmation';
+ const q=call('vaSnapshot_',m,[],[]);assert.equal(q.totalPaise,null);assert.equal(q.items[0].unitPaise,null);
+});
+test('source adapter opens exact schemas, setup and two ticks commit once without modifying source',()=>{
+ const c=vm.createContext({console:{log(){},warn(s){throw Error(s)}}});
+ vm.runInContext(fs.readFileSync(new URL('../invoice-archive-production/Code.gs',import.meta.url),'utf8'),c);
+ const h=expr=>JSON.parse(vm.runInContext('JSON.stringify('+expr+')',c));
+ const tabs=(id,name)=>({id,name,lists:new Map(),getId(){return id},getName(){return name},getSheetByName(n){return this.lists.get(n)},insertSheet(n){return makeSheet(this,n,77,[])}});
+ const makeSheet=(book,name,id,data)=>{const s={data,getSheetId:()=>id,getLastRow:()=>data.length,getMaxRows:()=>100,getRange(row,col,n,w){return {getValues:()=>data.slice(row-1,row-1+n).map(r=>r.slice(col-1,col-1+w)),setValues(v){assert.equal(name,'Invoice Archive');for(let i=0;i<v.length;i++)data[row-1+i]=v[i].slice();return this},setNumberFormat(){return this}}},setFrozenRows(){},insertRowsAfter(){throw Error('unexpected expansion')}};book.lists.set(name,s);return s};
+ const orders=tabs('o'.repeat(25),'Vishwakarma Enterprises – Estimate Register'),payment=tabs('p'.repeat(25),'Vishwakarma Enterprises – Private Payments');
+ const reg=makeSheet(orders,'Estimate Register',1,[h('VA_ORDER_HEADERS')]),activity=makeSheet(orders,'Order Activity',2,[h('VA_ACTIVITY_HEADERS')]),acks=makeSheet(payment,'Invoice Archive Confirmations',3,[h('VA_ACK_HEADERS')]);
+ const map=new Map([['VA_ORDERS_SHEET_ID',orders.id],['VA_PAYMENTS_SHEET_ID',payment.id],['VA_ACK_TAB_ID','3']]);
+ const props={getProperty:k=>map.get(k)??null,setProperty:(k,v)=>map.set(k,v),setProperties:o=>Object.entries(o).forEach(([k,v])=>map.set(k,v)),deleteProperty:k=>map.delete(k)};
+ c.PropertiesService={getScriptProperties:()=>props};c.LockService={getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})};
+ c.SpreadsheetApp={openById:id=>id===orders.id?orders:id===payment.id?payment:null,flush(){}};
+ c.veDriveFolder_=()=>{props.setProperty('VE_ARCHIVE_PROD_FOLDER_ID','folder123456789');return 'folder123456789'};
+ c.veDriveOwnerOnly_=()=>{};c.veDriveGet_=()=>({name:'Vishwakarma Enterprises - Invoice Archive',mimeType:'application/vnd.google-apps.folder',trashed:false,appProperties:{archive:'ve-archive-prod-v1'}});
+ c.veDriveLiveLogo_=()=>'';let saves=0;c.veDriveSaveLive_=()=>{saves++;return ['file123456789','VE-000101_Amit-Example.pdf','a'.repeat(64)]};
+ c.setupProductionInvoiceArchive();assert.equal(orders.getSheetByName('Invoice Archive').data.length,1);
+ const r=row();r[3]=new Date(Date.now()+1000);reg.data.push(r);
+ props.setProperty('VA_ENABLED','true');c.processProductionInvoiceArchive();c.processProductionInvoiceArchive();
+ assert.equal(saves,1);assert.equal(orders.getSheetByName('Invoice Archive').data.length,2);
+ assert.equal(reg.data.length,2);assert.equal(activity.data.length,1);assert.equal(acks.data.length,1);
+});
