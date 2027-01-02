@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2027-01-02 — Catalogue Phase 5C: isolated Cloudflare operational rehearsal
+- Adds a separately signed fictional-only route to the existing review Worker, additive operational fixture tables, and 26-request end-to-end publication/rollback smoke. Local SQLite adapter passed; actual Cloudflare run remains pending. Guarded owner script reuses only the existing fictional database and Worker; refuses partial schema and preserves interrupted drafts. No new resource, main branch, protected editor, production route, real data, or live catalogue change.
+
 ## Unreleased — 2027-01-02 — Catalogue Phase 5B: durable draft and publication rehearsal
 - Adds immutable deduplicated record storage, D1-shaped append-only draft engine, global revision and ID CAS, photo/record/history restore, idempotent atomic publication and clean-draft rollback, explicit logical storage limits and variant identity protection. No route, binding or production activation. Synthetic and actual owner-export local SQLite transaction tests passed (191 original records preserved), including fault injection, uncertain replay, concurrent stale reject, rollback with no ID reuse and budget guard. Actual pinned client and generated Apps Script price comparison passed 9,174 checks (all three controls, 378 versioned rows/1525 sizes). Rebuilt new local inactive dedup file; recovery checkpoint and existing editor/public/TEST unchanged. Remote engine and authenticated production parity still pending. See catalogue-d1-phase5/README.md; rollback by declining review, never deleting storage.
 
