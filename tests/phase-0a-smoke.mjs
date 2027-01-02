@@ -516,8 +516,10 @@ const logoutSetCookie = handlerLogoutResponse.headers.get("set-cookie") || "";
 assert.match(logoutSetCookie, /ve_admin_session=/, "logout must clear the admin session cookie");
 assert.match(logoutSetCookie, /ve_github_session=/, "logout must clear the GitHub session cookie");
 
-assert.ok(adminJs.includes("https://api.github.com/repos/"), "admin may read the public catalogue SHA");
-assert.ok(adminJs.includes("metadata.content") && adminJs.includes("catalogueBaseSha=metadata.sha"), "catalogue content and source SHA must come from one GitHub snapshot");
+const catalogueReadFunction = fs.readFileSync(new URL("../netlify/functions/admin-catalogue-read.mjs", import.meta.url), "utf8");
+assert.ok(adminJs.includes("/api/admin-catalogue-read") && !adminJs.includes("https://api.github.com/repos/"), "admin loads the catalogue through the same-origin guarded endpoint, not the unauthenticated GitHub API");
+assert.ok(adminJs.includes("catalogueBaseSha=verifiedLiveSha") && adminJs.includes("verifiedLiveSha=snapshot.catalogueSha") && catalogueReadFunction.includes("file(\'data/products.json\',commit)") && catalogueReadFunction.includes("file(\'data/product-id-counter.json\',commit,true)"), "catalogue content, source SHA and ID registry must come from one pinned GitHub snapshot");
+assert.ok(catalogueReadFunction.includes("validAdminSession") && catalogueReadFunction.includes("sameOrigin(req)") && catalogueReadFunction.includes("decodeBlob"), "server reads must require the admin session and verify blob integrity");
 assert.ok(productsHtml.includes('id="exportDraftBtn"') && adminJs.includes("vishwakarma-products-draft-backup.json"), "admin must provide a local draft backup action");
 assert.ok(productsHtml.includes('id="importBackupBtn"') && productsHtml.includes('id="importBackupInput"'), "admin must provide a local backup recovery control");
 const backupValidatorMatch = adminJs.match(/function validateBackupProducts\(items\)\{[\s\S]*?\n\}/);
@@ -592,7 +594,7 @@ assert.ok(publishFunction.includes("must have only one image"), "the server must
 assert.ok(publishFunction.includes("products.length === 0"), "empty catalogue publishing must be rejected");
 assert.ok(publishFunction.includes("currentCatalogue?.sha !== baseSha"));
 assert.ok(publishFunction.includes("Number.isSafeInteger(Number(numericId[1]))"), "P-series numeric suffixes must remain within JavaScript safe integer precision");
-assert.ok(adminJs.includes("data/product-id-counter.json") && adminJs.includes("function nextProductId"), "product IDs must use the permanent registry and a non-consuming draft preview");
+assert.ok(catalogueReadFunction.includes("data/product-id-counter.json") && adminJs.includes("snapshot.highWater") && adminJs.includes("function nextProductId"), "product IDs must use the permanent registry and a non-consuming draft preview");
 assert.ok(publishFunction.includes("data/product-id-counter.json") && publishFunction.includes("lastIssuedProductNumber"), "the permanent product ID registry must be committed with the catalogue");
 assert.ok(variantsAdminJs.includes("productAvailability") && variantsAdminJs.includes("specifications"), "the product editor must save availability and specifications");
 assert.ok(productsHtml.includes('id="productAvailability"') && productsHtml.includes("product-specifications-admin.js"), "the product editor must expose the new metadata controls");
@@ -603,9 +605,12 @@ const nextIdFunction = adminJs.match(/function nextProductId\(\)\{[^\n]*\}/)?.[0
 assert.ok(nextIdFunction, "the product ID preview allocator must be available for focused regression tests");
 const nextIdFactory = vm.runInNewContext("(" + nextIdFunction + ")", {});
 const canceledDraftProducts = [];
-const canceledContext = { products: canceledDraftProducts, lastIssuedProductNumber: 2, productIdCounterVerified: true };
+const canceledContext = { products: canceledDraftProducts, lastIssuedProductNumber: 2, productIdCounterVerified: true, catalogueLoading: false };
 const canceledNextId = vm.runInNewContext("(" + nextIdFunction + ")", canceledContext);
 assert.equal(canceledNextId(), "P003", "the first unsaved Add Product click must show P003");
+canceledContext.catalogueLoading = true;
+assert.throws(() => canceledNextId(), /not verified yet/, "ID allocation must stop while catalogue verification is in flight");
+canceledContext.catalogueLoading = false;
 assert.equal(canceledNextId(), "P003", "canceling without saving must not consume P003");
 assert.equal(canceledContext.lastIssuedProductNumber, 2, "previewing a draft ID must not advance the published watermark");
 canceledDraftProducts.push({ id: "P003" });
@@ -613,10 +618,10 @@ assert.equal(canceledNextId(), "P004", "a saved draft product must occupy its ID
 canceledDraftProducts.push({ id: "P004" });
 canceledDraftProducts.splice(0, 1);
 assert.equal(canceledNextId(), "P003", "deleting an unpublished draft product must make its ID reusable");
-const previouslyPublishedContext = { products: [], lastIssuedProductNumber: 4, productIdCounterVerified: true };
+const previouslyPublishedContext = { products: [], lastIssuedProductNumber: 4, productIdCounterVerified: true, catalogueLoading: false };
 const previouslyPublishedNextId = vm.runInNewContext("(" + nextIdFunction + ")", previouslyPublishedContext);
 assert.equal(previouslyPublishedNextId(), "P005", "deleting a published P003/P004 product must not allow its historical ID to be reused");
-const exhaustedIdContext = { products: [], lastIssuedProductNumber: Number.MAX_SAFE_INTEGER, productIdCounterVerified: true };
+const exhaustedIdContext = { products: [], lastIssuedProductNumber: Number.MAX_SAFE_INTEGER, productIdCounterVerified: true, catalogueLoading: false };
 const exhaustedNextId = vm.runInNewContext("(" + nextIdFunction + ")", exhaustedIdContext);
 assert.throws(() => exhaustedNextId(), /No safe product ID is available/, "the ID generator must stop before exceeding JavaScript safe integer precision");
 assert.ok(publishFunction.includes("body.baseSha"));
@@ -653,7 +658,7 @@ assert.equal(ungroupedDuplicate._veAutoFamilyId, "F101", "the new family must be
 assert.ok(adminJs.includes('data-duplicate=') && adminJs.includes('prepareProductDuplicate(source)'), "product cards must expose a Duplicate action");
 assert.ok(adminJs.includes("window.veDuplicateSourceId") && adminJs.includes("window.veDuplicateAutoFamilyId"), "duplicate editor state must be isolated from normal Add/Edit sessions");
 assert.ok(variantsAdminJs.includes("sameFamilyProduct") && variantsAdminJs.includes("nextProducts=nextProducts.map"), "a new Family ID must be assigned to the source and duplicate together only on a successful draft save");
-assert.ok(productsHtml.includes('admin.js?v=7') && productsHtml.includes('admin.css?v=2'), "duplicate UI assets must use updated cache keys");
+assert.ok(productsHtml.includes('admin.js?v=8') && productsHtml.includes('admin.css?v=2'), "duplicate UI assets must use updated cache keys");
 
 assert.ok(adminJs.includes("function getEditorImage()"), "the editor must hold one product-specific image");
 assert.ok(adminJs.includes("function discardEditor()"), "Cancel must discard the current editor's uncommitted image selection");

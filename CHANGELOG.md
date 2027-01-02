@@ -2,6 +2,16 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2027-01-02 — Verified catalogue remains visible when storage fails
+- Fix the full-regression edge case: storage read/write failure must not hide a successfully verified live catalogue. Render read-only, disable publish and ID allocation, do not change existing drafts when storage cannot be accessed. Add behavioral coverage for both storage failures and update the remaining duplicate-UI cache-key assertion to v8. No catalogue data or public website change; rerun CI and preview before owner merge.
+
+## Unreleased — 2027-01-02 — Manage Products regression compatibility
+- PR #83's catalogue read safety CI passed; existing motion and Phase 0A source assertions expected the old script cache key and direct GitHub API read. Update them to require the new v8 asset, authenticated same-origin read, pinned catalogue/counter, blob checks and blocked ID allocation during verification. No production code changes or data writes. Full CI rerun exposed an exact-string assertion missing the counter reader's optional-file argument; corrected to verify the actual pinned call. Do not merge until green and preview verified.
+
+## Unreleased — 2027-01-02 — Manage Products reliable read and draft protection
+- Owner requested Manage Products improvement following live-load errors. Adds authenticated, read-only server lookup of the current GitHub ref, catalogue and ID registry pinned to one commit with Git blob integrity verification. Existing publish CAS unchanged; stale or unverifiable drafts remain exportable and cannot publish or allocate IDs. Verify live never discards a draft; explicit replacement requests a backup and confirmation after successful live verification. Lazy image loading reduces initial rendering load. Local mocked backend and UI-state tests pass; actual Netlify preview/production verification pending. No catalogue data, public website, TEST branch or production settings modified. Rollback: revert this review PR; existing drafts and GitHub catalogue remain independent.
+- Related migration PR #82: owner reported all 26 actual Cloudflare requests PASS, including fictional release and rollback, earlier fixture unchanged. No real shadow DB or production activation. D1 migration remains separate and unmerged.
+
 ## Unreleased — 2027-01-02 — Phase 4: service invoice archive and signed checkout acknowledgement
 - Service-only and mixed invoices validate typed rows, render the service rate/unit and preserve the existing private archive and exact payment acknowledgement. Bridge explicitly acknowledges saved pickup address for version 2 and exposes service capability only when release-ready. Local archive (11 tests) and signed staff regression pass. Counterpart: [Public draft PR #79](https://github.com/Amitbhai-2152/Vishwakarma-Enterprises/pull/79). Rollback: revert this Phase 4 review commit; production service and archive settings are unchanged.
 

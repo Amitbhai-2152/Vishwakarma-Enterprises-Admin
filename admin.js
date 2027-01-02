@@ -6,6 +6,8 @@ let editorImageKey='';
 let editorSession=0;
 let imageProcessing=false;
 let catalogueBaseSha='';
+let verifiedLiveSha='';
+let catalogueLoading=false;
 let catalogueFallback=false;
 let lastIssuedProductNumber=0;
 let productIdCounterVerified=false;
@@ -20,7 +22,7 @@ function clearLegacyTokens(){
 function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(window.__t);window.__t=setTimeout(()=>e.classList.remove('show'),3200)}
 function stats(){const plumbing=products.filter(p=>p.category==='plumbing').length;$('totalCount').textContent=products.length;$('popularCount').textContent=products.filter(p=>p.featured).length;$('plumbingCount').textContent=plumbing;$('otherCount').textContent=Math.max(0,products.length-plumbing)}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function formatMrp(v){const n=Number(v);return Number.isFinite(n)&&n>0?`₹${n.toLocaleString('en-IN',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})}`:''}
+function formatMrp(v){const n=Number(v);return Number.isFinite(n)&&n>0?`?${n.toLocaleString('en-IN',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})}`:''}
 function unitLabel(unit){return({piece:'Piece',meter:'Meter',kg:'Kg',litre:'Litre',box:'Box'})[unit]||'Piece'}
 function productImage(p){const legacy=Array.isArray(p?.gallery)&&p.gallery.length?p.gallery:Array.isArray(p?.images)&&p.images.length?p.images:[];return typeof p?.image==='string'&&p.image.trim()?p.image:legacy.find(value=>typeof value==='string'&&value.trim())||''}
 function createImageKey(){if(!window.crypto?.getRandomValues)throw new Error('Secure image IDs are unavailable in this browser. Please use an updated browser.');const bytes=new Uint8Array(16);window.crypto.getRandomValues(bytes);return Array.from(bytes,value=>value.toString(16).padStart(2,'0')).join('')}
@@ -30,11 +32,11 @@ function isImageProcessing(){return imageProcessing}
 function renderEditorImage(){const preview=$('imagePreview'),hint=$('imageHint'),remove=$('removeImageBtn');preview.src=editorImage;preview.hidden=!editorImage;remove.hidden=!editorImage;hint.textContent=editorImage?'One image selected. Choose another image to replace it, or remove it. Changes are saved when you click Save Product.':'No product image selected. Choose one image.'}
 function discardEditorState(){editorSession++;imageProcessing=false;$('saveBtn').disabled=false;$('imageInput').disabled=false;editorImage='';editorImageKey='';$('imageInput').value='';renderEditorImage();}
 function discardEditor(){discardEditorState();editingId=null;window.veDuplicateSourceId='';window.veDuplicateAutoFamilyId='';if($('productDialog').open)$('productDialog').close()}
-function render(){const q=$('searchInput').value.trim().toLowerCase(),cat=$('categoryFilter').value,pop=$('popularOnly').checked;const list=products.filter(p=>{const t=[p.id,p.brand,p.familyId,p.category,p.name?.hi,p.name?.en,p.description?.hi,p.description?.en,String(p.mrp||''),unitLabel(p.unit),(p.features?.hi||[]).join(' '),(p.features?.en||[]).join(' ')].join(' ').toLowerCase();return(!q||t.includes(q))&&(cat==='all'||p.category===cat)&&(!pop||p.featured)});$('productsGrid').innerHTML=list.map(p=>`<article class="product-item"><img src="${esc(productImage(p)||fallbackImage)}" alt="${esc(p.name?.en||'Product')}" onerror="this.onerror=null;this.src='${fallbackImage}'"><div class="product-body"><div class="product-meta"><span>${esc(p.category||'—')}</span>${p.featured?'<span class="badge">Popular</span>':''}${p.familyId?`<span class="family-badge">Family ${esc(p.familyId)}</span>`:''}</div><h3>${esc(p.name?.en||p.name?.hi||p.id)}</h3><p>${esc(p.description?.en||p.description?.hi||'')}</p>${formatMrp(p.mrp)?`<div class="product-mrp">MRP / ${esc(unitLabel(p.unit))} <strong>${formatMrp(p.mrp)}</strong></div>`:''}<div class="item-actions"><button class="edit" data-edit="${esc(p.id)}">Edit</button><button class="duplicate" data-duplicate="${esc(p.id)}" aria-label="Duplicate ${esc(p.name?.en||p.id)}" title="Create a new product from this one">Duplicate</button><button data-delete="${esc(p.id)}">Delete</button></div></div></article>`).join('');$('emptyState').hidden=list.length!==0;stats()}
+function render(){const q=$('searchInput').value.trim().toLowerCase(),cat=$('categoryFilter').value,pop=$('popularOnly').checked;const list=products.filter(p=>{const t=[p.id,p.brand,p.familyId,p.category,p.name?.hi,p.name?.en,p.description?.hi,p.description?.en,String(p.mrp||''),unitLabel(p.unit),(p.features?.hi||[]).join(' '),(p.features?.en||[]).join(' ')].join(' ').toLowerCase();return(!q||t.includes(q))&&(cat==='all'||p.category===cat)&&(!pop||p.featured)});$('productsGrid').innerHTML=list.map(p=>`<article class="product-item"><img loading="lazy" decoding="async" src="${esc(productImage(p)||fallbackImage)}" alt="${esc(p.name?.en||'Product')}" onerror="this.onerror=null;this.src='${fallbackImage}'"><div class="product-body"><div class="product-meta"><span>${esc(p.category||'-')}</span>${p.featured?'<span class="badge">Popular</span>':''}${p.familyId?`<span class="family-badge">Family ${esc(p.familyId)}</span>`:''}</div><h3>${esc(p.name?.en||p.name?.hi||p.id)}</h3><p>${esc(p.description?.en||p.description?.hi||'')}</p>${formatMrp(p.mrp)?`<div class="product-mrp">MRP / ${esc(unitLabel(p.unit))} <strong>${formatMrp(p.mrp)}</strong></div>`:''}<div class="item-actions"><button class="edit" data-edit="${esc(p.id)}">Edit</button><button class="duplicate" data-duplicate="${esc(p.id)}" aria-label="Duplicate ${esc(p.name?.en||p.id)}" title="Create a new product from this one">Duplicate</button><button data-delete="${esc(p.id)}">Delete</button></div></div></article>`).join('');$('emptyState').hidden=list.length!==0;stats();updatePublishAvailability()}
 function lines(v){return Array.isArray(v)?v.join('\n'):String(v||'')}
 function parseLines(v){return String(v||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
 function maxProductNumber(items=products){return items.reduce((max,p)=>{const match=String(p?.id||'').trim().match(/^P(\d+)$/i);if(!match)return max;const number=Number(match[1]);if(!Number.isSafeInteger(number)||number<0)throw new Error('A product ID is outside the supported P-series number range. Correct that ID before generating new products.');return Math.max(max,number)},0)}
-function nextProductId(){if(!productIdCounterVerified)throw new Error('Product IDs are not verified yet. Refresh the live catalogue before adding a product.');const used=new Set(products.map(p=>String(p?.id||'').trim().toUpperCase()));let candidate=lastIssuedProductNumber+1;if(!Number.isSafeInteger(candidate))throw new Error('No safe product ID is available.');while(used.has('P'+String(candidate).padStart(3,'0'))){candidate++;if(!Number.isSafeInteger(candidate))throw new Error('No safe product ID is available.')}return 'P'+String(candidate).padStart(3,'0')}
+function nextProductId(){if(catalogueLoading||!productIdCounterVerified)throw new Error('Product IDs are not verified yet. Refresh the live catalogue before adding a product.');const used=new Set(products.map(p=>String(p?.id||'').trim().toUpperCase()));let candidate=lastIssuedProductNumber+1;if(!Number.isSafeInteger(candidate))throw new Error('No safe product ID is available.');while(used.has('P'+String(candidate).padStart(3,'0'))){candidate++;if(!Number.isSafeInteger(candidate))throw new Error('No safe product ID is available.')}return 'P'+String(candidate).padStart(3,'0')}
 function normalizeFamilyId(value){
   const raw=String(value??'').trim().toUpperCase();
   if(!raw)return '';
@@ -71,7 +73,7 @@ function refreshFamilyIdOptions(){
     if(brand)groups.get(familyId).brands.add(brand);
   });
   list.innerHTML=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).map(([id,info])=>{
-    const label=info.name+(info.brands.size?' — '+[...info.brands].join(', '):'');
+    const label=info.name+(info.brands.size?' - '+[...info.brands].join(', '):'');
     return '<option value="'+esc(id)+'" label="'+esc(label)+'"></option>';
   }).join('');
 }
@@ -111,7 +113,7 @@ $('imageInput').addEventListener('change',async e=>{const input=e.target,file=in
 $('removeImageBtn').addEventListener('click',()=>{editorImage='';editorImageKey='';renderEditorImage()});
 $('newProductBtn').onclick=()=>openEditor();$('closeDialog').onclick=discardEditor;$('cancelBtn').onclick=discardEditor;$('productDialog').addEventListener('cancel',()=>{discardEditorState();editingId=null});$('productDialog').addEventListener('close',()=>{discardEditorState();editingId=null;window.veDuplicateSourceId='';window.veDuplicateAutoFamilyId=''});
 $('productsGrid').addEventListener('click',e=>{const du=e.target.closest('[data-duplicate]');if(du){const source=products.find(x=>x.id===du.dataset.duplicate);if(!source)return;try{const duplicate=prepareProductDuplicate(source);openEditor(duplicate);if($('productDialog').open)toast(duplicate._veAutoFamilyId?'Copy ready. A new Family ID will link this copy with the original when saved. Enter the new brand.':'Copy ready. Existing Family ID retained. Enter the new brand.')}catch(error){toast(error.message||'Could not duplicate this product.')}return}const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-delete]');if(ed){const p=products.find(x=>x.id===ed.dataset.edit);if(p)openEditor(p)}if(dl){const id=dl.dataset.delete;if(!confirm(`Delete ${id} from the catalogue draft?`))return;const previousProducts=products;products=products.filter(x=>x.id!==id);if(!saveDraft()){products=previousProducts;return}render();toast('Removed from the current draft. Publish to make it live.')}});
-$('searchInput').oninput=render;$('categoryFilter').onchange=render;$('popularOnly').onchange=render;$('refreshBtn').onclick=async()=>{if(localStorage.getItem('ve-admin-draft')&&!confirm('Discard the current unsaved product draft and reload the latest catalogue?'))return;localStorage.removeItem('ve-admin-draft');localStorage.removeItem('ve-admin-base-sha');catalogueBaseSha='';await loadCatalogue()};
+$('searchInput').oninput=render;$('categoryFilter').onchange=render;$('popularOnly').onchange=render;$('refreshBtn').onclick=()=>loadCatalogue();$('replaceDraftBtn').onclick=()=>loadCatalogue({refresh:true});
 $('exportDraftBtn').onclick=()=>{
   const backup={schemaVersion:1,exportedAt:new Date().toISOString(),baseSha:catalogueBaseSha||null,products};
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
@@ -241,13 +243,13 @@ $('importBackupInput').addEventListener('change',async event=>{
 });
 $('productForm').addEventListener('submit',e=>{e.preventDefault();if(imageProcessing){toast('Please wait until image preparation finishes before saving this product.');return}const previous=products.find(p=>p.id===editingId);let familyId='';try{familyId=normalizeFamilyId($('familyId').value)}catch(error){toast(error.message||'Invalid Family ID.');$('familyId').focus();return}const rawMrp=$('mrp').value.trim();const mrp=rawMrp===''?0:Number(rawMrp);if(rawMrp!==''&&(!Number.isFinite(mrp)||mrp<0)){toast('Please enter a valid MRP.');$('mrp').focus();return}const product={...(previous||{}),id:editingId||$('productId').value.trim()||nextProductId(),familyId:familyId||undefined,brand:$('brand').value.trim(),category:$('category').value,name:{hi:$('nameHi').value.trim(),en:$('nameEn').value.trim()},description:{hi:$('descriptionHi').value.trim(),en:$('descriptionEn').value.trim()},features:{hi:parseLines($('featuresHi').value),en:parseLines($('featuresEn').value)},specifications:previous?.specifications||{hi:{},en:{}},sizes:$('sizes').value.split(',').map(x=>x.trim()).filter(Boolean),mrp,unit:['piece','meter','kg','litre','box'].includes($('unit').value)?$('unit').value:'piece',image:getEditorImage(),imageKey:getEditorImage()?getEditorImageKey(): '',featured:$('featured').checked};delete product.gallery;delete product.galleryKeys;delete product.images;if(!product.name.hi||!product.name.en){toast('Please fill both names.');return}if(products.some(p=>p.id===product.id&&p.id!==editingId)){toast('That Product ID already exists.');return}const familyError=familyValidationMessage(product,familyId,product.id);if(familyError){toast(familyError);$('familyId').focus();return}const previousProducts=products;products=editingId?products.map(p=>p.id===editingId?product:p):[product,...products];if(!saveDraft()){products=previousProducts;return}render();$('productDialog').close();toast('Draft saved. Click Publish to update the public catalogue.')});
 function saveDraft(){let previousDraft=null,previousSha=null;try{previousDraft=localStorage.getItem('ve-admin-draft');previousSha=localStorage.getItem('ve-admin-base-sha');localStorage.setItem('ve-admin-draft',JSON.stringify(products));if(/^[a-f0-9]{40}$/i.test(String(catalogueBaseSha||'')))localStorage.setItem('ve-admin-base-sha',catalogueBaseSha);else localStorage.removeItem('ve-admin-base-sha');return true}catch(error){try{if(previousDraft===null)localStorage.removeItem('ve-admin-draft');else localStorage.setItem('ve-admin-draft',previousDraft);if(previousSha===null)localStorage.removeItem('ve-admin-base-sha');else localStorage.setItem('ve-admin-base-sha',previousSha)}catch{}toast('The browser could not save this draft because its local storage is full or unavailable. Your existing saved draft was preserved. Remove the selected image or download a backup, then try again.');return false}}
-function updatePublishAvailability(){const valid=/^[a-f0-9]{40}$/i.test(String(catalogueBaseSha||''))&&!catalogueFallback;$('publishBtn').disabled=!valid;$('publishBtn').title=valid?'Publish against the catalogue version this draft was based on.':'Publishing is disabled until a verified catalogue version is loaded.'}
+function updatePublishAvailability(){const valid=!catalogueLoading&&/^[a-f0-9]{40}$/i.test(String(catalogueBaseSha||''))&&catalogueBaseSha===verifiedLiveSha&&!catalogueFallback;$('publishBtn').disabled=!valid;$('publishBtn').title=valid?'Publish against the catalogue version this draft was based on.':'Publishing is disabled until a verified catalogue version is loaded.';try{$('replaceDraftBtn').hidden=localStorage.getItem('ve-admin-draft')===null}catch{$('replaceDraftBtn').hidden=true}}
 async function publish(){
   if(!products.length){toast('Publishing an empty catalogue is blocked to protect the public product list.');return}
-  if(!/^[a-f0-9]{40}$/i.test(String(catalogueBaseSha||''))||catalogueFallback){toast('Publishing is blocked because this draft has no verified source catalogue version. Reload the latest catalogue first.');return}
+  if(catalogueLoading||!verifiedLiveSha||catalogueBaseSha!==verifiedLiveSha||catalogueFallback){toast('Publishing is blocked because this draft has no verified source catalogue version. Reload the latest catalogue first.');return}
   const button=$('publishBtn');
   button.disabled=true;
-  button.textContent='Publishing…';
+  button.textContent='Publishing.';
   try{
     const next=JSON.parse(JSON.stringify(products));
     const images=[];
@@ -298,6 +300,7 @@ async function publish(){
     products=next;
     if(Number.isSafeInteger(result.lastIssuedProductNumber))lastIssuedProductNumber=Math.max(lastIssuedProductNumber,result.lastIssuedProductNumber);
     catalogueBaseSha=result.catalogueSha||'';
+    verifiedLiveSha=catalogueBaseSha;
     let localStateWarning=false;
     try{
       if(catalogueBaseSha)localStorage.setItem('ve-admin-base-sha',catalogueBaseSha);
@@ -306,7 +309,7 @@ async function publish(){
       localStateWarning=true;
     }
     try{sessionStorage.setItem('ve-github-connected','true')}catch(error){localStateWarning=true}
-    $('connectionStatus').textContent=localStateWarning?'Published — reload recommended':'Connected';
+    $('connectionStatus').textContent=localStateWarning?'Published - reload recommended':'Connected';
     $('connectionStatus').className='status-pill online';
     render();
     const successMessage=`Published ${result.productCount} product${result.productCount===1?'':'s'} and ${images.length} image${images.length===1?'':'s'} successfully.`;
@@ -322,6 +325,7 @@ async function publish(){
       return;
     }
     if(error?.status===409){
+      verifiedLiveSha='';productIdCounterVerified=false;
       $('connectionStatus').textContent='Catalogue conflict';
       $('connectionStatus').className='status-pill offline';
       toast((error.message||'The catalogue changed since this draft was loaded.')+' Your draft is preserved. Download a backup before refreshing the latest catalogue.');
@@ -331,95 +335,63 @@ async function publish(){
       toast(error.message||'Publish failed. Your draft has been preserved; no change was confirmed.');
     }
   }finally{
-    button.disabled=false;
     button.textContent='Publish Changes';
+    updatePublishAvailability();
   }
 }
 $('publishBtn')?.addEventListener('click',publish);
-async function loadProductIdCounter(){
+async function loadCatalogue({refresh=false}={}){
+  if(catalogueLoading)return;
+  catalogueLoading=true;
+  verifiedLiveSha='';
   productIdCounterVerified=false;
-  const apiBase='https://api.github.com/repos/'+window.ADMIN_CONFIG.repoOwner+'/'+window.ADMIN_CONFIG.repoName+'/contents/';
-  const path=window.ADMIN_CONFIG.dataPath.split('/').map(encodeURIComponent).join('/');
-  const liveResponse=await fetch(apiBase+path+'?ref=main',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
-  if(!liveResponse.ok)throw new Error('Could not verify the current catalogue before generating a product ID.');
-  const liveFile=await liveResponse.json();
-  const liveDecoded=atob(String(liveFile.content||'').replace(/\s/g,''));
-  const liveProducts=JSON.parse(new TextDecoder().decode(Uint8Array.from(liveDecoded,ch=>ch.charCodeAt(0))));
-  if(!Array.isArray(liveProducts))throw new Error('The live catalogue is invalid; new product IDs are disabled.');
-  const counterResponse=await fetch(apiBase+'data/product-id-counter.json?ref=main',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
-  let remoteLastIssued=maxProductNumber(liveProducts);
-  if(counterResponse.status!==404){
-    if(!counterResponse.ok)throw new Error('Could not read the permanent product ID registry. New product IDs are disabled until it can be verified.');
-    const counterFile=await counterResponse.json();
-    const decoded=atob(String(counterFile.content||'').replace(/\s/g,''));
-    const counter=JSON.parse(new TextDecoder().decode(Uint8Array.from(decoded,ch=>ch.charCodeAt(0))));
-    if(counter?.schemaVersion!==1||!Number.isSafeInteger(counter.lastIssuedProductNumber)||counter.lastIssuedProductNumber<0)throw new Error('The permanent product ID registry is invalid. New product IDs are disabled.');
-    remoteLastIssued=Math.max(remoteLastIssued,counter.lastIssuedProductNumber);
-  }
-  lastIssuedProductNumber=remoteLastIssued;
-  productIdCounterVerified=true;
-}
-async function loadCatalogue(){
-  catalogueFallback=false;
+  $('refreshBtn').disabled=true;
+  updatePublishAvailability();
+  let draft=null,storedBase='',storageReadable=true;
   try{
-    let draft='';
-    try{draft=localStorage.getItem('ve-admin-draft')||''}catch(storageError){}
-    if(draft){
+    try{draft=localStorage.getItem('ve-admin-draft');storedBase=localStorage.getItem('ve-admin-base-sha')||'';}catch{storageReadable=false;}
+    if(draft!==null){
       const saved=JSON.parse(draft);
-      if(!Array.isArray(saved))throw new Error('The saved draft format is invalid. The original draft has been preserved.');
-      products=saved;
-      try{catalogueBaseSha=localStorage.getItem('ve-admin-base-sha')||''}catch(storageError){catalogueBaseSha=''}
-      try{await loadProductIdCounter()}catch(counterError){productIdCounterVerified=false;toast(counterError.message||'Product ID generation is temporarily disabled.')}
-      const verified=/^[a-f0-9]{40}$/i.test(catalogueBaseSha);
-      $('connectionStatus').textContent=verified?'Draft ready':'Old draft — publishing disabled';
-      $('connectionStatus').className=verified?'status-pill online':'status-pill offline';
-      render();
-      updatePublishAvailability();
-      if(!verified)toast('This draft is preserved, but cannot be published until it has a verified source catalogue version.');
-      return;
+      if(!Array.isArray(saved)||!saved.length)throw new Error('The saved draft is invalid. Its original storage is preserved; publishing is disabled.');
+      products=saved;catalogueBaseSha=storedBase;catalogueFallback=false;render();
     }
-
-    const cataloguePath=window.ADMIN_CONFIG.dataPath.split('/').map(encodeURIComponent).join('/');
-    const metadataResponse=await fetch(
-      `https://api.github.com/repos/${window.ADMIN_CONFIG.repoOwner}/${window.ADMIN_CONFIG.repoName}/contents/${cataloguePath}?ref=main`,
-      {headers:{Accept:'application/vnd.github+json'},cache:'no-store'}
-    );
-    if(!metadataResponse.ok)throw new Error('Could not load and verify the live catalogue from GitHub.');
-    const metadata=await metadataResponse.json();
-    if(metadata.encoding!=='base64'||typeof metadata.content!=='string')throw new Error('GitHub did not return readable catalogue content.');
-    if(!/^[a-f0-9]{40}$/i.test(String(metadata.sha||'')))throw new Error('GitHub did not return a valid catalogue version.');
-    const binary=atob(metadata.content.replace(/\s/g,''));
-    const bytes=Uint8Array.from(binary,char=>char.charCodeAt(0));
-    const data=JSON.parse(new TextDecoder().decode(bytes));
-    if(!Array.isArray(data))throw new Error('The live product catalogue is not a valid JSON array.');
-    products=data;
-    try{await loadProductIdCounter()}catch(counterError){productIdCounterVerified=false;toast(counterError.message||'Product ID generation is temporarily disabled.')}
-    catalogueBaseSha=metadata.sha;
-    try{localStorage.setItem('ve-admin-base-sha',catalogueBaseSha)}catch(storageError){toast('The live catalogue loaded, but this browser could not save its version marker. Publishing is disabled until storage is available.');catalogueBaseSha=''}
-    let connected=false;
-    try{connected=sessionStorage.getItem('ve-github-connected')==='true'}catch(storageError){}
-    $('connectionStatus').textContent=connected?'Connected':'Connect GitHub to publish';
+    $('connectionStatus').textContent=draft!==null?'Draft preserved - checking live':'Checking live catalogue';
+    $('connectionStatus').className='status-pill offline';
+    const response=await fetch('/api/admin-catalogue-read',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});
+    const snapshot=await response.json().catch(()=>({}));
+    if(!response.ok||snapshot.ok!==true)throw new Error(snapshot.error||'Could not verify the live catalogue. Your draft has not been changed.');
+    if(!/^[a-f0-9]{40}$/.test(snapshot.catalogueSha)||!Array.isArray(snapshot.products)||!snapshot.products.length||!Number.isSafeInteger(snapshot.highWater)||snapshot.highWater<maxProductNumber(snapshot.products))throw new Error('Live catalogue verification failed.');
+    if(storageReadable&&(localStorage.getItem('ve-admin-draft')!==draft|| (localStorage.getItem('ve-admin-base-sha')||'')!==storedBase))throw new Error('The draft changed while checking the catalogue. It was preserved; refresh again.');
+    verifiedLiveSha=snapshot.catalogueSha;
+    if(draft!==null){
+      if(refresh&&storageReadable)$('exportDraftBtn').click();
+      if(refresh&&storageReadable&&confirm('A backup download was requested. Confirm you have saved it before replacing your draft with '+snapshot.products.length+' live products. Cancel keeps your draft.')){
+        localStorage.removeItem('ve-admin-draft');
+        draft=null;
+      }else{
+        const matches=storageReadable&&storedBase===verifiedLiveSha;
+        lastIssuedProductNumber=snapshot.highWater;
+        productIdCounterVerified=matches;
+        $('connectionStatus').textContent=matches?'Draft ready - '+products.length+' products':'Draft preserved - catalogue conflict';
+        $('connectionStatus').className='status-pill '+(matches?'online':'offline');
+        if(!matches)toast('Your '+products.length+' draft products are preserved. Publishing is blocked because the live catalogue changed. Download Backup before reconciliation.');
+        return;
+      }
+    }
+    products=snapshot.products;
+    catalogueBaseSha=verifiedLiveSha;
+    catalogueFallback=false;
+    lastIssuedProductNumber=snapshot.highWater;productIdCounterVerified=true;
+    try{if(!storageReadable)throw new Error('Storage unavailable');localStorage.setItem('ve-admin-base-sha',catalogueBaseSha)}catch{catalogueBaseSha='';verifiedLiveSha='';productIdCounterVerified=false;catalogueFallback=true;$('connectionStatus').textContent='Live loaded - storage unavailable';$('connectionStatus').className='status-pill offline';render();toast('The live catalogue loaded, but this browser could not save its version marker. Publishing and new IDs are disabled. No saved draft was changed.');return;}
+    $('connectionStatus').textContent='Live verified - '+products.length+' products';
     $('connectionStatus').className='status-pill online';
     render();
-    updatePublishAvailability();
   }catch(error){
-    catalogueFallback=true;
-    catalogueBaseSha='';
-    let hasSavedDraft=false;
-    try{hasSavedDraft=!!localStorage.getItem('ve-admin-draft')}catch(storageError){}
-    if(!hasSavedDraft){
-      products=[];
-      productIdCounterVerified=false;
-      $('connectionStatus').textContent='Catalogue unavailable — read only';
-      $('connectionStatus').className='status-pill offline';
-      render();
-    }else{
-      $('connectionStatus').textContent='Draft could not be verified';
-      $('connectionStatus').className='status-pill offline';
-    }
-    updatePublishAvailability();
-    toast(error.message||'Catalogue could not be verified. Publishing is disabled.');
-  }
+    catalogueFallback=true;verifiedLiveSha='';productIdCounterVerified=false;
+    $('connectionStatus').textContent=draft!==null?'Draft preserved - live unavailable':'Live unavailable - read only';
+    $('connectionStatus').className='status-pill offline';
+    toast(error.message||'Catalogue could not be verified. Publishing is disabled; saved draft is preserved.');
+  }finally{catalogueLoading=false;$('refreshBtn').disabled=false;updatePublishAvailability();}
 }
 loadCatalogue();
 
@@ -444,3 +416,4 @@ function bindMobileNavigation(){
   });
 }
 bindMobileNavigation();
+
