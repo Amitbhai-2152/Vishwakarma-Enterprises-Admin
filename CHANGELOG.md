@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2027-01-02 — PDF archive Phase 4: guarded Orders reader
+- Add read-only PDF archive access to existing Orders detail with an explicitly disabled-by-default, exact-tab-bound index reader. Validate order identity, filename, digest and metadata; create fixed private Drive links only for matching committed records. Preview uses a clearly labelled layout sample; old bridge remains compatible. No new endpoint, credentials, register writes, live Apps Script deployment, trigger or actual archive index created. Owner reported Phase 3 test success; duplicate rerun and actual production source/writer, privacy and retrieval remain pending. Local offline reader regression passed; full CI pending. Rollback: revert reviewed commit (if reader later activated, disable its script property first).
+
 ## Unreleased — 2027-01-02 — PDF archive Phase 3: private Drive fixture test
 - Add a standalone, manually run Google Apps Script TEST bundle with file-specific Drive scope and exact public clean logo digest. Creates one owner-only TEST folder and three fictional actual PDFs when manually authorized, reserves Drive IDs before writes, reconciles repeats and verifies PDF integrity and private permissions by readback. Offline mock tests passed, including lost response and corrupt/shared file rejection. Actual Google consent, conversion, Drive permissions and visual checks remain pending. No live register, production folder, payment data, trigger, checkout, product editor or Orders UI changes. Rollback: revert this review commit; if owner later runs the test, the private TEST folder remains under their control (no automatic deletion).
 

@@ -98,6 +98,30 @@ function summary(source,history){
   const r=source.row,s=currentState(history),mobile=cleanCell(r[6],24);
   return {id:r[0],reference:r[2],created:toISO(r[3]),buyer:cleanCell(r[5],72),mobileMasked:mobile?'•••• '+mobile.slice(-4):'—',method:r[7],missing:Number(r[11])||0,estimatePaise:rupeesToPaise(r[13]),...originalQuote(r),status:s.status,revision:s.revision,totalPaise:s.totalPaise};
 }
+// Read-only committed archive index. Separate tab; no changes to the register.
+// A writer must prove the private file and digest before indexing it.
+const INVOICE_ARCHIVE_TAB='Invoice Archive';
+const INVOICE_ARCHIVE_HEADERS=['Private estimate no.','Public reference','PDF file ID','Filename','PDF SHA256','Archived at (ISO)','Document type'];
+function orderInvoiceArchive(register,id,reference,staffOrder){
+  try{
+    if(prop('INVOICE_ARCHIVE_READER_ENABLED')!=='true')return {state:'DISABLED'};
+    const bound=prop('INVOICE_ARCHIVE_INDEX_TAB_ID');
+    if(!/^\d+$/.test(bound))return {state:'UNAVAILABLE'};
+    const sheet=register.getParent().getSheetByName(INVOICE_ARCHIVE_TAB);
+    if(!sheet||String(sheet.getSheetId())!==bound||!matchesHeader(sheet,INVOICE_ARCHIVE_HEADERS)||sheet.getLastRow()>MAX_RECORDS+1)return {state:'UNAVAILABLE'};
+    const count=sheet.getLastRow()-1;
+    if(!count)return {state:'PENDING'};
+    const rows=sheet.getRange(2,1,count,2).getValues();
+    const matches=[];for(let n=0;n<rows.length;n++)if(rows[n][0]===id)matches.push(n+2);
+    if(!matches.length)return {state:'PENDING'};
+    if(matches.length!==1)return {state:'UNAVAILABLE'};
+    const r=sheet.getRange(matches[0],1,1,INVOICE_ARCHIVE_HEADERS.length).getValues()[0];
+    const [rid,ref,fileId,filename,sha,archivedAt,kind]=r;
+    if(rid!==id||ref!==reference||!validId(id)||!validRef(reference)||typeof fileId!=='string'||! /^[A-Za-z0-9_-]{10,200}$/.test(fileId)||typeof filename!=='string'||!filename.startsWith(id+'_')||!filename.endsWith('.pdf')||! /^[\p{L}\p{M}\p{N}-]{1,72}$/u.test(filename.slice(id.length+1,-4))||typeof sha!=='string'||! /^[a-f0-9]{64}$/.test(sha)||typeof archivedAt!=='string'||!Number.isFinite(Date.parse(archivedAt))||new Date(archivedAt).toISOString()!==archivedAt||kind!==(staffOrder?'SHOP_BILL':'ESTIMATE'))return {state:'UNAVAILABLE'};
+    return {state:'AVAILABLE',id,reference,fileId,filename,archivedAt,kind};
+  }catch(_){return {state:'UNAVAILABLE'};}
+}
+
 function detail(source,history,register){
   const r=source.row,s=currentState(history);let items;
   try{items=JSON.parse(String(register.getRange(source.index,19).getValue()));}catch{fail('SCHEMA');}
@@ -107,7 +131,7 @@ function detail(source,history,register){
   const staffOrder=items.every(hasStaffAudit);
   const safeItems=items.map(i=>({name:cleanCell(i.name||i.productId,180),brand:cleanCell(i.brand,120),size:cleanCell(i.size,120),unit:cleanCell(i.unit,20),quantity:integer(i.quantity,1,9999)?i.quantity:0,amountPaise:amount(i.amountPaise)?i.amountPaise:null,
     ...(staffOrder?{priceSource:i.priceSource,catalogueMrpPaise:i.catalogueMrpPaise,sellingPricePaise:i.sellingPricePaise}:{} )}));
-  return {...summary(source,history),mobile:cleanCell(r[6],24),address:cleanCell(r[8],280),instructions:cleanCell(r[9],180),mrpPaise:rupeesToPaise(r[10]),discountPaise:rupeesToPaise(r[12]),offer:cleanCell(r[16],40),items:safeItems,...(staffOrder?{staffOrder:true}:{}),
+  return {...summary(source,history),mobile:cleanCell(r[6],24),address:cleanCell(r[8],280),instructions:cleanCell(r[9],180),mrpPaise:rupeesToPaise(r[10]),discountPaise:rupeesToPaise(r[12]),offer:cleanCell(r[16],40),items:safeItems,...(staffOrder?{staffOrder:true}:{}),archive:orderInvoiceArchive(register,r[0],r[2],staffOrder),
     itemsPaise:s.itemsPaise,deliveryPaise:s.deliveryPaise,allowed:allowedNext(s.status,r[7]),history:history.slice(-20).reverse()};
 }
 function processAction(p,tables){

@@ -1,6 +1,16 @@
 // Exact UI labels only. Business values, user content and identifiers are not translated.
 // Simple everyday Hindi with familiar business terminology.
 const entries = `
+PDF archive|PDF पर्ची संग्रह
+Sample layout only. No actual bill or Drive file.|केवल नमूना डिज़ाइन। असली पर्ची या ड्राइव फ़ाइल नहीं।
+View sample layout|नमूना देखें
+PDF not archived yet.|PDF अभी संग्रहित नहीं हुई है।
+PDF archive temporarily unavailable.|PDF संग्रह अभी उपलब्ध नहीं है।
+Original shop bill|मूल दुकान बिल
+Original registered estimate|मूल दर्ज पर्ची
+View PDF|PDF देखें
+Download PDF|PDF डाउनलोड करें
+Private Google Drive file. Sign in to its authorized Google account.|निजी Google Drive फ़ाइल। अधिकृत Google खाते से साइन इन करें।
 Workspace home|मुख्य पैनल
 Workspace|वर्कस्पेस
 Admin workspace|एडमिन पैनल
