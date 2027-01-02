@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2027-01-02 — Phase 4: service invoice archive and signed checkout acknowledgement
+- Service-only and mixed invoices validate typed rows, render the service rate/unit and preserve the existing private archive and exact payment acknowledgement. Bridge explicitly acknowledges saved pickup address for version 2 and exposes service capability only when release-ready. Local archive (11 tests) and signed staff regression pass. Counterpart: [Public draft PR #79](https://github.com/Amitbhai-2152/Vishwakarma-Enterprises/pull/79). Rollback: revert this Phase 4 review commit; production service and archive settings are unchanged.
+
 ## Unreleased — 2027-01-02 — Phase 3B dashboard label regression fix
 - Full regression flagged existing product-only Finance preview wording after the service labels changed. Restore original product-only wording when there is no service activity, retain service-inclusive direct cost/profit wording when service records exist or need review, and extend the existing preview test for both branches. Local `financial-overview-preview` passed; rerun full CI. No live changes; rollback with Phase 3B draft if needed.
 

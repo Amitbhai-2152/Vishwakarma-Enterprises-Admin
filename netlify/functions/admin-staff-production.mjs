@@ -109,9 +109,9 @@ async function transact(b,{env,key,epoch,now,clock,fetcher,grantSig,reference=nu
       if(Buffer.byteLength(JSON.stringify(e))>65000)return reply(400,{ok:false,code:'BAD_REQUEST'});
       try{
         const data=await send(url,e,fetcher);
-        if(data?.ok===true&&data.version===1&&data.status==='registered'&&data.reference===reference&&data.requestId===b.request.requestId&&data.serviceBillingSaved===true&&(!walkIn||data.walkInSaved===true)){
+        if(data?.ok===true&&data.version===1&&data.status==='registered'&&data.reference===reference&&data.requestId===b.request.requestId&&data.serviceBillingSaved===true&&(b.request.version!==2||data.pickupAddressSaved===true)&&(!walkIn||data.walkInSaved===true)){
           const paymentTicket=ticketForRegistration(b.request,b.grant,key,walkInPayment,true);
-          if(paymentTicket)return reply(200,{ok:true,version:1,status:'registered',reference,requestId:data.requestId,serviceBillingSaved:true,...(walkIn?{walkInSaved:true}:{}),paymentTicket});
+          if(paymentTicket)return reply(200,{ok:true,version:1,status:'registered',reference,requestId:data.requestId,serviceBillingSaved:true,...(b.request.version===2?{pickupAddressSaved:true}:{}),...(walkIn?{walkInSaved:true}:{}),paymentTicket});
         }
         const allowed=['BAD_REQUEST','BAD_CONTACT','PRICE_CHANGED','REQUEST_CONFLICT','REFERENCE_CONFLICT','RATE_LIMIT','ORDER_UNAVAILABLE','QUANTITY_LIMIT','FULFILMENT_UNAVAILABLE','RETRY','REGISTER_UNAVAILABLE','DATA_UNAVAILABLE','STAFF_DENIED'];
         return reply(200,{ok:false,code:allowed.includes(data?.code)?data.code:'RETRY'});
@@ -158,7 +158,7 @@ export function createStaffReturnHandler({env=process.env,clock=Date.now,fetcher
   }
   if(!equal(b.grant,grantSig(b.expiresAt)))return out(403,{ok:false,code:'STAFF_DENIED'});
   try{if(!verifySignature('sha256',Buffer.from('VE_STAFF_RETURN_REQUEST_V1\n'+envelope.reference+'\n'+envelope.payload),{key:pk.key,dsaEncoding:'ieee-p1363'},Buffer.from(envelope.signature,'base64url')))return out(403,{ok:false,code:'STAFF_DENIED'});}catch{return out(403,{ok:false,code:'STAFF_DENIED'});}
-  if(b.action==='check')return exact(b,['action','origin','channel','grant','expiresAt'])?out(200,{ok:true,reference:envelope.reference}):out(400,{ok:false,code:'BAD_REQUEST'});
+  if(b.action==='check')return exact(b,['action','origin','channel','grant','expiresAt'])?out(200,{ok:true,reference:envelope.reference,...(serviceReady()&&env.STAFF_SERVICE_PROD_BRIDGE_ENABLED==='true'&&staffPaymentEnabled(env)?{serviceAvailable:true}:{})}):out(400,{ok:false,code:'BAD_REQUEST'});
   // Existing signed registration and payment checks; exact retries retain the same reference and ledger semantics.
   return cross(await transact(b,{env,key,epoch,now,clock,fetcher,grantSig,reference:envelope.reference,serviceReady}));
  };
@@ -202,7 +202,7 @@ export function createStaffDevicesHandler({env=process.env,verifyAdmin=validAdmi
    if(probe?.ok!==true||probe.service!=='staff-price-prod'||probe.version!==1)return out(503,{ok:false,code:'REGISTER_UNAVAILABLE'});
    if(!await reg.status(id))return out(403,{ok:false,code:'DEVICE_DENIED'});
    const expiresAt=clock()+600000;
-   return out(200,{ok:true,reference:b.reference,expiresAt,grant:approvedGrant(key,epoch,b.channel,b.reference,pk.tag,expiresAt),paymentAvailable:staffPaymentEnabled(env),walkInAvailable:probe.walkInAvailable===true&&staffPaymentEnabled(env)});
+   return out(200,{ok:true,reference:b.reference,expiresAt,grant:approvedGrant(key,epoch,b.channel,b.reference,pk.tag,expiresAt),paymentAvailable:staffPaymentEnabled(env),walkInAvailable:probe.walkInAvailable===true&&staffPaymentEnabled(env),...(staffServiceReleaseReady()&&env.STAFF_SERVICE_PROD_BRIDGE_ENABLED==='true'&&staffPaymentEnabled(env)?{serviceAvailable:true}:{})});
   }catch{return out(503,{ok:false,code:'DEVICE_UNAVAILABLE'});}
  };
 }
