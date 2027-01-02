@@ -658,7 +658,7 @@ assert.equal(ungroupedDuplicate._veAutoFamilyId, "F101", "the new family must be
 assert.ok(adminJs.includes('data-duplicate=') && adminJs.includes('prepareProductDuplicate(source)'), "product cards must expose a Duplicate action");
 assert.ok(adminJs.includes("window.veDuplicateSourceId") && adminJs.includes("window.veDuplicateAutoFamilyId"), "duplicate editor state must be isolated from normal Add/Edit sessions");
 assert.ok(variantsAdminJs.includes("sameFamilyProduct") && variantsAdminJs.includes("nextProducts=nextProducts.map"), "a new Family ID must be assigned to the source and duplicate together only on a successful draft save");
-assert.ok(productsHtml.includes('admin.js?v=7') && productsHtml.includes('admin.css?v=2'), "duplicate UI assets must use updated cache keys");
+assert.ok(productsHtml.includes('admin.js?v=8') && productsHtml.includes('admin.css?v=2'), "duplicate UI assets must use updated cache keys");
 
 assert.ok(adminJs.includes("function getEditorImage()"), "the editor must hold one product-specific image");
 assert.ok(adminJs.includes("function discardEditor()"), "Cancel must discard the current editor's uncommitted image selection");
