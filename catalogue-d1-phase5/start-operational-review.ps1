@@ -54,6 +54,13 @@ try {
   Wrangler @('deploy','--config',$Config,'--secrets-file',$TempSecret)|Out-Host
  }
  $env:VE_REVIEW_TEST_SECRET=$secret
+ # Recover only the exact first smoke-create receipt, never discard any draft.
+ $events=@(Query "SELECT e.revision,e.epoch,e.base_version,e.product_id,e.request_id,e.operation_hash,e.kind FROM catalogue_draft_event e JOIN catalogue_draft_head h ON h.epoch=e.epoch WHERE h.singleton=1 ORDER BY e.revision")
+ if($events.Count -gt 0){
+  if(!$SmokeOnly -or $events.Count -ne 1 -or $events[0].kind -cne 'create'){throw 'Unexpected pending draft preserved. Stop without editing.'}
+  $env:VE_OPERATIONAL_RESUME=($events[0]|ConvertTo-Json -Compress)
+  Write-Host 'Found one pending fictional create receipt; will verify its exact request hash before replay.'
+ }
  & node (Join-Path $PSScriptRoot 'operational-smoke.mjs')
  if($LASTEXITCODE -ne 0){throw 'Operational smoke stopped. Any draft is preserved; no production activation.'}
  $check=@(Query $identitySql)[0]
@@ -61,6 +68,7 @@ try {
  Write-Host 'PASS: fictional operational release and rollback; existing fixture unchanged; 191-product recovery database not targeted.'
 } finally {
  Remove-Item Env:VE_REVIEW_TEST_SECRET -ErrorAction SilentlyContinue
+ Remove-Item Env:VE_OPERATIONAL_RESUME -ErrorAction SilentlyContinue
  if($TempSecret -and (Test-Path -LiteralPath $TempSecret)){Remove-Item -LiteralPath $TempSecret -Force}
  $secret=$null
  Pop-Location

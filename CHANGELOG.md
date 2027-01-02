@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2027-01-02 — Phase 5C review smoke interruption recovery
+- Owner reported successful fictional import/deploy followed by 404 DISABLED on create replay. Add exact signed transient retry and guarded resume of a single pending fictional create using the immutable operation hash; no duplicate ID, no discard or reseed. Local 26 normal and 26 resumed requests passed, including rejection of a mismatched receipt. Actual retry pending; production unchanged.
+
 ## Unreleased — 2027-01-02 — Catalogue Phase 5C: isolated Cloudflare operational rehearsal
 - Adds a separately signed fictional-only route to the existing review Worker, additive operational fixture tables, and 26-request end-to-end publication/rollback smoke. Local SQLite adapter passed; actual Cloudflare run remains pending. Guarded owner script reuses only the existing fictional database and Worker; refuses partial schema and preserves interrupted drafts. No new resource, main branch, protected editor, production route, real data, or live catalogue change.
 
