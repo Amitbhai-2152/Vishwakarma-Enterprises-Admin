@@ -518,7 +518,7 @@ assert.match(logoutSetCookie, /ve_github_session=/, "logout must clear the GitHu
 
 const catalogueReadFunction = fs.readFileSync(new URL("../netlify/functions/admin-catalogue-read.mjs", import.meta.url), "utf8");
 assert.ok(adminJs.includes("/api/admin-catalogue-read") && !adminJs.includes("https://api.github.com/repos/"), "admin loads the catalogue through the same-origin guarded endpoint, not the unauthenticated GitHub API");
-assert.ok(adminJs.includes("catalogueBaseSha=verifiedLiveSha") && adminJs.includes("verifiedLiveSha=snapshot.catalogueSha") && catalogueReadFunction.includes("file(\'data/products.json\',commit)") && catalogueReadFunction.includes("file(\'data/product-id-counter.json\',commit)"), "catalogue content, source SHA and ID registry must come from one pinned GitHub snapshot");
+assert.ok(adminJs.includes("catalogueBaseSha=verifiedLiveSha") && adminJs.includes("verifiedLiveSha=snapshot.catalogueSha") && catalogueReadFunction.includes("file(\'data/products.json\',commit)") && catalogueReadFunction.includes("file(\'data/product-id-counter.json\',commit,true)"), "catalogue content, source SHA and ID registry must come from one pinned GitHub snapshot");
 assert.ok(catalogueReadFunction.includes("validAdminSession") && catalogueReadFunction.includes("sameOrigin(req)") && catalogueReadFunction.includes("decodeBlob"), "server reads must require the admin session and verify blob integrity");
 assert.ok(productsHtml.includes('id="exportDraftBtn"') && adminJs.includes("vishwakarma-products-draft-backup.json"), "admin must provide a local draft backup action");
 assert.ok(productsHtml.includes('id="importBackupBtn"') && productsHtml.includes('id="importBackupInput"'), "admin must provide a local backup recovery control");
