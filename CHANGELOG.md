@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2027-01-02 — Phase 3B dashboard label regression fix
+- Full regression flagged existing product-only Finance preview wording after the service labels changed. Restore original product-only wording when there is no service activity, retain service-inclusive direct cost/profit wording when service records exist or need review, and extend the existing preview test for both branches. Local `financial-overview-preview` passed; rerun full CI. No live changes; rollback with Phase 3B draft if needed.
+
 ## Unreleased — 2027-01-02 — Service billing Phase 3B: inventory, sales and financial compatibility
 - Inventory validates the entire typed order before deducting only catalogue product quantities. A service-only completed bill gets an internal idempotent `SERVICE_ONLY` no-movement ledger event (zero stock records, no stock revision), cannot be submitted by clients, and does not recur as pending. Existing product-only events and fingerprints stay compatible.
 - Sales analytics classifies valid typed bills as shop sales, reports service revenue separately (already included in total sales), excludes services from product rankings, and flags malformed typed orders rather than guessing revenue. Finance snapshots retain typed service identity/rate, match signed Orders and raw-source fingerprints, estimate only historical product costs, and label service direct costs unknown until actual evidence is entered; no invented zero cost/profit. Finance UI and exports distinguish revenue/direct costs and warn against double-counting costs as operating expenses.
