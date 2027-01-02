@@ -1,5 +1,155 @@
 [
   {
+    "id": "P183",
+    "familyId": "F021",
+    "brand": "Varuna",
+    "category": "pumps",
+    "name": {
+      "hi": "सबमर्सिबल पंप कंट्रोल पैनल",
+      "en": "Submersible Pump Control Panel"
+    },
+    "description": {
+      "hi": "सबमर्सिबल पंप कंट्रोल पैनल एक विद्युत नियंत्रण उपकरण है, जिसका उपयोग सबमर्सिबल पंप की मोटर को चालू और बंद करने तथा उसके संचालन को नियंत्रित करने के लिए किया जाता है। मॉडल के अनुसार इसमें ओवरलोड, ड्राई रन, हाई/लो वोल्टेज और शॉर्ट सर्किट से सुरक्षा जैसी सुविधाएँ मिल सकती हैं।",
+      "en": "A submersible pump control panel is an electrical control device used to start and stop the motor of a submersible pump and to control its operation. Depending on the model, it may include features such as protection against overload, dry run, high/low voltage, and short circuit."
+    },
+    "features": {
+      "hi": [
+        "मैनुअल एवं ऑटोमैटिक ऑपरेशन के विकल्प।",
+        "सबमर्सिबल मोटर को चालू और बंद करने में सहायक।",
+        "मॉडल के अनुसार ओवरलोड सुरक्षा।",
+        "ड्राई रन प्रोटेक्शन वाले मॉडल उपलब्ध।"
+      ],
+      "en": [
+        "Options for manual and automatic operation.",
+        "Helps to turn the submersible motor on and off.",
+        "Overload protection according to the model.",
+        "Models with dry run protection are available."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "Single Phase",
+        "mrp": 0
+      },
+      {
+        "name": "Three phase",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P183/30ec8b9f186b25acbee12ba95a6d5d7a.jpg",
+    "imageKey": "30ec8b9f186b25acbee12ba95a6d5d7a",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P182",
+    "familyId": "F021",
+    "brand": "Crompton",
+    "category": "pumps",
+    "name": {
+      "hi": "सबमर्सिबल पंप कंट्रोल पैनल",
+      "en": "Submersible Pump Control Panel"
+    },
+    "description": {
+      "hi": "सबमर्सिबल पंप कंट्रोल पैनल एक विद्युत नियंत्रण उपकरण है, जिसका उपयोग सबमर्सिबल पंप की मोटर को चालू और बंद करने तथा उसके संचालन को नियंत्रित करने के लिए किया जाता है। मॉडल के अनुसार इसमें ओवरलोड, ड्राई रन, हाई/लो वोल्टेज और शॉर्ट सर्किट से सुरक्षा जैसी सुविधाएँ मिल सकती हैं।",
+      "en": "A submersible pump control panel is an electrical control device used to start and stop the motor of a submersible pump and to control its operation. Depending on the model, it may include features such as protection against overload, dry run, high/low voltage, and short circuit."
+    },
+    "features": {
+      "hi": [
+        "मैनुअल एवं ऑटोमैटिक ऑपरेशन के विकल्प।",
+        "सबमर्सिबल मोटर को चालू और बंद करने में सहायक।",
+        "मॉडल के अनुसार ओवरलोड सुरक्षा।",
+        "ड्राई रन प्रोटेक्शन वाले मॉडल उपलब्ध।"
+      ],
+      "en": [
+        "Options for manual and automatic operation.",
+        "Helps to turn the submersible motor on and off.",
+        "Overload protection according to the model.",
+        "Models with dry run protection are available."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "Single Phase",
+        "mrp": 0
+      },
+      {
+        "name": "Three phase",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P182/3d824ebac3bc6448a1132609fc1f812e.jpg",
+    "imageKey": "3d824ebac3bc6448a1132609fc1f812e",
+    "featured": false,
+    "status": "active"
+  },
+  {
+    "id": "P181",
+    "familyId": "F021",
+    "brand": "Jindal",
+    "category": "pumps",
+    "name": {
+      "hi": "सबमर्सिबल पंप कंट्रोल पैनल",
+      "en": "Submersible Pump Control Panel"
+    },
+    "description": {
+      "hi": "सबमर्सिबल पंप कंट्रोल पैनल एक विद्युत नियंत्रण उपकरण है, जिसका उपयोग सबमर्सिबल पंप की मोटर को चालू और बंद करने तथा उसके संचालन को नियंत्रित करने के लिए किया जाता है। मॉडल के अनुसार इसमें ओवरलोड, ड्राई रन, हाई/लो वोल्टेज और शॉर्ट सर्किट से सुरक्षा जैसी सुविधाएँ मिल सकती हैं।",
+      "en": "A submersible pump control panel is an electrical control device used to start and stop the motor of a submersible pump and to control its operation. Depending on the model, it may include features such as protection against overload, dry run, high/low voltage, and short circuit."
+    },
+    "features": {
+      "hi": [
+        "मैनुअल एवं ऑटोमैटिक ऑपरेशन के विकल्प।",
+        "सबमर्सिबल मोटर को चालू और बंद करने में सहायक।",
+        "मॉडल के अनुसार ओवरलोड सुरक्षा।",
+        "ड्राई रन प्रोटेक्शन वाले मॉडल उपलब्ध।"
+      ],
+      "en": [
+        "Options for manual and automatic operation.",
+        "Helps to turn the submersible motor on and off.",
+        "Overload protection according to the model.",
+        "Models with dry run protection are available."
+      ]
+    },
+    "specifications": {
+      "rows": [],
+      "hi": {},
+      "en": {}
+    },
+    "availability": "confirm",
+    "sizes": [
+      {
+        "name": "Single Phase",
+        "mrp": 0
+      },
+      {
+        "name": "Three phase",
+        "mrp": 0
+      }
+    ],
+    "mrp": 0,
+    "unit": "piece",
+    "image": "https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/images/products/P181/d487e170be737172057884b62f4599fc.jpg",
+    "imageKey": "d487e170be737172057884b62f4599fc",
+    "featured": false,
+    "status": "active"
+  },
+  {
     "id": "P180",
     "familyId": "F020",
     "brand": "JIndal Gold",
