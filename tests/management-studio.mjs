@@ -10,7 +10,7 @@ const pages={
 };
 for(const [page,[art,script,...ids]] of Object.entries(pages)){
   const html=read(page+'.html');
-  assert.match(html,/workspace-assets\/business-logo\.png/);
+  assert.match(html,/business-logo-original\.png/);
   assert.match(html,/admin-theme\.js\?v=32d1/);
   assert.match(html,/data-ve-theme-toggle/);
   assert.match(html,/management-studio\.mjs\?v=32f1/);

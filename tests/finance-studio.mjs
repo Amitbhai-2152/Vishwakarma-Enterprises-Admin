@@ -9,7 +9,7 @@ const contracts={
 for(const [page,ids] of Object.entries(contracts)){
  const html=read(page+'.html');
  for(const id of ids.split(' '))assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,page+':'+id);
- assert.match(html,/workspace-assets\/business-logo\.png/);
+ assert.match(html,/business-logo-original\.png/);
  assert.match(html,/admin-theme\.js\?v=32d1/);
  assert.match(html,/data-ve-theme-toggle/);
  assert.match(html,/finance-studio\.mjs\?v=32e1/);

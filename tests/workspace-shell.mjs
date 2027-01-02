@@ -42,8 +42,9 @@ assert(!index.includes('<kbd>')&&!preview.includes('<kbd>'));
 const dashboardHtml=read('financial-overview.html');
 assert.match(dashboardHtml,/data-workspace-page="dashboard"/);
 assert.match(dashboardHtml,/id="ve-main" class="ve-report"/);
-for(const page of [index,preview,dashboardHtml])assert(page.includes('src="workspace-assets/business-logo.png"'));
-assert.equal(fs.readFileSync(new URL('../workspace-assets/business-logo.png',import.meta.url)).subarray(1,4).toString(),'PNG');
+for(const page of [index,preview,dashboardHtml])assert(page.includes('src="business-logo-original.png"'));
+assert.equal(fs.readFileSync(new URL('../business-logo-original.png',import.meta.url)).subarray(1,4).toString(),'PNG');
+for (const path of ['../workspace-assets/business-logo.png','../firebase-enrollment/business-logo.png','../firebase-enrollment/business-logo-original.png']) assert.deepEqual(fs.readFileSync(new URL(path,import.meta.url)),fs.readFileSync(new URL('../business-logo-original.png',import.meta.url)),path);
 const source=read('workspace-shell.mjs').replace(/^import .*;\n/m,'');
 assert(!/\bfetch\s*\(|XMLHttpRequest|sendBeacon|\.innerHTML\s*=\s*value/.test(source));
 function run({host='leafy-panda-558fad.netlify.app',isPreview=false,saved=null,page='',search=''}={}){
