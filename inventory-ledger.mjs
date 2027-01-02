@@ -22,7 +22,7 @@ function invAction(p,internal=false){
 }
 function invOrderId(v){return typeof v==='string'&&/^VE-\d{6,14}$/.test(v);}
 function invAutoCommand(p){
- if(!invExact(p,['action','requestId','type','order','reference','registeredAt','completedAt','fingerprint','lines'])||p.action!=='auto'||!invId(p.requestId)||!['COMPLETE','RECONCILED'].includes(p.type)||!invOrderId(p.order)||typeof p.reference!=='string'||!/^VE-[0-9A-HJKMNP-TV-Z]{8}$/.test(p.reference)||!invIso(p.registeredAt)||!invIso(p.completedAt)||p.completedAt<p.registeredAt||typeof p.fingerprint!=='string'||!/^[a-f0-9]{64}$/.test(p.fingerprint)||!Array.isArray(p.lines)||p.lines.length<1||p.lines.length>100)invFail('BAD_REQUEST');
+ if(!invExact(p,['action','requestId','type','order','reference','registeredAt','completedAt','fingerprint','lines'])||p.action!=='auto'||!invId(p.requestId)||!['COMPLETE','RECONCILED','SERVICE_ONLY'].includes(p.type)||!invOrderId(p.order)||typeof p.reference!=='string'||!/^VE-[0-9A-HJKMNP-TV-Z]{8}$/.test(p.reference)||!invIso(p.registeredAt)||!invIso(p.completedAt)||p.completedAt<p.registeredAt||typeof p.fingerprint!=='string'||!/^[a-f0-9]{64}$/.test(p.fingerprint)||!Array.isArray(p.lines)||(p.type==='SERVICE_ONLY'?p.lines.length!==0:p.lines.length<1)||p.lines.length>100)invFail('BAD_REQUEST');
  const seen=new Set();for(const l of p.lines){if(!invExact(l,['variant','quantity','revision'])||!invVariant(l.variant)||!invQty(l.quantity,l.variant)||l.quantity<=0||!invRevision(l.revision)||seen.has(invKey(l.variant)))invFail('BAD_REQUEST');seen.add(invKey(l.variant));}return p;
 }
 function invAutoEligibility(state,lines,registeredAt,completedAt){
@@ -32,6 +32,7 @@ function invAutoEligibility(state,lines,registeredAt,completedAt){
 }
 function invEmpty(v){return {variant:v,stock:null,limit:0,revision:0,countedAt:null,at:null};}
 function invApply(state,p,at){
+ if(p.action==='auto'&&p.type==='SERVICE_ONLY'&&p.completedAt>at)invFail('BAD_REQUEST');
  const result=[];
  for(const l of p.lines){
   const prev=state.get(invKey(l.variant))||invEmpty(l.variant);

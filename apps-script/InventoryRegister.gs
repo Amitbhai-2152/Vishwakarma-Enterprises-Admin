@@ -22,7 +22,7 @@ function invAction(p,internal=false){
 }
 function invOrderId(v){return typeof v==='string'&&/^VE-\d{6,14}$/.test(v);}
 function invAutoCommand(p){
- if(!invExact(p,['action','requestId','type','order','reference','registeredAt','completedAt','fingerprint','lines'])||p.action!=='auto'||!invId(p.requestId)||!['COMPLETE','RECONCILED'].includes(p.type)||!invOrderId(p.order)||typeof p.reference!=='string'||!/^VE-[0-9A-HJKMNP-TV-Z]{8}$/.test(p.reference)||!invIso(p.registeredAt)||!invIso(p.completedAt)||p.completedAt<p.registeredAt||typeof p.fingerprint!=='string'||!/^[a-f0-9]{64}$/.test(p.fingerprint)||!Array.isArray(p.lines)||p.lines.length<1||p.lines.length>100)invFail('BAD_REQUEST');
+ if(!invExact(p,['action','requestId','type','order','reference','registeredAt','completedAt','fingerprint','lines'])||p.action!=='auto'||!invId(p.requestId)||!['COMPLETE','RECONCILED','SERVICE_ONLY'].includes(p.type)||!invOrderId(p.order)||typeof p.reference!=='string'||!/^VE-[0-9A-HJKMNP-TV-Z]{8}$/.test(p.reference)||!invIso(p.registeredAt)||!invIso(p.completedAt)||p.completedAt<p.registeredAt||typeof p.fingerprint!=='string'||!/^[a-f0-9]{64}$/.test(p.fingerprint)||!Array.isArray(p.lines)||(p.type==='SERVICE_ONLY'?p.lines.length!==0:p.lines.length<1)||p.lines.length>100)invFail('BAD_REQUEST');
  const seen=new Set();for(const l of p.lines){if(!invExact(l,['variant','quantity','revision'])||!invVariant(l.variant)||!invQty(l.quantity,l.variant)||l.quantity<=0||!invRevision(l.revision)||seen.has(invKey(l.variant)))invFail('BAD_REQUEST');seen.add(invKey(l.variant));}return p;
 }
 function invAutoEligibility(state,lines,registeredAt,completedAt){
@@ -32,6 +32,7 @@ function invAutoEligibility(state,lines,registeredAt,completedAt){
 }
 function invEmpty(v){return {variant:v,stock:null,limit:0,revision:0,countedAt:null,at:null};}
 function invApply(state,p,at){
+ if(p.action==='auto'&&p.type==='SERVICE_ONLY'&&p.completedAt>at)invFail('BAD_REQUEST');
  const result=[];
  for(const l of p.lines){
   const prev=state.get(invKey(l.variant))||invEmpty(l.variant);
@@ -146,15 +147,46 @@ function prepareInventoryAutomation(){
 }
 function invHex(bytes){return bytes.map(b=>((b+256)%256).toString(16).padStart(2,'0')).join('');}
 function invDigest(value){return invHex(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,value,Utilities.Charset.UTF_8));}
+// Service snapshot contract v1 — identical in standalone Inventory, Orders analytics, and Finance projects.
+// Typed service records are never catalogue variants. Reject corrupt mixed records as a whole.
+function veServiceType(id){
+ const types={'SVC-BOREWELL':['Borewell service','बोरिंग सेवा',['job','foot']],'SVC-RENTAL':['Machine rental','मशीन किराया',['job','day','hour']],'SVC-PLUMBING':['Plumbing service','प्लंबिंग सेवा',['job','hour']],'SVC-LABOUR':['Labour charge','मजदूरी',['job','day','hour']],'SVC-OTHER':['Other service','अन्य सेवा',['job']]};
+ return Object.prototype.hasOwnProperty.call(types,id)?types[id]:null;
+}
+function veServiceMoney(v){return Number.isSafeInteger(v)&&v>=0&&v<=100000000000;}
+function veServiceLine(i){
+ const keys=['kind','serviceId','unit','quantity','unitPricePaise','amountPaise','name','nameHi','priceSource','staffActor'],t=veServiceType(i?.serviceId);
+ return !!t&&i.kind==='service'&&Object.keys(i).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(i,k))&&i.name===t[0]&&i.nameHi===t[1]&&t[2].includes(i.unit)&&Number.isSafeInteger(i.quantity)&&i.quantity>=1&&i.quantity<=9999&&(i.unit!=='job'||i.quantity===1)&&Number.isSafeInteger(i.unitPricePaise)&&i.unitPricePaise>=1&&i.unitPricePaise<=99999999&&veServiceMoney(i.amountPaise)&&i.amountPaise===i.quantity*i.unitPricePaise&&i.staffActor==='Amitbhai-2152'&&i.priceSource==='STAFF_SERVICE';
+}
+function veServiceAudit(items,total,delivery,method){
+ const typed=items.some(i=>i&&(Object.prototype.hasOwnProperty.call(i,'kind')||Object.prototype.hasOwnProperty.call(i,'serviceId')||i.priceSource==='STAFF_SERVICE'||typeof i.productId==='string'&&i.productId.startsWith('SVC-')));
+ if(!typed)return null;
+ const products=[],services=[],ids=new Set();let sum=0,serviceRevenue=0;
+ for(const i of items){
+  if(!i||!Number.isSafeInteger(i.quantity)||i.quantity<1||i.quantity>9999||!veServiceMoney(i.amountPaise)||i.amountPaise<=0)throw Error('SERVICE_SCHEMA');
+  if(i.kind==='service'){
+   if(!veServiceLine(i)||ids.has(i.serviceId))throw Error('SERVICE_SCHEMA');
+   ids.add(i.serviceId);services.push(i);serviceRevenue+=i.amountPaise;
+  }else{
+   if(i.kind!=='product'||typeof i.productId!=='string'||!i.productId||i.productId.startsWith('SVC-')||Object.prototype.hasOwnProperty.call(i,'serviceId')||i.staffActor!=='Amitbhai-2152'||!['STAFF_OVERRIDE','CATALOGUE'].includes(i.priceSource)||!(i.catalogueMrpPaise===null||veServiceMoney(i.catalogueMrpPaise))||!veServiceMoney(i.sellingPricePaise)||i.sellingPricePaise<=0||i.sellingPricePaise*i.quantity!==i.amountPaise)throw Error('SERVICE_SCHEMA');
+   products.push(i);
+  }
+  sum+=i.amountPaise;
+ }
+ if(!services.length||!veServiceMoney(sum)||sum!==total||delivery!==0||method!=='pickup')throw Error('SERVICE_SCHEMA');
+ return {products,services,serviceRevenue};
+}
+
 function invOrderLines(o,s){
  let items;try{items=JSON.parse(String(s.getRange(o.row,19,1,1).getValues()[0][0]));}catch{invFail('UNRESOLVED_VARIANT');}
  if(!Array.isArray(items)||items.length<1||items.length>100)invFail('UNRESOLVED_VARIANT');
- const grouped=new Map();for(const i of items){if(!i||!Number.isInteger(i.quantity)||i.quantity<1||i.quantity>9999)invFail('UNRESOLVED_VARIANT');const variant=[i.productId,i.brand,i.size,i.occurrence,i.unit];if(!invVariant(variant))invFail('UNRESOLVED_VARIANT');const k=invKey(variant),quantity=(grouped.get(k)?.quantity||0)+i.quantity*1000;if(!invQty(quantity,variant))invFail('QUANTITY');grouped.set(k,{variant,quantity});}
- const lines=[...grouped.values()];return {lines,fingerprint:invDigest(JSON.stringify([o.id,o.reference,o.registeredAt,o.state.at,lines]))};
+ let audit;try{audit=veServiceAudit(items,o.state.items,o.state.delivery,o.method);}catch{invFail('UNRESOLVED_VARIANT');}
+ const grouped=new Map();for(const i of (audit?audit.products:items)){if(!i||!Number.isInteger(i.quantity)||i.quantity<1||i.quantity>9999)invFail('UNRESOLVED_VARIANT');const variant=[i.productId,i.brand,i.size,i.occurrence,i.unit];if(!invVariant(variant))invFail('UNRESOLVED_VARIANT');const k=invKey(variant),quantity=(grouped.get(k)?.quantity||0)+i.quantity*1000;if(!invQty(quantity,variant))invFail('QUANTITY');grouped.set(k,{variant,quantity});}
+ const lines=[...grouped.values()];return {lines,serviceOnly:!!audit&&!lines.length,fingerprint:invDigest(JSON.stringify([o.id,o.reference,o.registeredAt,o.state.at,lines,...(audit?[audit.services]:[])]))};
 }
 function invAutoCommandFor(o,source,a,type){
- const {lines,fingerprint}=invOrderLines(o,source.s),requestId=invDigest('INVENTORY-ORDER:'+o.id).slice(0,32);
- return invAutoCommand({action:'auto',requestId,type,order:o.id,reference:o.reference,registeredAt:o.registeredAt,completedAt:o.state.at,fingerprint,lines:lines.map(l=>({...l,revision:a.state.get(invKey(l.variant))?.revision||0}))});
+ const {lines,fingerprint,serviceOnly}=invOrderLines(o,source.s),requestId=invDigest('INVENTORY-ORDER:'+o.id).slice(0,32);
+ return invAutoCommand({action:'auto',requestId,type:serviceOnly?'SERVICE_ONLY':type,order:o.id,reference:o.reference,registeredAt:o.registeredAt,completedAt:o.state.at,fingerprint,lines:lines.map(l=>({...l,revision:a.state.get(invKey(l.variant))?.revision||0}))});
 }
 function invAutoStatus(){
  let report=null;try{const v=JSON.parse(invProp('INVENTORY_AUTO_REPORT')||'null');if(v&&invIso(v.at))report=v;}catch{}
@@ -168,24 +200,25 @@ function inventoryAutoDeductTick(){
   const from=invProp('INVENTORY_AUTO_FROM');if(!invIso(from))invFail('AUTO_NOT_PREPARED');
   const src=invOrdersSource(),s=invBook(false).getSheetByName(INV_TAB),a=invRead(s),all=invCompleted(src.s,src.activity),candidates=all.filter(o=>o.state.at>from&&!a.orders.has(o.id)).sort((x,y)=>Number(x.id.slice(3))-Number(y.id.slice(3)));
   const cursor=Number(invProp('INVENTORY_AUTO_CURSOR')||0),start=candidates.findIndex(o=>Number(o.id.slice(3))>cursor),batch=candidates.slice(start<0?0:start,(start<0?0:start)+10);
-  let saved=0;const review=[];
+  let saved=0,serviceOnly=0;const review=[];
   for(const o of batch){
    if(invProp('INVENTORY_AUTO_ENABLED')!=='true')break;
    try{
     const p=invAutoCommandFor(o,src,a,'COMPLETE'),eligibility=invAutoEligibility(a.state,p.lines,o.registeredAt,o.state.at);
-    if(o.registeredAt<=from||!eligibility.eligible){review.push({order:o.id,reason:o.registeredAt<=from?'CUTOFF_OVERLAP':eligibility.reason,canReconcile:eligibility.canReconcile});}
+    if(p.type==='SERVICE_ONLY'){invAppend(s,a,p);serviceOnly++;}
+    else if(o.registeredAt<=from||!eligibility.eligible){review.push({order:o.id,reason:o.registeredAt<=from?'CUTOFF_OVERLAP':eligibility.reason,canReconcile:eligibility.canReconcile});}
     else{invAppend(s,a,p);saved++;}
    }catch(e){if(!['UNRESOLVED_VARIANT','QUANTITY','COUNT_REQUIRED','COUNT_OVERLAP','CAPACITY'].includes(e.message))throw e;review.push({order:o.id,reason:e.message,canReconcile:false});}
    PropertiesService.getScriptProperties().setProperty('INVENTORY_AUTO_CURSOR',String(Number(o.id.slice(3))));
   }
-  const report={at:new Date().toISOString(),pending:candidates.length-saved,saved,review,error:null};PropertiesService.getScriptProperties().setProperty('INVENTORY_AUTO_REPORT',JSON.stringify(report));console.log('Inventory: '+saved+' orders deducted; '+report.pending+' pending.');return report;
+  const report={at:new Date().toISOString(),pending:candidates.length-saved-serviceOnly,saved,review,error:null,serviceOnly};PropertiesService.getScriptProperties().setProperty('INVENTORY_AUTO_REPORT',JSON.stringify(report));console.log('Inventory: '+saved+' orders deducted; '+serviceOnly+' service-only orders acknowledged; '+report.pending+' pending.');return report;
  }catch(e){const code=['SOURCE_SCHEMA','SOURCE_NOT_BOUND','AUTO_NOT_PREPARED','SCHEMA','CAPACITY'].includes(e.message)?e.message:'UNAVAILABLE';PropertiesService.getScriptProperties().setProperty('INVENTORY_AUTO_REPORT',JSON.stringify({at:new Date().toISOString(),pending:null,saved:0,review:[],error:code}));return {error:code};}finally{lock.releaseLock();}
 }
 function invReconcile(p,s,a){
  const from=invProp('INVENTORY_AUTO_FROM');if(!invIso(from))invFail('AUTO_NOT_PREPARED');
  const existing=a.orders.get(p.order);if(existing)return {event:existing};
  const src=invOrdersSource(),o=invCompleted(src.s,src.activity).find(x=>x.id===p.order&&x.state.at>from);if(!o)invFail('NOT_FOUND');
- const cmd=invAutoCommandFor(o,src,a,'RECONCILED');if(!invAutoEligibility(a.state,cmd.lines,o.registeredAt,o.state.at).canReconcile)invFail('COUNT_OVERLAP');
+ const cmd=invAutoCommandFor(o,src,a,'RECONCILED');if(cmd.type!=='SERVICE_ONLY'&&!invAutoEligibility(a.state,cmd.lines,o.registeredAt,o.state.at).canReconcile)invFail('COUNT_OVERLAP');
  return {event:invAppend(s,a,cmd)};
 }
 function installInventoryAutomation(){

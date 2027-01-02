@@ -1,3 +1,4 @@
+import {SERVICE_CATALOGUE,cleanMeteredServiceLine} from './service-billing-model.mjs';
 import {createHash} from 'node:crypto';
 import {validVariant} from './cost-model.mjs';
 import {identity,exact,amount,txt,token,MAX} from './payment-model.mjs';
@@ -11,10 +12,15 @@ export function client(p){
 }
 export function order(o){
  if(!identity(o)||o.status!=='COMPLETED'||!amount(o.itemsPaise)||!amount(o.deliveryPaise)||!amount(o.totalPaise)||o.itemsPaise+o.deliveryPaise!==o.totalPaise||!Array.isArray(o.items)||!o.items.length||o.items.length>100||!Array.isArray(o.history)||!iso(o.history[0]?.at)||o.history[0].status!=='COMPLETED'||o.history[0].itemsPaise!==o.itemsPaise||o.history[0].totalPaise!==o.totalPaise||o.history[0].deliveryPaise!==o.deliveryPaise)throw Error('ORDER_RESPONSE');
+ const typed=o.serviceOrder===true,ids=new Set();let total=0;
  const lines=o.items.map(i=>{
   if(!txt(i.name,180)||!i.name||!txt(i.brand,120)||!txt(i.size,120)||!txt(i.unit,20)||!Number.isInteger(i.quantity)||i.quantity<1||i.quantity>9999)throw Error('ORDER_RESPONSE');
-  return {name:i.name,brand:i.brand,size:i.size,unit:i.unit,quantity:i.quantity};
+  const service=typed&&i.kind==='service';
+  if(typed){if(!amount(i.amountPaise)||i.amountPaise<=0||!['product','service'].includes(i.kind)||o.staffOrder!==true||o.deliveryPaise!==0)throw Error('ORDER_RESPONSE');total+=i.amountPaise;}
+  if(service){const item=cleanMeteredServiceLine({kind:'service',serviceId:i.serviceId,unit:i.unit,quantity:i.quantity,unitPricePaise:i.unitPricePaise});if(ids.has(i.serviceId)||item.amountPaise!==i.amountPaise||SERVICE_CATALOGUE.find(s=>s.id===i.serviceId)?.name.en!==i.name||i.brand!==''||i.size!==''||i.priceSource!=='STAFF_SERVICE')throw Error('ORDER_RESPONSE');ids.add(i.serviceId);}else if(i.kind==='service'||i.priceSource==='STAFF_SERVICE'||Object.hasOwn(i,'serviceId'))throw Error('ORDER_RESPONSE');
+  return {name:i.name,brand:i.brand,size:i.size,unit:i.unit,quantity:i.quantity,...(service?{kind:'service',serviceId:i.serviceId,unitPricePaise:i.unitPricePaise,amountPaise:i.amountPaise}:{})};
  });
+ if(typed&&(!ids.size||total!==o.itemsPaise))throw Error('ORDER_RESPONSE');
  const a={id:o.id,reference:o.reference,completedAt:o.history[0].at,itemsPaise:o.itemsPaise,deliveryPaise:o.deliveryPaise,lines};
  return {...a,fingerprint:createHash('sha256').update(JSON.stringify(a)).digest('hex')};
 }
@@ -30,7 +36,9 @@ export function checkedSnapshot(s,o){
  const totals=calculate(o,s.costs);
  if(estimated){
   if(s.revision!==1||!Array.isArray(s.provenance)||s.provenance.length!==o.lines.length||!s.provenance.every((p,i)=>{
-   if(!exact(p,['variant','rate','status'])||!['IDENTITY_UNAVAILABLE','NO_HISTORICAL_RATE','RATE_CLEARED','COST_LIMIT','ESTIMATED'].includes(p.status))return false;
+   if(!exact(p,['variant','rate','status'])||!['SERVICE_COST_UNRECORDED','IDENTITY_UNAVAILABLE','NO_HISTORICAL_RATE','RATE_CLEARED','COST_LIMIT','ESTIMATED'].includes(p.status))return false;
+   if(o.lines[i].kind==='service')return p.status==='SERVICE_COST_UNRECORDED'&&p.variant===null&&p.rate===null&&s.costs[i]===null;
+   if(p.status==='SERVICE_COST_UNRECORDED')return false;
    if(p.status==='IDENTITY_UNAVAILABLE')return p.variant===null&&p.rate===null&&s.costs[i]===null;
    if(!validVariant(p.variant)||p.variant[1]!==o.lines[i].brand||p.variant[2]!==o.lines[i].size||p.variant[4]!==o.lines[i].unit)return false;
    if(p.status==='NO_HISTORICAL_RATE')return p.rate===null&&s.costs[i]===null;
