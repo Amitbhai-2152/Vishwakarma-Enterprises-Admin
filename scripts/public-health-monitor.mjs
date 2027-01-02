@@ -1,5 +1,6 @@
 import {appendFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import {fetchPublicHomepage} from '../netlify/functions/lib/public-homepage.mjs';
 const CUSTOMER='https://vishwakarma-enterprises.navodaya2152.workers.dev';
 const ADMIN='https://leafy-panda-558fad.netlify.app';
 const RAW='https://raw.githubusercontent.com/Amitbhai-2152/Vishwakarma-Enterprises-Admin/main/data/products.json';
@@ -28,13 +29,14 @@ const discard=async r=>{try{await r.body?.cancel();}catch{}};
 async function probe(check,fetcher,clock){
  const start=clock();
  try{
-  const r=await fetcher(check.url,{method:'GET',redirect:'error',cache:'no-store',headers:{Accept:check.type==='html'?'text/html':'application/json, application/manifest+json, text/plain'},signal:AbortSignal.timeout(10000)});
+  const opts={method:'GET',redirect:'error',cache:'no-store',headers:{Accept:check.type==='html'?'text/html':'application/json, application/manifest+json, text/plain'},signal:AbortSignal.timeout(10000)};
+  const r=await (check.id==='home'?fetchPublicHomepage(fetcher,opts):fetcher(check.url,opts));
   if(!r.ok){await discard(r);return {status:'failure',reason:r.status===429?'RATE_LIMIT':'HTTP',ms:Math.max(0,clock()-start),retry:r.status>=500||r.status===429};}
   const type=r.headers.get('content-type')||'';
   if(check.type==='html'?!type.includes('text/html'):!(/application\/(?:json|manifest\+json)|text\/plain/.test(type))){await discard(r);return {status:'failure',reason:'CONTENT_TYPE',ms:Math.max(0,clock()-start),retry:false};}
   const body=await bounded(r,check.max||512000);
   return check.validate(body)?{status:'success',reason:'OK',ms:Math.max(0,clock()-start),retry:false}:{status:'failure',reason:'CONTENT',ms:Math.max(0,clock()-start),retry:false};
- }catch(e){return {status:'failure',reason:e?.name==='TimeoutError'||e?.name==='AbortError'?'TIMEOUT':e?.message==='SIZE'?'SIZE':'NETWORK',ms:Math.max(0,clock()-start),retry:!['SIZE','BODY'].includes(e?.message)};}
+ }catch(e){return {status:'failure',reason:e?.name==='TimeoutError'||e?.name==='AbortError'?'TIMEOUT':e?.message==='SIZE'?'SIZE':e?.message==='UNEXPECTED_REDIRECT'?'REDIRECT':'NETWORK',ms:Math.max(0,clock()-start),retry:!['SIZE','BODY','UNEXPECTED_REDIRECT'].includes(e?.message)};}
 }
 export async function runMonitor({fetcher=fetch,clock=Date.now,pause=ms=>new Promise(r=>setTimeout(r,ms))}={}){
  const results=[];
