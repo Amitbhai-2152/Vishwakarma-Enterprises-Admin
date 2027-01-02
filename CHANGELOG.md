@@ -2,7 +2,8 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
-## Unreleased — 2027-01-02 — Catalogue Phase 4D: authenticated Admin preview connection (prepared)
+## Unreleased — 2027-01-02 — Catalogue Phase 4D: authenticated Admin preview connection (owner configured)
+- Owner reported PASS for all three branch-only Netlify variables, production and generic contexts unchanged. This commit triggers a fresh PR #82 preview deployment to load the new branch values. Authenticated browser and no-auth endpoint checks remain pending. No merge or production activation.
 - Netlify status confirms PR #82 preview exists. Adds one guarded owner CLI runner to target only the verified Admin site and branch `review/catalogue-d1-phase4b-editor`, using the protected local fictional Worker HMAC secret; branch-only values for `CATALOGUE_REVIEW_HMAC_SECRET`, `CATALOGUE_REVIEW_NETLIFY_ORIGIN`, and `CATALOGUE_REVIEW_ENABLED` (enable last). No production or generic preview/branch values, no paid scope feature requested. Adds CSP/no-store/no-index headers to the isolated review directory only. Local PowerShell syntax verified. Actual owner CLI configuration, fresh preview deploy and authenticated browser tests pending; no existing Manage Products or public changes. Rollback: unset these three branch-specific values only, retain fixture and recovery database.
 
 ## Unreleased — 2027-01-02 — Catalogue Phase 4C: isolated cloud smoke verified (owner-reported)
