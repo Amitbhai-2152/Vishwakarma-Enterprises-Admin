@@ -1,9 +1,10 @@
+import {ui,parts,writeUI,setUI} from './admin-language-dynamic.mjs';
 const $=id=>document.getElementById(id),reasons={spam:'Repeated spam',fake:'Repeated fake orders',cancel:'Repeated misleading cancellations',other:'Other misuse'},durationText={'1':'24 hours','7':'7 days','30':'30 days',permanent:'Until removed'};
 const host=location.hostname,live=location.protocol==='https:'&&(host==='leafy-panda-558fad.netlify.app'||host==='ve-test-workspace--leafy-panda-558fad.netlify.app'||/^deploy-preview-\d+--leafy-panda-558fad\.netlify\.app$/.test(host))&&!(/^deploy-preview-\d+--leafy-panda-558fad\.netlify\.app$/.test(host)&&new URLSearchParams(location.search).get('sample')==='1');
 const mode=host==='leafy-panda-558fad.netlify.app'?'PRODUCTION':'TEST';
 let sampleRecords=[],page=1,total=0,query='',filter='ALL',busy=false,ready=false,displayed=[],pendingAction=null,toastTimer;
 const fmt=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'});
-const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
+const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)writeUI(node,text);return node;};
 const masked=m=>live?'+91 ••••••'+m.slice(-4):m+' · ••••000'+m.slice(-1);
 const date=n=>fmt.format(new Date(n));
 function motion(nodes){if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches)try{window.gsap.fromTo(nodes,{opacity:.3,y:8},{opacity:1,y:0,duration:.35,stagger:.045,ease:'power3.out',clearProps:'transform,opacity'});}catch{}}
@@ -30,9 +31,9 @@ function render(data){
   const root=$('list');root.replaceChildren();
   if(!displayed.length)root.append(el('p','empty',query||filter!=='ALL'?'No matching restrictions.':'No restrictions yet. New orders are unaffected by this feature.'));
   for(const r of displayed){
-    const row=el('article','record'),info=el('div'),name=el('strong','',masked(r.mobile)),reason=el('small','',reasons[r.reason]),updated=el('small','','Updated '+date(r.changedAt)),expiry=el('small','',r.status==='REMOVED'?'Access restored':r.expiresAt===null?'Until removed':(r.status==='EXPIRED'?'Expired ':'Expires ')+date(r.expiresAt)),actions=el('div','record-actions'),tag=el('span','tag '+r.status.toLowerCase(),r.status[0]+r.status.slice(1).toLowerCase());
+    const row=el('article','record'),info=el('div'),name=el('strong','',masked(r.mobile)),reason=el('small','',ui(reasons[r.reason])),updated=el('small','',parts(ui('Updated'),' ',date(r.changedAt))),expiry=el('small','',r.status==='REMOVED'?ui('Access restored'):r.expiresAt===null?ui('Until removed'):parts(ui(r.status==='EXPIRED'?'Expired':'Expires'),' ',date(r.expiresAt))),actions=el('div','record-actions'),tag=el('span','tag '+r.status.toLowerCase(),ui(r.status[0]+r.status.slice(1).toLowerCase()));
     info.append(name,reason,updated,expiry);actions.append(tag);
-    if(live){const show=el('button','button secondary','Show number');show.type='button';show.onclick=()=>{const revealed=show.textContent==='Hide number';name.textContent=revealed?masked(r.mobile):'+91 '+r.mobile;show.textContent=revealed?'Show number':'Hide number';};actions.append(show);}
+    if(live){const show=el('button','button secondary',ui('Show number'));show.type='button';let revealed=false;show.onclick=()=>{revealed=!revealed;name.textContent=revealed?'+91 '+r.mobile:masked(r.mobile);setUI(show,revealed?'Hide number':'Show number');};actions.append(show);}
     if(r.status==='ACTIVE'){const lift=el('button','button secondary','Restore access');lift.type='button';lift.dataset.remove='1';lift.onclick=()=>review({action:'remove',mobile:r.mobile,revision:r.revision});actions.append(lift);}
     row.append(info,actions);root.append(row);
   }
@@ -46,9 +47,9 @@ async function load(){
 }
 function review(p){
   if(!ready||busy)return;pendingAction=p;const name=live?'+91 '+p.mobile:masked(p.mobile);
-  $('dialogTitle').textContent=p.action==='remove'?'Restore order access?':'Confirm order restriction';
+  setUI($('dialogTitle'),p.action==='remove'?'Restore order access?':'Confirm order restriction');
   $('dialogText').textContent=p.action==='remove'?name+' will be allowed to make new order requests again, subject to normal order rules.':name+' · '+reasons[p.reason]+' · '+durationText[p.duration]+'. Only new online orders are blocked.';
-  $('confirmAction').textContent=p.action==='remove'?'Restore access':'Restrict new orders';$('confirmAction').className='button '+(p.action==='remove'?'secondary':'danger');$('confirm').showModal();
+  setUI($('confirmAction'),p.action==='remove'?'Restore access':'Restrict new orders');$('confirmAction').className='button '+(p.action==='remove'?'secondary':'danger');$('confirm').showModal();
 }
 $('cancel').onclick=()=>$('confirm').close();$('confirm').addEventListener('close',()=>pendingAction=null);
 $('confirmAction').onclick=async()=>{

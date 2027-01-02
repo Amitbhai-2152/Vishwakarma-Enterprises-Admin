@@ -1,12 +1,13 @@
+import * as languageUI from '../admin-language-dynamic.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const html=fs.readFileSync(new URL('../system-health.html',import.meta.url),'utf8'),source=fs.readFileSync(new URL('../system-health.mjs',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('../system-health.html',import.meta.url),'utf8'),source=fs.readFileSync(new URL('../system-health.mjs',import.meta.url),'utf8').replace(/^import \{ui,parts,writeUI,setUI,localText\} from '\.\/admin-language-dynamic\.mjs';\r?\n/m,'');
 function boot(origin,fetcher){
  const nodes=new Map();
- class Elem{constructor(){this.children=[];this.textContent='';this.hidden=false;this.events={};}append(...x){this.children.push(...x);}setAttribute(){}addEventListener(n,f){this.events[n]=f;}}
+ class Elem{removeAttribute(){}constructor(){this.children=[];this.textContent='';this.hidden=false;this.events={};}append(...x){this.children.push(...x);}setAttribute(){}addEventListener(n,f){this.events[n]=f;}}
  for(const m of html.matchAll(/id="([^"]+)"/g)){assert(!nodes.has(m[1]));nodes.set(m[1],new Elem());}
- const ctx=vm.createContext({document:{getElementById:id=>{assert(nodes.has(id),id);return nodes.get(id);},createElement:()=>new Elem()},location:{origin},Intl,Date,AbortSignal,fetch:fetcher});
+ const ctx=vm.createContext({...languageUI,document:{getElementById:id=>{assert(nodes.has(id),id);return nodes.get(id);},createElement:()=>new Elem()},location:{origin},Intl,Date,AbortSignal,fetch:fetcher});
  vm.runInContext(source,ctx);return {ctx,nodes};
 }
 const p=boot('https://deploy-preview-99--leafy-panda-558fad.netlify.app',()=>{throw Error('Preview must never fetch');});assert.equal(p.nodes.get('preview').hidden,false);assert.equal(p.nodes.get('total').textContent,'7 / 7');await vm.runInContext("run(definitions.map(x=>x[0]))",p.ctx);assert.equal(p.nodes.get('attention').textContent,2);assert.match(p.nodes.get('scanMessage').textContent,/No production requests/);

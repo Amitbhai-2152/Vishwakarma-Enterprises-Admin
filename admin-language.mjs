@@ -1,10 +1,11 @@
+import {renderMarkedUI} from './admin-language-dynamic.mjs';
 import {translateLabel} from './admin-language-dictionary.mjs';
 import {staticUI} from './admin-language-static.mjs';
 import {sampleReviewContext} from './workspace-model.mjs';
 
 const key='ve-admin-language-v1',sampleKey='ve-admin-language-sample-v1';
 const attributes=['placeholder','aria-label','title'];
-const excluded='script,style,template,svg,code,kbd,pre,[contenteditable],tbody,#list,#history,#details,#productsGrid,#specificationsPanel,#toast,.ve-language-toggle';
+const excluded='script,style,template,svg,code,kbd,pre,[contenteditable],[data-ve-ui-text],tbody,#list,#history,#details,#productsGrid,#specificationsPanel,#toast,.ve-language-toggle';
 const workspaceDynamic='#ve-side-nav,#ve-drawer-nav,#ve-search-results,#ve-search-count,#ve-live';
 const normalize=s=>String(s).trim().replace(/\s+/g,' ');
 export const validLanguage=value=>value==='hi'?'hi':'en';
@@ -93,6 +94,7 @@ export function mountAdminLanguage(doc=document,win=window,loc=location){
    }
   }
   doc.documentElement.lang=lang;
+  renderMarkedUI(doc,lang);
   doc.documentElement.dataset.veLanguage=lang;
   const name=lang==='hi'?'Switch to English':'हिंदी में बदलें';
   toggle.setAttribute('aria-label',name);toggle.title=name;

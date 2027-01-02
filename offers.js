@@ -1,3 +1,4 @@
+import {ui,parts,writeUI,setUI,localText} from './admin-language-dynamic.mjs';
 import {validateOffers,evaluateOffers,normalizeCode} from './offer-model.mjs';
 import {validateOfferDisplay,publicCouponRules} from './offer-visibility.mjs?v=20261217-4';
 const validateDisplay=document=>validateOfferDisplay(document,validateOffers);
@@ -13,10 +14,10 @@ const val=id=>$(id).value.trim();
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 let base=[],rules=[],sha='',previousDraft=null,editing='',formDirty=false,busy=false,reloadRequired=false,persistFailed=false;
 let authorized=false;
-const status=(message)=>{$('status').textContent=message};
+const status=(message)=>{setUI($('status'),message)};
 const error=message=>{$('error').hidden=!message;$('error').textContent=message||''};
 const issue=message=>{$('issue').hidden=!message;$('issue').textContent=message||''};
-function node(tag,text='',cls=''){const el=document.createElement(tag);el.textContent=text;el.className=cls;return el}
+function node(tag,text='',cls=''){const el=document.createElement(tag);writeUI(el,text);el.className=cls;return el}
 function rupees(id){
   const raw=val(id);
   if(!/^\d{1,10}(?:\.\d{1,2})?$/.test(raw))throw Error('Enter a valid number with up to two decimal places.');
@@ -71,7 +72,7 @@ function sync(){
   $('scheduledCount').textContent=sha?rules.filter(o=>state(o)==='Scheduled').length:'—';
   $('publicCount').textContent=sha?publicCouponRules(rules).length:'—';
   $('changeCount').textContent=sha?changes:'—';
-  $('draftHint').textContent=reloadRequired?'Reload required':formDirty?'Unsaved form changes':!sha?'Waiting for live data':changes?(persistFailed?'Draft in this tab only':'Local draft saved'):'Matches published offers';
+  setUI($('draftHint'),reloadRequired?'Reload required':formDirty?'Unsaved form changes':!sha?'Waiting for live data':changes?(persistFailed?'Draft in this tab only':'Local draft saved'):'Matches published offers');
 }
 function calc(animate=false){
   const receipt=document.querySelector('.receipt');
@@ -88,7 +89,7 @@ function calc(animate=false){
 }
 function clearForm(){
   editing='';formDirty=false;$('editor').reset();issue('');
-  $('heading').textContent='Create an offer';$('editorState').textContent='New';$('save').textContent='Add to draft';$('cancel').textContent='Clear form';sync();
+  setUI($('heading'),'Create an offer');setUI($('editorState'),'New');setUI($('save'),'Add to draft');setUI($('cancel'),'Clear form');sync();
 }
 function canLeaveForm(){return !formDirty||confirm('Discard the unsaved changes in this form?')}
 function edit(o){

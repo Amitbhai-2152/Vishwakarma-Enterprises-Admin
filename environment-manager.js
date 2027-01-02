@@ -1,3 +1,4 @@
+import {ui,parts,writeUI,setUI,localText} from './admin-language-dynamic.mjs';
 const PROD='https://leafy-panda-558fad.netlify.app',TEST='https://ve-test-workspace--leafy-panda-558fad.netlify.app';
 const here=location.origin===PROD?'PRODUCTION':location.origin===TEST?'TEST':'PREVIEW';
 const $=id=>document.getElementById(id);
@@ -50,7 +51,7 @@ const stampKey=id=>'ve-health-last-v1:'+here+':'+id;
 const formatTime=n=>new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(n)+' IST';
 function lastSuccess(id){try{const n=Number(sessionStorage.getItem(stampKey(id)));return Number.isFinite(n)&&n>0&&n<=Date.now()?n:null}catch{return null}}
 function saveSuccess(id){try{sessionStorage.setItem(stampKey(id),String(Date.now()))}catch{}}
-function node(tag,cls,content=''){const e=document.createElement(tag);e.className=cls;e.textContent=content;return e}
+function node(tag,cls,content=''){const e=document.createElement(tag);e.className=cls;writeUI(e,content);return e}
 function targetLink(id,path){
  if(['catalogue','tracking','offers'].includes(id))return new URL(path,customerRoots[selected]).href;
  if(id==='github'&&selected==='TEST')return TEST+'/control-center.html';
@@ -59,7 +60,7 @@ function targetLink(id,path){
 for(const [id,name,sub,path,icon] of services){
  const row=node('article','service health-card');
  const top=node('div','service-top'),marker=node('span','service-icon',icon);marker.setAttribute('aria-hidden','true');
- const state=node('span','connection','Not checked');state.setAttribute('aria-live','polite');top.append(marker,state);
+ const state=node('span','connection',ui('Not checked'));state.setAttribute('aria-live','polite');top.append(marker,state);
  const copy=node('div','service-copy');copy.append(node('h3','',name),node('p','service-scope',sub));
  const detail=node('p','service-detail','Run a check to see the result.');
  const bottom=node('div','service-bottom'),time=node('small','service-time','No successful check in this tab');
@@ -92,8 +93,8 @@ function renderHealth(){
   const tone=code==='CONNECTED'?'good':code==='WORKING'?'working':code?'bad':'idle';
   if(code==='CONNECTED')good++;else if(code==='WORKING')working++;else if(code){issues++;if(code==='AUTH')auth=true}else unchecked++;
   state.className='connection '+tone;row.dataset.tone=tone;
-  state.textContent=code==='WORKING'?'Checking…':code?(id==='tracking'&&code==='CONNECTED'?'Page reachable':labels[code]):active?'Not checked':'Open workspace';
-  detail.textContent=code==='CONNECTED'?successHelp[id]:code==='WORKING'?'Waiting for a read-only response…':code?issueHelp[code]:active?'Run a check to see the result.':'Open this workspace to check securely.';
+  setUI(state,code==='WORKING'?'Checking…':code?(id==='tracking'&&code==='CONNECTED'?'Page reachable':labels[code]):active?'Not checked':'Open workspace');
+  setUI(detail,code==='CONNECTED'?successHelp[id]:code==='WORKING'?'Waiting for a read-only response…':code?issueHelp[code]:active?'Run a check to see the result.':'Open this workspace to check securely.');
   const last=active?lastSuccess(id):null;
   time.textContent=last?'Last success: '+formatTime(last):'No successful check in this tab';
   a.href=targetLink(id,path);a.textContent=['catalogue','tracking','offers'].includes(id)?'Open customer page ↗':'Open tool ↗';
@@ -111,10 +112,10 @@ function render(){
  const test=selected==='TEST',active=selected===here;
  renderDestinations();
  $('chooseTest').setAttribute('aria-pressed',String(test));$('chooseProd').setAttribute('aria-pressed',String(!test));
- $('modePanel').className='mode '+(test?'test':'prod');$('modeTitle').textContent=test?'Test workspace':'Production workspace';
+ $('modePanel').className='mode '+(test?'test':'prod');setUI($('modeTitle'),test?'Test workspace':'Production workspace');
  $('modeText').textContent=test?'Use fictional orders and practice changes safely. Live customer records stay separate.':'Manage real orders, complaints, restrictions and website settings.';
  $('target').textContent=(test?TEST:PROD).replace('https://','');
- $('open').textContent=active?'Workspace is open':test?'Open TEST workspace ↗':'Open production ↗';$('open').disabled=active;
+ setUI($('open'),active?'Workspace is open':test?'Open TEST workspace ↗':'Open production ↗');$('open').disabled=active;
  $('checkDescription').textContent=active?'Read-only checks of this workspace. No customer details are returned.':here==='PREVIEW'?'Review preview — open the approved workspace for real checks.':'Open this workspace first to check its connections securely.';
  renderHealth();
 }
