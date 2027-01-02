@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2027-01-02 — PDF archive Phase 2: fixture layout review
+- Add isolated review HTML/PDF template with original clean logo, compact A4 styling, Hindi totals, pending estimates and acknowledged initial shop payment. Three unlinked, noindex fictional printable samples and offline template regression tests; local tests pass. Browser PDF generation unavailable in execution environment; visual print pagination and actual Google conversion are pending and must pass before archive activation. No production source, Drive, Apps Script deployment, checkout, payment, sequence, product editor or Orders UI changes. Rollback: revert reviewed commit; no external changes.
+
 ## Unreleased — 2027-01-02 — PDF archive Phase 1: offline prototype
 - Add an isolated TEST-fixture-only archive processor, documentation and offline regression tests. Validate snapshots, payment acknowledgement, recognizable file names, bounded PDF bytes, immutable duplicate detection and ambiguous-write reconciliation. Local Node test passed using an in-memory fake store and sample PDF; Google conversion, actual folder/Drive permissions, authoritative production payment lookup, final design and admin retrieval remain pending. No live scripts, triggers, data, settings, invoice sequence, product editor or public checkout changed. No public repository changes in this phase. Rollback: revert this review commit; there are no external resources to undo.
 
