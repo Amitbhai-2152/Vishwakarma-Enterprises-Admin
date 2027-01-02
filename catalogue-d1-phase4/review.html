@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Catalogue draft lab · Vishwakarma Enterprises</title><link rel="stylesheet" href="./review.css"></head>
+<body><header><div class="mark">VE</div><div><strong>Vishwakarma Enterprises</strong><small>Catalogue draft lab · Review only</small></div></header>
+<main><aside class="notice"><strong>Fictional products only. No live publishing.</strong> This test editor cannot change your real products or public website. Do not enter real product or customer data here.</aside>
+<div id="message" role="status" aria-live="polite">Checking review connection…</div>
+<section><h1>Manage review products</h1><div class="actions"><button id="refresh">Refresh list</button><button id="new">+ Add fictional product</button></div><label>Product<select id="products"><option value="">Select a product</option></select></label></section>
+<section><h2 id="heading">Product details</h2><form id="form"><fieldset id="fields" disabled>
+<div class="grid"><label>English name<input name="en" required maxlength="180"></label><label>Hindi name<input name="hi" required maxlength="180"></label><label>Brand<input name="brand" maxlength="120"></label><label>Category<input name="category" maxlength="120" required></label><label>MRP (₹)<input name="mrp" type="number" min="0" max="1000000000" step=".01" required></label><label>Unit<select name="unit"><option>piece</option><option>meter</option><option>kg</option><option>litre</option><option>box</option></select></label></div>
+<div class="grid"><label>English description<textarea name="descEn" maxlength="1800"></textarea></label><label>Hindi description<textarea name="descHi" maxlength="1800"></textarea></label></div>
+<label>Sizes and prices (one per line: size | MRP)<textarea name="sizes" rows="3"></textarea></label>
+<label>Photo (optional JPEG, max 256 KB after preparation)<input id="file" type="file" accept="image/*"></label><img id="photo" alt="Prepared review product photo" hidden>
+<div class="actions"><button type="submit" class="primary">Save review draft</button><button type="button" id="replace">Replace photo</button><button type="button" id="hide">Hide product</button></div></fieldset></form>
+<h3>Saved history</h3><div id="history">Select a product.</div></section>
+<section><h2>Unconfirmed saves</h2><p>Changes stored on this browser before submission stay here until the server confirms them. A conflict is not overwritten automatically.</p><div class="actions"><button id="backup">Download pending backup</button></div><div id="pending"></div></section>
+</main><script type="module" src="./review-ui.mjs"></script></body></html>
