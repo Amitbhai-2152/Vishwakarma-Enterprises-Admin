@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2027-01-02 — Phase 5C timeout-safe resume
+- Owner reported timeout after existing create receipt detected. Adds per-request progress, up to four attempts with fresh HMAC and unchanged request body/ID, exact receipt validation for up to five interrupted edits or a published fictional snapshot, and local failure injection after each edit/publication. Local regression passed; cloud verification pending. No production activation, reseed or redeploy required.
+
 ## Unreleased — 2027-01-02 — Phase 5C review smoke interruption recovery
 - Owner reported successful fictional import/deploy followed by 404 DISABLED on create replay. Add exact signed transient retry and guarded resume of a single pending fictional create using the immutable operation hash; no duplicate ID, no discard or reseed. Local 26 normal and 26 resumed requests passed, including rejection of a mismatched receipt. Actual retry pending; production unchanged.
 
