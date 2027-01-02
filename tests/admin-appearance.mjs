@@ -14,7 +14,7 @@ const html=read('inventory.html');
 for(const id of ['disabled','disabledMessage','workspace','reset','notice','automationPanel','automationHint','automationState','autoPending','autoSaved','autoTime','autoMessage','autoReview','pauseAuto','tracked','low','unknown','recount','search','filter','stocks','prev','page','next','entry','variant','kind','entryHelp','unit','quantity','note','purchaseFields','supplier','invoice','save','addBatch','batchPanel','batchCount','batchRows','saveBatch','clearBatch','message','autoPanel','complete','autoStatus','replenish','history','historyTitle','recent']){
  assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
 }
-assert.match(html,/workspace-assets\/business-logo\.png/);
+assert.match(html,/business-logo-original\.png/);
 assert.match(html,/inventory\.mjs/);
 assert.match(html,/vendor\/gsap-3\.13\.0\.min\.js/);
 const motion=read('inventory-motion.mjs');

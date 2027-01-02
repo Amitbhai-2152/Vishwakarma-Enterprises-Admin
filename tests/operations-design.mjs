@@ -9,7 +9,7 @@ for(const [name,ids] of Object.entries(contracts)){
  const html=read(name+'.html'),found=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
  assert.equal(found.length,new Set(found).size);
  for(const id of ids)assert(found.includes(id),name+' missing '+id);
- assert.match(html,/workspace-assets\/business-logo\.png/);
+ assert.match(html,/business-logo-original\.png/);
  assert.match(html,/operations-design\.css\?v=32c2/);
  assert.match(html,/operations-motion\.mjs\?v=32c2/);
  assert.match(html,/vendor\/gsap-3\.13\.0\.min\.js/);
