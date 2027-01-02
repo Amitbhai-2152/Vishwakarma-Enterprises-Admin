@@ -55,6 +55,17 @@ assert.equal(detail().staffOrder,undefined);assert(!Object.hasOwn(detail().items
 ctx.items=[{...item,staffActor:'Amitbhai-2152',priceSource:'STAFF_OVERRIDE',catalogueMrpPaise:45000,sellingPricePaise:40000}];
 const d=detail();assert.equal(d.staffOrder,true);assert.equal(d.items[0].sellingPricePaise,40000);assert.equal(d.items[0].catalogueMrpPaise,45000);assert.equal(d.mrpPaise,80000);
 assert(!Object.hasOwn(d.items[0],'staffActor'));
+if(script==='OrdersProduction.gs'){
+ const svc={kind:'service',serviceId:'SVC-RENTAL',unit:'day',quantity:2,unitPricePaise:40000,amountPaise:80000,name:'Machine rental',nameHi:'मशीन किराया',priceSource:'STAFF_SERVICE',staffActor:'Amitbhai-2152'};
+ ctx.items=[svc];const solo=detail();assert.equal(solo.staffOrder,true);assert.equal(solo.serviceOrder,true);assert.equal(solo.items[0].unitPricePaise,40000);assert(!Object.hasOwn(solo.items[0],'catalogueMrpPaise'));
+ const product={...item,kind:'product',productId:'P001',staffActor:'Amitbhai-2152',priceSource:'STAFF_OVERRIDE',catalogueMrpPaise:45000,sellingPricePaise:40000};
+ row[10]=row[13]=row[15]=1600;ctx.items=[product,svc];assert.equal(detail().items[0].kind,'product');assert.equal(detail().items[1].kind,'service');
+ ctx.items=[product,{...svc,amountPaise:80001}];assert.throws(detail);
+ ctx.items=[product,{...svc,productId:'P001'}];assert.throws(detail);
+ ctx.items=[product,{...svc,serviceId:'SVC-FAKE'}];assert.throws(detail);
+ ctx.items=[product,svc];row[15]=1599;assert.throws(detail);
+ console.log('PASS: service-only and mixed order details, typed rate, invalid service and totals rejected (mock).');
+}
 }
 const ui=readFileSync(new URL('../orders.js',import.meta.url),'utf8');
 assert.match(ui,/Items selling subtotal/);assert.match(ui,/Catalogue MRP:/);

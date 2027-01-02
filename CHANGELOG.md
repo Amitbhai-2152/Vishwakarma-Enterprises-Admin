@@ -2,6 +2,10 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2027-01-02 — Service billing Phase 3A: Admin bridge and order/payment compatibility
+- Add release-locked `submitService` to the existing reference-bound signed staff checkout, validate mixed and service-only totals, require explicit register acknowledgement and bind service classification into the payment ticket. Production Orders detail recognizes canonical service rows, displays unit rate without product MRP, and rejects malformed service snapshots. No new ledger or product editor changes. Counterpart: [public draft PR #79](https://github.com/Amitbhai-2152/Vishwakarma-Enterprises/pull/79).
+- Verified locally with mocked `staff-self-close`, `staff-production-bridge` and `staff-initial-payment` tests and Orders JS syntax check. No live requests or deployment. Keep both hard release locks closed; inventory, analytics, finance, PDF/archive and actual public checkout integration are pending. Prospective `STAFF_SERVICE_PROD_BRIDGE_ENABLED` alone cannot enable the feature. Rollback: discard/revert this review branch; no external setup or migration occurred.
+
 ## Unreleased — 2027-01-02 — PDF archive Phase 6: pre-installation compatibility fix
 - Correct the production archive header constants to real arrays (previous single-quoted strings could not be parsed as JSON), and support the public register's exact `Pending confirmation` sentinel for unpriced or delivery-pending quotes. Add mocked source/worker setup and repeated-tick regression; all 10 local tests passed. Update pre-installation checklist. No live code, permissions, settings, schedules or data changed; actual Google integration and owner scope approval remain pending. Rollback: revert this review branch before installation; keep writer and acknowledgement disabled.
 

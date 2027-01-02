@@ -9,11 +9,12 @@ const hmac=(key,text)=>createHmac('sha256',key).update(text).digest('hex');
 const deny=code=>{throw Error(code);};
 export const staffPaymentEnabled=env=>env.STAFF_PAYMENT_PROD_ENABLED==='true'&&env.PAYMENTS_PROD_ENABLED==='true';
 const walkInHash=(payment,key)=>createHmac('sha256',key).update('VE_WALK_IN_PAYMENT_V1\n'+JSON.stringify(payment)).digest('hex');
-export function ticketForRegistration(request,grant,key,walkInPayment=null){
+export function ticketForRegistration(request,grant,key,walkInPayment=null,serviceBilling=false){
  const e=request?.estimate,items=e?.netItemsPaise,delivery=e?.delivery?.feePaise;
  if(!ref(e?.reference)||!token(request?.requestId)||!amount(items)||!amount(delivery)||!amount(items+delivery))return null;
  let proof={reference:e.reference,requestId:request.requestId,items,delivery};
  if(request.version===4){try{const payment=cleanInitialPayment(walkInPayment,items+delivery);if(payment.mode!=='full'||delivery!==0)return null;proof.walkInHash=walkInHash(payment,key);}catch{return null;}}
+ if(serviceBilling===true)proof.serviceBilling=true;
  const payload=Buffer.from(JSON.stringify(proof)).toString('base64url');
  return payload+'.'+hmac(key,'VE_STAFF_PAYMENT_TICKET_V1\n'+grant+'\n'+payload);
 }
@@ -22,7 +23,7 @@ export function readPaymentTicket(ticket,grant,key){
  const parts=ticket.split('.');if(parts.length!==2||! /^[A-Za-z0-9_-]+$/.test(parts[0])||!hex64(parts[1]))return null;
  const expected=hmac(key,'VE_STAFF_PAYMENT_TICKET_V1\n'+grant+'\n'+parts[0]);
  if(!timingSafeEqual(Buffer.from(expected),Buffer.from(parts[1])))return null;
- try{const p=JSON.parse(Buffer.from(parts[0],'base64url').toString('utf8'));return (exact(p,['reference','requestId','items','delivery'])||exact(p,['reference','requestId','items','delivery','walkInHash'])&&hex64(p.walkInHash)&&p.delivery===0)&&ref(p.reference)&&token(p.requestId)&&amount(p.items)&&amount(p.delivery)&&amount(p.items+p.delivery)?p:null;}catch{return null;}
+ try{const p=JSON.parse(Buffer.from(parts[0],'base64url').toString('utf8'));return exact(p,['reference','requestId','items','delivery',...(Object.hasOwn(p,'walkInHash')?['walkInHash']:[]),...(Object.hasOwn(p,'serviceBilling')?['serviceBilling']:[])])&&(!Object.hasOwn(p,'walkInHash')||hex64(p.walkInHash)&&p.delivery===0)&&(!Object.hasOwn(p,'serviceBilling')||p.serviceBilling===true&&p.delivery===0)&&ref(p.reference)&&token(p.requestId)&&amount(p.items)&&amount(p.delivery)&&amount(p.items+p.delivery)?p:null;}catch{return null;}
 }
 export function cleanInitialPayment(p,total){
  if(!exact(p,['mode','allocations','note'])||!['full','partial','unpaid'].includes(p.mode)||!txt(p.note,180)||!Array.isArray(p.allocations)||p.allocations.length>3||!amount(total))deny('BAD_REQUEST');
@@ -54,7 +55,7 @@ export async function recordStaffInitialPayment({env,fetcher,clock,proof,payment
  const match=verifiedOrder(list.orders[0]);
  const detail=await sendPaymentBridge(fetcher,ou,ok,'PRODUCTION',{action:'detail',id:match.id,reference:proof.reference},clock,signal);
  let raw=detail.order,o=verifiedOrder(raw);
- if(o.id!==match.id||o.reference!==proof.reference||raw.staffOrder!==true)deny('ORDER_NOT_STAFF');
+ if(o.id!==match.id||o.reference!==proof.reference||raw.staffOrder!==true||Boolean(proof.serviceBilling)!==(raw.serviceOrder===true))deny('ORDER_NOT_STAFF');
  if(raw.estimatePaise!==proof.items)deny('TOTAL_CHANGED');
  const anonymous=String(raw.buyer??'').replace(/^'/,'')==='Walk-in Customer'&&raw.mobile===''&&raw.method==='pickup';
  if(anonymous!==Boolean(proof.walkInHash))deny('ORDER_NOT_STAFF');
@@ -68,7 +69,7 @@ export async function recordStaffInitialPayment({env,fetcher,clock,proof,payment
   await sendPaymentBridge(fetcher,ou,ok,'PRODUCTION',{action:'update',id:o.id,reference:o.reference,revision:raw.revision,status:'CONFIRMED',itemsPaise:proof.items,deliveryPaise:proof.delivery,note:'Shop sale confirmed at checkout'},clock,signal);
   const checked=await sendPaymentBridge(fetcher,ou,ok,'PRODUCTION',{action:'detail',id:o.id,reference:o.reference},clock,signal);
   const next=verifiedOrder(checked.order);
-  if(next.id!==o.id||next.reference!==o.reference||checked.order.staffOrder!==true)deny('ORDER_NOT_STAFF');
+  if(next.id!==o.id||next.reference!==o.reference||checked.order.staffOrder!==true||Boolean(proof.serviceBilling)!==(checked.order.serviceOrder===true))deny('ORDER_NOT_STAFF');
   raw=checked.order;o=next;
  }
  if(o.status!=='CONFIRMED')deny('ORDER_STATUS');
