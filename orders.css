@@ -187,3 +187,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .gsap-ready .count-changed,.gsap-ready .row-enter,.gsap-ready .detail-body,.gsap-ready .progress-step.current .step-dot,.gsap-ready .updated-detail .chip,.gsap-ready .updated-detail .event:first-child,.gsap-ready #review[open],.gsap-ready .notice-toast.arrived,.gsap-ready .notice-toast.arrived .toast-check{animation:none}
 .gsap-ready .order-row{will-change:auto}
 @media(prefers-reduced-motion:reduce){.gsap-ready *,.gsap-ready *::before,.gsap-ready *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Read-only PDF archive controls */
+.archive-filename{overflow-wrap:anywhere;font-weight:700;margin:0 0 6px}.archive-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.archive-actions a{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:42px}.archive-actions a:focus-visible{outline:2px solid currentColor;outline-offset:3px}

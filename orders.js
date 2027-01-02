@@ -1,3 +1,4 @@
+import {normalizeArchive,archiveLinks} from './invoice-archive-meta.mjs';
 import {ui,parts,writeUI,setUI} from './admin-language-dynamic.mjs';
 import {originalEstimate,confirmationAmounts} from './orders-quote.mjs?v=12a3c';
 import {captureRows,animateRows as motionRows,animateMetric,animateDetail,animateReview,animateSuccess} from './orders-motion.js?v=7f';
@@ -129,6 +130,22 @@ function progressRail(o){
  const current=steps.findIndex(step=>step[0]===o.status);const rail=el('ol','','progress-rail');rail.setAttribute('aria-label','Order progress');
  steps.forEach(([status,name],i)=>{const complete=i<current||o.status==='COMPLETED';const li=el('li','','progress-step'+(complete?' done':'')+(i===current?' current':''));if(i===current)li.setAttribute('aria-current','step');const dot=el('span',complete?'✓':String(i+1),'step-dot');dot.setAttribute('aria-hidden','true');li.append(dot,el('span',ui(name),'step-label'));rail.append(li)});return rail;
 }
+function renderArchive(body,order){
+ const a=normalizeArchive(order.archive,order);
+ if(!demo&&a.state==='DISABLED')return;
+ const card=section(body,'PDF archive');
+ if(demo){
+  card.append(el('p',ui('Sample layout only. No actual bill or Drive file.'),'muted'));
+  const link=el('a',ui('View sample layout'),'secondary');link.href='archive-review/short.html';link.target='_blank';link.rel='noopener noreferrer';card.append(link);return;
+ }
+ if(a.state!=='AVAILABLE'){card.append(el('p',ui(a.state==='PENDING'?'PDF not archived yet.':'PDF archive temporarily unavailable.'),'muted'));return;}
+ const links=archiveLinks(a,order);if(!links)return;
+ card.append(el('p',a.filename,'archive-filename'),el('p',parts(ui(a.kind==='SHOP_BILL'?'Original shop bill':'Original registered estimate'),' · ',date(a.archivedAt)),'muted'));
+ const actions=el('div','','archive-actions');
+ for(const [label,href] of [['View PDF',links.view],['Download PDF',links.download]]){const link=el('a',ui(label),'secondary');link.href=href;link.target='_blank';link.rel='noopener noreferrer';actions.append(link);}
+ card.append(actions,el('p',ui('Private Google Drive file. Sign in to its authorized Google account.'),'muted'));
+}
+
 function renderDetail(o,{updated=false}={}){
  const body=el('div','','detail-body'+(updated?' updated-detail':''));body.dataset.status=o.status;
  const tools=el('div','','detail-toolbar'),back=el('button',ui('← Back to requests'),'secondary mobile-back');back.type='button';back.onclick=()=>leaveDetail();
@@ -152,6 +169,7 @@ function renderDetail(o,{updated=false}={}){
  totals.append(totalLine(o.staffOrder===true?'Items selling subtotal':'Items MRP',money(o.mrpPaise)),totalLine('Discount',o.discountPaise===null?'Pending':'− '+money(o.discountPaise)),totalLine('Net items',money(q.net)),totalLine('Estimated delivery',q.fee===0&&o.method==='delivery'?parts(ui('Free'),' · ',money(0)):money(q.fee)),totalLine('Estimated total',money(q.total),true));
  if(o.offer)quote.append(el('p',parts(ui('Applied offer'),': ',o.offer),'muted'));quote.append(totals,el('p',parts(o.missing?parts(o.missing,' ',ui('item price(s) pending.'),' '):'',ui(o.method==='pickup'?'Store pickup has no delivery fee.':q.fee===null?'Delivery fee requires shop confirmation.':'Original delivery quote saved with the request. Verify location and delivery before confirming.')),'total-caption'));
  if(o.totalPaise!==null){const confirmed=section(body,'Confirmed order amount'),g=el('div','','totals');g.append(totalLine('Confirmed items after discount',money(o.itemsPaise)),totalLine('Delivery fee',money(o.deliveryPaise)),totalLine('Final amount',money(o.totalPaise),true));confirmed.append(g,el('p',ui('This total is recorded separately; the original estimate is unchanged.'),'total-caption'))}
+ renderArchive(body,o);
  const history=section(body,'Activity history'),timeline=el('div','','timeline');
  for(const event of [...o.history,{status:'UNCONFIRMED',at:o.created,note:'Estimate request registered.'}]){const t=el('div','','event');t.dataset.status=event.status;t.append(el('strong',ui(label(event.status))),el('small',date(event.at)));if(event.note)t.append(el('p',event.note));timeline.append(t)}history.append(timeline);replace($('details'),body);animateDetail(body,updated);
 }

@@ -1,3 +1,4 @@
+import {normalizeArchive} from '../../invoice-archive-meta.mjs';
 import {validAnalytics,checkedReport} from './lib/sales-report.mjs';
 import {approvedTestWorkspace} from './lib/test-workspace.mjs';
 import {createHmac,randomBytes} from 'node:crypto';
@@ -72,7 +73,7 @@ export function createOrdersHandler({env=process.env,requestFetch=fetch,clock=Da
    }
    if(d.order?.id!==p.id||d.order?.reference!==p.reference||!statuses.includes(d.order.status)||!int(d.order.revision,0,50000)||!Array.isArray(d.order.items)||d.order.items.length>100||!Array.isArray(d.order.history)||d.order.history.length>20)throw Error('Invalid order');
    if(p.action==='update'&&(d.order.revision!==p.revision+1||d.order.status!==p.status))throw Error('Unconfirmed update');
-   return reply({ok:true,order:d.order});
+   return reply({ok:true,order:{...d.order,archive:normalizeArchive(d.order.archive,d.order)}});
   }catch{return fail('UNAVAILABLE',502,messages.UNAVAILABLE[1]);}
  };
 }
