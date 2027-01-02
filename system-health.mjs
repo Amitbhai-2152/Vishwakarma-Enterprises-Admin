@@ -1,3 +1,4 @@
+import {ui,parts,writeUI,setUI,localText} from './admin-language-dynamic.mjs';
 const live=location.origin==='https://leafy-panda-558fad.netlify.app';
 const $=id=>document.getElementById(id);
 const definitions=[
@@ -43,8 +44,8 @@ const samples={
 };
 const data=new Map(),els=new Map();
 let running=false,blocked=false;
-const node=(tag,content='',cls='')=>{const e=document.createElement(tag);e.textContent=content;if(cls)e.className=cls;return e;};
-function set(id,state,reason,at=null){data.set(id,{state,reason,at});const e=els.get(id);e.badge.className='status '+state;e.badge.textContent=states[state];e.message.textContent=text[reason];e.time.textContent=at?(live?'Checked '+new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit',second:'2-digit'}).format(new Date(at)):'Example result'):'—';summarize();}
+const node=(tag,content='',cls='')=>{const e=document.createElement(tag);writeUI(e,content);if(cls)e.className=cls;return e;};
+function set(id,state,reason,at=null){data.set(id,{state,reason,at});const e=els.get(id);e.badge.className='status '+state;setUI(e.badge,states[state]);setUI(e.message,text[reason]);e.time.textContent=at?(live?'Checked '+new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit',second:'2-digit'}).format(new Date(at)):'Example result'):'—';summarize();}
 function summarize(){
  const v=[...data.values()],done=v.filter(x=>!['unchecked','checking'].includes(x.state)).length, count=s=>v.filter(x=>x.state===s).length,attention=count('attention')+count('unavailable');
  $('total').textContent=done+' / '+definitions.length;$('progress').value=done;$('healthy').textContent=count('healthy');$('attention').textContent=attention;$('paused').textContent=count('paused');$('configured').textContent=count('configured');
@@ -75,7 +76,7 @@ async function run(ids){
 }
 for(const [id,symbol,name,kind,href,linkText] of definitions){
  const card=node('article','','service'),head=node('div','','service-head'),symbolEl=node('span',symbol,'symbol');symbolEl.setAttribute('aria-hidden','true');
- const nameEl=node('div','','service-name'),badge=node('span','Not checked','status'),message=node('p','','message'),foot=node('div','','service-footer'),time=node('small','—'),actions=node('div','','service-actions'),link=node('a',linkText+' ↗'),button=node('button','Check');button.type='button';button.setAttribute('aria-label','Check '+name);link.href=href; if(!live){link.href='#';link.addEventListener('click',e=>{e.preventDefault();$('scanMessage').textContent='Example only — open the manager from your production admin panel.';});}
+ const nameEl=node('div','','service-name'),badge=node('span',ui('Not checked'),'status'),message=node('p','','message'),foot=node('div','','service-footer'),time=node('small','—'),actions=node('div','','service-actions'),link=node('a',linkText+' ↗'),button=node('button','Check');button.type='button';button.setAttribute('aria-label','Check '+name);link.href=href; if(!live){link.href='#';link.addEventListener('click',e=>{e.preventDefault();$('scanMessage').textContent='Example only — open the manager from your production admin panel.';});}
  nameEl.append(node('h3',name),node('p',kind,'service-kind'));head.append(symbolEl,nameEl,badge);actions.append(link,button);foot.append(time,actions);card.append(head,message,foot);$('cards').append(card);els.set(id,{badge,message,time,button});button.addEventListener('click',()=>run([id]));set(id,'unchecked','UNCHECKED');
 }
 $('scan').addEventListener('click',()=>run(definitions.map(x=>x[0])));

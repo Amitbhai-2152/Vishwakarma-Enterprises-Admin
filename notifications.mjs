@@ -1,7 +1,9 @@
+import {ui,parts,writeUI,setUI} from './admin-language-dynamic.mjs';
 import {composerURL,validDraftText} from './notification-draft-handoff.mjs';
 const live=location.origin==='https://leafy-panda-558fad.netlify.app';
 const $=id=>document.getElementById(id);
-const put=(id,text)=>{$(id).textContent=text;};
+const statusIds=new Set(['mode','sendState','feedback','approvalNotice','sendFeedback']);
+const put=(id,text)=>{writeUI($(id),statusIds.has(id)?ui(text):text);};
 const samples={ok:true,consentVerified:true,count:24,canSend:true,canTest:true,history:[
  {kind:'Promotion',date:1798502400,status:'Completed',delivered:20,failed:2,clicks:7},
  {kind:'Owner test',date:1798420000,status:'Completed',delivered:1,failed:0,clicks:1},
@@ -18,17 +20,17 @@ async function api(action,extra={}){
 }
 const draft=()=>({title:$('title').value.trim(),body:$('body').value.trim(),target:$('target').value});
 function update(){
- const d=draft();put('titleCount',d.title.length+' / 48');put('bodyCount',d.body.length+' / 160');put('previewTitle',d.title||'Your title');put('previewBody',d.body||'Your message appears here.');
+ const d=draft();put('titleCount',d.title.length+' / 48');put('bodyCount',d.body.length+' / 160');put('previewTitle',d.title||ui('Your title'));put('previewBody',d.body||ui('Your message appears here.'));
  $('prepare').disabled=pending||uncertain||(live?(!validDraftText(d.title,48)||!validDraftText(d.body,160)):(!d.title||!d.body||!(d.target==='OWNER_TEST'?state?.canTest:state?.canSend&&state.count>0)));
- $('prepare').textContent=live?'Review in OneSignal composer':'Review campaign';
+ setUI($('prepare'),live?'Review in OneSignal composer':'Review campaign');
  const link=$('oneSignalOpen');if(link){const url=composerURL(location.origin,'onesignal',d.title,d.body,d.target);if(url)link.href=url;else link.removeAttribute('href');link.setAttribute('aria-disabled',String(!url));}
 }
-function cell(label,value){const div=document.createElement('div'),small=document.createElement('small'),strong=document.createElement('strong');small.textContent=label;strong.textContent=value??'—';div.append(small,strong);return div;}
+function cell(label,value){const div=document.createElement('div'),small=document.createElement('small'),strong=document.createElement('strong');writeUI(small,ui(label));writeUI(strong,value??'—');div.append(small,strong);return div;}
 function renderHistory(rows){
- $('history').replaceChildren();if(!rows.length){$('history').append(cell('Recent activity','No records available'));return;}
+ $('history').replaceChildren();if(!rows.length){$('history').append(cell('Recent activity',ui('No records available')));return;}
  for(const r of rows){const row=document.createElement('article');row.className='nc-history-row';
   const date=r.date?new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(new Date(r.date*1000)):'—';
-  row.append(cell(date,r.kind+' · '+r.status),cell('Successful',r.delivered),cell('Failed',r.failed),cell('Clicks',r.clicks));$('history').append(row);}
+  row.append(cell(date,parts(ui(r.kind),' · ',ui(r.status))),cell('Successful',r.delivered),cell('Failed',r.failed),cell('Clicks',r.clicks));$('history').append(row);}
 }
 async function refresh(){
  $('refresh').disabled=true;state=null;update();put('mode',live?'Checking access…':'Preview only. Sample data. No real messages can be sent.');

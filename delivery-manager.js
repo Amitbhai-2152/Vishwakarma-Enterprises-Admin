@@ -1,3 +1,4 @@
+import {ui,parts,writeUI,setUI} from './admin-language-dynamic.mjs';
 import {defaults,validateDraft,parseRupees,quote} from './delivery-model.mjs';
 import {shouldLoadSavedCopy,shouldAdoptWrite} from './delivery-draft-sync.mjs';
 const $=id=>document.getElementById(id);
@@ -8,7 +9,7 @@ const env=location.origin==='https://leafy-panda-558fad.netlify.app'?'PRODUCTION
 $('workspace').textContent=env+' · LOCAL DRAFT';
 let villages=[],baseline=JSON.stringify(defaults()),source='default',editing=null,confirmAction=null,toastTimer,loading=false,savedRemote=null,syncBusy=false;
 function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,5500)}
-function node(tag,cls,text=''){const n=document.createElement(tag);n.className=cls;n.textContent=text;return n}
+function node(tag,cls,text=''){const n=document.createElement(tag);n.className=cls;writeUI(n,text);return n}
 function writeForm(d){
  villages=d.villages.map(v=>({...v}));$('enabled').checked=d.enabled;$('unknown').value=d.unknownVillage;$('freeEnabled').checked=d.freeDeliveryEnabled;$('freeMin').value=stringAmount(d.freeDeliveryMinPaise);$('freeMin').disabled=!d.freeDeliveryEnabled;
 }
@@ -21,7 +22,7 @@ function currentJSON(){try{return JSON.stringify(readDraft())}catch{return null}
 function dirty(){const json=currentJSON();return json===null||json!==(baseline??JSON.stringify(defaults()))}
 function updateStatus(){
  const json=currentJSON(),changed=dirty();
- $('saveState').textContent=json===null?'Needs input':changed?'Unsaved':source==='repository'?'Saved settings':source==='local'?'Draft saved':'Not saved';
+ setUI($('saveState'),json===null?'Needs input':changed?'Unsaved':source==='repository'?'Saved settings':source==='local'?'Draft saved':'Not saved');
  $('footerState').textContent=json===null?'Complete the invalid settings':changed?'Unsaved changes':source==='repository'?'Showing saved repository settings':source==='local'?'Draft saved on this browser':'Draft not saved';
  const differs=savedRemote&&json!==JSON.stringify(savedRemote.document);
  $('draftNotice').hidden=!differs;
@@ -59,10 +60,10 @@ function confirmChange(title,message,action,label='Confirm',phrase=''){
 function renderList(){
  const list=$('list'),search=$('search').value.trim().toLowerCase();list.replaceChildren();
  const shown=villages.filter(v=>[v.nameEn,v.nameHi,v.pin].some(x=>x.toLowerCase().includes(search)));
- if(!shown.length){const empty=node('div','empty');empty.append(node('strong','',villages.length?'No matching villages':'No villages added yet'),node('span','',villages.length?'Try a different name or PIN code.':'Start by adding a village you serve. No sample prices are invented.'));list.append(empty);return}
+ if(!shown.length){const empty=node('div','empty');empty.append(node('strong','',ui(villages.length?'No matching villages':'No villages added yet')),node('span','',ui(villages.length?'Try a different name or PIN code.':'Start by adding a village you serve. No sample prices are invented.')));list.append(empty);return}
  for(const v of shown){
   const row=node('article','village-row'),copy=node('div','');copy.append(node('h3','',v.nameEn),node('p','',v.nameHi+' · PIN '+v.pin));
-  const meta=node('div','row-meta');meta.append(node('span','pill'+(v.available?'':' off'),v.available?'Available':'Unavailable'),node('span','rate',v.pricing==='fixed'?currency(v.feePaise)+' delivery':'Manual quote'),node('span','small','Minimum '+currency(v.minPaise)));copy.append(meta);
+  const meta=node('div','row-meta');meta.append(node('span','pill'+(v.available?'':' off'),ui(v.available?'Available':'Unavailable')),node('span','rate',v.pricing==='fixed'?parts(currency(v.feePaise),' · ',ui('Delivery fee')):ui('Manual quote')),node('span','small',parts(ui('Minimum'),' ',currency(v.minPaise))));copy.append(meta);
   const actions=node('div','row-actions'),edit=node('button','btn secondary','Edit'),remove=node('button','btn secondary delete','Remove');edit.type=remove.type='button';edit.setAttribute('aria-label','Edit '+v.nameEn);remove.setAttribute('aria-label','Remove '+v.nameEn);
   edit.onclick=()=>openEditor(v);remove.onclick=()=>confirmChange('Remove village?',v.nameEn+' will be removed from this local draft. Your live site is unchanged.',()=>{villages=villages.filter(x=>x.id!==v.id);render();toast('Village removed from draft. Save to keep this change.')},'Remove');
   actions.append(edit,remove);row.append(copy,actions);list.append(row);
@@ -95,14 +96,14 @@ function renderQuote(){
   result=quote(d,{method:$('method').value,villageId:$('simVillage').value,pinCode:$('simPin').value.trim(),subtotalPaise:subtotal,manual:$('bulky').checked,globalMinPaise:gm});
  }catch(e){$('quote').dataset.tone='bad';$('quoteAmount').textContent='Check input';$('quoteReason').textContent=e.message;$('quoteTotal').textContent='Pending';$('customerText').textContent='कृपया जानकारी जाँचें।';return}
  const [en,hi]=messages[result.code];$('quote').dataset.tone=result.feePaise!==null?'good':['PIN_REQUIRED','PIN_MISMATCH','MINIMUM','UNAVAILABLE'].includes(result.code)?'bad':'idle';
- $('quoteAmount').textContent=result.feePaise!==null?currency(result.feePaise):result.code==='UNAVAILABLE'?'Unavailable':'Pending';
+ writeUI($('quoteAmount'),result.feePaise!==null?currency(result.feePaise):ui(result.code==='UNAVAILABLE'?'Unavailable':'Pending'));
  $('quoteReason').textContent=result.code==='MINIMUM'?en+' Minimum: '+currency(result.minPaise)+'.':en;
- $('quoteTotal').textContent=subtotal!==null&&result.feePaise!==null?currency(subtotal+result.feePaise):'Pending';$('customerText').textContent=hi;
+ writeUI($('quoteTotal'),subtotal!==null&&result.feePaise!==null?currency(subtotal+result.feePaise):ui('Pending'));$('customerText').textContent=hi;
 }
 function render(){renderList();renderOptions();updateStatus();renderQuote()}
 function updatePolicy(){$('freeMin').disabled=!$('freeEnabled').checked;updateStatus();renderQuote()}
 function openEditor(v=null){
- editing=v?.id??null;$('editorTitle').textContent=v?'Edit village':'Add village';$('editorError').hidden=true;
+ editing=v?.id??null;setUI($('editorTitle'),v?'Edit village':'Add village');$('editorError').hidden=true;
  $('nameEn').value=v?.nameEn??'';$('nameHi').value=v?.nameHi??'';$('pin').value=v?.pin??'';$('available').value=String(v?.available??true);$('pricing').value=v?.pricing??'fixed';$('fee').value=stringAmount(v?.feePaise??null);$('min').value=stringAmount(v?.minPaise??0);$('fee').disabled=$('pricing').value==='manual';$('editor').showModal();
 }
 $('villageForm').onsubmit=e=>{

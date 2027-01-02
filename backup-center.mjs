@@ -1,7 +1,8 @@
+import {ui,parts,writeUI,setUI,localText} from './admin-language-dynamic.mjs';
 import {tasks,STORAGE_KEY,todayIST,dayNumber,sanitize,state,mark,undo,formatDate} from './backup-model.mjs';
 const live=location.origin==='https://leafy-panda-558fad.netlify.app';
 const $=id=>document.getElementById(id);
-const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;};
+const el=(tag,text='',cls='')=>{const n=document.createElement(tag);writeUI(n,text);if(cls)n.className=cls;return n;};
 let history={},authorized=false,busy=false,selected=null,operation='mark';
 const examples=()=>{const d=todayIST(),old=n=>new Date((dayNumber(d)-n)*86400000).toISOString().slice(0,10);return {orders:[d,old(1)],payments:[old(1),old(3)],inventory:[d],complaints:[old(2)],costs:[old(8)],repositories:[old(3)],configuration:[old(10)]};};
 function clearView(){authorized=false;history={};$('workspace').hidden=true;$('cards').replaceChildren();$('recoveryCards').replaceChildren();$('total').textContent='— / '+tasks.length;$('progress').value=0;}
@@ -15,7 +16,7 @@ function readLocal(){if(!live)return history;try{const raw=localStorage.getItem(
 function writeLocal(next){if(!live){history=next;return true;}try{localStorage.setItem(STORAGE_KEY,JSON.stringify({version:1,history:next}));history=next;return true;}catch{$('feedback').textContent='Could not save the verification date on this device. No saved confirmation was recorded.';return false;}}
 function sourceLink(label,href){const a=el('a',label+' ↗');a.href=live?href:'#';a.target=live?'_blank':'_self';a.rel='noopener noreferrer';if(!live)a.addEventListener('click',e=>{e.preventDefault();$('feedback').textContent='Preview only — production destinations are disabled.';});return a;}
 function makeCard(task,today){
- const s=state(task,history,today),a=el('article','','service backup-card'),head=el('div','','service-head'),icon=el('span',task.icon,'symbol'),title=el('div','','service-name');icon.setAttribute('aria-hidden','true');title.append(el('h3',task.name),el('p',task.days===1?'Daily suggested':task.days===7?'Weekly suggested':'Monthly suggested','service-kind'));head.append(icon,title,el('span',s.kind==='current'?'Within schedule':s.kind==='due'?'Due now':'Not recorded','status '+s.kind));a.append(head,el('p',task.detail,'detail'));
+ const s=state(task,history,today),a=el('article','','service backup-card'),head=el('div','','service-head'),icon=el('span',task.icon,'symbol'),title=el('div','','service-name');icon.setAttribute('aria-hidden','true');title.append(el('h3',ui(task.name)),el('p',ui(task.days===1?'Daily suggested':task.days===7?'Weekly suggested':'Monthly suggested'),'service-kind'));head.append(icon,title,el('span',ui(s.kind==='current'?'Within schedule':s.kind==='due'?'Due now':'Not recorded'),'status '+s.kind));a.append(head,el('p',task.detail,'detail'));
  const dates=el('div','','date-row'),last=el('div'),next=el('div');last.append(el('small','Last recorded'),el('strong',formatDate(s.last)));next.append(el('small','Next suggested'),el('strong',s.due?formatDate(s.due):'Make first backup'));dates.append(last,next);a.append(dates);
  const links=el('div','','source-links');for(const [label,href] of task.links)links.append(sourceLink(label,href));a.append(links);
  const footer=el('div','','service-footer'),source=el('small',task.source),button=el('button',s.last===today?'Verified today':'Record verification','solid');button.type='button';button.disabled=busy||s.last===today;button.setAttribute('aria-label','Record verification for '+task.name);button.addEventListener('click',()=>open(task,'mark'));footer.append(source,button);a.append(footer);
@@ -31,7 +32,7 @@ function render(){
 function open(task,op){
  if(busy||!authorized)return;selected=task;operation=op;$('dialogTitle').textContent=op==='mark'?'Record backup verification':'Remove verification mark';$('dialogText').textContent=task.name+' — '+task.source+'.';
  $('attestText').textContent=op==='undo'?'I want to remove the latest checklist date only. No real backup file will be deleted.':task.id==='configuration'?'I checked current private recovery notes today, including deployment versions, bindings and triggers. Secret values are not stored here.':task.id==='repositories'?'I made or updated private independent backups of both repositories today, including Git history, and checked that they are readable.':'I made or updated a dated backup today, opened it, checked its contents and confirmed that access is private.';
- $('attest').checked=false;$('save').disabled=true;$('save').textContent=op==='mark'?'Record verification':'Remove mark';$('confirm').showModal();
+ $('attest').checked=false;$('save').disabled=true;setUI($('save'),op==='mark'?'Record verification':'Remove mark');$('confirm').showModal();
 }
 $('attest').addEventListener('change',()=>{$('save').disabled=!$('attest').checked||busy;});
 $('cancel').addEventListener('click',()=>{if(!busy)$('confirm').close();});

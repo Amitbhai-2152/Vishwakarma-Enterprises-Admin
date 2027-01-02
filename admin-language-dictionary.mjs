@@ -1244,6 +1244,366 @@ Review preview only. Live sending and composer access are disabled.|केवल
 Open Firebase composer|Firebase कंपोजर खोलें
 Use a short message without links or line breaks.|लिंक और नई लाइन के बिना छोटा संदेश लिखें।
 Opens in a new tab to keep this draft. Separate GitHub sign-in and approval are required.|यह नए टैब में खुलेगा ताकि ड्राफ्ट यहीं रहे। अलग GitHub लॉगिन और स्वीकृति आवश्यक है।
+All requests|सभी अनुरोध
+Unknown status|अज्ञात स्थिति
+Confirm order|ऑर्डर की पुष्टि करें
+Mark ready for pickup|दुकान से लेने के लिए तैयार करें
+Mark out for delivery|डिलीवरी के लिए रवाना करें
+Mark completed|पूरा हुआ दर्ज करें
+Cancel order|ऑर्डर रद्द करें
+Price pending|कीमत बाकी
+Incomplete estimate|अधूरा अनुमान
+Items only|केवल सामान
+Items only · fee pending|केवल सामान · शुल्क बाकी
+Buyer|खरीदार
+Requested|अनुरोध मिला
+Dispatched|रवाना हुआ
+Customer & delivery|ग्राहक और डिलीवरी
+Delivery address|डिलीवरी का पता
+Customer address (optional)|ग्राहक का पता (वैकल्पिक)
+Customer instructions|ग्राहक के निर्देश
+Original estimate|मूल अनुमान
+Items selling subtotal|सामान की बिक्री राशि
+Items MRP|सामान का MRP
+Net items|सामान की शुद्ध रकम
+Estimated delivery|अनुमानित डिलीवरी शुल्क
+Confirmed order amount|पक्का ऑर्डर मूल्य
+Confirmed items after discount|छूट के बाद पक्का सामान मूल्य
+Delivery fee|डिलीवरी शुल्क
+Final amount|अंतिम रकम
+Activity history|कार्रवाई का इतिहास
+Loading order details…|ऑर्डर की जानकारी लोड हो रही है…
+No matching requests|कोई मिलता अनुरोध नहीं मिला
+Try another status or search term.|दूसरी स्थिति या खोज शब्द आज़माएँ।
+← Back to requests|← अनुरोधों पर वापस
+Contact on WhatsApp|WhatsApp पर संपर्क करें
+This total is recorded separately; the original estimate is unchanged.|यह रकम अलग दर्ज है; मूल अनुमान नहीं बदला है।
+Saving…|सेव हो रहा है…
+Sample data|नमूना डेटा
+TEST · Google Sheets|TEST · Google Sheets
+Fictional orders only. Status updates save to the TEST register, not production.|केवल काल्पनिक ऑर्डर। स्थिति के बदलाव TEST रजिस्टर में सेव होंगे, असली रजिस्टर में नहीं।
+This is a registered estimate request, not a confirmed sale. Check the WhatsApp message and stock before confirming.|यह दर्ज अनुमान अनुरोध है, पक्की बिक्री नहीं। पुष्टि करने से पहले WhatsApp संदेश और स्टॉक जाँचें।
+Order marked completed. This is not a payment receipt.|ऑर्डर पूरा दर्ज हुआ। यह भुगतान की रसीद नहीं है।
+Order marked cancelled. The original request remains in the register.|ऑर्डर रद्द दर्ज हुआ। मूल अनुरोध रजिस्टर में सुरक्षित है।
+Update the order when its fulfilment status actually changes.|ऑर्डर की वास्तविक स्थिति बदलने पर ही अपडेट करें।
+Store pickup has no delivery fee.|दुकान से सामान लेने पर डिलीवरी शुल्क नहीं है।
+Delivery fee requires shop confirmation.|डिलीवरी शुल्क की दुकान से पुष्टि ज़रूरी है।
+Original delivery quote saved with the request. Verify location and delivery before confirming.|मूल डिलीवरी अनुमान अनुरोध के साथ सेव है। पुष्टि से पहले जगह और डिलीवरी जाँचें।
+Cancellation reason (required)|रद्द करने का कारण (ज़रूरी)
+Enter a cancellation reason.|रद्द करने का कारण लिखें।
+Use a single-line note.|एक लाइन का नोट लिखें।
+Enter valid item and delivery amounts (up to two decimal places).|सामान और डिलीवरी की सही रकम लिखें (अधिकतम दो दशमलव अंक)।
+Confirm you verified the prices, availability and delivery fee.|कीमत, उपलब्धता और डिलीवरी शुल्क की जाँच की पुष्टि करें।
+Could not verify access. Refresh the page to retry.|पहुँच की पुष्टि नहीं हुई। दोबारा पेज खोलें।
+Partially paid|आंशिक भुगतान
+Settled|पूरा भुगतान
+Unpaid|भुगतान बाकी
+Review required|जाँच ज़रूरी
+All order payments|सभी ऑर्डर के भुगतान
+No matching orders.|कोई मिलता ऑर्डर नहीं मिला।
+Outstanding orders displayed|दिखाए गए बाकी भुगतान वाले ऑर्डर
+Verified refunds in scanned orders|जाँचे गए ऑर्डर के सत्यापित रिफंड
+Checking balance…|बाकी रकम जाँची जा रही है…
+WhatsApp opened. Check and send the message there.|WhatsApp खुल गया। वहाँ संदेश जाँचकर भेजें।
+Open verified WhatsApp reminder|जाँचा हुआ WhatsApp रिमाइंडर खोलें
+Reverse mistake|गलत रिकॉर्ड वापस करें
+No payment records yet.|अभी कोई भुगतान रिकॉर्ड नहीं है।
+Recording…|दर्ज हो रहा है…
+Refreshing recorded payment…|दर्ज भुगतान रिफ्रेश हो रहा है…
+Record money received|प्राप्त रकम दर्ज करें
+Record actual refund|वास्तविक रिफंड दर्ज करें
+Reverse an incorrect entry|गलत एंट्री वापस करें
+All matching orders at scan time|जाँच के समय सभी मिलते ऑर्डर
+All verified outstanding orders at scan time|जाँच के समय सभी सत्यापित बाकी ऑर्डर
+Verified balances so far|अब तक सत्यापित बाकी रकम
+In stock|स्टॉक में
+Physical count|वास्तविक स्टॉक गिनती
+Stock received|माल प्राप्त हुआ
+Unbilled counter sale|बिना बिल की दुकान बिक्री
+Minimum changed|न्यूनतम स्टॉक बदला
+Order physically reconciled|ऑर्डर का वास्तविक स्टॉक मिलान हुआ
+No recorded movements.|कोई स्टॉक बदलाव दर्ज नहीं है।
+Mark counted|गिनती हुई दर्ज करें
+Ready for reviewed count reconciliation|जाँची गई गिनती के मिलान के लिए तैयार
+Update|अपडेट करें
+History|इतिहास
+No matching variants.|कोई मिलता आकार नहीं मिला।
+No low-stock variants.|कोई कम स्टॉक वाला आकार नहीं है।
+Remove|हटाएँ
+1 sample completed order processed.|एक नमूना पूरा ऑर्डर प्रोसेस हुआ।
+Retry exact update|ठीक वही अपडेट दोबारा जाँचें
+Refresh stock|स्टॉक रिफ्रेश करें
+Not scanned|जाँच नहीं हुई
+Missing buying price|खरीद मूल्य बाकी
+Estimated|अनुमानित
+Verified|सत्यापित
+View profit|मुनाफ़ा देखें
+No completed orders found.|कोई पूरा ऑर्डर नहीं मिला।
+No saved record.|कोई सेव रिकॉर्ड नहीं है।
+Verified product profit|सत्यापित उत्पाद मुनाफ़ा
+Estimated product profit|अनुमानित उत्पाद मुनाफ़ा
+Some buying prices are missing. Profit cannot be calculated yet.|कुछ खरीद मूल्य बाकी हैं। मुनाफ़ा अभी नहीं निकाला जा सकता।
+Waiting for automatic calculation. You can also calculate now.|ऑटोमैटिक गणना बाकी है। अभी भी गणना कर सकते हैं।
+No completed product activity in this period.|इस अवधि में कोई पूरा उत्पाद ऑर्डर नहीं है।
+Confirmed delivery fees|पक्के डिलीवरी शुल्क
+Select a valid period of up to 366 days, ending today or earlier.|आज या उससे पहले खत्म होने वाली अधिकतम 366 दिनों की सही अवधि चुनें।
+No expenses recorded this month.|इस महीने कोई खर्च दर्ज नहीं है।
+Correct entry|एंट्री सुधारें
+No entries for this month.|इस महीने कोई एंट्री नहीं है।
+No recorded expenses|कोई खर्च दर्ज नहीं है
+Catalogue MRP|कैटलॉग MRP
+No previous cost records.|कोई पुराना खरीद मूल्य रिकॉर्ड नहीं है।
+History unavailable. Refresh and reopen to try again.|इतिहास उपलब्ध नहीं है। रिफ्रेश करके दोबारा खोलें।
+No matching complaints.|कोई मिलती शिकायत नहीं मिली।
+Website complaint · mobile number is not verified|वेबसाइट की शिकायत · मोबाइल नंबर सत्यापित नहीं है
+Recorded by shop|दुकान से दर्ज
+Checking secure code…|सुरक्षित कोड की जाँच हो रही है…
+Code just expired. Getting the next code…|कोड की समय सीमा खत्म हुई। नया कोड लिया जा रहा है…
+Verified admin · code ready|एडमिन सत्यापित · कोड तैयार
+Copied ✓|कॉपी हुआ ✓
+Selected. Use your device’s Copy command.|चुना गया। अपने डिवाइस से कॉपी करें।
+Approved billing devices|स्वीकृत बिलिंग डिवाइस
+One-time device setup and access control|एक बार डिवाइस सेटअप और पहुँच नियंत्रण
+Registered devices|पंजीकृत डिवाइस
+Add a billing device|बिलिंग डिवाइस जोड़ें
+Approve only a pairing key copied directly from a shop device you control.|केवल अपने नियंत्रण वाले दुकान के डिवाइस से सीधे कॉपी की गई पेयरिंग कुंजी स्वीकार करें।
+Device name|डिवाइस का नाम
+Pairing key from device settings|डिवाइस सेटिंग से पेयरिंग कुंजी
+Review device|डिवाइस जाँचें
+Approve this device|इस डिवाइस को मंज़ूरी दें
+Revoking a device blocks new authorizations and subsequent protected billing requests. An operation already in progress may still finish.|डिवाइस की मंज़ूरी हटाने पर नए अधिकार और अगली सुरक्षित बिलिंग अनुरोध रुकेंगे। पहले से चालू कार्रवाई पूरी हो सकती है।
+Registered billing devices|पंजीकृत बिलिंग डिवाइस
+e.g. Shop phone|जैसे दुकान का फोन
+Paste pairing key|पेयरिंग कुंजी पेस्ट करें
+Revoke|मंज़ूरी हटाएँ
+Approved|स्वीकृत
+Revoked|मंज़ूरी हटाई गई
+No devices approved.|कोई डिवाइस मंज़ूर नहीं है।
+Enter a valid pairing key and device name.|सही पेयरिंग कुंजी और डिवाइस का नाम लिखें।
+Install VE Admin|VE एडमिन ऐप इंस्टॉल करें
+Open your private workspace directly from your home screen.|होम स्क्रीन से अपना निजी एडमिन पैनल सीधे खोलें।
+Install app|ऐप इंस्टॉल करें
+Sign in with GitHub to use protected admin tools for|सुरक्षित एडमिन टूल इस्तेमाल करने के लिए GitHub से साइन इन करें:
+Back to Workspace|मुख्य पैनल पर वापस
+Customer Management · Vishwakarma Enterprises|ग्राहक प्रबंधन · Vishwakarma Enterprises
+. No payment or message is created here.|। यहाँ कोई भुगतान या संदेश नहीं बनाया जाता।
+Firebase · Customer campaigns|Firebase · ग्राहक अभियान
+Send offers to verified, opted-in Firebase subscribers from a separate protected composer.|सुरक्षित कंपोजर से सहमति देने वाले सत्यापित Firebase ग्राहकों को ऑफ़र भेजें।
+Secure Firebase campaigns|सुरक्षित Firebase अभियान
+Sign in separately with your authorized GitHub account. Only verified, opted-in devices can be eligible. OneSignal remains separate; sending needs explicit approval.|अपने अधिकृत GitHub खाते से अलग साइन इन करें। केवल सहमति देने वाले सत्यापित डिवाइस पात्र हैं। OneSignal अलग है; भेजने के लिए स्पष्ट मंज़ूरी ज़रूरी है।
+Open secure Firebase composer|सुरक्षित Firebase कंपोजर खोलें
+Your draft opens prefilled in the protected composer. Sign in and approve before sending.|आपका ड्राफ्ट सुरक्षित कंपोजर में पहले से भरा खुलेगा। भेजने से पहले साइन इन और मंज़ूरी दें।
+OneSignal · Cloudflare|OneSignal · Cloudflare
+Compose below and open the protected owner console with your draft already filled.|नीचे संदेश लिखें और पहले से भरे ड्राफ्ट के साथ सुरक्षित एडमिन कंपोजर खोलें।
+Open OneSignal composer|OneSignal कंपोजर खोलें
+Push|सूचना
+now|अभी
+Your title|आपका शीर्षक
+Your message appears here.|आपका संदेश यहाँ दिखेगा।
+Firebase notification pilot (separate test environment)|Firebase सूचना परीक्षण (अलग TEST वातावरण)
+Not published|प्रकाशित नहीं
+Adjusted|बदला गया
+No sales|कोई बिक्री नहीं
+No confirmed amount|कोई पक्की रकम नहीं
+Checking stock…|स्टॉक जाँचा जा रहा है…
+Stock unavailable|स्टॉक उपलब्ध नहीं
+No low-stock, out-of-stock or recount alerts in current records.|मौजूदा रिकॉर्ड में कम स्टॉक, खत्म स्टॉक या दोबारा गिनती का अलर्ट नहीं है।
+Expense totals unavailable. Check Expense Manager deployment.|खर्च का कुल हिसाब उपलब्ध नहीं। खर्च प्रबंधन की डिप्लॉयमेंट जाँचें।
+Product cost report unavailable.|उत्पाद की खरीद लागत रिपोर्ट उपलब्ध नहीं है।
+Waiting for complete buying costs for every completed order.|हर पूरे ऑर्डर की पूरी खरीद लागत का इंतज़ार है।
+Recorded expenses unavailable.|दर्ज खर्च उपलब्ध नहीं है।
+Payment totals unavailable. The read-only payment source must be connected.|भुगतान की कुल रकम उपलब्ध नहीं। भुगतान के केवल पढ़ने वाले स्रोत को कनेक्ट करें।
+Choose a valid date range of up to 366 days.|अधिकतम 366 दिनों की सही तारीख अवधि चुनें।
+Requests|अनुरोध
+Review|जाँचें
+Transportation|ढुलाई
+Electricity|बिजली
+Wages|मज़दूरी
+Shop rent|दुकान का किराया
+Maintenance|रखरखाव
+Marketing|प्रचार
+Fuel|ईंधन
+Corrected|सुधारा गया
+Date / time|तारीख / समय
+Record|रिकॉर्ड
+Amount|रकम
+Period starts|अवधि की शुरुआत
+Completed value|पूरी बिक्री की रकम
+Not confirmed|पुष्टि नहीं हुई
+Config checked|कॉन्फ़िगरेशन जाँचा गया
+Checking|जाँच हो रही है
+Setup needed|सेटअप ज़रूरी
+GitHub access needed|GitHub पहुँच ज़रूरी
+Sign in needed|साइन इन ज़रूरी
+Format issue|फ़ॉर्मेट समस्या
+Access restricted|पहुँच प्रतिबंधित
+Workspace restricted|पैनल प्रतिबंधित
+Key mismatch|कुंजी मेल नहीं खाती
+Register busy|रजिस्टर व्यस्त है
+Register limit|रजिस्टर की सीमा
+Rate limited|अनुरोध सीमा पूरी
+Order progress|ऑर्डर की प्रगति
+Free|मुफ़्त
+Page|पेज
+of|में से
+request|अनुरोध
+requests|अनुरोध
+matching filters|फ़िल्टर से मिले
+Ref.|रेफरेंस
+Shop estimate items|दुकान के अनुमान का सामान
+Estimate items|अनुमान का सामान
+Selling price|बिक्री मूल्य
+Applied offer|लागू ऑफ़र
+item price(s) pending.|सामान की कीमत बाकी।
+Order total|ऑर्डर की कुल रकम
+Delivery charge|डिलीवरी शुल्क
+Excluded from profit.|मुनाफ़े में शामिल नहीं।
+with balance|बाकी रकम वाले
+matches|मिलते रिकॉर्ड
+Device ending|डिवाइस के अंतिम अंक
+approved|स्वीकृत
+revoked|मंज़ूरी हटाई गई
+Collect|वसूली करें
+Manage|प्रबंधन करें
+Correction reversal|सुधार की वापसी
+Sent confirmed|भेजने की पुष्टि हुई
+Resolution saved; message not yet confirmed sent.|समाधान सेव है; संदेश भेजने की पुष्टि अभी नहीं हुई।
+Code unavailable. Try again.|कोड उपलब्ध नहीं। फिर कोशिश करें।
+Sign in to your admin account.|अपने एडमिन खाते में साइन इन करें।
+Connect your authorized GitHub account to see the code.|कोड देखने के लिए अपना अधिकृत GitHub खाता कनेक्ट करें।
+Code generator is disabled here. Open the production admin after activation.|यहाँ कोड जनरेटर बंद है। सक्रिय होने के बाद मुख्य एडमिन पैनल खोलें।
+Production code generator has not been configured yet.|मुख्य कोड जनरेटर का सेटअप नहीं हुआ है।
+Unable to check the code. Check your connection and try again.|कोड नहीं जाँचा जा सका। कनेक्शन जाँचकर फिर कोशिश करें।
+Approved billing devices are not activated here.|यहाँ स्वीकृत बिलिंग डिवाइस सक्रिय नहीं हैं।
+Sign in to the admin panel.|एडमिन पैनल में साइन इन करें।
+Connect the authorized GitHub account.|अधिकृत GitHub खाता कनेक्ट करें।
+Device could not be changed. Refresh the list.|डिवाइस में बदलाव नहीं हुआ। सूची रिफ्रेश करें।
+Device management is temporarily unavailable.|डिवाइस प्रबंधन अभी उपलब्ध नहीं है।
+Reconnect your authorized GitHub account.|अपना अधिकृत GitHub खाता दोबारा कनेक्ट करें।
+Count the physical stock first.|पहले वास्तविक स्टॉक गिनें।
+Enter a reason for the recount.|दोबारा गिनती का कारण लिखें।
+Stock changed since loading. Refresh and verify before retrying.|लोड होने के बाद स्टॉक बदल गया। फिर प्रयास से पहले रिफ्रेश और जाँच करें।
+This request conflicts with a previous update.|यह अनुरोध पिछले अपडेट से मेल नहीं खाता।
+Enter a valid quantity for this unit.|इस इकाई की सही मात्रा भरें।
+Catalogue variant changed. Refresh before saving.|कैटलॉग का आकार बदल गया है। सेव से पहले रिफ्रेश करें।
+Catalogue unavailable. Try again.|कैटलॉग उपलब्ध नहीं। फिर कोशिश करें।
+Inventory connection not configured.|स्टॉक का कनेक्शन सेट नहीं है।
+Check the Inventory bridge key.|स्टॉक की सुरक्षित कनेक्शन कुंजी जाँचें।
+The private ledger is not bound.|निजी रजिस्टर जुड़ा नहीं है।
+Enter actual physical stock. Recounting an existing quantity needs a reason.|असल स्टॉक की गिनती भरें। पुरानी मात्रा दोबारा गिनने पर कारण दें।
+Add actual goods received. Count stock first if unknown.|असल प्राप्त माल जोड़ें। स्टॉक पता नहीं हो तो पहले गिनें।
+Only sales not in the billing/order system. Do not record a billed sale twice.|केवल बिलिंग/ऑर्डर सिस्टम में दर्ज न हुई बिक्री। बिल वाली बिक्री दोबारा दर्ज न करें।
+Alert at or below minimum. 0 turns off the threshold.|न्यूनतम मात्रा या कम होने पर अलर्ट। 0 से सीमा बंद होती है।
+Owner test|मालिक का परीक्षण
+Existing notification|मौजूदा सूचना
+Sign in required.|साइन इन ज़रूरी है।
+Owner access required.|मालिक की पहुँच ज़रूरी है।
+Live notification connection is not activated.|असली नोटिफिकेशन कनेक्शन सक्रिय नहीं है।
+OneSignal status and sending are available in the protected composer.|OneSignal की स्थिति और संदेश भेजने की सुविधा सुरक्षित कंपोजर में है।
+OneSignal activity could not be verified.|OneSignal की गतिविधि सत्यापित नहीं हुई।
+Sending is not activated.|संदेश भेजना सक्रिय नहीं है।
+No opted-in subscribed users found.|सहमति देने वाले सब्सक्राइबर नहीं मिले।
+Audience changed. Review again.|प्राप्तकर्ताओं में बदलाव हुआ। फिर समीक्षा करें।
+Marketing consent could not be verified.|प्रचार की सहमति सत्यापित नहीं हुई।
+OneSignal did not accept the campaign.|OneSignal ने अभियान स्वीकार नहीं किया।
+Send outcome unknown. Check provider history before preparing another campaign.|भेजने का नतीजा पता नहीं है। नया अभियान बनाने से पहले इतिहास जाँचें।
+Check your message and try again.|संदेश जाँचकर फिर कोशिश करें।
+Request could not be completed.|अनुरोध पूरा नहीं हुआ।
+Review in OneSignal composer|OneSignal कंपोजर में समीक्षा करें
+Ready for approval|मंज़ूरी के लिए तैयार
+Owner test only|केवल मालिक का परीक्षण
+See protected composer|सुरक्षित कंपोजर देखें
+Recent activity|हाल की गतिविधि
+No records available|कोई रिकॉर्ड उपलब्ध नहीं
+Successful|सफल
+Failed|असफल
+Clicks|क्लिक
+Promotion|प्रचार
+The original entry stays in history; a new reversing entry corrects it.|मूल एंट्री इतिहास में सुरक्षित रहेगी; नई वापसी एंट्री उसे सही करेगी।
+Only use after money has actually been returned.|पैसा वास्तव में लौटाने के बाद ही इस्तेमाल करें।
+Record the amount actually received, not the entire order unless fully collected.|असल में मिली रकम दर्ज करें; पूरा भुगतान नहीं मिला हो तो पूरे ऑर्डर की रकम न लिखें।
+Product could not be matched|उत्पाद नहीं मिला
+No earlier buying price|पहले की खरीद कीमत नहीं मिली
+Buying price was cleared|खरीद कीमत हटाई गई थी
+Cost needs review|खरीद लागत की जाँच ज़रूरी
+The authenticated read returned successfully. No business records changed.|प्रमाणित पढ़ने की जाँच सफल रही। कोई व्यावसायिक रिकॉर्ड नहीं बदला।
+The production homepage returned an HTML response. Checkout and delivery are not tested.|मुख्य वेबसाइट ने जवाब दिया। चेकआउट और डिलीवरी की जाँच नहीं हुई।
+The homepage did not return a successful HTML response. Open the customer website to investigate.|मुख्य पेज का सफल जवाब नहीं मिला। जाँच के लिए ग्राहक वेबसाइट खोलें।
+Today’s financial report and payment summary responded.|आज की वित्तीय रिपोर्ट और भुगतान सारांश उपलब्ध हैं।
+Today’s financial report responded. Expense management is disabled.|आज की वित्तीय रिपोर्ट उपलब्ध है। खर्च प्रबंधन बंद है।
+Sales responded, but finance or payment totals are incomplete. Open the detailed report.|बिक्री का जवाब मिला, लेकिन वित्तीय या भुगतान का हिसाब अधूरा है। विस्तृत रिपोर्ट खोलें।
+Finance responded but the enabled expenses report is unavailable.|वित्तीय रिपोर्ट उपलब्ध है, लेकिन सक्रिय खर्च रिपोर्ट उपलब्ध नहीं है।
+Stock automation is enabled and its last recorded scan is less than one hour old, with no reported pending work.|ऑटोमैटिक स्टॉक सक्रिय है; पिछली जाँच एक घंटे से कम पुरानी है और कोई बाकी काम नहीं दिखा।
+Stock automation is paused. Existing stock records are unchanged.|ऑटोमैटिक स्टॉक रुका है। मौजूदा स्टॉक रिकॉर्ड नहीं बदले हैं।
+Automation is enabled, but no completed scan has been recorded. Check the Apps Script trigger.|ऑटोमैटिक सुविधा चालू है, पर पूरी जाँच दर्ज नहीं है। Apps Script ट्रिगर जाँचें।
+The latest stock scan reports an error. Open Inventory Manager to investigate.|पिछली स्टॉक जाँच में त्रुटि है। जाँच के लिए स्टॉक प्रबंधन खोलें।
+The latest scan is over one hour old or has an invalid timestamp. Check the Apps Script trigger.|पिछली जाँच एक घंटे से पुरानी है या समय गलत है। Apps Script ट्रिगर जाँचें।
+The latest stock scan reports pending work or items for review. Check Inventory Manager.|पिछली स्टॉक जाँच में बाकी काम या समीक्षा के सामान हैं। स्टॉक प्रबंधन जाँचें।
+The production billing switches and key formats passed. No code was generated; billing authorization and sales were not tested.|मुख्य बिलिंग सेटिंग और कुंजी फ़ॉर्मेट सही हैं। कोड नहीं बनाया; बिलिंग अधिकार और बिक्री की जाँच नहीं हुई।
+Configuration needs attention. Check the appropriate production setup; do not copy secrets here.|सेटअप में ध्यान देने की ज़रूरत है। सही मुख्य सेटअप जाँचें; यहाँ निजी कुंजियाँ कॉपी न करें।
+The private register rejected its signed request. Check the matching server configuration.|निजी रजिस्टर ने हस्ताक्षरित अनुरोध अस्वीकार किया। संबंधित सर्वर सेटअप जाँचें।
+Your admin or GitHub owner connection needs attention. Sign in or reconnect.|एडमिन या GitHub मालिक कनेक्शन की जाँच ज़रूरी है। साइन इन या दोबारा कनेक्ट करें।
+The register reported a schema or capacity issue. Review its setup before attempting changes.|रजिस्टर में फ़ॉर्मेट या क्षमता की समस्या है। बदलाव से पहले सेटअप जाँचें।
+The register is busy. Retry later.|रजिस्टर व्यस्त है। बाद में कोशिश करें।
+This feature is disabled. No activation was attempted.|यह सुविधा बंद है। इसे सक्रिय करने की कोशिश नहीं हुई।
+The service did not reply in time. Retry later.|सेवा समय पर जवाब नहीं दे पाई। बाद में कोशिश करें।
+The service could not confirm a read. Open its manager to investigate.|सेवा पढ़ने की पुष्टि नहीं कर पाई। जाँच के लिए उसका प्रबंधन खोलें।
+Checking…|जाँच हो रही है…
+Page reachable|पेज उपलब्ध है
+No successful check in this tab|इस टैब में कोई सफल जाँच नहीं हुई
+Open workspace|पैनल खोलें
+Production workspace|मुख्य पैनल
+Workspace is open|पैनल खुला है
+Open TEST workspace ↗|TEST पैनल खोलें ↗
+Open production ↗|मुख्य पैनल खोलें ↗
+Check all again|सभी फिर जाँचें
+Coupon not found.|कूपन नहीं मिला।
+Coupon is inactive or expired.|कूपन बंद है या समय सीमा खत्म हो गई है।
+Coupon is not active yet.|कूपन अभी सक्रिय नहीं है।
+Minimum purchase not met.|न्यूनतम खरीद पूरी नहीं हुई।
+Enter a valid positive subtotal.|सही धनात्मक कुल रकम भरें।
+Publishing was not confirmed.|प्रकाशित होने की पुष्टि नहीं हुई।
+Active variants|सक्रिय आकार
+Daily suggested|रोज़ाना सुझाया
+Weekly suggested|साप्ताहिक सुझाया
+Monthly suggested|मासिक सुझाया
+Remove mark|निशान हटाएँ
+Scheduled check|निर्धारित जाँच
+Manual check|मैनुअल जाँच
+No scheduled result|कोई निर्धारित जाँच परिणाम नहीं
+No result|कोई परिणाम नहीं
+Run summary ↗|जाँच सारांश ↗
+Reload required|रिफ्रेश ज़रूरी
+Unsaved form changes|फ़ॉर्म के बदलाव सेव नहीं हुए
+Waiting for live data|असली डेटा का इंतज़ार
+Draft in this tab only|ड्राफ्ट केवल इस टैब में
+Local draft saved|स्थानीय ड्राफ्ट सेव है
+Matches published offers|प्रकाशित ऑफ़र से मेल खाता है
+Inventory could not load. Check the bridge and retry.|स्टॉक लोड नहीं हुआ। सुरक्षित कनेक्शन जाँचकर फिर कोशिश करें.
+Waiting for a read-only response…|केवल पढ़ने वाले जवाब का इंतज़ार…
+Run a check to see the result.|परिणाम देखने के लिए जाँच चलाएँ।
+Open this workspace to check securely.|सुरक्षित जाँच के लिए यह पैनल खोलें।
+Updated|अपडेट हुआ
+Access restored|पहुँच बहाल
+Expires|समय सीमा
+Show number|नंबर दिखाएँ
+Hide number|नंबर छिपाएँ
+Restore order access?|ऑर्डर की पहुँच बहाल करें?
+Confirm order restriction|ऑर्डर प्रतिबंध की पुष्टि
+Restore access|पहुँच बहाल करें
+Manual quote|दुकान से शुल्क की पुष्टि
+Minimum|न्यूनतम
+No matching villages|कोई मिलता गाँव नहीं मिला
+No villages added yet|अभी कोई गाँव नहीं जोड़ा गया
+Try a different name or PIN code.|दूसरा नाम या पिन कोड आज़माएँ।
+Start by adding a village you serve. No sample prices are invented.|जिस गाँव में सेवा देते हैं, उसे जोड़ें। कोई काल्पनिक कीमत नहीं बनाई जाएगी।
+Edit village|गाँव बदलें
+Needs input|जानकारी चाहिए
+Unsaved|सेव नहीं हुआ
+Saved settings|सेव सेटिंग
+Draft saved|ड्राफ्ट सेव है
+active|सक्रिय
+Unsaved draft|सेव नहीं हुआ ड्राफ्ट
 `;
 export const hindiLabels = Object.freeze(Object.fromEntries(entries.trim().split('\n').map(line=>line.split('|'))));
 export function translateLabel(value,lang='hi'){
