@@ -128,10 +128,34 @@ function detail(source,history,register){
   if(!Array.isArray(items)||items.length<1||items.length>100)fail('SCHEMA');
   const hasStaffAudit=i=>i&&i.staffActor==='Amitbhai-2152'&&['STAFF_OVERRIDE','CATALOGUE'].includes(i.priceSource)&&
     (i.catalogueMrpPaise===null||amount(i.catalogueMrpPaise))&&amount(i.sellingPricePaise)&&i.sellingPricePaise>0;
-  const staffOrder=items.every(hasStaffAudit);
+  const serviceOrder=items.some(i=>i&&(i.kind==='service'||i.priceSource==='STAFF_SERVICE'||Object.prototype.hasOwnProperty.call(i,'serviceId')));
+  const serviceTypes={
+    'SVC-BOREWELL':['Borewell service','बोरिंग सेवा',['job','foot']],
+    'SVC-RENTAL':['Machine rental','मशीन किराया',['job','day','hour']],
+    'SVC-PLUMBING':['Plumbing service','प्लंबिंग सेवा',['job','hour']],
+    'SVC-LABOUR':['Labour charge','मजदूरी',['job','day','hour']],
+    'SVC-OTHER':['Other service','अन्य सेवा',['job']]
+  };
+  if(serviceOrder){
+    let sum=0;const seen=new Set();
+    for(const i of items){
+      if(!i||!integer(i.quantity,1,9999)||!amount(i.amountPaise)||i.amountPaise<=0)fail('SCHEMA');
+      if(i.kind==='service'){
+        const keys=['kind','serviceId','unit','quantity','unitPricePaise','amountPaise','name','nameHi','priceSource','staffActor'];
+        const t=Object.prototype.hasOwnProperty.call(serviceTypes,i.serviceId)?serviceTypes[i.serviceId]:null;
+        if(!t||Object.keys(i).length!==keys.length||!keys.every(k=>Object.prototype.hasOwnProperty.call(i,k))||
+          seen.has(i.serviceId)||i.name!==t[0]||i.nameHi!==t[1]||!t[2].includes(i.unit)||i.unit==='job'&&i.quantity!==1||
+          i.priceSource!=='STAFF_SERVICE'||i.staffActor!=='Amitbhai-2152'||!integer(i.unitPricePaise,1,99999999)||i.quantity*i.unitPricePaise!==i.amountPaise)fail('SCHEMA');
+        seen.add(i.serviceId);
+      }else if(i.kind!=='product'||!hasStaffAudit(i)||Object.prototype.hasOwnProperty.call(i,'serviceId')||!i.productId||typeof i.productId!=='string'||i.productId.startsWith('SVC-')||i.quantity*i.sellingPricePaise!==i.amountPaise)fail('SCHEMA');
+      sum+=i.amountPaise;
+    }
+    if(!amount(sum)||r[7]!=='pickup'||r[11]!==0||rupeesToPaise(r[10])!==sum||rupeesToPaise(r[12])!==0||rupeesToPaise(r[13])!==sum||rupeesToPaise(r[14])!==0||rupeesToPaise(r[15])!==sum)fail('SCHEMA');
+  }
+  const staffOrder=serviceOrder||items.every(hasStaffAudit);
   const safeItems=items.map(i=>({name:cleanCell(i.name||i.productId,180),brand:cleanCell(i.brand,120),size:cleanCell(i.size,120),unit:cleanCell(i.unit,20),quantity:integer(i.quantity,1,9999)?i.quantity:0,amountPaise:amount(i.amountPaise)?i.amountPaise:null,
-    ...(staffOrder?{priceSource:i.priceSource,catalogueMrpPaise:i.catalogueMrpPaise,sellingPricePaise:i.sellingPricePaise}:{} )}));
-  return {...summary(source,history),mobile:cleanCell(r[6],24),address:cleanCell(r[8],280),instructions:cleanCell(r[9],180),mrpPaise:rupeesToPaise(r[10]),discountPaise:rupeesToPaise(r[12]),offer:cleanCell(r[16],40),items:safeItems,...(staffOrder?{staffOrder:true}:{}),archive:orderInvoiceArchive(register,r[0],r[2],staffOrder),
+    ...(i.kind==='service'&&serviceOrder?{kind:'service',serviceId:i.serviceId,unitPricePaise:i.unitPricePaise,priceSource:i.priceSource}:staffOrder?{...(serviceOrder?{kind:'product'}:{}),priceSource:i.priceSource,catalogueMrpPaise:i.catalogueMrpPaise,sellingPricePaise:i.sellingPricePaise}:{} )}));
+  return {...summary(source,history),mobile:cleanCell(r[6],24),address:cleanCell(r[8],280),instructions:cleanCell(r[9],180),mrpPaise:rupeesToPaise(r[10]),discountPaise:rupeesToPaise(r[12]),offer:cleanCell(r[16],40),items:safeItems,...(staffOrder?{staffOrder:true}:{}),...(serviceOrder?{serviceOrder:true}:{}),archive:orderInvoiceArchive(register,r[0],r[2],staffOrder),
     itemsPaise:s.itemsPaise,deliveryPaise:s.deliveryPaise,allowed:allowedNext(s.status,r[7]),history:history.slice(-20).reverse()};
 }
 function processAction(p,tables){

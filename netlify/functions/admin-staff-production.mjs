@@ -1,3 +1,4 @@
+import {prepareServiceSubmission,staffServiceReleaseReady} from './lib/staff-service.mjs';
 import {withGithubRenewal} from './lib/github-renewal.mjs';
 import {deviceEnabled,openRegistry,registry,keyInfo,issueChallenge,consumeProof} from './lib/staff-approved-device.mjs';
 import {staffPaymentEnabled,cleanInitialPayment,ticketForRegistration,readPaymentTicket,recordStaffInitialPayment} from './lib/staff-payment.mjs';
@@ -91,13 +92,30 @@ export function createStaffProductionHandler({env=process.env,verifyAdmin=validA
     return transact(b,{env,key,epoch,now,clock,fetcher,grantSig});
   };
 }
-async function transact(b,{env,key,epoch,now,clock,fetcher,grantSig,reference=null}){
+async function transact(b,{env,key,epoch,now,clock,fetcher,grantSig,reference=null,serviceReady=staffServiceReleaseReady}){
     if(['payment','completeSale'].includes(b.action)){
       if(!staffPaymentEnabled(env))return reply(403,{ok:false,code:'STAFF_PAYMENT_DISABLED'});
       if(!exact(b,['action','origin','channel','grant','expiresAt','ticket','payment',...(b.action==='completeSale'?['confirm']:[])])||(b.action==='completeSale'&&b.confirm!==true)||!Number.isSafeInteger(b.expiresAt)||b.expiresAt<=now||b.expiresAt>now+600000||!equal(b.grant,grantSig(b.expiresAt)))return reply(403,{ok:false,code:'STAFF_DENIED'});
       const proof=readPaymentTicket(b.ticket,b.grant,key);if(!proof||(reference&&proof.reference!==reference))return reply(403,{ok:false,code:'STAFF_DENIED'});
       try{return reply(200,await recordStaffInitialPayment({env,fetcher,clock,proof,payment:b.payment,confirm:b.action==='completeSale'}));}
       catch(e){const allowed=['STAFF_PAYMENT_DISABLED','CONFIG','BAD_REQUEST','AMOUNT','ORDER_NOT_FOUND','ORDER_NOT_STAFF','ORDER_STATUS','TOTAL_CHANGED','INITIAL_CONFLICT','CAPACITY','BUSY','SCHEMA','NOT_BOUND','STALE','INVALID_TRANSITION','INVALID_AMOUNT'];return reply(409,{ok:false,code:allowed.includes(e?.message)?e.message:'PAYMENT_RETRY'});}
+    }
+    if(b.action==='submitService'){
+      if(!reference||!serviceReady()||env.STAFF_SERVICE_PROD_BRIDGE_ENABLED!=='true'||!staffPaymentEnabled(env))return reply(403,{ok:false,code:'STAFF_SERVICE_DISABLED'});
+      if(!Number.isSafeInteger(b.expiresAt)||b.expiresAt<=now||b.expiresAt>now+600000||!equal(b.grant,grantSig(b.expiresAt)))return reply(403,{ok:false,code:'STAFF_DENIED'});
+      const walkIn=b?.request?.version===4;let prepared,walkInPayment=null;
+      try{prepared=prepareServiceSubmission(b,reference);if(walkIn){walkInPayment=cleanInitialPayment(b.walkInPayment,b.request.estimate.netItemsPaise);if(walkInPayment.mode!=='full')throw Error('AMOUNT');}}catch{return reply(400,{ok:false,code:'BAD_REQUEST'});}
+      const e=signedEnvelope(key,epoch,'staff-service-prod',{actor:REPO_OWNER,...prepared,...(walkIn?{walkInPayment}:{})},now);
+      if(Buffer.byteLength(JSON.stringify(e))>65000)return reply(400,{ok:false,code:'BAD_REQUEST'});
+      try{
+        const data=await send(url,e,fetcher);
+        if(data?.ok===true&&data.version===1&&data.status==='registered'&&data.reference===reference&&data.requestId===b.request.requestId&&data.serviceBillingSaved===true&&(b.request.version!==2||data.pickupAddressSaved===true)&&(!walkIn||data.walkInSaved===true)){
+          const paymentTicket=ticketForRegistration(b.request,b.grant,key,walkInPayment,true);
+          if(paymentTicket)return reply(200,{ok:true,version:1,status:'registered',reference,requestId:data.requestId,serviceBillingSaved:true,...(b.request.version===2?{pickupAddressSaved:true}:{}),...(walkIn?{walkInSaved:true}:{}),paymentTicket});
+        }
+        const allowed=['BAD_REQUEST','BAD_CONTACT','PRICE_CHANGED','REQUEST_CONFLICT','REFERENCE_CONFLICT','RATE_LIMIT','ORDER_UNAVAILABLE','QUANTITY_LIMIT','FULFILMENT_UNAVAILABLE','RETRY','REGISTER_UNAVAILABLE','DATA_UNAVAILABLE','STAFF_DENIED'];
+        return reply(200,{ok:false,code:allowed.includes(data?.code)?data.code:'RETRY'});
+      }catch{return reply(503,{ok:false,code:'RETRY'});}
     }
     const walkIn=b?.request?.version===4;
     if(!exact(b,['action','origin','channel','grant','expiresAt','request','overrides',...(walkIn?['walkInPayment']:[])])||b.action!=='submit'||!Number.isSafeInteger(b.expiresAt)||b.expiresAt<=now||b.expiresAt>now+600000||!equal(b.grant,grantSig(b.expiresAt)))return reply(403,{ok:false,code:'STAFF_DENIED'});
@@ -116,7 +134,7 @@ async function transact(b,{env,key,epoch,now,clock,fetcher,grantSig,reference=nu
 }
 const cors={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'0','Vary':'Origin'};
 function cross(r){const headers=new Headers(r.headers);for(const [k,v] of Object.entries(cors))headers.set(k,v);return new Response(r.body,{status:r.status,headers});}
-export function createStaffReturnHandler({env=process.env,clock=Date.now,fetcher=fetch,registryStore=openRegistry}={}){
+export function createStaffReturnHandler({env=process.env,clock=Date.now,fetcher=fetch,registryStore=openRegistry,serviceReady=staffServiceReleaseReady}={}){
  return async(req,context)=>{
   const urlObj=new URL(req.url),key=env.STAFF_PRICE_PROD_BRIDGE_KEY,epoch=env.STAFF_PRICE_PROD_EPOCH;
   if(req.headers.get('origin')!==origin)return reply(403,{ok:false,code:'ORIGIN'});
@@ -130,7 +148,7 @@ export function createStaffReturnHandler({env=process.env,clock=Date.now,fetcher
   if(!hex(key,64)||!hex(epoch,32)||key===env.STAFF_PRICE_PROD_CODE_KEY||key===env.STAFF_PRICE_TEST_BRIDGE_KEY||epoch===env.STAFF_PRICE_TEST_EPOCH)return out(403,{ok:false,code:'STAFF_DENIED'});
   let envelope,b;try{envelope=await read(req,128000);if(!exact(envelope,['reference','publicKey','payload','signature'])||!refOk(envelope.reference)||typeof envelope.payload!=='string'||Buffer.byteLength(envelope.payload)>65000||typeof envelope.signature!=='string'||!/^[A-Za-z0-9_-]{86}$/.test(envelope.signature))throw Error();b=JSON.parse(envelope.payload);}catch{return out(400,{ok:false,code:'BAD_REQUEST'});}
   const pk=publicKeyInfo(envelope.publicKey),now=clock();
-  if(!pk||b?.origin!==origin||!hex(b?.channel,32)||!['check','submit','completeSale'].includes(b?.action)||!Number.isSafeInteger(b.expiresAt)||b.expiresAt<=now||b.expiresAt>now+600000)return out(403,{ok:false,code:'STAFF_DENIED'});
+  if(!pk||b?.origin!==origin||!hex(b?.channel,32)||!['check','submit','submitService','completeSale'].includes(b?.action)||!Number.isSafeInteger(b.expiresAt)||b.expiresAt<=now||b.expiresAt>now+600000)return out(403,{ok:false,code:'STAFF_DENIED'});
   let grantSig=exp=>returnGrant(key,epoch,b.channel,envelope.reference,pk.tag,exp);
   if(!equal(b.grant,grantSig(b.expiresAt))){
    if(!deviceEnabled(env))return out(403,{ok:false,code:'STAFF_DENIED'});
@@ -140,9 +158,9 @@ export function createStaffReturnHandler({env=process.env,clock=Date.now,fetcher
   }
   if(!equal(b.grant,grantSig(b.expiresAt)))return out(403,{ok:false,code:'STAFF_DENIED'});
   try{if(!verifySignature('sha256',Buffer.from('VE_STAFF_RETURN_REQUEST_V1\n'+envelope.reference+'\n'+envelope.payload),{key:pk.key,dsaEncoding:'ieee-p1363'},Buffer.from(envelope.signature,'base64url')))return out(403,{ok:false,code:'STAFF_DENIED'});}catch{return out(403,{ok:false,code:'STAFF_DENIED'});}
-  if(b.action==='check')return exact(b,['action','origin','channel','grant','expiresAt'])?out(200,{ok:true,reference:envelope.reference}):out(400,{ok:false,code:'BAD_REQUEST'});
+  if(b.action==='check')return exact(b,['action','origin','channel','grant','expiresAt'])?out(200,{ok:true,reference:envelope.reference,...(serviceReady()&&env.STAFF_SERVICE_PROD_BRIDGE_ENABLED==='true'&&staffPaymentEnabled(env)?{serviceAvailable:true}:{})}):out(400,{ok:false,code:'BAD_REQUEST'});
   // Existing signed registration and payment checks; exact retries retain the same reference and ledger semantics.
-  return cross(await transact(b,{env,key,epoch,now,clock,fetcher,grantSig,reference:envelope.reference}));
+  return cross(await transact(b,{env,key,epoch,now,clock,fetcher,grantSig,reference:envelope.reference,serviceReady}));
  };
 }
 // Device registry owner API and signed unlock. Inactive unless explicitly enabled on production.
@@ -184,7 +202,7 @@ export function createStaffDevicesHandler({env=process.env,verifyAdmin=validAdmi
    if(probe?.ok!==true||probe.service!=='staff-price-prod'||probe.version!==1)return out(503,{ok:false,code:'REGISTER_UNAVAILABLE'});
    if(!await reg.status(id))return out(403,{ok:false,code:'DEVICE_DENIED'});
    const expiresAt=clock()+600000;
-   return out(200,{ok:true,reference:b.reference,expiresAt,grant:approvedGrant(key,epoch,b.channel,b.reference,pk.tag,expiresAt),paymentAvailable:staffPaymentEnabled(env),walkInAvailable:probe.walkInAvailable===true&&staffPaymentEnabled(env)});
+   return out(200,{ok:true,reference:b.reference,expiresAt,grant:approvedGrant(key,epoch,b.channel,b.reference,pk.tag,expiresAt),paymentAvailable:staffPaymentEnabled(env),walkInAvailable:probe.walkInAvailable===true&&staffPaymentEnabled(env),...(staffServiceReleaseReady()&&env.STAFF_SERVICE_PROD_BRIDGE_ENABLED==='true'&&staffPaymentEnabled(env)?{serviceAvailable:true}:{})});
   }catch{return out(503,{ok:false,code:'DEVICE_UNAVAILABLE'});}
  };
 }

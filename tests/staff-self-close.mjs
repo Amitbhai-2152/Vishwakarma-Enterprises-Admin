@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {webcrypto} from 'node:crypto';
+import {webcrypto,createHmac} from 'node:crypto';
 import {createStaffProductionHandler,createStaffReturnHandler} from '../netlify/functions/admin-staff-production.mjs';
 import {currentStaffCode} from '../netlify/functions/lib/staff-price-code.mjs';
 import {readPaymentTicket} from '../netlify/functions/lib/staff-payment.mjs';
@@ -27,6 +27,29 @@ const request={version:4,requestId:'f'.repeat(32),estimate:{reference,netItemsPa
 const submit={action:'submit',request,overrides:[],walkInPayment:payment};
 assert.equal(await code(await sign({...submit,request:{...request,estimate:{...request.estimate,reference:'VE-ABCDEFGJ'}}})),'BAD_REQUEST');assert.equal(calls,n);
 const registered=await (await call(await sign(submit))).json();assert(registered.ok);assert(registered.paymentTicket);assert(readPaymentTicket(registered.paymentTicket,g.grant,key));assert.equal(readPaymentTicket(registered.paymentTicket,legacy.grant,key),null);
+// Service route is disabled in real builds even with both service switches set.
+const service={kind:'service',serviceId:'SVC-BOREWELL',unit:'foot',quantity:10,unitPricePaise:250};
+const serviceRequest={version:4,requestId:'1'.repeat(32),estimate:{schemaVersion:2,reference,createdAt:new Date(now).toISOString(),currency:'INR',items:[],knownSubtotalPaise:2500,netItemsPaise:2500,unpricedItems:0,discountPaise:0,offer:null,delivery:{method:'pickup',feePaise:0},status:'unconfirmed'},contact:{name:'',mobile:'',address:'',note:''},requestedCode:''};
+const serviceSubmit={action:'submitService',request:serviceRequest,overrides:[],services:[service],walkInPayment:payment};
+const serviceEnv={...env,STAFF_SERVICE_PROD_BRIDGE_ENABLED:'true'};
+let serviceCalls=0,ackFlag=true,pickupAckFlag=true;
+const serviceFetcher=async(u,o)=>{serviceCalls++;const e=JSON.parse(o.body);assert.equal(e.bridge,'staff-service-prod');assert.equal(e.signature,createHmac('sha256',key).update(['STAFF_PRICE_PROD_V1',e.bridge,epoch,e.issuedAt,e.nonce,e.payload].join('\n')).digest('hex'));const body=JSON.parse(e.payload);assert.equal(body.actor,'Amitbhai-2152');assert.deepEqual(body.services,[service]);return Response.json({ok:true,version:1,status:'registered',reference,requestId:body.request.requestId,serviceBillingSaved:ackFlag,walkInSaved:true,pickupAddressSaved:pickupAckFlag});};
+const serviceRoute=createStaffReturnHandler({env:serviceEnv,clock:()=>time,fetcher:serviceFetcher});
+const mockRoute=createStaffReturnHandler({env:serviceEnv,clock:()=>time,fetcher:serviceFetcher,serviceReady:()=>true});
+const serviceCall=async(handler,b)=> (await handler(new Request(site+'/api/admin-staff-return',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(await sign(b))}),context)).json();
+assert.equal((await serviceCall(serviceRoute,serviceSubmit)).code,'STAFF_SERVICE_DISABLED');assert.equal(serviceCalls,0);
+assert.equal((await serviceCall(mockRoute,{...serviceSubmit,services:[{...service,unit:'day'}]})).code,'BAD_REQUEST');
+assert.equal((await serviceCall(mockRoute,{...serviceSubmit,services:[service,service]})).code,'BAD_REQUEST');
+assert.equal((await serviceCall(mockRoute,{...serviceSubmit,request:{...serviceRequest,estimate:{...serviceRequest.estimate,netItemsPaise:2501}}})).code,'BAD_REQUEST');assert.equal(serviceCalls,0);
+ackFlag=false;assert.equal((await serviceCall(mockRoute,serviceSubmit)).code,'RETRY');ackFlag=true;
+const saved=await serviceCall(mockRoute,serviceSubmit);assert(saved.ok);assert.equal(readPaymentTicket(saved.paymentTicket,g.grant,key).serviceBilling,true);
+const named={...serviceRequest,version:1,contact:{name:'Mock buyer',mobile:'9876543210',address:'',note:''},estimate:{...serviceRequest.estimate,items:[{productId:'P001',brand:'Mock',size:'25mm',occurrence:0,unit:'piece',quantity:2,unitMrpPaise:500,amountPaise:1000}],knownSubtotalPaise:3500,netItemsPaise:3500}};
+const {walkInPayment:unused,...namedSubmit}=serviceSubmit;
+const mixed=await serviceCall(mockRoute,{...namedSubmit,request:named});assert(mixed.ok);assert.equal(readPaymentTicket(mixed.paymentTicket,g.grant,key).items,3500);
+const addressed={...named,version:2,requestId:'2'.repeat(32),contact:{...named.contact,address:'Mock address'}};
+pickupAckFlag=false;assert.equal((await serviceCall(mockRoute,{...namedSubmit,request:addressed})).code,'RETRY');
+pickupAckFlag=true;const addressedAck=await serviceCall(mockRoute,{...namedSubmit,request:addressed});assert(addressedAck.ok);assert.equal(addressedAck.pickupAddressSaved,true);
+console.log('PASS: service route default lock, signed metered service and mixed submissions, bad unit/duplicate/total rejection, verified acknowledgement and service-bound tickets (mock only).');
 time=g.expiresAt;assert.equal(await code(check),'STAFF_DENIED');
 console.log('PASS: default-off, original auth/code, CORS, proof of possession, exact reference, expiry, legacy isolation, signed walk-in/ticket.');
 

@@ -48,3 +48,17 @@ test('source adapter opens exact schemas, setup and two ticks commit once withou
  assert.equal(saves,1);assert.equal(orders.getSheetByName('Invoice Archive').data.length,2);
  assert.equal(reg.data.length,2);assert.equal(activity.data.length,1);assert.equal(acks.data.length,1);
 });
+
+test('service-only and mixed archive use canonical service rate and existing payment acknowledgement',()=>{
+ const svc={kind:'service',serviceId:'SVC-BOREWELL',unit:'foot',quantity:10,unitPricePaise:1000,amountPaise:10000,name:'Borewell service',nameHi:'बोरिंग सेवा',priceSource:'STAFF_SERVICE',staffActor:'Amitbhai-2152'};
+ const r=row(true);r[10]=100;r[12]=0;r[18]=JSON.stringify([svc]);assert.equal(call('vaSnapshot_',r,act,[]),null);
+ for(const n of [0,2500,10000]){
+  const p=call('vaSnapshot_',r,act,ack(n,n===0?'unpaid':n===10000?'full':'partial',n?[{method:'UPI',amount:n}]:[]));
+  assert.equal(p.kind,'SHOP_BILL');assert.equal(p.items[0].kind,'service');assert.equal(p.items[0].unitPaise,1000);assert.equal(p.totalPaise,10000);assert.equal(p.duePaise,10000-n);
+  const html=call('veArchiveLiveHtml_',p,'iVBORw0KGgoAAAA');assert.match(html,/Borewell service/);assert.match(html,/सामान \/ सेवा/);assert.match(html,/10 foot/);
+ }
+ const product={kind:'product',productId:'P001',name:'Pipe',brand:'Mock',size:'25 mm',unit:'piece',quantity:1,amountPaise:5000,sellingPricePaise:5000,catalogueMrpPaise:6000,priceSource:'STAFF_OVERRIDE',staffActor:'Amitbhai-2152'};
+ r[18]=JSON.stringify([product,{...svc,quantity:5,amountPaise:5000}]);const mixed=call('vaSnapshot_',r,act,ack(0,'unpaid',[]));assert.equal(mixed.items.length,2);assert.equal(mixed.items[0].unitPaise,5000);assert.equal(mixed.items[1].unitPaise,1000);
+ r[18]=JSON.stringify([product,{...svc,quantity:5,amountPaise:5000,productId:'P002'}]);assert.throws(()=>call('vaSnapshot_',r,act,ack(0,'unpaid',[])));
+ r[18]=JSON.stringify([svc]);r[12]=1;r[13]=99;r[15]=99;assert.throws(()=>call('vaSnapshot_',r,act,ack(0,'unpaid',[])));
+});

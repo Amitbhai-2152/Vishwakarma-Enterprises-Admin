@@ -142,3 +142,21 @@ const priorCalls=expenseCalls;env.EXPENSES_PROD_KEY=key;response=await(await ful
 env.EXPENSES_PROD_KEY='c'.repeat(64);env.EXPENSES_PROD_ENABLED='false';response=await(await fullPost()).json();assert.equal(response.expensesStatus,'DISABLED');assert.equal(response.afterRecorded,null);assert.equal(expenseCalls,priorCalls);
 assert.equal(writes,beforeReport);assert.equal(sourceWrites,0);
 console.log('PASS: expense bridge signature, key isolation, disabled/legacy/malformed fallback, exact range, verified and estimated revenue split, no false net profit, zero/loss, missing cost protection and no source writes.');
+
+// Actual signed Orders view and background raw source must build identical typed service fingerprints.
+const svc={kind:'service',serviceId:'SVC-RENTAL',unit:'day',quantity:2,unitPricePaise:45000,amountPaise:90000,name:'Machine rental',nameHi:'मशीन किराया',priceSource:'STAFF_SERVICE',staffActor:'Amitbhai-2152'};
+const typedRaw={...raw,id:'VE-000099',reference:'VE-ABCDEFGM',itemsPaise:90000,deliveryPaise:0,totalPaise:90000,staffOrder:true,serviceOrder:true,items:[{kind:'service',serviceId:svc.serviceId,name:svc.name,brand:'',size:'',unit:svc.unit,quantity:svc.quantity,amountPaise:svc.amountPaise,unitPricePaise:svc.unitPricePaise,priceSource:svc.priceSource}],history:[{status:'COMPLETED',at,itemsPaise:90000,totalPaise:90000,deliveryPaise:0}]};
+const typedOrder=order(typedRaw),typedSource={id:typedRaw.id,reference:typedRaw.reference,row:2,method:'pickup',state:{at,items:90000,delivery:0}};
+const serviceSheet={getRange:()=>({getValues:()=>[[JSON.stringify([svc])]]})};
+const background=ctx.finBackgroundOrder(typedSource,serviceSheet);assert.equal(background.o.fingerprint,typedOrder.fingerprint);
+const serviceEstimate=JSON.parse(JSON.stringify(ctx.finEstimate(background.o,{variants:background.variants,history:new Map()})));
+assert.deepEqual(serviceEstimate.costs,[null]);assert.equal(serviceEstimate.provenance[0].status,'SERVICE_COST_UNRECORDED');assert.equal(ctx.finEstimateProof(serviceEstimate,background.o),true);
+const snap={id:typedOrder.id,reference:typedOrder.reference,fingerprint:typedOrder.fingerprint,revision:1,requestId:'9'.repeat(32),at,...serviceEstimate};assert.equal(checkedSnapshot(snap,typedOrder).estimatedGrossPaise,null);assert.throws(()=>checkedSnapshot({...snap,costs:[0]},typedOrder));assert.throws(()=>ctx.finBackgroundOrder(typedSource,{getRange:()=>({getValues:()=>[[JSON.stringify([{...svc,quantity:3}])]]})}));
+assert.equal(calculate(typedOrder,[40000]).merchandiseGrossPaise,50000);
+const mixedProduct={kind:'product',productId:'P1',name:'Fixture A',brand:'Fixture',size:'25 mm',unit:'piece',occurrence:0,quantity:1,amountPaise:20000,sellingPricePaise:20000,catalogueMrpPaise:22000,priceSource:'STAFF_OVERRIDE',staffActor:'Amitbhai-2152'};
+const mixedRaw={...typedRaw,itemsPaise:110000,totalPaise:110000,items:[{...mixedProduct},...typedRaw.items],history:[{...typedRaw.history[0],itemsPaise:110000,totalPaise:110000}]};
+const mixedOrder=order(mixedRaw),mixedBg=ctx.finBackgroundOrder({...typedSource,state:{...typedSource.state,items:110000}},{getRange:()=>({getValues:()=>[[JSON.stringify([mixedProduct,svc])]]})});
+assert.equal(mixedBg.o.fingerprint,mixedOrder.fingerprint);
+const rates=new Map([[JSON.stringify(mixedBg.variants[0]),[{at,revision:1,unitCost:10000}]]]);
+const mixedEst=ctx.finEstimate(mixedBg.o,{variants:mixedBg.variants,history:rates});assert.deepEqual(JSON.parse(JSON.stringify(mixedEst.costs)),[10000,null]);assert.equal(ctx.finEstimateProof(mixedEst,mixedBg.o),true);
+console.log('PASS: service costs unknown, product cost estimate preserved in mixed sale, direct costs permitted with evidence, matching typed fingerprints, corrupt snapshot rejected.');

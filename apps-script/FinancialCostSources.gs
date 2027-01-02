@@ -1,3 +1,33 @@
+// Service snapshot contract v1 — identical in standalone Inventory, Orders analytics, and Finance projects.
+// Typed service records are never catalogue variants. Reject corrupt mixed records as a whole.
+function veServiceType(id){
+ const types={'SVC-BOREWELL':['Borewell service','बोरिंग सेवा',['job','foot']],'SVC-RENTAL':['Machine rental','मशीन किराया',['job','day','hour']],'SVC-PLUMBING':['Plumbing service','प्लंबिंग सेवा',['job','hour']],'SVC-LABOUR':['Labour charge','मजदूरी',['job','day','hour']],'SVC-OTHER':['Other service','अन्य सेवा',['job']]};
+ return Object.prototype.hasOwnProperty.call(types,id)?types[id]:null;
+}
+function veServiceMoney(v){return Number.isSafeInteger(v)&&v>=0&&v<=100000000000;}
+function veServiceLine(i){
+ const keys=['kind','serviceId','unit','quantity','unitPricePaise','amountPaise','name','nameHi','priceSource','staffActor'],t=veServiceType(i?.serviceId);
+ return !!t&&i.kind==='service'&&Object.keys(i).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(i,k))&&i.name===t[0]&&i.nameHi===t[1]&&t[2].includes(i.unit)&&Number.isSafeInteger(i.quantity)&&i.quantity>=1&&i.quantity<=9999&&(i.unit!=='job'||i.quantity===1)&&Number.isSafeInteger(i.unitPricePaise)&&i.unitPricePaise>=1&&i.unitPricePaise<=99999999&&veServiceMoney(i.amountPaise)&&i.amountPaise===i.quantity*i.unitPricePaise&&i.staffActor==='Amitbhai-2152'&&i.priceSource==='STAFF_SERVICE';
+}
+function veServiceAudit(items,total,delivery,method){
+ const typed=items.some(i=>i&&(Object.prototype.hasOwnProperty.call(i,'kind')||Object.prototype.hasOwnProperty.call(i,'serviceId')||i.priceSource==='STAFF_SERVICE'||typeof i.productId==='string'&&i.productId.startsWith('SVC-')));
+ if(!typed)return null;
+ const products=[],services=[],ids=new Set();let sum=0,serviceRevenue=0;
+ for(const i of items){
+  if(!i||!Number.isSafeInteger(i.quantity)||i.quantity<1||i.quantity>9999||!veServiceMoney(i.amountPaise)||i.amountPaise<=0)throw Error('SERVICE_SCHEMA');
+  if(i.kind==='service'){
+   if(!veServiceLine(i)||ids.has(i.serviceId))throw Error('SERVICE_SCHEMA');
+   ids.add(i.serviceId);services.push(i);serviceRevenue+=i.amountPaise;
+  }else{
+   if(i.kind!=='product'||typeof i.productId!=='string'||!i.productId||i.productId.startsWith('SVC-')||Object.prototype.hasOwnProperty.call(i,'serviceId')||i.staffActor!=='Amitbhai-2152'||!['STAFF_OVERRIDE','CATALOGUE'].includes(i.priceSource)||!(i.catalogueMrpPaise===null||veServiceMoney(i.catalogueMrpPaise))||!veServiceMoney(i.sellingPricePaise)||i.sellingPricePaise<=0||i.sellingPricePaise*i.quantity!==i.amountPaise)throw Error('SERVICE_SCHEMA');
+   products.push(i);
+  }
+  sum+=i.amountPaise;
+ }
+ if(!services.length||!veServiceMoney(sum)||sum!==total||delivery!==0||method!=='pickup')throw Error('SERVICE_SCHEMA');
+ return {products,services,serviceRevenue};
+}
+
 // Add this file only to the NEW FinancialSnapshots project. Existing Orders and Costs sheets are read-only here.
 const F_ORDER_HEADERS=['Private estimate no.','Sequence','Public reference','Registered at (IST)','Draft created (IST)','Buyer name','Mobile','Fulfilment','Delivery address','Instructions','Items MRP (INR)','Missing prices','Discount (INR)','Net items (INR)','Delivery fee (INR)','Final amount (INR)','Applied offer','Status','Items JSON','Request key hash','Payload hash'];
 const F_COST_HEADERS=['Request ID','Variant JSON','Recorded at (UTC)','Cost (paise)','Revision'];
@@ -21,9 +51,12 @@ function finRawVariants(o,s){
  if(matches.length!==1||matches[0].r[0]!==o.id||matches[0].r[2]!==o.reference)finFail('SOURCE_SCHEMA');
  let items;try{items=JSON.parse(String(s.getRange(matches[0].i+2,19,1,1).getValues()[0][0]));}catch{finFail('SOURCE_SCHEMA');}
  if(!Array.isArray(items)||items.length!==o.lines.length)finFail('SOURCE_SCHEMA');
+ let audit;try{audit=veServiceAudit(items,o.itemsPaise,o.deliveryPaise,'pickup');}catch{finFail('SOURCE_SCHEMA');}
  return items.map((i,j)=>{
   const l=o.lines[j];
   if(!i||finClean(i.name||i.productId,180)!==l.name||finClean(i.brand,120)!==l.brand||finClean(i.size,120)!==l.size||finClean(i.unit,20)!==l.unit||i.quantity!==l.quantity)finFail('FINGERPRINT');
+  if(audit&&i.kind==='service'){if(l.kind!=='service'||l.serviceId!==i.serviceId||l.unitPricePaise!==i.unitPricePaise||l.amountPaise!==i.amountPaise)finFail('FINGERPRINT');return null;}
+  if(l.kind==='service')finFail('FINGERPRINT');
   const v=[i.productId,i.brand,i.size,i.occurrence,i.unit];
   return finVariant(v)?v:null;
  });
@@ -44,6 +77,7 @@ function finRates(s,cutoff){const h=finRateHistory(s),r=new Map();for(const k of
 function finEstimate(o,prepared){
  const sources=prepared?null:finSources(),variants=prepared?prepared.variants:finRawVariants(o,sources.orders.s),history=prepared?prepared.history:finRateHistory(sources.costs.s);
  const provenance=variants.map((v,i)=>{
+  if(o.lines[i].kind==='service')return {variant:null,rate:null,status:'SERVICE_COST_UNRECORDED'};
   if(!v)return {variant:null,rate:null,status:'IDENTITY_UNAVAILABLE'};
   const r=finRateAt(history,JSON.stringify(v),o.completedAt);if(!r)return {variant:v,rate:null,status:'NO_HISTORICAL_RATE'};
   if(r.unitCost===null)return {variant:v,rate:r,status:'RATE_CLEARED'};
@@ -55,7 +89,9 @@ function finEstimate(o,prepared){
 function finEstimateProof(x,o){
  if(!Array.isArray(x.provenance)||x.provenance.length!==o.lines.length)return false;
  return x.provenance.every((p,i)=>{
-  if(!finExact(p,['variant','rate','status'])||!['IDENTITY_UNAVAILABLE','NO_HISTORICAL_RATE','RATE_CLEARED','COST_LIMIT','ESTIMATED'].includes(p.status))return false;
+  if(!finExact(p,['variant','rate','status'])||!['SERVICE_COST_UNRECORDED','IDENTITY_UNAVAILABLE','NO_HISTORICAL_RATE','RATE_CLEARED','COST_LIMIT','ESTIMATED'].includes(p.status))return false;
+  if(o.lines[i].kind==='service')return p.status==='SERVICE_COST_UNRECORDED'&&p.variant===null&&p.rate===null&&x.costs[i]===null;
+  if(p.status==='SERVICE_COST_UNRECORDED')return false;
   if(p.status==='IDENTITY_UNAVAILABLE')return p.variant===null&&p.rate===null&&x.costs[i]===null;
   if(!finVariant(p.variant)||p.variant[1]!==o.lines[i].brand||p.variant[2]!==o.lines[i].size||p.variant[4]!==o.lines[i].unit)return false;
   if(p.status==='NO_HISTORICAL_RATE')return p.rate===null&&x.costs[i]===null;
@@ -99,7 +135,8 @@ function finCompleted(s,activity,includeAll=false){
 function finBackgroundOrder(source,s){
  let items;try{items=JSON.parse(String(s.getRange(source.row,19,1,1).getValues()[0][0]));}catch{finFail('SOURCE_SCHEMA');}
  if(!Array.isArray(items)||!items.length||items.length>100)finFail('SOURCE_SCHEMA');
- const lines=items.map(i=>{if(!i||!Number.isInteger(i.quantity)||i.quantity<1||i.quantity>9999)finFail('SOURCE_SCHEMA');return {name:finClean(i.name||i.productId,180),brand:finClean(i.brand,120),size:finClean(i.size,120),unit:finClean(i.unit,20),quantity:i.quantity};});
+ let audit;try{audit=veServiceAudit(items,source.state.items,source.state.delivery,source.method);}catch{finFail('SOURCE_SCHEMA');}
+ const lines=items.map(i=>{if(!i||!Number.isInteger(i.quantity)||i.quantity<1||i.quantity>9999)finFail('SOURCE_SCHEMA');return {name:finClean(i.name||i.productId,180),brand:finClean(i.brand,120),size:finClean(i.size,120),unit:finClean(i.unit,20),quantity:i.quantity,...(audit&&i.kind==='service'?{kind:'service',serviceId:i.serviceId,unitPricePaise:i.unitPricePaise,amountPaise:i.amountPaise}:{})};});
  const a={id:source.id,reference:source.reference,completedAt:source.state.at,itemsPaise:source.state.items,deliveryPaise:source.state.delivery,lines};
  const o=finOrder({...a,fingerprint:finHex(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify(a),Utilities.Charset.UTF_8))});
  const variants=items.map((i,j)=>{const v=[i.productId,i.brand,i.size,i.occurrence,i.unit];return finVariant(v)&&v[1]===lines[j].brand&&v[2]===lines[j].size&&v[4]===lines[j].unit?v:null;});

@@ -58,3 +58,18 @@ assert.equal((await post({action:'list'})).status,200);
 console.log('PASS: immutable cutoff, completed-only source, exact aggregated variants, unknown/ambiguous review, duplicate protection, verified recount acknowledgement, pause, one trigger and zero source writes.');
 const autoEvent=write({action:'list'}).recent.find(e=>e.command.type==='COMPLETE');assert.throws(()=>invAction(autoEvent.command));assert.equal(write(autoEvent.command).code,'BAD_REQUEST');assert.equal((await post(autoEvent.command)).status,400);assert.equal((await post({action:'pause'},admin)).status,403);assert.equal((await post({action:'pause'})).status,200);assert.equal(sourceWrites,0);
 console.log('PASS: automatic command cannot be submitted by any client, pause stays owner-only.');
+
+// Service-only acknowledgement is persistent but cannot change stock/revisions.
+const rental={kind:'service',serviceId:'SVC-RENTAL',unit:'day',quantity:2,unitPricePaise:5000,amountPaise:10000,name:'Machine rental',nameHi:'मशीन किराया',priceSource:'STAFF_SERVICE',staffActor:'Amitbhai-2152'};
+const onlyId=addOrder(8,210,230,[]);orderRows.at(-1)[18]=JSON.stringify([rental]);
+const mixedId=addOrder(9,211,231,[[a,1]]);const mixedProduct={...JSON.parse(orderRows.at(-1)[18])[0],kind:'product',amountPaise:4000,sellingPricePaise:4000,catalogueMrpPaise:5000,priceSource:'STAFF_OVERRIDE',staffActor:'Amitbhai-2152'};
+orderRows.at(-1)[18]=JSON.stringify([mixedProduct,{...rental,unitPricePaise:3000,amountPaise:6000}]);
+const beforeServiceStock=write({action:'list'}).records.find(r=>invKey(r.variant)===invKey(a));now=baseNow+300;props.INVENTORY_AUTO_ENABLED='true';
+const serviceScan=ctx.inventoryAutoDeductTick();assert.equal(serviceScan.serviceOnly,1);assert.equal(serviceScan.saved,1);
+const afterServiceStock=write({action:'list'}).records.find(r=>invKey(r.variant)===invKey(a));assert.equal(afterServiceStock.stock,beforeServiceStock.stock-1000);assert.equal(afterServiceStock.revision,beforeServiceStock.revision+1);
+const noMovement=write({action:'list'}).recent.find(e=>e.command.order===onlyId);assert.equal(noMovement.command.type,'SERVICE_ONLY');assert.equal(noMovement.records.length,0);assert.throws(()=>invAction(noMovement.command));assert.equal(write(noMovement.command).code,'BAD_REQUEST');
+const serviceWrites=writes;assert.equal(ctx.inventoryAutoDeductTick().serviceOnly,0);assert.equal(writes,serviceWrites);assert.equal((await post({action:'list'})).status,200);
+const originalMixed=orderRows.at(-1)[18];orderRows.at(-1)[18]=JSON.stringify([mixedProduct,{...rental,serviceId:'SVC-INVALID',amountPaise:6000}]);
+const mixedSource=ctx.invCompleted(sourceSheet(orderRows),sourceSheet(activity)).find(o=>o.id===mixedId);assert.throws(()=>ctx.invOrderLines(mixedSource,sourceSheet(orderRows)),/UNRESOLVED_VARIANT/);
+orderRows.at(-1)[18]=originalMixed;assert.equal(sourceWrites,0);
+console.log('PASS: service-only no-op persisted once, mixed stock product-only, malformed service rejected, existing stock revisions and owner read intact.');

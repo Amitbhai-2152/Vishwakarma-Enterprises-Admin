@@ -89,5 +89,16 @@ const walkAck=await post(walkSale);assert.deepEqual(walkAck,{ok:true,reference:o
 assert.equal(confirmWrites,2);assert.equal(writes,5);
 lost=true;assert.equal((await post(walkSale)).code,'PAYMENT_RETRY');assert.equal(writes,5);
 assert.deepEqual(await post(walkSale),walkAck);assert.equal(writes,5);
+// A service receipt requires a service-bound proof and the authoritative typed order.
+order={...fourth,id:'VE-000005',reference:'VE-ABCDEFGM',buyer:'Mock buyer',mobile:'9876543210',status:'UNCONFIRMED',totalPaise:null,itemsPaise:null,deliveryPaise:null,revision:0,serviceOrder:true};
+const namedServiceRequest={...walkRequest,version:1,estimate:{...walkRequest.estimate,reference:order.reference},contact:{name:'Mock buyer',mobile:'9876543210',address:'',note:''}};
+const serviceTicket=ticketForRegistration(namedServiceRequest,g.grant,key,null,true);
+const oldTicket=ticketForRegistration(namedServiceRequest,g.grant,key);
+assert.equal((await post({...sale,ticket:oldTicket,payment:full})).code,'ORDER_NOT_STAFF');
+order.serviceOrder=false;assert.equal((await post({...sale,ticket:serviceTicket,payment:full})).code,'ORDER_NOT_STAFF');order.serviceOrder=true;
+const serviceSale={...sale,ticket:serviceTicket,payment:full};
+assert.equal((await post(serviceSale)).ok,true);assert.equal(confirmWrites,3);assert.equal(writes,6);
+assert.equal((await post(serviceSale)).ok,true);assert.equal(writes,6);
+console.log('PASS: service proof classification, existing receipt ledger and exact retry (mock).');
 now+=600001;assert.equal((await post(pay)).code,'STAFF_DENIED');
 console.log('PASS staff initial collections: dual disable, owner/session/ticket/origin, authoritative confirmed staff totals, mixed atomic append, exact lost-response retry, conflicts, private note, unpaid no row, cancelled/expired denial.');
