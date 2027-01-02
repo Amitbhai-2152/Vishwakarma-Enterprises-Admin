@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 const base=fileURLToPath(new URL('../',import.meta.url));
 if (!process.env.VE_DRAFT_TEST_CASE) {for(const scenario of ['clean','local','delay','prod-locked','prod-active-locked','prod-unlocked','preview']){const result=spawnSync(process.execPath,[fileURLToPath(import.meta.url)],{env:{...process.env,VE_DRAFT_TEST_CASE:scenario},stdio:'inherit'});assert.equal(result.status,0);}process.exit(0);}
@@ -16,6 +16,7 @@ class Node{
  append(...n){this.children.push(...n)}
  replaceChildren(...n){this.children=n}
  setAttribute(){}
+ removeAttribute(){}
  showModal(){this.open=true}
  close(){this.open=false}
  click(){if(!this.disabled)return this.onclick?.()}
@@ -32,7 +33,7 @@ let remote={...saved,enabled:scenario==='prod-active-locked'},requests=[],resolv
 globalThis.fetch=async(url,opts)=>{const body=JSON.parse(opts.body);requests.push(body);if(delayCase&&requests.length===1)await new Promise(r=>resolveRequest=r);
  if(body.action==='activate')remote=body.document;if(body.action==='deactivate')remote={...remote,enabled:false};
  return {ok:true,json:async()=>({ok:true,mode:prod?'PRODUCTION':'TEST',sha:'a'.repeat(40),document:remote,activationAllowed:allowed,history:[]})}};
-const source=fs.readFileSync(base+'/delivery-manager.js','utf8').replace("'./delivery-model.mjs'",JSON.stringify('file://'+path.resolve(base,'delivery-model.mjs'))).replace("'./delivery-draft-sync.mjs'",JSON.stringify('file://'+base+'/delivery-draft-sync.mjs'));
+const source=fs.readFileSync(base+'/delivery-manager.js','utf8').replace("'./delivery-model.mjs'",JSON.stringify(pathToFileURL(path.resolve(base,'delivery-model.mjs')).href)).replace("'./delivery-draft-sync.mjs'",JSON.stringify(pathToFileURL(path.resolve(base,'delivery-draft-sync.mjs')).href)).replace("'./admin-language-dynamic.mjs'",JSON.stringify(pathToFileURL(path.resolve(base,'admin-language-dynamic.mjs')).href));
 await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 if(delayCase){nodes.freeMin.value='1500';nodes.freeMin.events.input();resolveRequest();}
 await new Promise(r=>setTimeout(r,0));

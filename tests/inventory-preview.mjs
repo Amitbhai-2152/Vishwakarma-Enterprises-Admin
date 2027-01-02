@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';
 const elements=new Map(),html=fs.readFileSync(new URL('../inventory.html',import.meta.url),'utf8');
-class Elem{constructor(tag='div'){this.tag=tag;this.children=[];this.textContent='';this.value='';this.hidden=false;this.events={};}set textContent(v){this._text=String(v);}get textContent(){return this._text;}append(...c){this.children.push(...c);if(this.tag==='select'&&!this.value&&c.length)this.value=c[0].value;}replaceChildren(){this.children=[];}focus(){}addEventListener(n,fn){this.events[n]=fn;}}
+class Elem{setAttribute(){}removeAttribute(){}constructor(tag='div'){this.tag=tag;this.children=[];this.textContent='';this.value='';this.hidden=false;this.events={};}set textContent(v){this._text=String(v);}get textContent(){return this._text;}append(...c){this.children.push(...c);if(this.tag==='select'&&!this.value&&c.length)this.value=c[0].value;}replaceChildren(){this.children=[];}focus(){}addEventListener(n,fn){this.events[n]=fn;}}
 for(const m of html.matchAll(/id="([^"]+)"/g))elements.set(m[1],new Elem());
 const $=id=>{assert(elements.has(id),id);return elements.get(id);};
 globalThis.document={getElementById:$,createElement:tag=>new Elem(tag)};globalThis.location={origin:'https://leafy-panda-558fad.netlify.app'};let calls=0;globalThis.fetch=async(u,opts)=>{calls++;assert.equal(u,'/api/admin-inventory');assert.deepEqual(JSON.parse(opts.body),{action:'list'});return Response.json({ok:false,code:'DISABLED'},{status:403});};

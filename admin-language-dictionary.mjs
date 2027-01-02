@@ -1604,6 +1604,10 @@ Saved settings|सेव सेटिंग
 Draft saved|ड्राफ्ट सेव है
 active|सक्रिय
 Unsaved draft|सेव नहीं हुआ ड्राफ्ट
+Catalogue MRP:|कैटलॉग MRP:
+awaiting · period|पुष्टि बाकी · चुनी अवधि
+low / out of stock|कम / खत्म स्टॉक
+due · all time|बाकी · अब तक
 `;
 export const hindiLabels = Object.freeze(Object.fromEntries(entries.trim().split('\n').map(line=>line.split('|'))));
 export function translateLabel(value,lang='hi'){

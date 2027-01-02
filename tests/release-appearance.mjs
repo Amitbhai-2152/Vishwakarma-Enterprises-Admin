@@ -18,7 +18,8 @@ for(const [file,paletteFn,scheduleFn,drawFn] of [
  assert.equal(frames.length,1);frames.shift()();assert.equal(paints,1);
  vm.runInContext(scheduleFn+'()',ctx);frames.shift()();assert.equal(paints,2);
  ctx.window.requestAnimationFrame=null;vm.runInContext(scheduleFn+'()',ctx);assert.equal(paints,3);
- assert.match(source,/attributeFilter:\['data-ve-theme'\]/);
+ assert.match(source,/attributeFilter:\['data-ve-theme'(?:,'lang')?\]/);
+ if(file==='payments.mjs')assert.match(source,/attributeFilter:\['data-ve-theme','lang'\]/);
 }
 assert.match(read('motion-system.mjs'),/ctx\.conditions\.fine&&'IntersectionObserver'in window\)observe\(hero/);
 assert.match(read('workspace-shell.mjs'),/preview\?previewDestination\(t\.id,location\.hostname\)/);

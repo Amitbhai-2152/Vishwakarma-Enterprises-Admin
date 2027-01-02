@@ -32,10 +32,10 @@ function renderCharts(d){
  $('avgSales').textContent=money(n?Math.round(d.sales.current.value/n):0);$('bestDay').textContent=maxDay?.value?shortDate(maxDay.day)+' · '+money(maxDay.value):'No sales';
  reportRows($('trendData'),series.map(x=>[x.label,money(x.value)]));$('trend').setAttribute('aria-label','Completed sales trend, '+(days.length>31?'monthly':'daily')+'; data in the table below.');
  const counts=d.sales.status,total=d.sales.requested?.current;
- writeUI($('quickOrders'),counts&&Number.isSafeInteger(counts.UNCONFIRMED)?parts(counts.UNCONFIRMED,' · ',ui('Awaiting confirmation')):ui('Orders'));$('orderTotal').textContent=Number.isSafeInteger(total)?String(total):'—';$('orderBreakdown').replaceChildren();
+ writeUI($('quickOrders'),counts&&Number.isSafeInteger(counts.UNCONFIRMED)?parts(counts.UNCONFIRMED,' ',ui('awaiting · period')):ui('Orders'));$('orderTotal').textContent=Number.isSafeInteger(total)?String(total):'—';$('orderBreakdown').replaceChildren();
  if(counts&&Number.isSafeInteger(total))for(const [k,[label,tone]] of Object.entries(orderLabels))$('orderBreakdown').append(chartRow(label,counts[k],total,tone));
  else $('orderBreakdown').append(el('p','Order status unavailable.'));
- const b=d.overview?.payments;writeUI($('quickDue'),b?parts(money(b.outstanding),' · ',ui('Outstanding balance')):ui('Outstanding balance'));$('collectionVisual').hidden=!b;
+ const b=d.overview?.payments;writeUI($('quickDue'),b?parts(money(b.outstanding),' ',ui('due · all time')):ui('Outstanding balance'));$('collectionVisual').hidden=!b;
  $('collectionPercent').textContent=b&&b.confirmedTotal>0?Math.round(100*b.confirmedNet/b.confirmedTotal)+'%':b?'No confirmed amount':'—';
  $('collectionBar').max=Math.max(1,b?.confirmedTotal||0);$('collectionBar').value=b?.confirmedNet||0;
 }
@@ -53,7 +53,7 @@ function demoStock(){
  return {rows:states.map((status,i)=>({variant:['SAMPLE-'+i,'Demo brand',i%2?'25 mm':'32 mm',0,'piece'],name:['PVC elbow','Water tap','Tank','PVC pipe','Socket','Tee'][i%6],archived:false,status})),automation:{enabled:true,report:{pending:2,error:null,at:new Date().toISOString()}}};
 }
 function renderStock(d){
- const {counts,alerts,alertCount,total}=stockSummary(d.rows);writeUI($('quickStock'),parts(counts.LOW+counts.OUT,' · ',ui('Low / out of stock')));for(const [k,id] of [['LOW','stockLow'],['OUT','stockOut'],['UNKNOWN','stockUnknown'],['RECOUNT','stockRecount']])$(id).textContent=String(counts[k]);
+ const {counts,alerts,alertCount,total}=stockSummary(d.rows);writeUI($('quickStock'),parts(counts.LOW+counts.OUT,' ',ui('low / out of stock')));for(const [k,id] of [['LOW','stockLow'],['OUT','stockOut'],['UNKNOWN','stockUnknown'],['RECOUNT','stockRecount']])$(id).textContent=String(counts[k]);
  $('stockBars').replaceChildren();const chip=el('span',parts(counts.OK,' ',ui('In stock'),' · ',total,' ',ui('Active variants')));chip.className='stock-chip';$('stockBars').append(chip);
  $('stockAlertScope').textContent=alertCount?'Showing '+alerts.length+' of '+alertCount+' stock alerts. Open Inventory Manager for all.':'';$('stockList').replaceChildren();if(!alerts.length)$('stockList').append(el('p',ui('No low-stock, out-of-stock or recount alerts in current records.')));
  for(const r of alerts){const row=el('div');row.className='stock-row';const left=el('div'),name=el('strong',r.name),detail=el('div',r.variant[1]+' · '+r.variant[2]+' · '+r.variant[4]);detail.className='muted';left.append(name,detail);const right=el('span',ui({LOW:'Low stock',OUT:'Out of stock',RECOUNT:'Recount needed'}[r.status]));right.className=r.status==='LOW'?'stock-warning':'stock-critical';row.append(left,right);$('stockList').append(row);}

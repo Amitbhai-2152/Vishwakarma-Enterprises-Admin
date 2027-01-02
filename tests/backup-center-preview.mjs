@@ -1,11 +1,12 @@
+import * as languageUI from '../admin-language-dynamic.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';import vm from 'node:vm';
 import * as model from '../backup-model.mjs';
-const html=fs.readFileSync(new URL('../backup-center.html',import.meta.url),'utf8'),source=fs.readFileSync(new URL('../backup-center.mjs',import.meta.url),'utf8').replace(/^import .*\n/,'');
+const html=fs.readFileSync(new URL('../backup-center.html',import.meta.url),'utf8'),source=fs.readFileSync(new URL('../backup-center.mjs',import.meta.url),'utf8').replace(/^import \{ui,parts,writeUI,setUI,localText\} from '\.\/admin-language-dynamic\.mjs';\r?\n/m,'').replace(/^import .*\n/,'');
 function boot(origin,fetch,localStorage){
- const nodes=new Map();class Elem{constructor(){this.children=[];this.events={};this.textContent='';this.hidden=false;this.checked=false;this.disabled=false;this.open=false;}append(...x){this.children.push(...x);}replaceChildren(...x){this.children=x;}setAttribute(){}addEventListener(n,f){this.events[n]=f;}showModal(){this.open=true;}close(){this.open=false;}}
+ const nodes=new Map();class Elem{removeAttribute(){}constructor(){this.children=[];this.events={};this.textContent='';this.hidden=false;this.checked=false;this.disabled=false;this.open=false;}append(...x){this.children.push(...x);}replaceChildren(...x){this.children=x;}setAttribute(){}addEventListener(n,f){this.events[n]=f;}showModal(){this.open=true;}close(){this.open=false;}}
  for(const m of html.matchAll(/id="([^"]+)"/g)){assert(!nodes.has(m[1]));nodes.set(m[1],new Elem());}
- const ctx=vm.createContext({...model,document:{getElementById:id=>{assert(nodes.has(id),id);return nodes.get(id);},createElement:()=>new Elem()},location:{origin},window:{addEventListener(){}},fetch,localStorage,AbortSignal,Date,Intl});vm.runInContext(source,ctx);return {ctx,nodes};
+ const ctx=vm.createContext({...languageUI,...model,document:{getElementById:id=>{assert(nodes.has(id),id);return nodes.get(id);},createElement:()=>new Elem()},location:{origin},window:{addEventListener(){}},fetch,localStorage,AbortSignal,Date,Intl});vm.runInContext(source,ctx);return {ctx,nodes};
 }
 const forbidden=()=>{throw Error('Preview must not access network or storage');},preview=boot('https://deploy-preview-99--leafy-panda-558fad.netlify.app',forbidden,{getItem:forbidden,setItem:forbidden});
 await new Promise(r=>setImmediate(r));assert.equal(preview.nodes.get('preview').hidden,false);assert.equal(preview.nodes.get('workspace').hidden,false);assert.equal(preview.nodes.get('cards').children.length,7);

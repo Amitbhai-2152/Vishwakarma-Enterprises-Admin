@@ -1,12 +1,13 @@
+import * as languageUI from '../admin-language-dynamic.mjs';
 // Dependency-free DOM/state simulation. This tests interaction logic, not rendering.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const html=readFileSync(new URL('../environment-manager.html',import.meta.url),'utf8');
-const script=readFileSync(new URL('../environment-manager.js',import.meta.url),'utf8');
+const script=readFileSync(new URL('../environment-manager.js',import.meta.url),'utf8').replace(/^import \{ui,parts,writeUI,setUI,localText\} from '\.\/admin-language-dynamic\.mjs';\r?\n/m,'');
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 const test='https://ve-test-workspace--leafy-panda-558fad.netlify.app',prod='https://leafy-panda-558fad.netlify.app';
-class El{
+class El{removeAttribute(){}
  constructor(){this.children=[];this.dataset={};this.attrs={};this.className='';this.textContent='';this.hidden=false;this.disabled=false;this.classList={add:c=>{this.className+=' '+c}}}
  append(...nodes){this.children.push(...nodes)}
  replaceChildren(){this.children=[]}
@@ -18,7 +19,7 @@ function boot(origin,fail=false,storage=new Map()){
  const elements=Object.fromEntries(ids.map(id=>[id,new El()])),requests=[],assignments=[];
  let now=Date.now(),ticks=[];
  class FakeDate extends Date{static now(){return now}constructor(...a){super(...(a.length?a:[now]))}}
- const context={document:{getElementById:id=>elements[id],createElement:()=>new El()},location:{origin,assign:v=>assignments.push(v)},URL,Intl,Date:FakeDate,AbortSignal,sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},setInterval:fn=>{ticks.push(fn);return fn},clearInterval:fn=>{ticks=ticks.filter(x=>x!==fn)},fetch:async(path,opts)=>{
+ const context={...languageUI,document:{getElementById:id=>elements[id],createElement:()=>new El()},location:{origin,assign:v=>assignments.push(v)},URL,Intl,Date:FakeDate,AbortSignal,sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},setInterval:fn=>{ticks.push(fn);return fn},clearInterval:fn=>{ticks=ticks.filter(x=>x!==fn)},fetch:async(path,opts)=>{
   assert.equal(path,'/api/admin-environment');const service=JSON.parse(opts.body).service;requests.push(service);
   if(fail&&service==='github')return Response.json({}, {status:401});
   const code=fail&&service==='offers'?'SCHEMA':'CONNECTED';
