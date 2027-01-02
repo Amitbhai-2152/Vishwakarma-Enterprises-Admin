@@ -3,6 +3,7 @@
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
 ## Unreleased — 2027-01-02 — Catalogue Phase 4C: isolated cloud smoke runner (prepared)
+- Owner reported the runner stopped at its unsafe-target gate. Fixed Windows PowerShell 5.1 JSON array enumeration, exact scalar UUID validation, and local receipt recovery with backup only when the old array contains the independently matched fixture UUID. Mocked Windows PowerShell 5.1 test passed flattening, fixture selection and recovery. No remote schema or Worker deployment confirmed yet; rerun the same script, retaining existing database.
 - Adds a guarded Windows runner, two fictional product seed generator and signed real Worker/D1 smoke. Validates expected account/shadow identity, separate DB/Worker names and fixture marker; no real catalogue, public Worker or Netlify variables targeted. Local SQLite fixture integrity, PowerShell/Node syntax and 62 prior assertions passed. Wrangler unavailable in sandbox; no remote deployment or test performed. Owner runs one command; actual authenticated Netlify preview still pending. Keep the isolated fixture and receipt if a step fails; never delete the verified shadow. See catalogue-d1-phase4/README.md.
 
 ## Unreleased — 2027-01-02 — Catalogue Phase 4B: fictional draft editor

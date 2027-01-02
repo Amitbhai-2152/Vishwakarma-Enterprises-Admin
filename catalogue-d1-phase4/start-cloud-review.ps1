@@ -14,6 +14,17 @@ function Wrangler([string[]]$Arguments) {
   if ($LASTEXITCODE -ne 0) { throw "Wrangler failed: $($Arguments[0]) $($Arguments[1]). Stop and report the error." }
   return ($output -join "`n")
 }
+function Get-Databases {
+  # Windows PowerShell 5.1 returns a JSON array as a single pipeline object.
+  # Materialize it before filtering, so one matching row can never mean the entire list.
+  $decoded = Wrangler @('d1','list','--json') | ConvertFrom-Json
+  foreach ($db in $decoded) {
+    if ($db.name -isnot [string] -or $db.uuid -isnot [string] -or $db.uuid -notmatch '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$') {
+      throw 'Invalid database-list row. No remote write.'
+    }
+    $db
+  }
+}
 function Query([string]$Sql) {
   $r = Wrangler @('d1','execute',$DbName,'--remote','--command',$Sql,'--json','--config',$Config) | ConvertFrom-Json
   if (!$r[0].success) { throw 'D1 query returned failure' }
@@ -24,14 +35,26 @@ if ($LASTEXITCODE -ne 0 -or $nodeVersion -notmatch '^v(2[4-9]|[3-9][0-9])\.') { 
 New-Item -ItemType Directory -Path $Root -Force | Out-Null
 Push-Location $Root
 try {
-  $databases = @(Wrangler @('d1','list','--json') | ConvertFrom-Json)
+  $databases = @(Get-Databases)
   $shadow = @($databases | Where-Object { $_.uuid -eq $ShadowId -and $_.name -eq 've-product-catalogue-shadow' })
   if ($shadow.Count -ne 1) { throw 'Wrong Cloudflare account or shadow checkpoint missing. No remote write.' }
   $fixtures = @($databases | Where-Object { $_.name -eq $DbName })
   if ($fixtures.Count -gt 1) { throw 'Ambiguous fixture name. No remote write.' }
   if (Test-Path -LiteralPath $Receipt) {
     $identity = Get-Content -LiteralPath $Receipt -Raw | ConvertFrom-Json
-    if ($fixtures.Count -ne 1 -or $identity.databaseId -ne $fixtures[0].uuid -or $identity.databaseName -ne $DbName) { throw 'Fixture receipt mismatch; no remote write.' }
+    if ($fixtures.Count -ne 1 -or $identity.databaseName -cne $DbName) { throw 'Fixture receipt mismatch; no remote write.' }
+    $actualId = $fixtures[0].uuid
+    if ($actualId -eq $ShadowId) { throw 'Unsafe fixture target. Stop.' }
+    if ($identity.databaseId -isnot [string]) {
+      # Recover only the previous Windows PowerShell array-shaped receipt when it
+      # contains the exact currently verified fixture UUID. Never use an array as a binding.
+      if ($identity.databaseId -isnot [array] -or $identity.databaseId -notcontains $actualId) { throw 'Fixture receipt mismatch; no remote write.' }
+      $backup = Join-Path $Root ("fixture-receipt-original-"+[Guid]::NewGuid().ToString('N')+".json")
+      Copy-Item -LiteralPath $Receipt -Destination $backup
+      $identity = @{databaseId=$actualId;databaseName=$DbName}
+      $identity | ConvertTo-Json | Set-Content -LiteralPath $Receipt -Encoding utf8
+      Write-Host 'Recovered the malformed local receipt using the exact fictional fixture UUID.'
+    } elseif ($identity.databaseId -ne $actualId) { throw 'Fixture receipt mismatch; no remote write.' }
   } else {
     if ($fixtures.Count -ne 0) { throw 'Fixture already exists but no trusted local receipt. Stop; do not overwrite or delete.' }
     if ($databases.Count -ge 10) { throw 'No spare database slot. No creation performed.' }
@@ -51,13 +74,13 @@ try {
     }
     Write-Host 'Creating a new fictional-only D1 database...'
     Wrangler @('d1','create',$DbName) | Out-Null
-    $fixtures = @(Wrangler @('d1','list','--json') | ConvertFrom-Json | Where-Object { $_.name -eq $DbName })
+    $fixtures = @(Get-Databases | Where-Object { $_.name -ceq $DbName })
     if ($fixtures.Count -ne 1) { throw 'Could not verify new fixture UUID. Stop.' }
     $identity = @{databaseId=$fixtures[0].uuid;databaseName=$DbName}
     $identity | ConvertTo-Json | Set-Content -LiteralPath $Receipt -Encoding utf8
   }
   $dbId = [string]$identity.databaseId
-  if ($dbId -eq $ShadowId -or $dbId -notmatch '^[0-9a-fA-F-]{36}$') { throw 'Unsafe fixture target. Stop.' }
+  if ($dbId -eq $ShadowId -or $dbId -notmatch '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$') { throw 'Unsafe fixture target. Stop.' }
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'worker.mjs') -Destination (Join-Path $Root 'worker.mjs') -Force
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'protocol.mjs') -Destination (Join-Path $Root 'protocol.mjs') -Force
   $cfg = @{name=$WorkerName;main='worker.mjs';compatibility_date='2026-12-01';workers_dev=$true;preview_urls=$false;vars=@{CATALOGUE_REVIEW_MODE='ISOLATED_TEST_ONLY';CATALOGUE_REVIEW_DATASET='FICTIONAL_ONLY'};d1_databases=@(@{binding='REVIEW_CATALOGUE_DB';database_name=$DbName;database_id=$dbId})}
