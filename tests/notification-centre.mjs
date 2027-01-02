@@ -41,7 +41,7 @@ providerFail=true;assert.equal((await run(send)).code,'SEND_UNCERTAIN');provider
 now+=300001;assert.equal((await run(send)).code,'APPROVAL_EXPIRED');
 const testDraft={...draft,target:'OWNER_TEST'},t=await run({action:'prepare',draft:testDraft},off);assert(t.ok);const testSend={action:'send',draft:testDraft,approval:t.approval.token,confirm:'SEND OWNER TEST'};assert.equal((await run(testSend,off)).id,msgId);
 const last=calls.at(-1)[2];assert.deepEqual(last.include_subscription_ids,[ownerId]);assert(!('filters' in last));assert.equal((await run(testSend,make({env:{...env,NOTIFICATIONS_OWNER_TEST_SUBSCRIPTION_ID:msgId}}))).code,'APPROVAL_EXPIRED');
-const html=fs.readFileSync(new URL('../notifications.html',import.meta.url),'utf8');assert.match(html,/workspace-assets\/business-logo.png/);assert.match(html,/notifications.mjs/);
+const html=fs.readFileSync(new URL('../notifications.html',import.meta.url),'utf8');assert.match(html,/business-logo-original\.png/);assert.match(html,/notifications.mjs/);
 const client=fs.readFileSync(new URL('../notifications.mjs',import.meta.url),'utf8');assert.match(client,/if\(!live\).*samples/);assert.doesNotMatch(client,/innerHTML|localStorage|sessionStorage|api.onesignal.com/);
 console.log('PASS: notification owner and preview isolation, opt-in filter, strict drafts, distinct send flags, session-bound approval, expiry, changed consent/count, identical idempotency, owner test isolation, provider history redaction, no live requests.');
 

@@ -2,6 +2,9 @@
 
 This log records reviewed developer changes, their verification and recovery notes. New entries go at the top. Git commit history remains the authoritative record of exact file changes, timestamps and data-publishing commits. See [AGENTS.md](AGENTS.md) for the required process.
 
+## Unreleased — 2027-01-02 — Clean business logo
+- Use existing root `business-logo-original.png` in admin dashboard, navigation and notification pages; use the same clean asset inside the isolated Firebase enrollment folder. Replace both older marked copies with identical compatibility aliases. Original and replacement artwork checked visually; updated regression assertions, CI and deployed preview pending. Existing app icons, permissions, product editor and operational logic unchanged. Counterpart: [public review branch](https://github.com/Amitbhai-2152/Vishwakarma-Enterprises/tree/fix/clean-business-logo). Rollback: revert this reviewed commit and redeploy; standalone Firebase Hosting, if separately published, needs its own deployment.
+
 ## Unreleased — 2026-12-30 — Phase 35H preview polish
 - Hosted customer prompt and sample device verification verified; zero eligible customers unchanged. Set explicit disabled audience option values for correct Hindi translation and add expired filter label. No sender or enrollment changes.
 
